@@ -2,28 +2,31 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $bytes = [Security.Cryptography.RandomNumberGenerator]::GetBytes(48)
 $encoded = [Convert]::ToBase64String($bytes).Replace('+', 'x').Replace('/', 'y').Replace('=', 'z')
-$password = 'Tl!' + $encoded
+$password = 'Mh!' + $encoded
 $sqlPath = Join-Path $PSScriptRoot 'bootstrap-login.sql'
 $localProperties = Join-Path $root 'application-local.properties'
 $sql = @"
-IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE name = N'timeless_app')
-    CREATE LOGIN [timeless_app] WITH PASSWORD = N'$password', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
+IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE name = N'myhug_app')
+    CREATE LOGIN [myhug_app] WITH PASSWORD = N'$password', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
 ELSE
-    ALTER LOGIN [timeless_app] WITH PASSWORD = N'$password', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
+    ALTER LOGIN [myhug_app] WITH PASSWORD = N'$password', CHECK_POLICY = ON, CHECK_EXPIRATION = OFF;
 GO
-USE [TimeLess];
-IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'timeless_app')
-    CREATE USER [timeless_app] FOR LOGIN [timeless_app];
-ALTER ROLE [db_datareader] ADD MEMBER [timeless_app];
-ALTER ROLE [db_datawriter] ADD MEMBER [timeless_app];
+USE [MyHug];
+IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'myhug_app')
+    CREATE USER [myhug_app] FOR LOGIN [myhug_app];
+ALTER ROLE [db_datareader] ADD MEMBER [myhug_app];
+ALTER ROLE [db_datawriter] ADD MEMBER [myhug_app];
 GO
 "@
 try {
     Set-Content -LiteralPath $sqlPath -Value $sql -Encoding utf8
-    Set-Content -LiteralPath $localProperties -Value "spring.datasource.username=timeless_app`nspring.datasource.password=$password" -Encoding ascii
     & sqlcmd -S localhost -E -C -b -i $sqlPath -o 'NUL'
     if ($LASTEXITCODE -ne 0) { throw 'SQL login bootstrap failed.' }
-    Write-Output 'Local TimeLess SQL login configured; password saved only in ignored local properties.'
+    $existing = if (Test-Path -LiteralPath $localProperties) { [IO.File]::ReadAllText($localProperties) } else { '' }
+    $preserved = $existing -split '\r?\n' | Where-Object { $_ -notmatch '^spring\.datasource\.(username|password)=' }
+    $updated = ($preserved -join "`n").TrimEnd() + "`nspring.datasource.username=myhug_app`nspring.datasource.password=$password`n"
+    [IO.File]::WriteAllText($localProperties, $updated, [Text.UTF8Encoding]::new($false))
+    Write-Output 'Local MyHug SQL login configured; password saved only in ignored local properties.'
 }
 finally {
     if (Test-Path -LiteralPath $sqlPath) { Remove-Item -LiteralPath $sqlPath -Force }

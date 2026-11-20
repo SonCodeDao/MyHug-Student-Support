@@ -2,7 +2,7 @@
 <head th:replace="~{fragments/common :: head(#{catalog.title})}"></head><body>
 <header th:replace="~{fragments/common :: navigation}"></header>
 <main class="container-wide">
-  <div class="page-head"><div><p class="eyebrow">TimeLess</p><h1 th:text="#{catalog.title}">Dịch vụ sinh viên</h1><p class="muted" th:text="#{catalog.subtitle}">Chọn kênh phù hợp với yêu cầu của bạn.</p></div><span class="metric small" th:text="#{catalog.results(${servicesPage.totalElements})}">0 dịch vụ</span></div>
+  <div class="page-head"><div><p class="eyebrow">MyHug</p><h1 th:text="#{catalog.title}">Dịch vụ sinh viên</h1><p class="muted" th:text="#{catalog.subtitle}">Chọn kênh phù hợp với yêu cầu của bạn.</p></div><span class="metric small" th:text="#{catalog.results(${servicesPage.totalElements})}">0 dịch vụ</span></div>
   <form class="card card-pad service-filter" th:action="@{/services}" method="get">
     <div class="form-grid">
       <div class="field"><label for="keyword" th:text="#{catalog.search}">Tìm dịch vụ</label><input id="keyword" name="keyword" maxlength="100" th:value="${keyword}" placeholder=""></div>

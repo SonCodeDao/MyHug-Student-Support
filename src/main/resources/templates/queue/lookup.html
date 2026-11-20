@@ -12,7 +12,7 @@
     <form th:action="@{/queue/lookup}" th:object="${form}" method="post" class="ticket-lookup-form">
       <div class="field">
         <label for="ticketNumber" th:text="#{queue.ticketNumber}">Mã vé</label>
-        <input id="ticketNumber" th:field="*{ticketNumber}" maxlength="24" autocomplete="off" placeholder="TL-cs1-20261114-12" required>
+        <input id="ticketNumber" th:field="*{ticketNumber}" maxlength="24" autocomplete="off" placeholder="MH-cs1-20261114-12" required>
         <span class="field-error" th:if="${#fields.hasErrors('ticketNumber')}" th:errors="*{ticketNumber}"></span>
       </div>
       <div class="field">

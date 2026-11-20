@@ -13,7 +13,7 @@
       <div class="ticket-number" th:text="${ticket.queueNumber}">1</div>
       <p class="ticket-human"><strong th:text="${ticket.fullName}">Sinh viên</strong><span aria-hidden="true"> · </span><span th:text="${ticket.service.name}">Dịch vụ</span></p>
       <dl class="ticket-facts">
-        <div><dt th:text="#{queue.lookupCode}">Mã tra cứu</dt><dd th:text="${ticket.ticketNumber}">TL-cs1-20261114-1</dd></div>
+        <div><dt th:text="#{queue.lookupCode}">Mã tra cứu</dt><dd th:text="${ticket.ticketNumber}">MH-cs1-20261114-1</dd></div>
         <div><dt th:text="#{queue.campus}">Cơ sở</dt><dd th:text="${ticket.campus.name}">Campus</dd></div>
         <div><dt th:text="#{queue.waitEstimate}">Thời gian chờ ước tính</dt><dd th:if="${waitMinutes < 0}" th:text="#{queue.wait.updating}">Đang cập nhật</dd><dd th:unless="${waitMinutes < 0}" th:text="#{queue.wait.minutes(${waitMinutes})}">0 phút</dd></div>
       </dl>

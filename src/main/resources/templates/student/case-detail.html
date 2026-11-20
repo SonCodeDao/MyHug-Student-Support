@@ -6,14 +6,14 @@
 <main class="container-wide">
   <div th:replace="~{fragments/common :: flash}"></div>
   <div class="page-head">
-    <div><p class="eyebrow" th:text="${supportCase.caseNumber}">TL-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.service.name}">Dịch vụ</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div>
+    <div><p class="eyebrow" th:text="${supportCase.caseNumber}">MH-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.service.name}">Dịch vụ</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div>
     <a class="button button-secondary" th:href="@{/student}" th:text="#{case.back}">Quay lại</a>
   </div>
   <div class="grid grid-2">
     <section class="card card-pad">
       <div style="display:flex;justify-content:space-between;gap:16px;align-items:center"><h2 class="section-title" th:text="#{case.status}">Tình trạng yêu cầu</h2><span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${supportCase.status}">OPEN</span></div>
       <p class="muted" th:text="${supportCase.summary}">Nội dung yêu cầu</p>
-      <dl class="detail-grid"><dt th:text="#{case.caseNumber}">Mã yêu cầu</dt><dd th:text="${supportCase.caseNumber}">TL-CASE</dd><dt th:text="#{case.createdAt}">Ngày gửi</dt><dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd><dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt><dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd><dt th:text="#{case.assignee}">Nhân viên phụ trách</dt><dd th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : #messages.msg('case.unassigned')}">Chưa được phân công</dd></dl>
+      <dl class="detail-grid"><dt th:text="#{case.caseNumber}">Mã yêu cầu</dt><dd th:text="${supportCase.caseNumber}">MH-CASE</dd><dt th:text="#{case.createdAt}">Ngày gửi</dt><dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd><dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt><dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd><dt th:text="#{case.assignee}">Nhân viên phụ trách</dt><dd th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : #messages.msg('case.unassigned')}">Chưa được phân công</dd></dl>
     </section>
     <section class="card card-pad">
       <h2 class="section-title" th:text="#{case.thread}">Trao đổi với nhân viên</h2>

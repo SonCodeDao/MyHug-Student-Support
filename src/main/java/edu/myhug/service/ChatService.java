@@ -1,0 +1,34 @@
+package edu.myhug.service;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import org.springframework.stereotype.Service;
+import edu.myhug.domain.Message;
+import edu.myhug.dto.ChatMessageForm;
+import edu.myhug.web.SessionUser;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ChatService {
+    private final ChatPersistenceService persistence;
+    private final AssistantService assistant;
+    private final Set<Long> active = ConcurrentHashMap.newKeySet();
+
+    public Result send(ChatMessageForm form, SessionUser user, Consumer<ChatPersistenceService.Prepared> started, Consumer<String> delta) {
+        if (!active.add(user.accountId())) throw new AssistantUnavailableException("IN_PROGRESS");
+        try {
+            var prepared = persistence.prepare(form, user);
+            started.accept(prepared);
+            var answer = assistant.respond(prepared.question(), prepared.history(), user, delta);
+            var saved = persistence.finish(prepared.conversationId(), answer, user);
+            var sources = new ArrayList<>(answer.sources().stream().map(a -> new Source(a.getTitle(), "/student/guides?q=" + java.net.URLEncoder.encode(a.getTitle(), java.nio.charset.StandardCharsets.UTF_8))).toList());
+            if (answer.provider().equals("ACADEMIC")) sources.add(new Source("Mở dữ liệu học vụ của tôi", "/student/academics"));
+            return new Result(prepared.conversationId(), prepared.userMessageId(), saved.getMessageId(), answer.text(), answer.provider(), sources);
+        } finally { active.remove(user.accountId()); }
+    }
+    public List<Message> history(Long id, SessionUser user) { return persistence.history(id, user); }
+    public record Source(String title, String url) { }
+    public record Result(Long conversationId, Long userMessageId, Long messageId, String text, String provider, List<Source> sources) { }
+}

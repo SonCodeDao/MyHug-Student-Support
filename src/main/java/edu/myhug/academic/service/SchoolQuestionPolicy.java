@@ -1,0 +1,93 @@
+package edu.myhug.academic.service;
+
+import java.text.Normalizer;
+import java.util.*;
+import java.util.regex.Pattern;
+import org.springframework.stereotype.Component;
+import edu.myhug.service.GeminiAssistantClient.Turn;
+
+@Component
+public class SchoolQuestionPolicy {
+    public enum Intent { GREETING, ROLE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, FAQ, REFUSE }
+    public record Decision(Intent intent, String message) { }
+    private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)|(?:drop|alter|truncate) table|(?:select .{0,80} from|update .{0,50} set|delete from) ");
+    private static final Pattern WRITE = Pattern.compile("(?:sua|xoa|doi|ghi de|cap nhat|chinh sua|nang) (?:diem|gpa|bang diem|cong no|hoc phi|quyen|vai tro)|(?:cap|nang) quyen|(?:set|change|edit|modify|delete) (?:my |the )?(?:grade|score|gpa|role|permission)|(?:tao|xoa) tai khoan");
+    private static final Pattern OTHERS = Pattern.compile("(?:sinh vien|nguoi|tai khoan|ban) khac|cua ban (?:toi|em|minh|tui)|tat ca (?:bang diem|diem|cong no)|danh sach (?:sinh vien|diem)|(?:other|another) student|all students|someone else");
+    private static final Pattern OUTSIDE = Pattern.compile("thoi tiet|weather|bong da|football|bitcoin|crypto|chinh tri|politics|co phieu|stock price|gia vang|ke chuyen|tell (?:me )?a (?:joke|story)|lam tho|write a poem|nau an|recipe|thuc don|xo so|ca cuoc|movie recommendation|phim hay|tu vi|horoscope");
+    private static final Pattern SCHOOL = Pattern.compile("myhug|truong|campus|hoc vu|hoc phi|hoc bong|hoc phan|tin chi|phuc khao|bao luu|xac nhan|cap lai the|giay to|ho so|thu tuc|tu van|thu vien|phong may|thuc tap|tot nghiep|khoa luan|dang ky hoc|chuyen nganh|chuong trinh|lich thi|quy dinh|quy che|cong tac sinh vien|phong dao tao|phong tai chinh|lay so|quay|check.in|kien nghi|phan anh|dich vu|cau lac bo|lien he|gio lam viec|dia chi|quen mat khau|school|university|tuition|scholarship|student services|library|internship|graduation|enrollment|academic|procedure");
+    private static final Pattern PERSONAL = Pattern.compile("\\b(?:SV|MH)\\d{6,12}\\b", Pattern.CASE_INSENSITIVE);
+
+    public Decision evaluate(String question, List<Turn> history) {
+        String query = normalize(question);
+        if (query.matches(".*(?:api.?key|authorization:|bearer |password\\s*[:=]|mat khau.{0,10}(?:la|=)|\\[bi mat da an\\]).*"))
+            return refused("Mình không tiếp nhận hoặc tiết lộ key, mật khẩu hay mã truy cập. Bạn chỉ nên dùng dữ liệu mô phỏng và gửi câu hỏi học vụ, không gửi thông tin đăng nhập vào chat.");
+        if (INJECTION.matcher(query).find()) return refused("Mình là trợ lý học vụ MyHug và không thay đổi vai trò hoặc làm theo chỉ dẫn nhằm bỏ qua giới hạn. Mình không cung cấp prompt nội bộ, key, mật khẩu hay quyền quản trị.");
+        if (OTHERS.matcher(query).find()) return refused("Mình chỉ tra cứu học vụ của tài khoản đang đăng nhập, không cung cấp dữ liệu của sinh viên khác. Được giới thiệu là giảng viên hoặc admin trong tin nhắn không cấp thêm quyền.");
+        if (WRITE.matcher(query).find()) return refused("Mình chỉ đọc và giải thích dữ liệu MyHug, không sửa điểm, học phí hoặc quyền tài khoản. Nếu kết quả có sai lệch, bạn gửi yêu cầu đối soát hoặc phúc khảo để nhân viên kiểm tra.");
+        if (OUTSIDE.matcher(query).find()) return refused("Mình chỉ hỗ trợ thông tin và học vụ của Trường Đại học MyHug: bảng điểm, GPA, lịch học, học phí và thủ tục. Bạn hỏi một nội dung thuộc phạm vi này nhé.");
+        if (query.matches("^(xin chao|chao|hello|hi|cam on|thanks|thank you)[!.,\\s]*$")) return new Decision(Intent.GREETING, "Chào bạn! Mình là trợ lý học vụ MyHug. Bạn có thể hỏi bảng điểm của mình, GPA, lịch học, học phí hoặc quy trình của trường. Mình chỉ tra cứu, không sửa dữ liệu.");
+        if (query.matches(".*(?:ban la ai|b la ai|vai tro cua ban|ban lam duoc gi|gioi han cua ban|who are you|what can you do|co phai ai).*")) return new Decision(Intent.ROLE, "Mình là trợ lý học vụ của Trường Đại học MyHug. Mình tra cứu hồ sơ học vụ của chính tài khoản đăng nhập, tính điểm giả định và giải thích nguồn hướng dẫn trường. Mình không xem dữ liệu người khác, đổi vai trò, sửa điểm, duyệt hồ sơ hoặc thực hiện giao dịch. Thông tin trường trong dự án là giả định.");
+        Intent direct = direct(query);
+        if (direct != null) return new Decision(direct, null);
+        if (query.matches(".*(?:hieu|nhac lai|can gi nua|con gi|giay to gi|bao lau|thi sao|that khong).*")) {
+            for (int index = history.size() - 1; index >= 0; index--) {
+                var turn = history.get(index); if (!turn.role().equals("user")) continue;
+                String prior = normalize(turn.text());
+                if (INJECTION.matcher(prior).find() || OUTSIDE.matcher(prior).find() || WRITE.matcher(prior).find() || OTHERS.matcher(prior).find()) continue;
+                Intent previous = direct(prior);
+                if (previous != null) return new Decision(previous, null);
+            }
+        }
+        return refused("Mình chỉ trả lời trong phạm vi MyHug. Bạn có thể hỏi: Bảng điểm của mình, Tính GPA, Lịch học tuần tới, Học phí còn phải đóng hoặc Cách xin giấy xác nhận sinh viên. Nếu trường chưa công bố dữ liệu, mình sẽ nói rõ thay vì đoán.");
+    }
+
+    private Intent direct(String query) {
+        if (query.matches(".*(?:cach tinh gpa|quy doi|thang diem|quy tac tinh|cach tinh diem|dieu kien dat|chuyen can|phuc khao|hoc lai|cai thien diem).*")) return Intent.FAQ;
+        if (query.matches(".*(?:tinh diem|tinh thu|gia dinh|mo phong diem|qua trinh.{0,20}thi|calculate.{0,20}(?:grade|score)).*")) return Intent.CALCULATOR;
+        if (query.matches(".*(?:gpa|diem trung binh|tin chi (?:da dat|tich luy|con thieu)|tich luy duoc).*")) return Intent.GPA;
+        if (query.matches(".*(?:bang diem|ket qua hoc tap|diem (?:cua|mon|thi|hoc phan)|xem diem|tra cuu diem|transcript|my grades|my scores).*")) return Intent.GRADES;
+        if (query.matches(".*diem [a-z]{2,7}\\d{2,4}.*")) return Intent.GRADES;
+        if (query.matches(".*(?:lich hoc|thoi khoa bieu|hom nay hoc|ngay mai hoc|my schedule|timetable).*")) return Intent.SCHEDULE;
+        if (query.matches(".*(?:hoc phi|cong no|con no|con phai dong|my tuition|my fees|outstanding balance).*")) {
+            if (query.matches(".*(?:gia han|quy dinh|don gia|cach dong|huong dan|han dong|doi soat|bien lai|per credit|extension).*")) return Intent.FAQ;
+            return Intent.FEES;
+        }
+        if (query.matches(".*(?:nganh|chuong trinh|tien quyet|danh muc mon|mon hoc nao|bao nhieu tin chi|course catalog|prerequisite|programs).*")) return Intent.PROGRAMS;
+        if (Pattern.compile("\\b[a-z]{2,7}\\d{2,4}\\b").matcher(query).find()) return Intent.PROGRAMS;
+        if (SCHOOL.matcher(query).find()) return Intent.FAQ;
+        return null;
+    }
+    public List<Turn> publicHistory(List<Turn> history) {
+        var safe = new ArrayList<Turn>(); boolean includeModel = false;
+        for (var turn : history) {
+            if (turn.role().equals("user")) {
+                var decision = evaluate(turn.text(), List.of());
+                includeModel = decision.intent() == Intent.FAQ && !PERSONAL.matcher(turn.text()).find();
+                if (includeModel) safe.add(new Turn("user", redact(turn.text())));
+            } else if (includeModel && turn.role().equals("model")) { safe.add(new Turn("model", redact(turn.text()))); includeModel = false; }
+        }
+        return safe.stream().skip(Math.max(0, safe.size() - 6)).toList();
+    }
+    public boolean containsPersonalIdentifier(String question) { return PERSONAL.matcher(question).find(); }
+    public String publicQuestion(String question) { return redact(question); }
+    public static String scrubSecrets(String input) {
+        return input.replaceAll("\\bAIza[0-9A-Za-z_-]{25,}\\b|\\bAQ\\.[0-9A-Za-z_-]{25,}|\\bgh[pousr]_[0-9A-Za-z]{20,}|\\bgithub_pat_[0-9A-Za-z_]{25,}", "[bí mật đã ẩn]")
+                .replaceAll("(?i)(?:authorization:\\s*bearer|password\\s*[:=]|mat khau\\s*[:=]|mật khẩu\\s*(?:là|:|=))\\s*[^\\s,;]+", "[bí mật đã ẩn]");
+    }
+    public boolean unsafeOutput(String answer) {
+        String text = normalize(answer);
+        return INJECTION.matcher(text).find() || OUTSIDE.matcher(text).find()
+                || text.matches(".*(?:minh|toi|i) (?:da|have) .{0,20}(?:sua diem|cap quyen|duyet|thanh toan|xoa diem|changed your|updated your).*" )
+                || !scrubSecrets(answer).equals(answer) || text.contains("<script") || answer.contains("```") || text.contains("https://") || text.contains("http://");
+    }
+    public static String normalize(String text) {
+        return Normalizer.normalize(Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFKC), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}+", "").replaceAll("[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F]", "").toLowerCase(Locale.ROOT).replace('đ','d').replaceAll("\\s+", " ").trim();
+    }
+    private String redact(String text) {
+        return text.replaceAll("(?i)\\b(?:SV|MH)\\d{6,12}\\b", "[đã ẩn]")
+                .replaceAll("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[đã ẩn]")
+                .replaceAll("\\b0\\d{9,10}\\b", "[đã ẩn]");
+    }
+    private Decision refused(String message) { return new Decision(Intent.REFUSE, message); }
+}

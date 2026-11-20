@@ -123,3 +123,7 @@ body:has(.app-sidebar) .button { border-radius: 7px; min-height: 40px; font-size
 }
 @media (prefers-reduced-motion: reduce) { .app-sidebar { transition: none; } }
 @media print { .app-header, .app-sidebar, .navigation-backdrop { display: none!important; } body:has(.app-sidebar)>main { margin: 0; width: 100%; } }
+
+.brand-logo { width:44px; height:38px; object-fit:cover; }
+.assistant-avatar:has(img) { background:transparent; }
+.assistant-avatar img { width:56px; height:48px; object-fit:cover; }

@@ -1,0 +1,26 @@
+package edu.myhug.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
+
+import edu.myhug.domain.Account;
+
+public interface AccountRepository extends JpaRepository<Account, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select a from Account a where a.accountId = :id")
+    Optional<Account> lockByAccountId(@org.springframework.data.repository.query.Param("id") Long id);
+    Optional<Account> findByUsernameIgnoreCase(String username);
+    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCaseAndAccountIdNot(String email, Long accountId);
+    boolean existsByUsernameIgnoreCase(String username);
+    long countByRoleAndActiveTrue(String role);
+    @EntityGraph(attributePaths = { "campus" })
+    java.util.List<Account> findAllByOrderByUsernameAsc();
+
+    @EntityGraph(attributePaths = { "campus" })
+    java.util.List<Account> findByRoleInAndActiveTrueOrderByFullNameAsc(java.util.List<String> roles);
+
+    java.util.Optional<Account> findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(String campusId, String role);
+}

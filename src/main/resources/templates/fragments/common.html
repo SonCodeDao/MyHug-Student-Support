@@ -4,13 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8fa">
-  <title th:text="${title + ' · TimeLess'}">TimeLess</title>
+  <title th:text="${title + ' · MyHug'}">MyHug</title>
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/overrides.css}">
   <link rel="stylesheet" th:href="@{/css/queue-tickets.css}">
   <link rel="stylesheet" th:href="@{/css/portal.css}">
   <link rel="stylesheet" th:href="@{/css/assistant.css}">
   <link rel="stylesheet" th:href="@{/css/shell.css}">
+  <link rel="stylesheet" th:href="@{/css/academic.css}">
+  <link rel="icon" type="image/png" th:href="@{/images/myhug-logo.png}">
   <script th:src="@{/js/shell.js}" defer></script>
 </head>
 <body>
@@ -19,7 +21,7 @@
   <header class="app-header">
     <div class="app-brand-area">
       <button th:if="${shell}" type="button" id="navigation-toggle" class="navigation-toggle" aria-controls="app-navigation" aria-expanded="false" th:aria-label="${#locale.language == 'en' ? 'Open navigation' : 'Mở điều hướng'}"><span></span><span></span><span></span></button>
-      <a class="brand" th:href="@{/}" aria-label="TimeLess"><span class="brand-mark">T</span><span>TimeLess</span></a>
+      <a class="brand" th:href="@{/}" aria-label="MyHug"><img class="brand-logo" th:src="@{/images/myhug-logo.png}" alt=""><span>MyHug</span></a>
     </div>
     <span class="app-role" th:if="${shell}" th:text="${currentUser.hasRole('STUDENT') ? @portalText.t('Cổng sinh viên','Student portal') : (currentUser.hasRole('ADMIN') ? @portalText.t('Quản trị hệ thống','Administration') : @portalText.t('Không gian nhân viên','Staff workspace'))}"></span>
     <nav class="public-nav" th:unless="${shell}" th:aria-label="#{nav.aria}"><a th:href="@{/}" th:text="${@portalText.t('Trang chủ','Home')}"></a><a th:href="@{/services}" th:text="${@portalText.t('Dịch vụ','Services')}"></a><a th:href="@{/home/help}" th:text="${@portalText.t('Trợ giúp','Help')}"></a><a th:href="@{/queue/kiosk}" th:text="${@portalText.t('Đến cơ sở','Visit campus')}"></a></nav>
@@ -34,6 +36,7 @@
   <aside th:if="${shell}" class="app-sidebar" id="app-navigation" th:aria-label="#{nav.aria}">
     <nav th:if="${currentUser.hasRole('STUDENT')}">
       <a th:href="@{/student}" data-nav-exact><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M9 10h12"/></svg></span><span th:text="${@portalText.t('Tổng quan','Overview')}"></span></a>
+      <a th:href="@{/student/academics}"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM6 10v7c4 3 8 3 12 0v-7M22 8v9"/></svg></span><span th:text="${@portalText.t('Học vụ MyHug','MyHug academics')}"></span></a>
       <p class="navigation-group" th:text="${@portalText.t('DỊCH VỤ SINH VIÊN','STUDENT SERVICES')}"></p>
       <a th:href="@{/student/procedures}"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></span></a>
       <a th:href="@{/student/applications}"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h7l2 3h9v11H3z"/></svg></span><span th:text="${@portalText.t('Hồ sơ của tôi','My applications')}"></span></a>
@@ -65,5 +68,5 @@
   <div th:if="${formError}" class="notice notice-error" th:text="${formError}"></div>
   <div th:if="${chatError}" class="notice notice-error" th:text="${chatError}"></div>
 </div>
-<footer th:fragment="footer" class="footer"><span>TimeLess</span><span th:text="#{footer.data}"></span></footer>
+<footer th:fragment="footer" class="footer"><span>MyHug</span><span th:text="#{footer.data}"></span></footer>
 </body></html>

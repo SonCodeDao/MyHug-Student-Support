@@ -1,0 +1,201 @@
+package edu.myhug.service;
+
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import edu.myhug.domain.*;
+import edu.myhug.repository.*;
+import edu.myhug.web.PortalText;
+import edu.myhug.web.SessionUser;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class ApplicationService {
+    private final StudentApplicationRepository applications;
+    private final ProcedureDefinitionRepository procedures;
+    private final ApplicationAttachmentRepository attachments;
+    private final ApplicationEventRepository events;
+    private final AccountRepository accounts;
+    private final NotificationRepository notifications;
+    private final PortalText text;
+    private final ObjectMapper objectMapper;
+    private static final Set<String> EDITABLE = Set.of("DRAFT", "NEEDS_INFO");
+
+    @Transactional
+    public StudentApplication draft(String procedureId, SessionUser user) {
+        require(user.hasRole("STUDENT"), "Chỉ sinh viên được tạo hồ sơ.", "Only students can create applications.");
+        accounts.lockByAccountId(user.accountId()).orElseThrow(() -> new IllegalArgumentException("Tài khoản không tồn tại."));
+        ProcedureDefinition procedure = procedure(procedureId);
+        require(user.campusId() != null, "Tài khoản chưa được gắn cơ sở.", "Your account has no campus.");
+        var existing = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
+                .filter(a -> a.getProcedureId().equals(procedureId) && a.getStatus().equals("DRAFT")).findFirst();
+        if (existing.isPresent()) return existing.get();
+        var item = new StudentApplication();
+        item.setReference("HS-" + LocalDateTime.now().getYear() + "-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        item.setStudentId(user.accountId()); item.setCampusId(user.campusId());
+        item.setProcedureId(procedure.getProcedureId()); item.setPurpose(""); item.setDetails("");
+        item.setDelivery("ONLINE"); item.setStatus("DRAFT");
+        item.setCreatedAt(LocalDateTime.now()); item.setUpdatedAt(item.getCreatedAt());
+        applications.save(item);
+        event(item, user, "DRAFT", text.t("Đã tạo bản nháp.", "Draft created."), false);
+        return item;
+    }
+
+    @Transactional(readOnly = true)
+    public ProcedureDefinition procedure(String id) {
+        return procedures.findById(id).filter(ProcedureDefinition::isActive)
+                .orElseThrow(() -> new IllegalArgumentException(text.t("Thủ tục không còn tiếp nhận.", "This procedure is not available.")));
+    }
+
+    @Transactional(readOnly = true)
+    public StudentApplication accessible(long id, SessionUser user) {
+        var item = applications.findById(id).orElseThrow(() -> new IllegalArgumentException(text.t("Không tìm thấy hồ sơ.", "Application not found.")));
+        boolean student = user.hasRole("STUDENT") && item.getStudentId().equals(user.accountId());
+        boolean staff = (user.hasRole("STAFF") || user.hasRole("SUPERVISOR")) && item.getCampusId().equals(user.campusId());
+        require(student || staff || user.hasRole("ADMIN"), "Bạn không có quyền xem hồ sơ này.", "You cannot access this application.");
+        return item;
+    }
+
+    @Transactional
+    public void save(long id, String purpose, String details, String delivery, boolean submit, Map<String, String> fields, SessionUser user) {
+        accounts.lockByAccountId(user.accountId()).orElseThrow(() -> new IllegalArgumentException("Tài khoản không tồn tại."));
+        var item = accessible(id, user);
+        require(user.hasRole("STUDENT") && item.getStudentId().equals(user.accountId()), "Chỉ chủ hồ sơ được sửa.", "Only the owner can edit this application.");
+        require(EDITABLE.contains(item.getStatus()), "Hồ sơ không thể chỉnh sửa ở trạng thái này.", "This application cannot be edited now.");
+        purpose = clean(purpose, 2000); details = clean(details, 2000);
+        require(Set.of("ONLINE", "CAMPUS").contains(delivery), "Cách nhận kết quả không hợp lệ.", "Invalid delivery method.");
+        Map<String, String> data = new LinkedHashMap<>();
+        for (var field : fields(procedures.findById(item.getProcedureId()).orElseThrow())) {
+            String value = fields.getOrDefault("field_" + field.key(), "").trim();
+            require(value.length() <= 250, "Thông tin biểu mẫu tối đa 250 ký tự mỗi mục.", "Each form field supports up to 250 characters.");
+            if (submit) {
+                require(!field.required() || !value.isBlank(), "Vui lòng điền: " + field.label(), "Please complete: " + field.label());
+                if (!value.isBlank() && field.type().equals("number")) require(value.matches("[1-9][0-9]{0,8}"), "Số nhập vào phải lớn hơn 0 và tối đa 9 chữ số.", "Enter a positive number of up to 9 digits.");
+                if (!value.isBlank() && field.type().equals("date")) {
+                    try { java.time.LocalDate.parse(value); } catch (java.time.format.DateTimeParseException e) { throw new IllegalArgumentException(text.t("Ngày không hợp lệ.", "Invalid date.")); }
+                }
+            }
+            data.put(field.key(), value);
+        }
+        try { String json = objectMapper.writeValueAsString(data); require(json.length() <= 4000, "Thông tin biểu mẫu quá dài.", "Form data is too long."); item.setFormData(json); }
+        catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalArgumentException("Không thể lưu biểu mẫu."); }
+        if (submit) {
+            procedure(item.getProcedureId());
+            require(purpose.length() >= 10, "Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose.");
+            require(details.length() >= 10, "Thông tin bổ sung cần ít nhất 10 ký tự.", "Enter at least 10 characters of supporting details.");
+            require(attachments.countByApplicationId(id) > 0, "Đính kèm ít nhất một giấy tờ trước khi nộp.", "Attach at least one supporting document before submitting.");
+            boolean duplicate = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream().anyMatch(a ->
+                    !a.getApplicationId().equals(id) && a.getProcedureId().equals(item.getProcedureId())
+                    && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO").contains(a.getStatus()));
+            require(!duplicate, "Bạn đã có hồ sơ cùng thủ tục đang được xử lý.", "You already have an active application for this procedure.");
+            item.setStatus("SUBMITTED"); item.setSubmittedAt(LocalDateTime.now());
+            item.setDueAt(LocalDateTime.now().plusDays(procedure(item.getProcedureId()).getProcessingDays()));
+        }
+        item.setPurpose(purpose); item.setDetails(details); item.setDelivery(delivery); item.setUpdatedAt(LocalDateTime.now());
+        applications.save(item);
+        event(item, user, submit ? "SUBMITTED" : item.getStatus(), text.t(submit ? "Đã nộp hồ sơ để tiếp nhận." : "Đã lưu nội dung.", submit ? "Application submitted." : "Changes saved."), false);
+        if (submit) notify(item.getStudentId(), text.t("Đã tiếp nhận hồ sơ ", "Application received: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
+    }
+
+    @Transactional
+    public void upload(long id, MultipartFile file, SessionUser user) throws IOException {
+        accounts.lockByAccountId(user.accountId()).orElseThrow(() -> new IllegalArgumentException("Tài khoản không tồn tại."));
+        var item = accessible(id, user);
+        require(user.hasRole("STUDENT") && EDITABLE.contains(item.getStatus()), "Hồ sơ không nhận tài liệu ở trạng thái này.", "Documents cannot be changed at this stage.");
+        require(file != null && !file.isEmpty() && file.getSize() <= 5 * 1024 * 1024, "Chọn tệp PDF, PNG hoặc JPG tối đa 5 MB.", "Choose a PDF, PNG or JPG file up to 5 MB.");
+        require(attachments.countByApplicationId(id) < 4, "Mỗi hồ sơ nhận tối đa 4 tài liệu.", "Each application supports up to four documents.");
+        byte[] bytes = file.getBytes();
+        String type = bytes.length >= 5 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F' && bytes[4] == '-' ? "application/pdf"
+                : bytes.length >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G' && bytes[4] == 13 && bytes[5] == 10 && bytes[6] == 26 && bytes[7] == 10 ? "image/png"
+                : bytes.length >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff ? "image/jpeg" : null;
+        require(type != null, "Nội dung tệp không đúng định dạng PDF/PNG/JPG.", "The file contents do not match PDF/PNG/JPG.");
+        String filename = file.getOriginalFilename() == null ? "document" : file.getOriginalFilename().replaceAll("[\\\\/\\r\\n\\p{Cntrl}]", "_");
+        if (filename.length() > 180) filename = filename.substring(filename.length() - 180);
+        var attachment = new ApplicationAttachment(); attachment.setApplicationId(id); attachment.setFilename(filename);
+        attachment.setContentType(type); attachment.setContent(bytes); attachment.setUploadedAt(LocalDateTime.now()); attachments.save(attachment);
+        event(item, user, "UPLOAD", filename, false);
+    }
+
+    @Transactional
+    public void removeAttachment(long attachmentId, SessionUser user) {
+        var file = attachments.findById(attachmentId).orElseThrow(() -> new IllegalArgumentException("Tài liệu không tồn tại."));
+        var item = accessible(file.getApplicationId(), user);
+        require(user.hasRole("STUDENT") && EDITABLE.contains(item.getStatus()), "Không thể xóa tài liệu đã nộp.", "Submitted documents cannot be removed.");
+        attachments.delete(file); event(item, user, "UPLOAD", text.t("Đã gỡ tài liệu: ", "Document removed: ") + file.getFilename(), false);
+    }
+
+    @Transactional
+    public void cancel(long id, SessionUser user) {
+        var item = accessible(id, user);
+        require(user.hasRole("STUDENT") && Set.of("DRAFT", "SUBMITTED", "NEEDS_INFO").contains(item.getStatus()), "Hồ sơ đang xử lý hoặc kết thúc không thể hủy.", "Applications under review or completed cannot be cancelled.");
+        item.setStatus("CANCELLED"); item.setUpdatedAt(LocalDateTime.now()); applications.save(item);
+        event(item, user, "CANCELLED", text.t("Sinh viên hủy hồ sơ.", "Cancelled by student."), false);
+    }
+
+    @Transactional
+    public void review(long id, String action, String note, SessionUser user) {
+        var item = accessible(id, user);
+        require(!user.hasRole("STUDENT"), "Bạn không có quyền xử lý hồ sơ.", "You cannot review applications.");
+        note = clean(note, 2000);
+        if ("NOTE".equals(action)) {
+            require(!note.isBlank(), "Nhập nội dung ghi chú.", "Enter an internal note.");
+            event(item, user, "NOTE", note, true); return;
+        }
+        require(Set.of("SUBMITTED", "REVIEWING").contains(item.getStatus()), "Hồ sơ chưa nộp, đang chờ bổ sung hoặc đã kết thúc.", "Application is not available for review.");
+        require(item.getAssigneeId() == null || item.getAssigneeId().equals(user.accountId()) || user.hasRole("ADMIN") || user.hasRole("SUPERVISOR"), "Hồ sơ đang do nhân viên khác xử lý.", "Another staff member is assigned to this application.");
+        require(Set.of("REVIEWING", "NEEDS_INFO", "APPROVED", "REJECTED").contains(action), "Thao tác không hợp lệ.", "Invalid action.");
+        if (!"REVIEWING".equals(action)) {
+            require("REVIEWING".equals(item.getStatus()), "Tiếp nhận hồ sơ trước khi đưa ra kết quả.", "Claim the application before making a decision.");
+            require(note.length() >= 10, "Ghi rõ yêu cầu bổ sung hoặc kết quả, tối thiểu 10 ký tự.", "Explain the required changes or outcome in at least 10 characters.");
+        }
+        item.setAssigneeId(user.accountId()); item.setStatus(action); item.setResultNote(note); item.setUpdatedAt(LocalDateTime.now()); applications.save(item);
+        event(item, user, action, note.isBlank() ? text.t("Nhân viên đã tiếp nhận hồ sơ.", "Application claimed by staff.") : note, false);
+        notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note.isBlank() ? text.t("Hồ sơ đang được xử lý.", "Your application is under review.") : note, item.getApplicationId());
+    }
+
+    private void event(StudentApplication item, SessionUser actor, String action, String note, boolean internal) {
+        var e = new ApplicationEvent(); e.setApplicationId(item.getApplicationId()); e.setActorId(actor.accountId());
+        e.setActorName(actor.fullName()); e.setAction(action); e.setNote(note); e.setInternal(internal); e.setCreatedAt(LocalDateTime.now()); events.save(e);
+    }
+
+    private void notify(Long accountId, String title, String body, Long applicationId) {
+        var n = new Notification(); n.setAccount(accounts.getReferenceById(accountId)); n.setTitle(title);
+        n.setBody(body.length() > 600 ? body.substring(0, 600) : body); n.setActionUrl("/student/applications/" + applicationId); n.setCreatedAt(LocalDateTime.now()); notifications.save(n);
+    }
+
+    private String clean(String value, int max) {
+        String result = value == null ? "" : value.trim();
+        require(result.length() <= max, "Nội dung vượt quá độ dài cho phép.", "Text exceeds the maximum allowed length.");
+        return result;
+    }
+
+    public List<ProcedureField> fields(ProcedureDefinition procedure) {
+        if (procedure.getFieldsSpec() == null || procedure.getFieldsSpec().isBlank()) return List.of();
+        return java.util.Arrays.stream(procedure.getFieldsSpec().split(";")).map(line -> line.trim().split("\\|", -1))
+                .filter(parts -> parts.length == 4 && parts[0].matches("[a-z][a-zA-Z0-9]{0,29}") && Set.of("text", "number", "date").contains(parts[2]))
+                .map(parts -> new ProcedureField(parts[0], parts[1], parts[2], parts[3].equals("required"))).limit(10).toList();
+    }
+
+    public Map<String, String> formData(StudentApplication item) {
+        if (item.getFormData() == null || item.getFormData().isBlank()) return Map.of();
+        try { return objectMapper.readValue(item.getFormData(), new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {}); }
+        catch (java.io.IOException e) { return Map.of(); }
+    }
+
+    public record ProcedureField(String key, String label, String type, boolean required) { }
+
+    private void require(boolean condition, String vi, String en) {
+        if (!condition) throw new IllegalArgumentException(text.t(vi, en));
+    }
+}

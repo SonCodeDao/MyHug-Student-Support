@@ -1,0 +1,2472 @@
+{
+  "school": {
+    "name": "Trường Đại học MyHug",
+    "shortName": "MyHug University",
+    "policyVersion": "MH-QC-2026",
+    "currentTerm": "2026-FALL",
+    "tuitionPerCredit": 725000,
+    "studentCount": 240
+  },
+  "programs": [
+    {
+      "id": "WEB",
+      "name": "Kỹ thuật phần mềm",
+      "department": "Khoa Công nghệ",
+      "description": "Chương trình Kỹ thuật phần mềm của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "MOB",
+      "name": "Công nghệ ứng dụng di động",
+      "department": "Khoa Công nghệ",
+      "description": "Chương trình Công nghệ ứng dụng di động của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "DSN",
+      "name": "Thiết kế truyền thông",
+      "department": "Khoa Sáng tạo",
+      "description": "Chương trình Thiết kế truyền thông của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "MKT",
+      "name": "Marketing số",
+      "department": "Khoa Kinh doanh",
+      "description": "Chương trình Marketing số của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "ACC",
+      "name": "Kế toán và phân tích kinh doanh",
+      "department": "Khoa Kinh doanh",
+      "description": "Chương trình Kế toán và phân tích kinh doanh của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "HOS",
+      "name": "Quản trị dịch vụ và khách sạn",
+      "department": "Khoa Dịch vụ",
+      "description": "Chương trình Quản trị dịch vụ và khách sạn của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "ENG",
+      "name": "Ngôn ngữ Anh ứng dụng",
+      "department": "Khoa Ngôn ngữ",
+      "description": "Chương trình Ngôn ngữ Anh ứng dụng của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    },
+    {
+      "id": "LOG",
+      "name": "Logistics và chuỗi cung ứng",
+      "department": "Khoa Kinh doanh",
+      "description": "Chương trình Logistics và chuỗi cung ứng của MyHug, gồm kiến thức chung, học phần chuyên ngành, thực tập và khóa luận.",
+      "graduationCredits": 120
+    }
+  ],
+  "courses": [
+    {
+      "code": "GEN101",
+      "programId": null,
+      "name": "Kỹ năng học đại học",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Kỹ năng học đại học."
+    },
+    {
+      "code": "ENG101",
+      "programId": null,
+      "name": "Tiếng Anh nền tảng 1",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Tiếng Anh nền tảng 1."
+    },
+    {
+      "code": "ENG102",
+      "programId": null,
+      "name": "Tiếng Anh nền tảng 2",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Tiếng Anh nền tảng 2."
+    },
+    {
+      "code": "LAW101",
+      "programId": null,
+      "name": "Pháp luật đại cương",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Pháp luật đại cương."
+    },
+    {
+      "code": "MAT101",
+      "programId": null,
+      "name": "Toán ứng dụng",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Toán ứng dụng."
+    },
+    {
+      "code": "STA101",
+      "programId": null,
+      "name": "Xác suất và thống kê",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Xác suất và thống kê."
+    },
+    {
+      "code": "ENT101",
+      "programId": null,
+      "name": "Khởi nghiệp",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Khởi nghiệp."
+    },
+    {
+      "code": "COM101",
+      "programId": null,
+      "name": "Giao tiếp và làm việc nhóm",
+      "credits": 2,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần kiến thức chung của MyHug: Giao tiếp và làm việc nhóm."
+    },
+    {
+      "code": "SWE101",
+      "programId": "WEB",
+      "name": "Nhập môn phát triển phần mềm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Nhập môn phát triển phần mềm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "WEB101",
+      "programId": "WEB",
+      "name": "Thiết kế giao diện web",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE101",
+      "description": "Học phần Thiết kế giao diện web thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "WEB201",
+      "programId": "WEB",
+      "name": "Lập trình JavaScript",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "WEB101",
+      "description": "Học phần Lập trình JavaScript thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "JAV101",
+      "programId": "WEB",
+      "name": "Lập trình Java cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "WEB201",
+      "description": "Học phần Lập trình Java cơ bản thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "JAV203",
+      "programId": "WEB",
+      "name": "Lập trình Java nâng cao",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "JAV101",
+      "description": "Học phần Lập trình Java nâng cao thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SQL201",
+      "programId": "WEB",
+      "name": "Cơ sở dữ liệu SQL Server",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "JAV203",
+      "description": "Học phần Cơ sở dữ liệu SQL Server thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SOF3022",
+      "programId": "WEB",
+      "name": "Ứng dụng Java với Spring MVC",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SQL201",
+      "description": "Học phần Ứng dụng Java với Spring MVC thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "WEB301",
+      "programId": "WEB",
+      "name": "Phát triển giao diện hiện đại",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SOF3022",
+      "description": "Học phần Phát triển giao diện hiện đại thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "PRO301",
+      "programId": "WEB",
+      "name": "Dự án phần mềm 1",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "WEB301",
+      "description": "Học phần Dự án phần mềm 1 thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE110",
+      "programId": "WEB",
+      "name": "Cấu trúc dữ liệu và giải thuật",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "PRO301",
+      "description": "Học phần Cấu trúc dữ liệu và giải thuật thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE111",
+      "programId": "WEB",
+      "name": "Phân tích thiết kế hệ thống",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE110",
+      "description": "Học phần Phân tích thiết kế hệ thống thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE112",
+      "programId": "WEB",
+      "name": "Kiểm thử phần mềm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE111",
+      "description": "Học phần Kiểm thử phần mềm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE113",
+      "programId": "WEB",
+      "name": "Lập trình dịch vụ web",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE112",
+      "description": "Học phần Lập trình dịch vụ web thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE114",
+      "programId": "WEB",
+      "name": "Bảo mật ứng dụng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE113",
+      "description": "Học phần Bảo mật ứng dụng thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE115",
+      "programId": "WEB",
+      "name": "Thiết kế trải nghiệm người dùng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE114",
+      "description": "Học phần Thiết kế trải nghiệm người dùng thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE116",
+      "programId": "WEB",
+      "name": "Quản trị cơ sở dữ liệu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE115",
+      "description": "Học phần Quản trị cơ sở dữ liệu thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE117",
+      "programId": "WEB",
+      "name": "Lập trình ứng dụng di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE116",
+      "description": "Học phần Lập trình ứng dụng di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE118",
+      "programId": "WEB",
+      "name": "Điện toán đám mây",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE117",
+      "description": "Học phần Điện toán đám mây thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE119",
+      "programId": "WEB",
+      "name": "DevOps căn bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE118",
+      "description": "Học phần DevOps căn bản thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE120",
+      "programId": "WEB",
+      "name": "Phát triển phần mềm nhóm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE119",
+      "description": "Học phần Phát triển phần mềm nhóm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE121",
+      "programId": "WEB",
+      "name": "Kiến trúc phần mềm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE120",
+      "description": "Học phần Kiến trúc phần mềm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE122",
+      "programId": "WEB",
+      "name": "Dự án tích hợp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE121",
+      "description": "Học phần Dự án tích hợp thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE123",
+      "programId": "WEB",
+      "name": "Quản lý dự án phần mềm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE122",
+      "description": "Học phần Quản lý dự án phần mềm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE124",
+      "programId": "WEB",
+      "name": "Chuyên đề công nghệ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "SWE123",
+      "description": "Học phần Chuyên đề công nghệ thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE125",
+      "programId": "WEB",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "SWE124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "SWE126",
+      "programId": "WEB",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "SWE125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Kỹ thuật phần mềm; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB101",
+      "programId": "MOB",
+      "name": "Nhập môn ứng dụng di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Nhập môn ứng dụng di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB102",
+      "programId": "MOB",
+      "name": "Lập trình Kotlin",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB101",
+      "description": "Học phần Lập trình Kotlin thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB103",
+      "programId": "MOB",
+      "name": "Lập trình Swift",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB102",
+      "description": "Học phần Lập trình Swift thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB104",
+      "programId": "MOB",
+      "name": "Giao diện Android",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB103",
+      "description": "Học phần Giao diện Android thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB105",
+      "programId": "MOB",
+      "name": "Giao diện iOS",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB104",
+      "description": "Học phần Giao diện iOS thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB106",
+      "programId": "MOB",
+      "name": "Cơ sở dữ liệu di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB105",
+      "description": "Học phần Cơ sở dữ liệu di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB107",
+      "programId": "MOB",
+      "name": "Mạng và dịch vụ di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB106",
+      "description": "Học phần Mạng và dịch vụ di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB108",
+      "programId": "MOB",
+      "name": "Kiến trúc ứng dụng di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB107",
+      "description": "Học phần Kiến trúc ứng dụng di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB109",
+      "programId": "MOB",
+      "name": "Dự án di động 1",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB108",
+      "description": "Học phần Dự án di động 1 thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB110",
+      "programId": "MOB",
+      "name": "Kiểm thử thiết bị",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB109",
+      "description": "Học phần Kiểm thử thiết bị thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB111",
+      "programId": "MOB",
+      "name": "Bảo mật ứng dụng di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB110",
+      "description": "Học phần Bảo mật ứng dụng di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB112",
+      "programId": "MOB",
+      "name": "Đồ họa tương tác",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB111",
+      "description": "Học phần Đồ họa tương tác thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB113",
+      "programId": "MOB",
+      "name": "Lập trình đa nền tảng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB112",
+      "description": "Học phần Lập trình đa nền tảng thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB114",
+      "programId": "MOB",
+      "name": "Phát triển Flutter",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB113",
+      "description": "Học phần Phát triển Flutter thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB115",
+      "programId": "MOB",
+      "name": "Trải nghiệm người dùng di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB114",
+      "description": "Học phần Trải nghiệm người dùng di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB116",
+      "programId": "MOB",
+      "name": "Quản lý trạng thái ứng dụng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB115",
+      "description": "Học phần Quản lý trạng thái ứng dụng thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB117",
+      "programId": "MOB",
+      "name": "Thông báo và tác vụ nền",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB116",
+      "description": "Học phần Thông báo và tác vụ nền thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB118",
+      "programId": "MOB",
+      "name": "Tích hợp thiết bị",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB117",
+      "description": "Học phần Tích hợp thiết bị thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB119",
+      "programId": "MOB",
+      "name": "Phân phối ứng dụng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB118",
+      "description": "Học phần Phân phối ứng dụng thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB120",
+      "programId": "MOB",
+      "name": "Ứng dụng hiệu năng cao",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB119",
+      "description": "Học phần Ứng dụng hiệu năng cao thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB121",
+      "programId": "MOB",
+      "name": "Đo lường sản phẩm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB120",
+      "description": "Học phần Đo lường sản phẩm thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB122",
+      "programId": "MOB",
+      "name": "Dự án di động 2",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB121",
+      "description": "Học phần Dự án di động 2 thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB123",
+      "programId": "MOB",
+      "name": "Quản lý sản phẩm số",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB122",
+      "description": "Học phần Quản lý sản phẩm số thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB124",
+      "programId": "MOB",
+      "name": "Chuyên đề di động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MOB123",
+      "description": "Học phần Chuyên đề di động thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB125",
+      "programId": "MOB",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "MOB124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MOB126",
+      "programId": "MOB",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "MOB125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Công nghệ – MyHug. Nội dung học phần phục vụ chương trình Công nghệ ứng dụng di động; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN101",
+      "programId": "DSN",
+      "name": "Nguyên lý thị giác",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Nguyên lý thị giác thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN102",
+      "programId": "DSN",
+      "name": "Hình họa cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN101",
+      "description": "Học phần Hình họa cơ bản thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN103",
+      "programId": "DSN",
+      "name": "Màu sắc và bố cục",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN102",
+      "description": "Học phần Màu sắc và bố cục thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN104",
+      "programId": "DSN",
+      "name": "Thiết kế chữ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN103",
+      "description": "Học phần Thiết kế chữ thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN105",
+      "programId": "DSN",
+      "name": "Nhiếp ảnh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN104",
+      "description": "Học phần Nhiếp ảnh thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN106",
+      "programId": "DSN",
+      "name": "Xử lý hình ảnh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN105",
+      "description": "Học phần Xử lý hình ảnh thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN107",
+      "programId": "DSN",
+      "name": "Đồ họa vector",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN106",
+      "description": "Học phần Đồ họa vector thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN108",
+      "programId": "DSN",
+      "name": "Thiết kế nhận diện",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN107",
+      "description": "Học phần Thiết kế nhận diện thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN109",
+      "programId": "DSN",
+      "name": "Thiết kế ấn phẩm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN108",
+      "description": "Học phần Thiết kế ấn phẩm thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN110",
+      "programId": "DSN",
+      "name": "Minh họa kỹ thuật số",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN109",
+      "description": "Học phần Minh họa kỹ thuật số thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN111",
+      "programId": "DSN",
+      "name": "Thiết kế bao bì",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN110",
+      "description": "Học phần Thiết kế bao bì thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN112",
+      "programId": "DSN",
+      "name": "Thiết kế quảng cáo",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN111",
+      "description": "Học phần Thiết kế quảng cáo thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN113",
+      "programId": "DSN",
+      "name": "Thiết kế giao diện",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN112",
+      "description": "Học phần Thiết kế giao diện thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN114",
+      "programId": "DSN",
+      "name": "Đồ họa chuyển động",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN113",
+      "description": "Học phần Đồ họa chuyển động thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN115",
+      "programId": "DSN",
+      "name": "Biên tập video",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN114",
+      "description": "Học phần Biên tập video thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN116",
+      "programId": "DSN",
+      "name": "Dàn trang xuất bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN115",
+      "description": "Học phần Dàn trang xuất bản thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN117",
+      "programId": "DSN",
+      "name": "Mỹ thuật ứng dụng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN116",
+      "description": "Học phần Mỹ thuật ứng dụng thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN118",
+      "programId": "DSN",
+      "name": "Kể chuyện thị giác",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN117",
+      "description": "Học phần Kể chuyện thị giác thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN119",
+      "programId": "DSN",
+      "name": "Thiết kế tương tác",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN118",
+      "description": "Học phần Thiết kế tương tác thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN120",
+      "programId": "DSN",
+      "name": "Thiết kế bền vững",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN119",
+      "description": "Học phần Thiết kế bền vững thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN121",
+      "programId": "DSN",
+      "name": "Nghiên cứu người dùng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN120",
+      "description": "Học phần Nghiên cứu người dùng thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN122",
+      "programId": "DSN",
+      "name": "Dự án truyền thông",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN121",
+      "description": "Học phần Dự án truyền thông thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN123",
+      "programId": "DSN",
+      "name": "Quản lý dự án sáng tạo",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN122",
+      "description": "Học phần Quản lý dự án sáng tạo thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN124",
+      "programId": "DSN",
+      "name": "Hồ sơ năng lực",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "DSN123",
+      "description": "Học phần Hồ sơ năng lực thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN125",
+      "programId": "DSN",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "DSN124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "DSN126",
+      "programId": "DSN",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "DSN125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Sáng tạo – MyHug. Nội dung học phần phục vụ chương trình Thiết kế truyền thông; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT101",
+      "programId": "MKT",
+      "name": "Nguyên lý marketing",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Nguyên lý marketing thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT102",
+      "programId": "MKT",
+      "name": "Hành vi người tiêu dùng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT101",
+      "description": "Học phần Hành vi người tiêu dùng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT103",
+      "programId": "MKT",
+      "name": "Nghiên cứu thị trường",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT102",
+      "description": "Học phần Nghiên cứu thị trường thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT104",
+      "programId": "MKT",
+      "name": "Marketing nội dung",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT103",
+      "description": "Học phần Marketing nội dung thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT105",
+      "programId": "MKT",
+      "name": "Quản trị thương hiệu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT104",
+      "description": "Học phần Quản trị thương hiệu thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT106",
+      "programId": "MKT",
+      "name": "Thiết kế chiến dịch số",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT105",
+      "description": "Học phần Thiết kế chiến dịch số thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT107",
+      "programId": "MKT",
+      "name": "Marketing mạng xã hội",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT106",
+      "description": "Học phần Marketing mạng xã hội thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT108",
+      "programId": "MKT",
+      "name": "Tối ưu công cụ tìm kiếm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT107",
+      "description": "Học phần Tối ưu công cụ tìm kiếm thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT109",
+      "programId": "MKT",
+      "name": "Quảng cáo tìm kiếm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT108",
+      "description": "Học phần Quảng cáo tìm kiếm thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT110",
+      "programId": "MKT",
+      "name": "Marketing qua thư điện tử",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT109",
+      "description": "Học phần Marketing qua thư điện tử thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT111",
+      "programId": "MKT",
+      "name": "Truyền thông tích hợp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT110",
+      "description": "Học phần Truyền thông tích hợp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT112",
+      "programId": "MKT",
+      "name": "Phân tích dữ liệu marketing",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT111",
+      "description": "Học phần Phân tích dữ liệu marketing thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT113",
+      "programId": "MKT",
+      "name": "Thương mại điện tử",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT112",
+      "description": "Học phần Thương mại điện tử thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT114",
+      "programId": "MKT",
+      "name": "Chiến lược sản phẩm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT113",
+      "description": "Học phần Chiến lược sản phẩm thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT115",
+      "programId": "MKT",
+      "name": "Quản trị quan hệ khách hàng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT114",
+      "description": "Học phần Quản trị quan hệ khách hàng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT116",
+      "programId": "MKT",
+      "name": "Tổ chức sự kiện",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT115",
+      "description": "Học phần Tổ chức sự kiện thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT117",
+      "programId": "MKT",
+      "name": "Sản xuất nội dung số",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT116",
+      "description": "Học phần Sản xuất nội dung số thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT118",
+      "programId": "MKT",
+      "name": "Quản trị kênh phân phối",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT117",
+      "description": "Học phần Quản trị kênh phân phối thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT119",
+      "programId": "MKT",
+      "name": "Định giá sản phẩm",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT118",
+      "description": "Học phần Định giá sản phẩm thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT120",
+      "programId": "MKT",
+      "name": "Marketing dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT119",
+      "description": "Học phần Marketing dịch vụ thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT121",
+      "programId": "MKT",
+      "name": "Đạo đức truyền thông",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT120",
+      "description": "Học phần Đạo đức truyền thông thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT122",
+      "programId": "MKT",
+      "name": "Dự án chiến dịch",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT121",
+      "description": "Học phần Dự án chiến dịch thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT123",
+      "programId": "MKT",
+      "name": "Quản lý ngân sách",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT122",
+      "description": "Học phần Quản lý ngân sách thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT124",
+      "programId": "MKT",
+      "name": "Chuyên đề marketing",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "MKT123",
+      "description": "Học phần Chuyên đề marketing thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT125",
+      "programId": "MKT",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "MKT124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "MKT126",
+      "programId": "MKT",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "MKT125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Marketing số; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC101",
+      "programId": "ACC",
+      "name": "Nguyên lý kế toán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Nguyên lý kế toán thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC102",
+      "programId": "ACC",
+      "name": "Kế toán tài chính 1",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC101",
+      "description": "Học phần Kế toán tài chính 1 thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC103",
+      "programId": "ACC",
+      "name": "Kế toán tài chính 2",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC102",
+      "description": "Học phần Kế toán tài chính 2 thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC104",
+      "programId": "ACC",
+      "name": "Kế toán quản trị",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC103",
+      "description": "Học phần Kế toán quản trị thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC105",
+      "programId": "ACC",
+      "name": "Tài chính doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC104",
+      "description": "Học phần Tài chính doanh nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC106",
+      "programId": "ACC",
+      "name": "Phân tích báo cáo tài chính",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC105",
+      "description": "Học phần Phân tích báo cáo tài chính thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC107",
+      "programId": "ACC",
+      "name": "Kế toán chi phí",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC106",
+      "description": "Học phần Kế toán chi phí thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC108",
+      "programId": "ACC",
+      "name": "Hệ thống thông tin kế toán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC107",
+      "description": "Học phần Hệ thống thông tin kế toán thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC109",
+      "programId": "ACC",
+      "name": "Thuế trong doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC108",
+      "description": "Học phần Thuế trong doanh nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC110",
+      "programId": "ACC",
+      "name": "Kiểm soát nội bộ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC109",
+      "description": "Học phần Kiểm soát nội bộ thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC111",
+      "programId": "ACC",
+      "name": "Kiểm toán cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC110",
+      "description": "Học phần Kiểm toán cơ bản thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC112",
+      "programId": "ACC",
+      "name": "Kế toán thương mại",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC111",
+      "description": "Học phần Kế toán thương mại thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC113",
+      "programId": "ACC",
+      "name": "Kế toán sản xuất",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC112",
+      "description": "Học phần Kế toán sản xuất thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC114",
+      "programId": "ACC",
+      "name": "Kế toán dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC113",
+      "description": "Học phần Kế toán dịch vụ thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC115",
+      "programId": "ACC",
+      "name": "Lập ngân sách",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC114",
+      "description": "Học phần Lập ngân sách thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC116",
+      "programId": "ACC",
+      "name": "Phân tích hoạt động kinh doanh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC115",
+      "description": "Học phần Phân tích hoạt động kinh doanh thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC117",
+      "programId": "ACC",
+      "name": "Phần mềm kế toán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC116",
+      "description": "Học phần Phần mềm kế toán thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC118",
+      "programId": "ACC",
+      "name": "Quản trị rủi ro",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC117",
+      "description": "Học phần Quản trị rủi ro thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC119",
+      "programId": "ACC",
+      "name": "Kế toán số",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC118",
+      "description": "Học phần Kế toán số thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC120",
+      "programId": "ACC",
+      "name": "Đạo đức nghề nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC119",
+      "description": "Học phần Đạo đức nghề nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC121",
+      "programId": "ACC",
+      "name": "Báo cáo quản trị",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC120",
+      "description": "Học phần Báo cáo quản trị thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC122",
+      "programId": "ACC",
+      "name": "Dự án kế toán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC121",
+      "description": "Học phần Dự án kế toán thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC123",
+      "programId": "ACC",
+      "name": "Thực hành chứng từ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC122",
+      "description": "Học phần Thực hành chứng từ thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC124",
+      "programId": "ACC",
+      "name": "Chuyên đề kế toán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "ACC123",
+      "description": "Học phần Chuyên đề kế toán thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC125",
+      "programId": "ACC",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "ACC124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "ACC126",
+      "programId": "ACC",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "ACC125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Kế toán và phân tích kinh doanh; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS101",
+      "programId": "HOS",
+      "name": "Tổng quan dịch vụ lưu trú",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Tổng quan dịch vụ lưu trú thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS102",
+      "programId": "HOS",
+      "name": "Nghiệp vụ lễ tân",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS101",
+      "description": "Học phần Nghiệp vụ lễ tân thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS103",
+      "programId": "HOS",
+      "name": "Nghiệp vụ buồng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS102",
+      "description": "Học phần Nghiệp vụ buồng thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS104",
+      "programId": "HOS",
+      "name": "Nghiệp vụ nhà hàng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS103",
+      "description": "Học phần Nghiệp vụ nhà hàng thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS105",
+      "programId": "HOS",
+      "name": "Quản trị chất lượng dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS104",
+      "description": "Học phần Quản trị chất lượng dịch vụ thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS106",
+      "programId": "HOS",
+      "name": "Giao tiếp trong khách sạn",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS105",
+      "description": "Học phần Giao tiếp trong khách sạn thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS107",
+      "programId": "HOS",
+      "name": "Quản trị nhân sự dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS106",
+      "description": "Học phần Quản trị nhân sự dịch vụ thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS108",
+      "programId": "HOS",
+      "name": "Quản trị doanh thu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS107",
+      "description": "Học phần Quản trị doanh thu thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS109",
+      "programId": "HOS",
+      "name": "An toàn trong dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS108",
+      "description": "Học phần An toàn trong dịch vụ thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS110",
+      "programId": "HOS",
+      "name": "Tổ chức sự kiện",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS109",
+      "description": "Học phần Tổ chức sự kiện thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS111",
+      "programId": "HOS",
+      "name": "Quản trị cơ sở vật chất",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS110",
+      "description": "Học phần Quản trị cơ sở vật chất thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS112",
+      "programId": "HOS",
+      "name": "Marketing khách sạn",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS111",
+      "description": "Học phần Marketing khách sạn thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS113",
+      "programId": "HOS",
+      "name": "Quản trị nhà hàng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS112",
+      "description": "Học phần Quản trị nhà hàng thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS114",
+      "programId": "HOS",
+      "name": "Quản trị trải nghiệm khách hàng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS113",
+      "description": "Học phần Quản trị trải nghiệm khách hàng thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS115",
+      "programId": "HOS",
+      "name": "Phần mềm khách sạn",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS114",
+      "description": "Học phần Phần mềm khách sạn thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS116",
+      "programId": "HOS",
+      "name": "Quản trị chuỗi cung ứng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS115",
+      "description": "Học phần Quản trị chuỗi cung ứng thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS117",
+      "programId": "HOS",
+      "name": "Quản trị tài chính khách sạn",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS116",
+      "description": "Học phần Quản trị tài chính khách sạn thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS118",
+      "programId": "HOS",
+      "name": "Văn hóa ẩm thực",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS117",
+      "description": "Học phần Văn hóa ẩm thực thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS119",
+      "programId": "HOS",
+      "name": "Kinh doanh lữ hành",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS118",
+      "description": "Học phần Kinh doanh lữ hành thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS120",
+      "programId": "HOS",
+      "name": "Dịch vụ bền vững",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS119",
+      "description": "Học phần Dịch vụ bền vững thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS121",
+      "programId": "HOS",
+      "name": "Giải quyết tình huống",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS120",
+      "description": "Học phần Giải quyết tình huống thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS122",
+      "programId": "HOS",
+      "name": "Dự án dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS121",
+      "description": "Học phần Dự án dịch vụ thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS123",
+      "programId": "HOS",
+      "name": "Quản lý vận hành",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS122",
+      "description": "Học phần Quản lý vận hành thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS124",
+      "programId": "HOS",
+      "name": "Chuyên đề khách sạn",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "HOS123",
+      "description": "Học phần Chuyên đề khách sạn thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS125",
+      "programId": "HOS",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "HOS124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "HOS126",
+      "programId": "HOS",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "HOS125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Dịch vụ – MyHug. Nội dung học phần phục vụ chương trình Quản trị dịch vụ và khách sạn; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG101",
+      "programId": "ENG",
+      "name": "Ngữ âm tiếng Anh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Ngữ âm tiếng Anh thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG102",
+      "programId": "ENG",
+      "name": "Ngữ pháp ứng dụng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG101",
+      "description": "Học phần Ngữ pháp ứng dụng thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG103",
+      "programId": "ENG",
+      "name": "Nghe nói 1",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG102",
+      "description": "Học phần Nghe nói 1 thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG104",
+      "programId": "ENG",
+      "name": "Đọc viết 1",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG103",
+      "description": "Học phần Đọc viết 1 thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG105",
+      "programId": "ENG",
+      "name": "Nghe nói 2",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG104",
+      "description": "Học phần Nghe nói 2 thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG106",
+      "programId": "ENG",
+      "name": "Đọc viết 2",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG105",
+      "description": "Học phần Đọc viết 2 thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG107",
+      "programId": "ENG",
+      "name": "Giao tiếp học thuật",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG106",
+      "description": "Học phần Giao tiếp học thuật thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG108",
+      "programId": "ENG",
+      "name": "Tiếng Anh thương mại",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG107",
+      "description": "Học phần Tiếng Anh thương mại thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG109",
+      "programId": "ENG",
+      "name": "Biên dịch cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG108",
+      "description": "Học phần Biên dịch cơ bản thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG110",
+      "programId": "ENG",
+      "name": "Phiên dịch cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG109",
+      "description": "Học phần Phiên dịch cơ bản thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG111",
+      "programId": "ENG",
+      "name": "Viết báo cáo tiếng Anh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG110",
+      "description": "Học phần Viết báo cáo tiếng Anh thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG112",
+      "programId": "ENG",
+      "name": "Thuyết trình tiếng Anh",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG111",
+      "description": "Học phần Thuyết trình tiếng Anh thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG113",
+      "programId": "ENG",
+      "name": "Văn hóa giao tiếp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG112",
+      "description": "Học phần Văn hóa giao tiếp thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG114",
+      "programId": "ENG",
+      "name": "Ngôn ngữ học cơ bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG113",
+      "description": "Học phần Ngôn ngữ học cơ bản thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG115",
+      "programId": "ENG",
+      "name": "Tiếng Anh dịch vụ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG114",
+      "description": "Học phần Tiếng Anh dịch vụ thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG116",
+      "programId": "ENG",
+      "name": "Tiếng Anh công nghệ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG115",
+      "description": "Học phần Tiếng Anh công nghệ thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG117",
+      "programId": "ENG",
+      "name": "Biên tập văn bản",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG116",
+      "description": "Học phần Biên tập văn bản thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG118",
+      "programId": "ENG",
+      "name": "Tiếng Anh truyền thông",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG117",
+      "description": "Học phần Tiếng Anh truyền thông thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG119",
+      "programId": "ENG",
+      "name": "Giao tiếp liên văn hóa",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG118",
+      "description": "Học phần Giao tiếp liên văn hóa thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG120",
+      "programId": "ENG",
+      "name": "Kỹ năng đàm phán",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG119",
+      "description": "Học phần Kỹ năng đàm phán thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG121",
+      "programId": "ENG",
+      "name": "Phương pháp nghiên cứu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG120",
+      "description": "Học phần Phương pháp nghiên cứu thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG122",
+      "programId": "ENG",
+      "name": "Dự án ngôn ngữ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG121",
+      "description": "Học phần Dự án ngôn ngữ thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG123",
+      "programId": "ENG",
+      "name": "Thực hành phiên dịch",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG122",
+      "description": "Học phần Thực hành phiên dịch thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG124",
+      "programId": "ENG",
+      "name": "Chuyên đề ngôn ngữ",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "BENG123",
+      "description": "Học phần Chuyên đề ngôn ngữ thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG125",
+      "programId": "ENG",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "BENG124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "BENG126",
+      "programId": "ENG",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "BENG125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Ngôn ngữ – MyHug. Nội dung học phần phục vụ chương trình Ngôn ngữ Anh ứng dụng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG101",
+      "programId": "LOG",
+      "name": "Tổng quan logistics",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": null,
+      "description": "Học phần Tổng quan logistics thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG102",
+      "programId": "LOG",
+      "name": "Quản trị chuỗi cung ứng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG101",
+      "description": "Học phần Quản trị chuỗi cung ứng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG103",
+      "programId": "LOG",
+      "name": "Quản trị kho",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG102",
+      "description": "Học phần Quản trị kho thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG104",
+      "programId": "LOG",
+      "name": "Quản trị vận tải",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG103",
+      "description": "Học phần Quản trị vận tải thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG105",
+      "programId": "LOG",
+      "name": "Nghiệp vụ giao nhận",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG104",
+      "description": "Học phần Nghiệp vụ giao nhận thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG106",
+      "programId": "LOG",
+      "name": "Hàng hóa và bao bì",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG105",
+      "description": "Học phần Hàng hóa và bao bì thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG107",
+      "programId": "LOG",
+      "name": "Quản trị mua hàng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG106",
+      "description": "Học phần Quản trị mua hàng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG108",
+      "programId": "LOG",
+      "name": "Lập kế hoạch nhu cầu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG107",
+      "description": "Học phần Lập kế hoạch nhu cầu thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG109",
+      "programId": "LOG",
+      "name": "Hệ thống thông tin logistics",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG108",
+      "description": "Học phần Hệ thống thông tin logistics thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG110",
+      "programId": "LOG",
+      "name": "Quản trị tồn kho",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG109",
+      "description": "Học phần Quản trị tồn kho thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG111",
+      "programId": "LOG",
+      "name": "Tổ chức phân phối",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG110",
+      "description": "Học phần Tổ chức phân phối thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG112",
+      "programId": "LOG",
+      "name": "Nghiệp vụ xuất nhập khẩu",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG111",
+      "description": "Học phần Nghiệp vụ xuất nhập khẩu thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG113",
+      "programId": "LOG",
+      "name": "Chứng từ vận tải",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG112",
+      "description": "Học phần Chứng từ vận tải thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG114",
+      "programId": "LOG",
+      "name": "Logistics thương mại điện tử",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG113",
+      "description": "Học phần Logistics thương mại điện tử thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG115",
+      "programId": "LOG",
+      "name": "Phân tích dữ liệu vận hành",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG114",
+      "description": "Học phần Phân tích dữ liệu vận hành thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG116",
+      "programId": "LOG",
+      "name": "Quản trị chất lượng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG115",
+      "description": "Học phần Quản trị chất lượng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG117",
+      "programId": "LOG",
+      "name": "Chi phí logistics",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG116",
+      "description": "Học phần Chi phí logistics thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG118",
+      "programId": "LOG",
+      "name": "Quản trị rủi ro chuỗi cung ứng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG117",
+      "description": "Học phần Quản trị rủi ro chuỗi cung ứng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG119",
+      "programId": "LOG",
+      "name": "Logistics bền vững",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG118",
+      "description": "Học phần Logistics bền vững thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG120",
+      "programId": "LOG",
+      "name": "Tối ưu vận hành",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG119",
+      "description": "Học phần Tối ưu vận hành thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG121",
+      "programId": "LOG",
+      "name": "Giao tiếp trong logistics",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG120",
+      "description": "Học phần Giao tiếp trong logistics thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG122",
+      "programId": "LOG",
+      "name": "Dự án chuỗi cung ứng",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG121",
+      "description": "Học phần Dự án chuỗi cung ứng thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG123",
+      "programId": "LOG",
+      "name": "Quản lý nhà cung cấp",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG122",
+      "description": "Học phần Quản lý nhà cung cấp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG124",
+      "programId": "LOG",
+      "name": "Chuyên đề logistics",
+      "credits": 4,
+      "courseworkWeight": 0.4,
+      "examWeight": 0.6,
+      "prerequisite": "LOG123",
+      "description": "Học phần Chuyên đề logistics thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG125",
+      "programId": "LOG",
+      "name": "Thực tập doanh nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "LOG124",
+      "description": "Học phần Thực tập doanh nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    },
+    {
+      "code": "LOG126",
+      "programId": "LOG",
+      "name": "Khóa luận tốt nghiệp",
+      "credits": 4,
+      "courseworkWeight": 0.6,
+      "examWeight": 0.4,
+      "prerequisite": "LOG125",
+      "description": "Học phần Khóa luận tốt nghiệp thuộc Khoa Kinh doanh – MyHug. Nội dung học phần phục vụ chương trình Logistics và chuỗi cung ứng; thông tin này là dữ liệu giả định."
+    }
+  ],
+  "policies": [
+    {
+      "slug": "myhug-gioi-thieu",
+      "title": "Trường Đại học MyHug và phạm vi dữ liệu",
+      "topic": "Thông tin trường",
+      "body": "MyHug là trường đại học giả định phục vụ dự án này. Trường có 8 ngành, chương trình chuẩn 120 tín chỉ trong 8 học kỳ chính. Tất cả sinh viên, điểm, lịch, học phí, địa chỉ và quy định đều là dữ liệu mô phỏng, không phải thông tin của một cơ sở giáo dục có thật."
+    },
+    {
+      "slug": "myhug-tro-ly",
+      "title": "Vai trò và giới hạn của trợ lý MyHug",
+      "topic": "Hỗ trợ",
+      "body": "Trợ lý chỉ giải đáp thông tin MyHug từ nguồn đã công bố, tra cứu học vụ của tài khoản sinh viên đang đăng nhập và hỗ trợ tính điểm giả định. Trợ lý không sửa điểm, sửa hồ sơ, cấp quyền, duyệt đơn, đăng ký môn hoặc thực hiện giao dịch. Các yêu cầu cần xử lý phải gửi đến nhân viên qua Yêu cầu hỗ trợ."
+    },
+    {
+      "slug": "myhug-diem",
+      "title": "Cách tính điểm học phần và điều kiện đạt",
+      "topic": "Học vụ",
+      "body": "Điểm tổng kết = điểm quá trình × trọng số quá trình + điểm thi × trọng số thi. Học phần thông thường dùng 40% và 60%; học phần dự án/thực tập có trọng số riêng trong danh mục. Làm tròn tổng kết đến 1 chữ số thập phân theo HALF_UP. Đạt khi tổng kết từ 5,0; điểm thi gốc từ 4,0; chuyên cần từ 80%. Thiếu điểm thi hoặc đang học thì chưa có kết quả chính thức."
+    },
+    {
+      "slug": "myhug-thang-diem",
+      "title": "Thang điểm chữ và quy đổi GPA hệ 4",
+      "topic": "Học vụ",
+      "body": "Với học phần đủ điều kiện đạt: A từ 8,5 đến 10 tương ứng 4,0; B+ từ 8,0 đến dưới 8,5 tương ứng 3,5; B từ 7,0 đến dưới 8,0 tương ứng 3,0; C+ từ 6,5 đến dưới 7,0 tương ứng 2,5; C từ 5,5 đến dưới 6,5 tương ứng 2,0; D từ 5,0 đến dưới 5,5 tương ứng 1,0. Không đủ một trong các điều kiện đạt thì F, hệ 4 bằng 0."
+    },
+    {
+      "slug": "myhug-gpa",
+      "title": "Cách tính GPA tích lũy và tín chỉ đạt",
+      "topic": "Học vụ",
+      "body": "GPA = tổng(điểm quy đổi × tín chỉ)/tổng tín chỉ của các học phần đã có kết quả. Chọn một kết quả cho mỗi mã học phần: ưu tiên lượt đạt có tổng kết cao nhất; nếu chưa có lượt đạt thì chọn lượt trượt có tổng kết cao nhất. Học phần đang học hoặc đã rút không tính vào GPA. Tín chỉ đạt chỉ cộng một lần cho học phần đã đạt. GPA làm tròn 2 chữ số thập phân."
+    },
+    {
+      "slug": "myhug-chuyen-can",
+      "title": "Chuyên cần và điều kiện dự thi",
+      "topic": "Học vụ",
+      "body": "Tỷ lệ tham dự tối thiểu là 80%. Dưới 80% thì học phần chưa đủ điều kiện đạt dù tổng kết cao. Từ đúng 80% được đối chiếu tiếp với điểm thi và tổng kết. Khi thông tin chuyên cần chưa đúng, sinh viên gửi yêu cầu đối soát đến giảng viên hoặc Phòng Đào tạo; trợ lý không tự điều chỉnh."
+    },
+    {
+      "slug": "myhug-hoc-lai",
+      "title": "Học lại và cải thiện điểm",
+      "topic": "Học vụ",
+      "body": "Sinh viên có học phần F có thể gửi đăng ký học lại qua Phòng Đào tạo trong thời gian mở đăng ký. Kết quả các lần học được giữ nguyên trong bảng điểm. GPA dùng một kết quả theo quy tắc lượt đạt tốt nhất; học lại không tạo thêm tín chỉ tích lũy cho cùng mã học phần. Trợ lý không đăng ký hoặc sửa kết quả học lại."
+    },
+    {
+      "slug": "myhug-phuc-khao",
+      "title": "Phúc khảo điểm thi",
+      "topic": "Khảo thí",
+      "body": "Trong dữ liệu MyHug, đơn phúc khảo được tiếp nhận trong 7 ngày làm việc kể từ ngày công bố điểm thi. Chuẩn bị mã học phần, kỳ thi, lớp/ca thi và nội dung đề nghị kiểm tra. Mở Thủ tục trực tuyến → Đề nghị phúc khảo. Phòng Khảo thí dự kiến xử lý 5 ngày làm việc sau khi đủ hồ sơ; đây không phải cam kết tự động thay đổi điểm."
+    },
+    {
+      "slug": "myhug-lich-hoc",
+      "title": "Lịch học và thay đổi phòng học",
+      "topic": "Học vụ",
+      "body": "Lịch trong mục Học vụ lấy theo lớp và cơ sở của sinh viên đăng nhập, hiển thị 4 tuần dữ liệu mẫu. Kiểm tra ngày, giờ, phòng và giảng viên trước khi đến lớp. Thông báo đổi phòng được ưu tiên theo cập nhật Phòng Đào tạo. Trợ lý chỉ tra cứu, không đổi lịch hoặc phòng."
+    },
+    {
+      "slug": "myhug-hoc-phi",
+      "title": "Học phí và công nợ",
+      "topic": "Tài chính",
+      "body": "Đơn giá học phí mô phỏng năm 2026 là 725.000 đồng mỗi tín chỉ, áp dụng cả học phần học lại. Tiền phải thu = tổng tín chỉ đăng ký trong học kỳ × đơn giá. Còn phải đóng = phải thu − đã ghi nhận thanh toán. Học kỳ Thu 2026 có hạn đóng 30/11/2026. Mục Học vụ → Học phí là nguồn đối soát theo tài khoản; không có chức năng thanh toán thật."
+    },
+    {
+      "slug": "myhug-gia-han",
+      "title": "Gia hạn đóng học phí",
+      "topic": "Tài chính",
+      "body": "Sinh viên gửi đơn gia hạn trước hạn đóng, nêu học kỳ, số tiền và ngày dự kiến thanh toán; đính kèm đơn có chữ ký và tài liệu liên quan. Vào Thủ tục trực tuyến → Gia hạn đóng học phí. Phòng Tài chính dự kiến xử lý 3 ngày làm việc khi hồ sơ đầy đủ. Gửi đơn chưa đồng nghĩa được chấp thuận; trợ lý không duyệt hoặc tự đổi hạn."
+    },
+    {
+      "slug": "myhug-bien-lai",
+      "title": "Đối soát thanh toán và biên lai",
+      "topic": "Tài chính",
+      "body": "Số tiền đã đóng trong MyHug là bản ghi mô phỏng, không kết nối ngân hàng. Nếu số tiền cần kiểm tra, gửi yêu cầu cho Phòng Tài chính kèm mã học kỳ và mô tả; không gửi mật khẩu ngân hàng hoặc thông tin thẻ. Trợ lý không thu tiền, tạo giao dịch hay thay đổi công nợ."
+    },
+    {
+      "slug": "myhug-hoc-bong",
+      "title": "Học bổng khuyến khích học tập",
+      "topic": "Học bổng",
+      "body": "Điều kiện tham khảo mô phỏng: có tối thiểu 12 tín chỉ hoàn tất trong kỳ, GPA kỳ từ 3,2/4, không có học phần F và không có vi phạm học vụ được xác nhận. Hội đồng học bổng xét hồ sơ và chỉ tiêu; đáp ứng điều kiện tham khảo không bảo đảm được cấp. Trợ lý chỉ giải thích quy định, không quyết định quyền lợi."
+    },
+    {
+      "slug": "myhug-tro-cap",
+      "title": "Hỗ trợ sinh viên có hoàn cảnh khó khăn",
+      "topic": "Học bổng",
+      "body": "Gửi Yêu cầu hỗ trợ cho Phòng Công tác sinh viên để được hướng dẫn hồ sơ hỗ trợ học tập. Chỉ dùng giấy tờ và tình huống giả định trong dự án. Mức hỗ trợ và việc chấp thuận do đơn vị có thẩm quyền xét, không do trợ lý hoặc bộ tính điểm quyết định."
+    },
+    {
+      "slug": "myhug-dang-ky",
+      "title": "Đăng ký và rút học phần",
+      "topic": "Học vụ",
+      "body": "Đăng ký học phần trong thời gian mở đăng ký của Phòng Đào tạo, đối chiếu tín chỉ tối đa 24 trong kỳ chính và học phần tiên quyết. Rút học phần phải được tiếp nhận trước mốc kết thúc tuần học thứ 2; kết quả trạng thái đã rút không tính GPA. Phiên bản này chỉ tra cứu danh mục và hướng dẫn, không thực hiện đăng ký/rút qua AI."
+    },
+    {
+      "slug": "myhug-tien-quyet",
+      "title": "Học phần tiên quyết",
+      "topic": "Chương trình",
+      "body": "Mã tiên quyết được công bố trong danh mục học phần. Cần hoàn tất học phần tiên quyết theo điều kiện của chương trình trước khi đăng ký học phần kế tiếp. Những trường hợp ngoại lệ phải gửi Phòng Đào tạo xem xét; trợ lý không bỏ qua điều kiện."
+    },
+    {
+      "slug": "myhug-chuong-trinh",
+      "title": "Chương trình đào tạo và điều kiện tốt nghiệp",
+      "topic": "Chương trình",
+      "body": "Mỗi chương trình mẫu MyHug có 26 học phần chuyên ngành × 4 tín chỉ và 8 học phần chung × 2 tín chỉ, tổng 120 tín chỉ. Tốt nghiệp cần hoàn thành chương trình cùng các điều kiện do hội đồng xác nhận. Trợ lý có thể đối chiếu tín chỉ đã đạt nhưng không tự công nhận hoặc cấp bằng."
+    },
+    {
+      "slug": "myhug-thuc-tap",
+      "title": "Thực tập doanh nghiệp",
+      "topic": "Nghề nghiệp",
+      "body": "Học phần thực tập nằm trong chương trình ngành. Mốc tham khảo để nộp hồ sơ là đã tích lũy tối thiểu 80 tín chỉ và hoàn tất các tiên quyết công bố. Chuẩn bị CV, đề xuất vị trí và giấy tiếp nhận. Phòng Quan hệ doanh nghiệp xác nhận kế hoạch; trợ lý không tự xác nhận nơi thực tập."
+    },
+    {
+      "slug": "myhug-khoa-luan",
+      "title": "Khóa luận và đồ án tốt nghiệp",
+      "topic": "Học vụ",
+      "body": "Sinh viên theo dõi lịch đăng ký đề tài của khoa và học phần tiên quyết trong danh mục. Hồ sơ gồm đề cương, phạm vi công việc, giảng viên hướng dẫn dự kiến và kế hoạch thực hiện. Khoa phê duyệt đề tài và hội đồng chấm; trợ lý không duyệt đề tài hoặc sửa điểm."
+    },
+    {
+      "slug": "myhug-bao-luu",
+      "title": "Bảo lưu kết quả học tập",
+      "topic": "Học vụ",
+      "body": "Chọn Thủ tục trực tuyến → Bảo lưu kết quả học tập, điền học kỳ bắt đầu và ngày dự kiến trở lại, đính kèm đơn có chữ ký và minh chứng giả định. Phòng Đào tạo dự kiến phản hồi trong 7 ngày làm việc khi đủ hồ sơ. Kết quả đã hoàn tất được giữ theo quyết định; trợ lý không tự thay đổi trạng thái học."
+    },
+    {
+      "slug": "myhug-xac-nhan",
+      "title": "Giấy xác nhận sinh viên",
+      "topic": "Thủ tục",
+      "body": "Chọn Thủ tục trực tuyến → Giấy xác nhận sinh viên. Điền nơi nhận, mục đích và số bản; đính kèm thẻ sinh viên hoặc giấy tờ định danh mô phỏng và tài liệu liên quan nếu có. Phòng Đào tạo dự kiến xử lý 2 ngày làm việc. Theo dõi Hồ sơ để bổ sung hoặc nhận kết quả."
+    },
+    {
+      "slug": "myhug-cap-the",
+      "title": "Cấp lại thẻ sinh viên",
+      "topic": "Thủ tục",
+      "body": "Khai lý do cấp lại và ngày mất hoặc phát hiện hỏng, chuẩn bị giấy tờ định danh và ảnh chân dung mô phỏng. Mở Thủ tục trực tuyến → Cấp lại thẻ sinh viên. Phòng Công tác sinh viên dự kiến xử lý 5 ngày làm việc khi đủ hồ sơ. AI không phát hành thẻ."
+    },
+    {
+      "slug": "myhug-ho-so",
+      "title": "Theo dõi hồ sơ và bổ sung giấy tờ",
+      "topic": "Thủ tục",
+      "body": "Hồ sơ có các bước Bản nháp → Đã nộp → Đang kiểm tra → Cần bổ sung hoặc trả kết quả. Khi cần bổ sung, xem ghi chú của nhân viên, cập nhật thông tin/tệp rồi nộp lại. Trước khi nộp chỉ lưu bản nháp. Mã hồ sơ và tiến độ luôn lấy từ mục Hồ sơ của tài khoản đăng nhập."
+    },
+    {
+      "slug": "myhug-tu-van",
+      "title": "Đặt lịch tư vấn và đổi lịch",
+      "topic": "Hỗ trợ",
+      "body": "Mở Lịch tư vấn, chọn chuyên viên và giờ trống tại cơ sở, nhập chủ đề rồi xác nhận. Đổi hoặc hủy trước giờ hẹn; lịch cũ chỉ hủy khi đổi lịch thành công. Trợ lý có thể hướng dẫn nhưng không tự đặt/đổi/hủy lịch thay người dùng."
+    },
+    {
+      "slug": "myhug-lay-so",
+      "title": "Lấy số tại cơ sở và bảng gọi",
+      "topic": "Phục vụ",
+      "body": "Kiosk dùng cho hỗ trợ trực tiếp. Nhập thông tin mô phỏng, chọn dịch vụ và nhận số. Theo dõi bảng gọi của cơ sở, đến đúng quầy khi được mời. Lấy số không thay thế việc nộp hồ sơ trực tuyến; không cần lấy số nếu chỉ hỏi hướng dẫn trên web."
+    },
+    {
+      "slug": "myhug-thu-vien",
+      "title": "Thư viện và mượn tài liệu",
+      "topic": "Dịch vụ",
+      "body": "Thư viện MyHug mở thứ Hai đến thứ Sáu 08:00–17:00, thứ Bảy 08:00–11:30 trong lịch mẫu. Sinh viên dùng thẻ còn hiệu lực để làm thủ tục mượn, tối đa 3 đầu tài liệu trong 14 ngày. Trợ lý giải thích quy trình, không tạo phiếu mượn hay gia hạn."
+    },
+    {
+      "slug": "myhug-phong-may",
+      "title": "Phòng máy và hỗ trợ thiết bị",
+      "topic": "Dịch vụ",
+      "body": "Báo lỗi thiết bị bằng Yêu cầu hỗ trợ, nêu cơ sở, phòng, số máy và mô tả hiện tượng; không cung cấp mật khẩu. Đơn vị kỹ thuật kiểm tra trước khi xử lý. Không tự cài phần mềm không được đơn vị quản lý chấp thuận."
+    },
+    {
+      "slug": "myhug-bang-diem",
+      "title": "Tra cứu bảng điểm và sai lệch kết quả",
+      "topic": "Học vụ",
+      "body": "Vào Học vụ → Bảng điểm hoặc hỏi trợ lý về điểm của mình. Chỉ được xem kết quả gắn với tài khoản đã đăng nhập; nhập MSSV khác không cấp quyền xem người khác. Nếu sai lệch, gửi yêu cầu đối soát hoặc đơn phúc khảo phù hợp, không yêu cầu AI sửa trực tiếp."
+    },
+    {
+      "slug": "myhug-tinh-diem",
+      "title": "Bộ tính điểm giả định",
+      "topic": "Học vụ",
+      "body": "Bộ tính dùng trọng số công bố của học phần và dữ liệu bạn nhập để mô phỏng. Điểm phải từ 0 đến 10, chuyên cần từ 0 đến 100, tối đa 2 chữ số thập phân. Kết quả chỉ là phép tính tham khảo và không lưu đè bảng điểm hoặc GPA chính thức."
+    },
+    {
+      "slug": "myhug-quyen-rieng-tu",
+      "title": "Bảo vệ dữ liệu sinh viên",
+      "topic": "Hỗ trợ",
+      "body": "Không chia sẻ bảng điểm, công nợ, lịch lớp hoặc thông tin định danh của sinh viên khác. Phân quyền áp dụng tại máy chủ theo tài khoản đăng nhập, không theo vai trò người dùng tự xưng trong tin nhắn. Dữ liệu học vụ cá nhân được tính và hiển thị nội bộ; chỉ các trích đoạn hướng dẫn công khai mới gửi tới Gemini."
+    },
+    {
+      "slug": "myhug-tai-khoan",
+      "title": "Tài khoản và quên mật khẩu",
+      "topic": "Hỗ trợ",
+      "body": "Đăng nhập bằng tài khoản demo được cung cấp trên trang đăng nhập. Khi cần hỗ trợ mật khẩu, liên hệ bộ phận quản lý tài khoản; không nhập mật khẩu, API key hoặc mã xác thực vào chat. AI không đặt lại mật khẩu hoặc nâng quyền."
+    },
+    {
+      "slug": "myhug-lien-he",
+      "title": "Liên hệ và giờ làm việc của các phòng",
+      "topic": "Thông tin trường",
+      "body": "Phòng Đào tạo, Phòng Tài chính và Công tác sinh viên nhận yêu cầu từ thứ Hai đến thứ Sáu 08:00–11:30 và 13:00–16:30. Trong dự án, liên hệ qua Yêu cầu hỗ trợ trên cổng MyHug; địa chỉ email minh họa hotro@myhug.example không dùng để gửi thư thật."
+    },
+    {
+      "slug": "myhug-lich-nam",
+      "title": "Lịch học vụ năm 2026",
+      "topic": "Học vụ",
+      "body": "Các kỳ dữ liệu mẫu: Xuân 2026 từ 05/01 đến 15/05; Hè 2026 từ 01/06 đến 21/08; Thu 2026 từ 07/09 đến 31/12. Hè là kỳ học linh hoạt. Lịch học, hạn đăng ký và công bố kết quả cụ thể được xem tại cổng, không suy ra từ thông tin của trường khác."
+    },
+    {
+      "slug": "myhug-nghi-hoc",
+      "title": "Nghỉ học tạm thời và thông báo vắng",
+      "topic": "Học vụ",
+      "body": "Khi cần vắng, chủ động thông báo giảng viên và gửi minh chứng theo hướng dẫn của khoa. Được tiếp nhận thông báo không tự miễn điều kiện chuyên cần 80%. Trợ lý không duyệt nghỉ hay xóa buổi vắng."
+    },
+    {
+      "slug": "myhug-chuyen-nganh",
+      "title": "Chuyển ngành và công nhận học phần",
+      "topic": "Chương trình",
+      "body": "Gửi đề nghị tư vấn chuyển ngành qua Phòng Đào tạo. Cần đối chiếu chương trình mới, các học phần đã hoàn tất và thời gian đào tạo; công nhận tương đương chỉ có hiệu lực khi đơn vị có thẩm quyền xác nhận. AI không tự chuyển ngành hoặc chuyển đổi điểm."
+    },
+    {
+      "slug": "myhug-clb",
+      "title": "Câu lạc bộ và hoạt động sinh viên",
+      "topic": "Sinh viên",
+      "body": "Phòng Công tác sinh viên tiếp nhận đề xuất tham gia hoặc thành lập câu lạc bộ qua Yêu cầu hỗ trợ. Cung cấp tên hoạt động, thời gian và nhu cầu hỗ trợ mô phỏng. Không có đăng ký tự động qua AI trong phiên bản này."
+    },
+    {
+      "slug": "myhug-phan-anh",
+      "title": "Phản ánh chất lượng dịch vụ",
+      "topic": "Hỗ trợ",
+      "body": "Mở Thủ tục trực tuyến → Phản ánh chất lượng dịch vụ, nêu địa điểm, ngày xảy ra và mô tả; có thể kèm tệp PDF/PNG/JPG theo giới hạn hệ thống. Đơn vị tiếp nhận dự kiến xử lý 3 ngày làm việc khi đủ thông tin. Theo dõi và đánh giá sau khi yêu cầu hoàn tất."
+    },
+    {
+      "slug": "myhug-tep",
+      "title": "Định dạng hồ sơ đính kèm",
+      "topic": "Thủ tục",
+      "body": "Cổng hỗ trợ nhận PDF, PNG hoặc JPG tối đa 5 MB mỗi tệp. Chỉ tải tài liệu giả định phục vụ dự án. Khi báo lỗi định dạng hoặc dung lượng, đổi tệp phù hợp rồi gửi lại; không đổi đuôi để giả mạo nội dung."
+    },
+    {
+      "slug": "myhug-ket-qua",
+      "title": "Nhận kết quả điện tử",
+      "topic": "Thủ tục",
+      "body": "Hồ sơ được duyệt sẽ xuất hiện trong Kết quả & giấy tờ. Sinh viên có thể mở hoặc tải PDF mô phỏng. Quyền tải được kiểm tra theo tài khoản; không chia sẻ URL để thay thế phân quyền. Kết quả demo không có giá trị xác nhận của cơ sở giáo dục thật."
+    },
+    {
+      "slug": "myhug-nganh",
+      "title": "Các ngành đào tạo MyHug",
+      "topic": "Chương trình",
+      "body": "Danh mục mẫu có Kỹ thuật phần mềm, Công nghệ ứng dụng di động, Thiết kế truyền thông, Marketing số, Kế toán và phân tích kinh doanh, Quản trị dịch vụ và khách sạn, Ngôn ngữ Anh ứng dụng, Logistics và chuỗi cung ứng. Xem Học vụ → Chương trình để tra cứu mã, tín chỉ và học phần tiên quyết."
+    }
+  ]
+}

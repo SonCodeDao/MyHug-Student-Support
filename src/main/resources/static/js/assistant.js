@@ -11,6 +11,7 @@
   const connection = document.getElementById('assistant-connection');
   const english = document.documentElement.lang === 'en';
   const t = (vi, en) => english ? en : vi;
+  const providerLabel = p => ({GEMINI:t('Gemini · nguồn MyHug','Gemini · MyHug sources'),ACADEMIC:t('Học vụ MyHug · chỉ đọc','MyHug academics · read only'),POLICY:t('Phạm vi trợ lý MyHug','MyHug assistant scope'),LOCAL:t('Hướng dẫn MyHug','MyHug guidance')})[p] || t('Hướng dẫn MyHug','MyHug guidance');
   let busy = false, activeRequest;
   const scroll = () => { feed.scrollTop = feed.scrollHeight; };
 
@@ -54,13 +55,13 @@
     const user = retryId ? null : message('student', question);
     const answer = message('assistant', '');
     const waiting = document.createElement('div'); waiting.className = 'assistant-thinking';
-    waiting.textContent = t('TimeLess đang đọc câu hỏi…', 'TimeLess is reading your question…'); answer.content.append(waiting);
-    setBusy(true); input.value = ''; status.textContent = t('Đang kết nối Google…', 'Connecting to Google…');
-    if (connection) { connection.className = 'small muted'; connection.textContent = t('Đang kết nối Gemini…', 'Connecting to Gemini…'); }
+    waiting.textContent = t('MyHug đang đọc câu hỏi…', 'MyHug is reading your question…'); answer.content.append(waiting);
+    setBusy(true); input.value = ''; status.textContent = t('Đang xử lý câu hỏi…', 'Processing your question…');
+    if (connection) { connection.className = 'small muted'; connection.textContent = t('Đang kiểm tra phạm vi và nguồn…', 'Checking scope and sources…'); }
     let answerText = '', userMessageId = retryId, finished = false, failed = false, gotText = false;
     const startedAt = performance.now();
     const clock = setInterval(() => {
-      if (!gotText) status.textContent = t('Đang chờ Google · ', 'Waiting for Google · ') + Math.floor((performance.now() - startedAt) / 1000) + 's';
+      if (!gotText) status.textContent = t('Đang xử lý · ', 'Processing · ') + Math.floor((performance.now() - startedAt) / 1000) + 's';
     }, 1000);
     activeRequest = new AbortController();
     function errorBox(text, retryable) {
@@ -79,7 +80,7 @@
     function event(name, data) {
       if (name === 'started') {
         conversation.value = data.conversationId; userMessageId = data.userMessageId;
-        if (user) user.article.dataset.messageId = data.userMessageId;
+        if (user) { user.article.dataset.messageId = data.userMessageId; if (data.safeMessage) render(user.content, data.safeMessage); }
         history.replaceState(null,'','/assistant?conversationId=' + data.conversationId);
         document.querySelectorAll('.assistant-history a').forEach(a => a.classList.remove('active'));
         let entry = document.querySelector('.assistant-history a[href="/assistant?conversationId=' + data.conversationId + '"]');
@@ -87,17 +88,17 @@
         entry.classList.add('active');
         document.getElementById('assistant-escalate').href = '/student/cases/new?conversationId=' + data.conversationId;
       } else if (name === 'delta') {
-        gotText = true; status.textContent = t('TimeLess đang trả lời…', 'TimeLess is replying…');
+        gotText = true; status.textContent = t('MyHug đang trả lời…', 'MyHug is replying…');
         answerText += data.text; render(answer.content, answerText); scroll();
       } else if (name === 'done') {
         finished = true; answerText = data.text; render(answer.content, answerText);
-        if (connection) { connection.className = 'small ' + (data.provider === 'GEMINI' ? 'connection-ready' : 'muted'); connection.textContent = data.provider === 'GEMINI' ? t('Đã kết nối · Google Gemini', 'Connected · Google Gemini') : t('Hướng dẫn cục bộ · AI đang tắt', 'Local guidance · AI disabled'); }
+        if (connection) { connection.className = 'small ' + (data.provider === 'GEMINI' ? 'connection-ready' : 'muted'); connection.textContent = providerLabel(data.provider); }
         answer.article.dataset.messageId = data.messageId;
         const meta = document.createElement('div'); meta.className = 'assistant-message-meta';
-        meta.textContent = (data.provider === 'GEMINI' ? 'Google Gemini' : t('Hướng dẫn cục bộ', 'Local guidance')) + ' · ' + ((performance.now() - startedAt)/1000).toFixed(1) + 's'; answer.bubble.append(meta);
+        meta.textContent = providerLabel(data.provider) + ' · ' + ((performance.now() - startedAt)/1000).toFixed(1) + 's'; answer.bubble.append(meta);
         if (data.sources?.length) {
           const sources = document.createElement('div'); sources.className = 'assistant-sources';
-          data.sources.forEach(source => { if (!source.url.startsWith('/student/guides?')) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
+          data.sources.forEach(source => { if (!(source.url.startsWith('/student/guides?') || source.url === '/student/academics')) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
         }
         scroll();
       } else if (name === 'failure') errorBox(data.message, data.retryable);

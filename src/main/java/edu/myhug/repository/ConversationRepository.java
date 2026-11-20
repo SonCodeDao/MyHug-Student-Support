@@ -1,0 +1,14 @@
+package edu.myhug.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import edu.myhug.domain.Conversation;
+
+public interface ConversationRepository extends JpaRepository<Conversation, Long> {
+    List<Conversation> findByStudent_AccountIdOrderByUpdatedAtDesc(Long accountId);
+    List<Conversation> findByStudent_AccountIdAndStatusNotOrderByUpdatedAtDesc(Long accountId, String status);
+    Optional<Conversation> findFirstBySupportCase_CaseIdOrderByUpdatedAtDesc(Long caseId);
+}

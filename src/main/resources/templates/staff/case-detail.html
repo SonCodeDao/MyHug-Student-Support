@@ -5,7 +5,7 @@
 <header th:replace="~{fragments/common :: navigation}"></header>
 <main class="container-wide">
   <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="page-head"><div><p class="eyebrow" th:text="${supportCase.caseNumber}">TL-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.student.fullName}">Sinh viên</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div><a class="button button-secondary" th:href="@{/staff}" th:text="#{staff.backToDesk}">Quay lại bàn phục vụ</a></div>
+  <div class="page-head"><div><p class="eyebrow" th:text="${supportCase.caseNumber}">MH-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.student.fullName}">Sinh viên</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div><a class="button button-secondary" th:href="@{/staff}" th:text="#{staff.backToDesk}">Quay lại bàn phục vụ</a></div>
   <div class="grid grid-2">
     <section class="card card-pad">
       <div style="display:flex;justify-content:space-between;gap:16px;align-items:center"><h2 class="section-title" th:text="#{staff.requestInfo}">Thông tin yêu cầu</h2><span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}">OPEN</span></div>
