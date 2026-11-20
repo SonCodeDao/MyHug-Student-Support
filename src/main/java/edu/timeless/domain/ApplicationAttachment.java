@@ -1,0 +1,17 @@
+package edu.timeless.domain;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import lombok.Getter;
+import lombok.Setter;
+
+@Entity @Table(name = "ApplicationAttachments") @Getter @Setter
+public class ApplicationAttachment {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "AttachmentId") private Long attachmentId;
+    @Column(name = "ApplicationId") private Long applicationId;
+    @Column(name = "Filename", length = 180) private String filename;
+    @Column(name = "ContentType", length = 80) private String contentType;
+    @Column(name = "Content", columnDefinition = "varbinary(max)") private byte[] content;
+    @Column(name = "UploadedAt") private LocalDateTime uploadedAt;
+}

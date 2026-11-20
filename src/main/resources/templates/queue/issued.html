@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{queue.myTicket})}" ></head>
+<body>
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container ticket-page">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <section class="card ticket-callout">
+    <div class="ticket-main">
+      <p class="eyebrow" th:text="#{queue.myTicket}">Vé của bạn</p>
+      <span class="status-pill" th:text="${#messages.msg('queue.status.' + #strings.toLowerCase(ticket.status))}">Đang chờ</span>
+      <h1 class="section-title" th:text="#{queue.number}">Số thứ tự</h1>
+      <div class="ticket-number" th:text="${ticket.queueNumber}">1</div>
+      <p class="ticket-human"><strong th:text="${ticket.fullName}">Sinh viên</strong><span aria-hidden="true"> · </span><span th:text="${ticket.service.name}">Dịch vụ</span></p>
+      <dl class="ticket-facts">
+        <div><dt th:text="#{queue.lookupCode}">Mã tra cứu</dt><dd th:text="${ticket.ticketNumber}">TL-cs1-20261114-1</dd></div>
+        <div><dt th:text="#{queue.campus}">Cơ sở</dt><dd th:text="${ticket.campus.name}">Campus</dd></div>
+        <div><dt th:text="#{queue.waitEstimate}">Thời gian chờ ước tính</dt><dd th:if="${waitMinutes < 0}" th:text="#{queue.wait.updating}">Đang cập nhật</dd><dd th:unless="${waitMinutes < 0}" th:text="#{queue.wait.minutes(${waitMinutes})}">0 phút</dd></div>
+      </dl>
+      <p class="muted" th:text="#{queue.followInstructions}">Theo dõi bảng gọi số. Chỉ đến quầy khi số của bạn được gọi.</p>
+      <div class="button-row ticket-actions">
+        <a class="button" th:href="@{/queue/board(campusId=${ticket.campus.campusId})}" th:text="#{queue.followBoard}">Theo dõi bảng gọi</a>
+        <a class="button button-secondary" th:href="@{/queue/kiosk}" th:text="#{queue.anotherTicket}">Lấy số khác</a>
+        <form th:if="${ticket.status == 'WAITING'}" th:action="@{/queue/ticket/{id}/cancel(id=${ticket.ticketId})}" method="post">
+          <input type="hidden" name="access" th:value="${ticketAccessToken}">
+          <button class="button button-danger" type="submit" th:text="#{queue.cancelWaiting}">Hủy lượt chờ</button>
+        </form>
+      </div>
+    </div>
+    <aside class="ticket-qr-panel" th:if="${ticketQrSvg != null}">
+      <div class="ticket-qr" th:utext="${ticketQrSvg}"></div>
+      <h2 th:text="#{queue.scanToOpen}">Quét mã để mở vé</h2>
+      <p class="small muted" th:text="#{queue.qrHelp}">Giữ riêng liên kết vé.</p>
+      <a class="ticket-link" th:href="${ticketUrl}" th:text="#{queue.ticketLink}">Liên kết vé</a>
+    </aside>
+  </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Copy to application-local.properties for a local SQL Server login.
+# Keep this file free of real secrets and do not commit application-local.properties.
+spring.datasource.username=timeless_app
+spring.datasource.password=replace-with-local-sql-login-password
+
+# Optional: set GEMINI_API_KEY in your environment to enable live Google Gemini.
+# Set GEMINI_ENABLED=true only when ready to test the live integration.
+# The application falls back to local, demo-guidance answers when no key is set.

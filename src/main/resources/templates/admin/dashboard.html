@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{admin.title})}"></head>
+<body>
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container-wide">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <div class="page-head">
+    <div><p class="eyebrow" th:text="#{admin.eyebrow}">Quản trị</p><h1 th:text="#{admin.heading}">Cấu hình hệ thống</h1><p th:text="#{admin.pageDescription}">Quản lý hệ thống.</p></div>
+    <div class="button-row"><a class="button button-secondary" th:href="@{/admin/shifts}" th:text="#{admin.shifts}">Lịch ca nhân viên</a><a class="button button-secondary" th:href="@{/}" th:text="#{admin.portal}">Cổng dịch vụ</a></div>
+  </div>
+
+  <div class="metric-grid">
+    <div class="metric"><span th:text="#{admin.countCampuses}">Cơ sở</span><strong th:text="${#lists.size(campuses)}">0</strong></div>
+    <div class="metric"><span th:text="#{admin.countServices}">Dịch vụ</span><strong th:text="${#lists.size(services)}">0</strong></div>
+    <div class="metric"><span th:text="#{admin.countCounters}">Quầy</span><strong th:text="${#lists.size(counters)}">0</strong></div>
+    <div class="metric"><span th:text="#{admin.countAccounts}">Tài khoản</span><strong th:text="${#lists.size(accounts)}">0</strong></div>
+  </div>
+  <nav class="button-row" style="margin:18px 0;flex-wrap:wrap" th:aria-label="#{nav.aria}">
+    <a class="button button-secondary" href="#campuses" th:text="#{admin.campus}">Cơ sở</a><a class="button button-secondary" href="#services" th:text="#{admin.service}">Dịch vụ</a>
+    <a class="button button-secondary" href="#counters" th:text="#{admin.counter}">Quầy</a><a class="button button-secondary" href="#accounts" th:text="#{admin.account}">Tài khoản</a>
+    <a class="button button-secondary" href="#articles" th:text="#{admin.guidance}">Hướng dẫn</a><a class="button button-secondary" href="#settings" th:text="#{admin.settings}">Cấu hình</a>
+    <a class="button button-secondary" href="#audit" th:text="#{admin.audit}">Nhật ký</a>
+  </nav>
+
+  <section class="card card-pad" id="campuses">
+    <div class="page-head"><div><h2 class="section-title" th:text="${campusEdit == null ? #messages.msg('admin.campus') : #messages.msg('admin.editCampus')}">Cơ sở</h2><p class="small muted" th:text="#{admin.campusHelp}">Mã cơ sở được giữ cố định sau khi tạo.</p></div><a th:if="${campusEdit != null}" class="button button-secondary" th:href="@{/admin}" th:text="#{admin.cancelEdit}">Hủy sửa</a></div>
+    <form th:action="@{/admin/campuses}" method="post" class="form-grid">
+      <div class="field"><label for="campusId" th:text="#{admin.code}">Mã cơ sở</label><input id="campusId" name="campusId" required maxlength="20" placeholder="cs3" th:value="${campusEdit != null ? campusEdit.campusId : ''}" th:readonly="${campusEdit != null}"></div>
+      <div class="field"><label for="campusName" th:text="#{admin.campusName}">Tên cơ sở</label><input id="campusName" name="name" required maxlength="100" placeholder="Cơ sở phía Bắc" th:value="${campusEdit != null ? campusEdit.name : ''}"></div>
+      <div class="field"><label for="campusAddress" th:text="#{admin.address}">Địa chỉ</label><input id="campusAddress" name="address" required maxlength="255" placeholder="Tòa nhà / đường" th:value="${campusEdit != null ? campusEdit.address : ''}"></div>
+      <label class="small"><input type="checkbox" name="active" value="true" th:checked="${campusEdit == null or campusEdit.active}"> <span th:text="#{admin.active}">Đang hoạt động</span></label>
+      <div class="form-actions" style="grid-column:1/-1"><button class="button" type="submit" th:text="${campusEdit == null ? #messages.msg('admin.addCampus') : #messages.msg('admin.saveChanges')}">Lưu cơ sở</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th th:text="#{admin.code}">Mã</th><th th:text="#{admin.name}">Tên</th><th th:text="#{admin.address}">Địa chỉ</th><th th:text="#{admin.state}">Trạng thái</th><th></th></tr></thead><tbody>
+      <tr th:each="campus : ${campuses}"><td th:text="${campus.campusId}">cs1</td><td th:text="${campus.name}">Cơ sở</td><td th:text="${campus.address}">Địa chỉ</td><td><span class="status" th:text="${campus.active ? #messages.msg('admin.open') : #messages.msg('admin.locked')}">Hoạt động</span></td><td><a class="button button-secondary" th:href="@{/admin(editCampusId=${campus.campusId})}" th:text="#{admin.edit}">Sửa</a></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card card-pad" id="services" style="margin-top:18px">
+    <div class="page-head"><div><h2 class="section-title" th:text="${serviceEdit == null ? #messages.msg('admin.serviceHeading') : #messages.msg('admin.editService')}">Dịch vụ sinh viên</h2><p class="small muted" th:text="#{admin.serviceHelp}">Chọn kênh tiếp nhận.</p></div><a th:if="${serviceEdit != null}" class="button button-secondary" th:href="@{/admin}" th:text="#{admin.cancelEdit}">Hủy sửa</a></div>
+    <form th:action="@{/admin/services}" method="post" class="grid" style="gap:14px">
+      <div class="form-grid">
+        <div class="field"><label for="serviceId" th:text="#{admin.serviceCode}">Mã dịch vụ</label><input id="serviceId" name="serviceId" required maxlength="20" placeholder="sv4" th:value="${serviceEdit != null ? serviceEdit.serviceId : ''}" th:readonly="${serviceEdit != null}"></div>
+        <div class="field"><label for="serviceName" th:text="#{admin.serviceName}">Tên dịch vụ</label><input id="serviceName" name="name" required maxlength="150" th:value="${serviceEdit != null ? serviceEdit.name : ''}"></div>
+        <div class="field"><label for="serviceCategory" th:text="#{admin.category}">Nhóm</label><input id="serviceCategory" name="category" required maxlength="60" placeholder="Học vụ" th:value="${serviceEdit != null ? serviceEdit.category : ''}"></div>
+        <div class="field"><label for="averageMinutes" th:text="#{admin.averageTime}">Thời lượng trung bình (phút)</label><input id="averageMinutes" name="averageMinutes" type="number" min="1" max="240" required th:value="${serviceEdit != null ? serviceEdit.averageMinutes : 10}"></div>
+        <div class="field" style="grid-column:1/-1"><label for="description" th:text="#{admin.description}">Mô tả</label><textarea id="description" name="description" required maxlength="500" style="min-height:70px" th:text="${serviceEdit != null ? serviceEdit.description : ''}"></textarea></div>
+      </div>
+      <div class="button-row" style="flex-wrap:wrap"><label class="small"><input type="checkbox" name="onlineAvailable" value="true" th:checked="${serviceEdit == null or serviceEdit.onlineAvailable}"> <span th:text="#{admin.online}">Hỗ trợ trực tuyến</span></label><label class="small"><input type="checkbox" name="queueAvailable" value="true" th:checked="${serviceEdit == null or serviceEdit.queueAvailable}"> <span th:text="#{admin.inPerson}">Nhận lượt tại quầy</span></label><label class="small"><input type="checkbox" name="active" value="true" th:checked="${serviceEdit == null or serviceEdit.active}"> <span th:text="#{admin.active}">Đang hoạt động</span></label><button class="button" type="submit" th:text="${serviceEdit == null ? #messages.msg('admin.addService') : #messages.msg('admin.saveChanges')}">Lưu dịch vụ</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th th:text="#{admin.code}">Mã</th><th th:text="#{admin.service}">Dịch vụ</th><th th:text="#{admin.category}">Nhóm</th><th th:text="#{admin.averageTime}">Phút/lượt</th><th th:text="#{catalog.channel}">Kênh</th><th th:text="#{admin.state}">Hiện hành</th><th></th></tr></thead><tbody>
+      <tr th:each="service : ${services}"><td th:text="${service.serviceId}">sv1</td><td><strong th:text="${service.name}">Dịch vụ</strong><div class="case-meta" th:text="${service.description}">Mô tả</div></td><td th:text="${service.category}">Học vụ</td><td th:text="${service.averageMinutes}">8</td><td><span th:if="${service.onlineAvailable}" th:text="#{admin.online}"></span><span th:if="${service.queueAvailable}" th:text="#{admin.inPerson}"></span></td><td th:text="${service.active ? #messages.msg('admin.open') : #messages.msg('admin.hidden')}">Đang mở</td><td><a class="button button-secondary" th:href="@{/admin(editServiceId=${service.serviceId})}" th:text="#{admin.edit}">Sửa</a></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card card-pad" id="counters" style="margin-top:18px">
+    <div class="page-head"><div><h2 class="section-title" th:text="${counterEdit == null ? #messages.msg('admin.counterHeading') : #messages.msg('admin.editCounter')}">Quầy phục vụ</h2><p class="small muted" th:text="#{admin.counterHelp}">Mỗi quầy gắn với một cơ sở và dịch vụ.</p></div><a th:if="${counterEdit != null}" class="button button-secondary" th:href="@{/admin}" th:text="#{admin.cancelEdit}">Hủy sửa</a></div>
+    <form th:action="@{/admin/counters}" method="post" class="form-grid">
+      <div class="field"><label for="counterId" th:text="#{admin.counterCode}">Mã quầy</label><input id="counterId" name="counterId" required maxlength="20" placeholder="q5" th:value="${counterEdit != null ? counterEdit.counterId : ''}" th:readonly="${counterEdit != null}"></div>
+      <div class="field"><label for="counterName" th:text="#{admin.counterName}">Tên quầy</label><input id="counterName" name="name" required maxlength="80" placeholder="Quầy 05" th:value="${counterEdit != null ? counterEdit.name : ''}"></div>
+      <div class="field"><label for="counterCampus" th:text="#{admin.campus}">Cơ sở</label><select id="counterCampus" name="campusId" required><option value="" th:text="#{admin.chooseCampus}">Chọn cơ sở</option><option th:each="campus : ${campuses}" th:value="${campus.campusId}" th:text="${campus.name}" th:selected="${counterEdit != null and counterEdit.campus.campusId == campus.campusId}"></option></select></div>
+      <div class="field"><label for="counterService" th:text="#{admin.service}">Dịch vụ</label><select id="counterService" name="serviceId" required><option value="" th:text="#{admin.chooseService}">Chọn dịch vụ</option><option th:each="service : ${services}" th:value="${service.serviceId}" th:text="${service.name}" th:selected="${counterEdit != null and counterEdit.service.serviceId == service.serviceId}"></option></select></div>
+      <div class="button-row" style="grid-column:1/-1;flex-wrap:wrap"><label class="small"><input type="checkbox" name="open" value="true" th:checked="${counterEdit == null or counterEdit.open}"> <span th:text="#{admin.open}">Đang mở</span></label><label class="small"><input type="checkbox" name="paused" value="true" th:checked="${counterEdit != null and counterEdit.paused}"> <span th:text="#{admin.paused}">Tạm dừng</span></label><button class="button" type="submit" th:text="${counterEdit == null ? #messages.msg('admin.addCounter') : #messages.msg('admin.saveChanges')}">Lưu quầy</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th th:text="#{admin.code}">Mã</th><th th:text="#{admin.counter}">Quầy</th><th th:text="#{admin.campus}">Cơ sở</th><th th:text="#{admin.service}">Dịch vụ</th><th th:text="#{admin.state}">Trạng thái</th><th></th></tr></thead><tbody>
+      <tr th:each="counter : ${counters}"><td th:text="${counter.counterId}">q1</td><td th:text="${counter.name}">Quầy</td><td th:text="${counter.campus.name}">Cơ sở</td><td th:text="${counter.service.name}">Dịch vụ</td><td th:text="${!counter.open ? #messages.msg('admin.closed') : (counter.paused ? #messages.msg('admin.paused') : #messages.msg('admin.ready'))}">Sẵn sàng</td><td><a class="button button-secondary" th:href="@{/admin(editCounterId=${counter.counterId})}" th:text="#{admin.edit}">Sửa</a></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card card-pad" id="accounts" style="margin-top:18px">
+    <div class="page-head"><div><h2 class="section-title" th:text="${accountEdit == null ? #messages.msg('admin.accountHeading') : #messages.msg('admin.editAccount')}">Tài khoản và phân quyền</h2><p class="small muted" th:text="#{admin.accountHelp}">Mỗi vai trò có quyền riêng.</p></div><a th:if="${accountEdit != null}" class="button button-secondary" th:href="@{/admin}" th:text="#{admin.cancelEdit}">Hủy sửa</a></div>
+    <form th:action="@{${accountFormAction}}" method="post" class="form-grid">
+      <div class="field"><label for="username" th:text="#{admin.username}">Tên đăng nhập</label><input id="username" name="username" required maxlength="50" th:value="${accountEdit != null ? accountEdit.username : ''}" th:readonly="${accountEdit != null}"></div>
+      <div class="field"><label for="password" th:text="${accountEdit == null ? #messages.msg('admin.initialPassword') : #messages.msg('admin.newPassword')}">Mật khẩu</label><input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" th:required="${accountEdit == null}"></div>
+      <div class="field"><label for="fullName" th:text="#{admin.fullName}">Họ tên</label><input id="fullName" name="fullName" required maxlength="120" th:value="${accountEdit != null ? accountEdit.fullName : ''}"></div>
+      <div class="field"><label for="email" th:text="#{admin.email}">Email</label><input id="email" name="email" type="email" required maxlength="160" th:value="${accountEdit != null ? accountEdit.email : ''}"></div>
+      <div class="field"><label for="role" th:text="#{admin.role}">Vai trò</label><select id="role" name="role" required><option value="STUDENT" th:selected="${accountEdit != null and accountEdit.role == 'STUDENT'}" th:text="#{admin.student}">Sinh viên</option><option value="STAFF" th:selected="${accountEdit != null and accountEdit.role == 'STAFF'}" th:text="#{admin.staff}">Nhân viên</option><option value="SUPERVISOR" th:selected="${accountEdit != null and accountEdit.role == 'SUPERVISOR'}" th:text="#{admin.supervisor}">Giám sát</option><option value="ADMIN" th:selected="${accountEdit != null and accountEdit.role == 'ADMIN'}" th:text="#{admin.admin}">Quản trị</option></select></div>
+      <div class="field"><label for="accountCampus" th:text="#{admin.accountCampus}">Cơ sở</label><select id="accountCampus" name="campusId"><option value="" th:text="#{admin.allCampuses}">Không gắn cơ sở</option><option th:each="campus : ${campuses}" th:value="${campus.campusId}" th:text="${campus.name}" th:selected="${accountEdit != null and accountEdit.campus != null and accountEdit.campus.campusId == campus.campusId}"></option></select></div>
+      <div class="button-row" style="grid-column:1/-1;flex-wrap:wrap"><label class="small"><input type="checkbox" name="active" value="true" th:checked="${accountEdit == null or accountEdit.active}"> <span th:text="#{admin.accountActive}">Tài khoản đang hoạt động</span></label><button class="button" type="submit" th:text="${accountEdit == null ? #messages.msg('admin.createAccount') : #messages.msg('admin.saveChanges')}">Lưu tài khoản</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th th:text="#{admin.account}">Tài khoản</th><th th:text="#{admin.fullName}">Họ tên</th><th th:text="#{admin.email}">Email</th><th th:text="#{admin.role}">Vai trò</th><th th:text="#{admin.campus}">Cơ sở</th><th th:text="#{admin.accountStatus}">Trạng thái</th><th th:text="#{staff.actions}">Thao tác</th></tr></thead><tbody>
+      <tr th:each="account : ${accounts}"><td th:text="${account.username}">user</td><td th:text="${account.fullName}">Tên</td><td th:text="${account.email}">mail</td><td th:text="${#messages.msg('admin.' + #strings.toLowerCase(account.role))}">ROLE</td><td th:text="${account.campus != null ? account.campus.name : #messages.msg('admin.allCampuses')}">Cơ sở</td><td th:text="${account.active ? #messages.msg('admin.open') : #messages.msg('admin.locked')}">Hoạt động</td><td><div class="button-row"><a class="button button-secondary" th:href="@{/admin(editAccountId=${account.accountId})}" th:text="#{admin.edit}">Sửa</a><form th:action="@{/admin/accounts/{id}/toggle(id=${account.accountId})}" method="post"><button class="button button-secondary" type="submit" th:disabled="${currentUser != null and currentUser.accountId == account.accountId}" th:text="${account.active ? #messages.msg('admin.lock') : #messages.msg('admin.reopen')}">Đổi trạng thái</button></form></div></td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card card-pad" id="articles" style="margin-top:18px">
+    <div class="page-head"><div><h2 class="section-title" th:text="#{admin.guidanceHeading}">Hướng dẫn sinh viên</h2><p class="small muted" th:text="#{admin.guidanceHelp}">Xuất bản hướng dẫn có phiên bản để trợ lý tra cứu.</p></div></div>
+    <form th:action="@{/admin/articles}" method="post" class="form-grid">
+      <div class="field"><label for="slug" th:text="#{admin.slug}">Mã hướng dẫn</label><input id="slug" name="slug" required maxlength="100" placeholder="xin-giay-xac-nhan"></div>
+      <div class="field"><label for="topic" th:text="#{admin.category}">Chủ đề</label><input id="topic" name="topic" required maxlength="80"></div>
+      <div class="field"><label for="articleTitle" th:text="#{admin.articleTitle}">Tiêu đề</label><input id="articleTitle" name="title" required maxlength="180"></div>
+      <div class="field"><label for="sourceLabel" th:text="#{admin.source}">Nguồn</label><input id="sourceLabel" name="sourceLabel" required maxlength="200" placeholder="Student affairs procedure"></div>
+      <div class="field" style="grid-column:1/-1"><label for="body" th:text="#{admin.articleBody}">Nội dung</label><textarea id="body" name="body" required maxlength="10000" style="min-height:150px"></textarea></div>
+      <div class="form-actions" style="grid-column:1/-1"><button class="button" type="submit" th:text="#{admin.publish}">Xuất bản hướng dẫn</button></div>
+    </form>
+    <div class="table-wrap" style="margin-top:18px"><table><thead><tr><th th:text="#{admin.articleTitle}">Tiêu đề</th><th th:text="#{admin.category}">Chủ đề</th><th th:text="#{admin.version}">Phiên bản</th><th th:text="#{admin.effective}">Hiệu lực</th><th th:text="#{admin.state}">Trạng thái</th><th th:text="#{admin.source}">Nguồn</th></tr></thead><tbody>
+      <tr th:each="article : ${articles}"><td><strong th:text="${article.title}">Hướng dẫn</strong><div class="case-meta" th:text="${article.slug}">slug</div></td><td th:text="${article.topic}">Chủ đề</td><td th:text="${article.versionNo}">1</td><td th:text="${article.effectiveFrom}">2026-01-01</td><td th:text="${#messages.msg('admin.published')}">PUBLISHED</td><td th:text="${article.sourceLabel}">Nguồn</td></tr>
+    </tbody></table></div>
+  </section>
+
+  <section class="card card-pad" id="settings" style="margin-top:18px">
+    <h2 class="section-title" th:text="#{admin.settingHeading}">Cấu hình hệ thống</h2>
+    <div class="grid" style="gap:10px"><form th:each="setting : ${settings}" th:action="@{/admin/settings}" method="post" class="form-grid" style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div class="field"><label th:text="${setting.settingKey}">setting</label><input type="hidden" name="settingKey" th:value="${setting.settingKey}"><input name="settingValue" th:value="${setting.settingValue}" maxlength="500" required></div>
+      <div class="field"><label th:text="#{admin.updated}">Cập nhật</label><div class="button-row"><small class="muted" th:text="${#temporals.format(setting.updatedAt,'dd/MM/yyyy HH:mm')}">Ngày</small><button class="button button-secondary" type="submit" th:text="#{admin.save}">Lưu</button></div></div>
+    </form></div>
+    <p class="small muted" th:text="#{admin.apiKeyNotice}">Khóa API chỉ cấu hình ở máy chủ.</p>
+  </section>
+
+  <section class="card card-pad" id="audit" style="margin-top:18px">
+    <h2 class="section-title" th:text="#{admin.auditHeading}">Nhật ký truy cập gần đây</h2>
+    <div th:if="${auditLogs.empty}" class="empty-state"><strong th:text="#{admin.noAudit}">Chưa có bản ghi</strong></div>
+    <div th:each="log : ${auditLogs.content}" style="padding:9px 0;border-bottom:1px solid var(--line);font-size:14px"><strong th:text="${log.action}">Truy cập</strong><span class="muted" th:text="${' · ' + log.httpMethod + ' ' + log.path}">đường dẫn</span><span class="status" th:text="${log.result}">ALLOWED</span><small class="case-meta" th:text="${#temporals.format(log.createdAt,'dd/MM HH:mm:ss')}">ngày</small></div>
+  </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

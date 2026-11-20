@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{queue.boardTitle})}"></head>
+<body>
+<main class="board">
+  <header class="board-header">
+    <div><p class="eyebrow" th:text="#{queue.boardDemo}">Màn hình gọi số · dữ liệu mô phỏng</p><h1>TimeLess <span class="muted">/</span> <span th:text="${campus.name}">Campus</span></h1></div>
+    <form method="get" th:action="@{/queue/board}" class="field">
+      <label class="sr-only" for="campusId" th:text="#{queue.selectCampus}">Chọn cơ sở</label>
+      <select id="campusId" name="campusId" onchange="this.form.submit()"><option th:each="item : ${campuses}" th:value="${item.campusId}" th:text="${item.name}" th:selected="${item.campusId == campus.campusId}">Campus</option></select>
+    </form>
+  </header>
+  <section class="board-layout">
+    <article class="board-called">
+      <p class="eyebrow" style="color:#d8e5ff" th:text="#{queue.serving}">Đang phục vụ / gọi tiếp theo</p>
+      <div th:with="called=${rows.?[status == 'CALLED']}, serving=${rows.?[status == 'SERVING']}, current=${!#lists.isEmpty(called) ? called : serving}" th:if="${!#lists.isEmpty(current)}">
+        <strong class="ticket-number" th:text="${current[0].number}">1</strong>
+        <h2 th:text="${current[0].fullName}">Sinh viên</h2>
+        <p><span th:text="#{queue.birthYear}">Năm sinh</span> <b th:text="${current[0].birthYear}">2000</b> · <span th:text="#{queue.studentId}">MSSV</span> <b th:text="${current[0].studentId}">SV00001</b></p>
+        <div class="counter-label" th:if="${!#strings.isEmpty(current[0].counterName)}" th:text="#{queue.invitedTo(${current[0].counterName})}">Xin mời đến Quầy 01</div>
+        <p th:if="${#strings.isEmpty(current[0].counterName)}" th:text="#{queue.waitForStaff}">Đang chờ nhân viên gọi</p>
+      </div>
+      <div th:if="${#lists.isEmpty(rows.?[status == 'CALLED' or status == 'SERVING'])}">
+        <div class="ticket-number">—</div><h2 th:text="#{queue.noCall}">Chưa có lượt được gọi</h2><p th:text="#{queue.watchBoard}">Vui lòng theo dõi bảng để biết lượt tiếp theo.</p>
+      </div>
+    </article>
+    <article class="card board-list">
+      <h2><span th:text="#{queue.waitingList}">Danh sách chờ</span><span class="small muted" style="float:right;font-weight:500" th:text="#{queue.ticketCount(${#lists.size(rows)})}">0 lượt</span></h2>
+      <div th:if="${#lists.isEmpty(rows)}" class="empty-state"><strong th:text="#{queue.noTickets}">Chưa có lượt trong hàng</strong><p th:text="#{queue.noTicketsCopy}">Danh sách sẽ xuất hiện tại đây.</p></div>
+      <div th:unless="${#lists.isEmpty(rows)}" class="board-scroll">
+        <table><thead><tr><th th:text="#{queue.position}">STT</th><th th:text="#{queue.name}">Họ và tên</th><th th:text="#{queue.birthYear}">Năm sinh</th><th th:text="#{queue.studentId}">MSSV</th><th th:text="#{queue.counter}">Quầy</th><th th:text="#{queue.estimatedWait}">Chờ ước tính</th></tr></thead>
+          <tbody><tr th:each="row,iter : ${rows}" th:classappend="${#strings.toLowerCase(row.status)}">
+            <td><strong th:text="${iter.count}">1</strong></td><td th:text="${row.fullName}">Sinh viên</td><td th:text="${row.birthYear}">2000</td><td th:text="${row.studentId}">SV00001</td>
+            <td><span th:if="${#strings.isEmpty(row.counterName)}" th:text="#{queue.waitHere}">Chờ gọi</span><span th:unless="${#strings.isEmpty(row.counterName)}" th:text="#{queue.invitedTo(${row.counterName})}">Xin mời đến Quầy 01</span></td>
+            <td><span th:if="${row.estimatedWaitMinutes < 0}">—</span><span th:unless="${row.estimatedWaitMinutes < 0}" th:text="#{queue.wait.minutes(${row.estimatedWaitMinutes})}">0 phút</span></td>
+          </tr></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+  <footer class="board-foot"><span th:text="#{queue.footer}">Vui lòng chú ý số lượt và quầy được gọi.</span><span><span th:text="#{queue.autoUpdate}">Cập nhật tự động · </span><time id="clock"></time></span></footer>
+</main>
+<script>
+const clock = document.getElementById('clock');
+function tick() { clock.textContent = new Date().toLocaleTimeString(undefined, {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+tick(); setInterval(tick, 1000); setTimeout(() => location.reload(), 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{staff.title})}"></head>
+<body class="portal-page">
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container-wide">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <div class="page-head"><div><p class="eyebrow" th:text="#{staff.operations}">Vận hành tại cơ sở</p><h1 th:text="${view == 'counter' ? @portalText.t('Quầy & hàng chờ','Counter & queue') : @portalText.t('Yêu cầu hỗ trợ','Support enquiries')}"></h1><p th:text="${campus != null ? campus.name : #messages.msg('staff.campus')}">Campus</p></div><a class="button button-secondary" th:href="@{/queue/board}" th:text="#{staff.queueBoard}">Bảng hàng chờ</a></div>
+  <div class="metric-grid" th:if="${view == 'counter'}">
+    <div class="metric"><span th:text="#{staff.waiting}">Lượt đang chờ</span><strong th:text="${waitingCount}">0</strong></div>
+    <div class="metric"><span th:text="#{staff.casesToHandle}">Yêu cầu cần xử lý</span><strong th:text="${openCaseCount}">0</strong></div>
+    <div class="metric"><span th:text="#{staff.openCounters}">Quầy đang mở</span><strong th:text="${#lists.size(counters)}">0</strong></div>
+    <div class="metric"><span th:text="#{staff.campus}">Cơ sở</span><strong class="small" th:text="${campus != null ? campus.name : '—'}">Campus</strong></div>
+  </div>
+  <section class="card card-pad" th:if="${view == 'counter'}">
+    <div class="page-head"><div><h2 class="section-title" th:text="#{staff.counterSection}">Quầy phục vụ</h2><p class="muted small" th:text="#{staff.counterHelp}">Mỗi quầy chỉ gọi lượt thuộc dịch vụ đã cấu hình.</p></div></div>
+    <div th:if="${#lists.isEmpty(counters)}" class="empty-state"><strong th:text="#{staff.noOpenCounters}">Chưa có quầy đang mở</strong><p th:text="#{staff.noOpenCountersHelp}">Liên hệ quản trị viên để kiểm tra cấu hình quầy.</p></div>
+    <div class="grid grid-3" th:unless="${#lists.isEmpty(counters)}">
+      <article class="service-card" th:each="counter : ${counters}">
+        <span class="service-icon">Q</span><span style="flex:1"><h3 th:text="${counter.name}">Quầy 01</h3><p th:text="${counter.service.name}">Dịch vụ</p><p class="small muted" th:text="${counter.paused ? #messages.msg('staff.paused') : (counter.open ? #messages.msg('staff.open') : #messages.msg('staff.closed'))}">Đang mở</p>
+          <form th:action="@{/staff/queue/call-next}" method="post" style="margin-top:12px"><input type="hidden" name="counterId" th:value="${counter.counterId}"><button class="button button-secondary" type="submit" th:disabled="${counter.paused or !counter.open}" th:text="#{staff.callNext}">Gọi lượt tiếp theo</button></form>
+        </span>
+      </article>
+    </div>
+  </section>
+  <section class="card card-pad" style="margin-top:18px" th:if="${view == 'counter'}">
+    <div class="page-head"><div><h2 class="section-title" th:text="#{staff.ticketsToday}">Lượt tại cơ sở hôm nay</h2><p class="muted small" th:text="#{staff.ticketHelp}">Bắt đầu phục vụ, hoàn tất hoặc bỏ qua theo tình huống tại quầy.</p></div></div>
+    <div th:if="${#lists.isEmpty(tickets)}" class="empty-state"><strong th:text="#{staff.noTickets}">Chưa có lượt nào</strong><p th:text="#{staff.noTicketsHelp}">Lượt mới từ kiosk sẽ xuất hiện tại đây.</p></div>
+    <div th:unless="${#lists.isEmpty(tickets)}" class="table-wrap"><table><thead><tr><th th:text="#{staff.ticketNumber}">Số</th><th th:text="#{staff.student}">Sinh viên</th><th th:text="#{staff.service}">Dịch vụ</th><th th:text="#{staff.counter}">Quầy</th><th th:text="#{staff.status}">Trạng thái</th><th th:text="#{staff.actions}">Thao tác</th></tr></thead><tbody>
+      <tr th:each="ticket : ${tickets}"><td><strong th:text="${ticket.queueNumber}">1</strong></td><td><span th:text="${ticket.fullName}">Sinh viên</span><div class="case-meta"><span th:text="${ticket.studentId}">SV0001</span> · <span th:text="${ticket.birthYear}">2000</span></div></td><td th:text="${ticket.service.name}">Dịch vụ</td><td th:text="${ticket.counter != null ? ticket.counter.name : '—'}">—</td><td><span class="status" th:classappend="${' status-' + #strings.toLowerCase(ticket.status)}" th:text="${#messages.msg('queue.status.' + #strings.toLowerCase(ticket.status))}">WAITING</span></td><td><div class="queue-actions"><form th:if="${ticket.status == 'CALLED'}" th:action="@{/staff/queue/{id}/{action}(id=${ticket.ticketId},action='start')}" method="post"><button class="button button-secondary" type="submit" th:text="#{staff.start}">Bắt đầu</button></form><form th:if="${ticket.status == 'SERVING'}" th:action="@{/staff/queue/{id}/{action}(id=${ticket.ticketId},action='complete')}" method="post"><button class="button button-secondary" type="submit" th:text="#{staff.complete}">Hoàn tất</button></form><form th:if="${ticket.status == 'WAITING' or ticket.status == 'CALLED'}" th:action="@{/staff/queue/{id}/{action}(id=${ticket.ticketId},action='skip')}" method="post"><button class="button button-danger" type="submit" th:text="#{staff.skip}">Bỏ qua</button></form></div></td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="card card-pad" th:if="${view == 'enquiries'}">
+    <div class="page-head"><div><h2 class="section-title" th:text="#{staff.onlineRequests}">Yêu cầu hỗ trợ trực tuyến</h2><p class="muted small" th:text="#{staff.onlineRequestsHelp}">Mở yêu cầu để xem trao đổi và phản hồi.</p></div></div>
+    <div th:if="${cases.empty}" class="empty-state"><strong th:text="#{staff.noCases}">Chưa có yêu cầu</strong><p th:text="#{staff.noCasesHelp}">Yêu cầu từ cổng trực tuyến sẽ xuất hiện ở đây.</p></div>
+    <div th:unless="${cases.empty}" class="table-wrap"><table><thead><tr><th th:text="#{staff.caseNumber}">Mã yêu cầu</th><th th:text="#{staff.student}">Sinh viên</th><th th:text="#{staff.subject}">Tiêu đề</th><th th:text="#{staff.service}">Dịch vụ</th><th th:text="#{staff.status}">Trạng thái</th><th></th></tr></thead><tbody>
+      <tr th:each="item : ${cases.content}"><td><strong th:text="${item.caseNumber}">TL-CASE</strong><div class="case-meta" th:text="${item.channel}">WEB</div></td><td><span th:text="${item.student.fullName}">Tên</span><div class="case-meta" th:text="${item.student.studentId != null ? item.student.studentId : item.student.username}">SV</div></td><td><strong th:text="${item.subject}">Tiêu đề</strong><div class="case-meta" th:text="${item.summary}">Mô tả</div></td><td th:text="${item.service.name}">Dịch vụ</td><td><span class="status" th:classappend="${' status-' + #strings.toLowerCase(item.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}">OPEN</span></td><td><a class="button button-secondary" th:href="@{/staff/cases/{id}(id=${item.caseId})}" th:text="#{staff.openCase}">Mở hồ sơ</a></td></tr>
+    </tbody></table></div>
+  </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head(#{queue.lookupTitle})}"></head>
+<body>
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container ticket-lookup-page">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <section class="card card-pad ticket-lookup-card">
+    <p class="eyebrow" th:text="#{queue.lookupTitle}">Vé xếp hàng</p>
+    <h1 class="section-title" th:text="#{queue.lookupHeading}">Tra cứu hoặc hủy lượt</h1>
+    <p class="muted" th:text="#{queue.lookupHelp}">Nhập mã vé và số điện thoại.</p>
+    <form th:action="@{/queue/lookup}" th:object="${form}" method="post" class="ticket-lookup-form">
+      <div class="field">
+        <label for="ticketNumber" th:text="#{queue.ticketNumber}">Mã vé</label>
+        <input id="ticketNumber" th:field="*{ticketNumber}" maxlength="24" autocomplete="off" placeholder="TL-cs1-20261114-12" required>
+        <span class="field-error" th:if="${#fields.hasErrors('ticketNumber')}" th:errors="*{ticketNumber}"></span>
+      </div>
+      <div class="field">
+        <label for="phone" th:text="#{queue.registeredPhone}">Số điện thoại đã đăng ký</label>
+        <input id="phone" type="tel" th:field="*{phone}" inputmode="tel" autocomplete="tel" pattern="0[0-9]{9,10}" maxlength="11" placeholder="0901234567" required>
+        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="submit" th:text="#{queue.lookupSubmit}">Tra cứu vé</button>
+        <a class="button button-secondary" th:href="@{/queue/kiosk}" th:text="#{queue.backToKiosk}">Quay lại kiosk</a>
+      </div>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>
