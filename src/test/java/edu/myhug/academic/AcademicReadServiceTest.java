@@ -19,7 +19,7 @@ class AcademicReadServiceTest {
     final AcademicSessionRepository sessions=mock(AcademicSessionRepository.class);
     final StudentChargeRepository charges=mock(StudentChargeRepository.class);
     final AccountRepository accounts=mock(AccountRepository.class);
-    final AcademicReadService service=new AcademicReadService(students,courses,terms,programs,grades,sessions,charges,accounts,new GradeCalculator(),mock(SchoolCatalog.class));
+    final AcademicReadService service=new AcademicReadService(students,courses,terms,programs,grades,sessions,charges,accounts,new GradeCalculator(),mock(SchoolCatalog.class),mock(edu.myhug.campus.service.SchoolDirectoryService.class));
     final SessionUser user=new SessionUser(1L,"demo","Demo","STUDENT","cs1");
     AcademicReadServiceTest(){var a=new Account();a.setAccountId(1L);a.setRole("STUDENT");when(accounts.findById(1L)).thenReturn(Optional.of(a));var p=new AcademicStudent();p.setAccountId(1L);p.setStudentCode("SV20260001");p.setProgramId("WEB");p.setCampusId("cs1");p.setClassName("WEB26-CS1");when(students.findByAccountId(1L)).thenReturn(Optional.of(p));}
     @Test void foreignStudentIdIsRejectedBeforeReadingGrades(){assertTrue(service.answer(SchoolQuestionPolicy.Intent.GRADES,user,"Bảng điểm SV20260002").contains("sinh viên khác"));verifyNoInteractions(grades,charges,sessions,courses);verify(students,never()).findById(anyString());}

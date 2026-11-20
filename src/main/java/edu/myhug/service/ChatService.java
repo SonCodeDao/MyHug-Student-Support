@@ -23,7 +23,7 @@ public class ChatService {
             started.accept(prepared);
             var answer = assistant.respond(prepared.question(), prepared.history(), user, delta);
             var saved = persistence.finish(prepared.conversationId(), answer, user);
-            var sources = new ArrayList<>(answer.sources().stream().map(a -> new Source(a.getTitle(), "/student/guides?q=" + java.net.URLEncoder.encode(a.getTitle(), java.nio.charset.StandardCharsets.UTF_8))).toList());
+            var sources = new ArrayList<>(answer.sources().stream().map(a -> new Source(a.getTitle(), edu.myhug.campus.service.SchoolSourceLinks.url(a))).toList());
             if (Set.of("ACADEMIC","GEMINI_ACADEMIC").contains(answer.provider())) sources.add(new Source("Mở dữ liệu học vụ của tôi", "/student/academics"));
             return new Result(prepared.conversationId(), prepared.userMessageId(), saved.getMessageId(), answer.text(), answer.provider(), sources);
         } finally { active.remove(user.accountId()); }

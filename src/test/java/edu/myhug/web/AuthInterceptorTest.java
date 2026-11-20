@@ -13,6 +13,10 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 class AuthInterceptorTest {
     private final AuthInterceptor interceptor = new AuthInterceptor();
+    @Test void loginRedirectPreservesTheSelectedAcademicView() throws Exception {
+        var request=request("/student/academics");request.setQueryString("view=schedule");var response=new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(request,response,new Object()));assertEquals("/login?next=%2Fstudent%2Facademics%3Fview%3Dschedule",response.getRedirectedUrl());
+    }
 
     @Test
     void adminAndStaffDoNotImpersonateStudentAcademicSessions() throws Exception {

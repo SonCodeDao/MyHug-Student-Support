@@ -32,6 +32,7 @@ public class AcademicReadService {
     private final AccountRepository accounts;
     private final GradeCalculator calculator;
     private final SchoolCatalog catalog;
+    private final edu.myhug.campus.service.SchoolDirectoryService directory;
 
     public AcademicStudent profile(SessionUser user) {
         if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
@@ -111,7 +112,8 @@ public class AcademicReadService {
                     .filter(s -> !(nextWeek || thisWeek) || (!s.getStartsAt().toLocalDate().isBefore(monday) && s.getStartsAt().toLocalDate().isBefore(monday.plusDays(7)))).toList();
             if (entries.isEmpty()) return "Trong lịch hiện có, "+identity+" chưa có buổi học "+(date == null ? "trong khoảng bạn hỏi" : "ngày "+date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))+". Bạn có thể kiểm tra thêm thông báo của Phòng Đào tạo.";
             var text = new StringBuilder("**Lịch học của "+identity+" · lớp "+student.getClassName()+"**\n\n");
-            entries.stream().limit(nextSession ? 1 : 6).forEach(s -> text.append("- ").append(s.getStartsAt().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).append("–").append(s.getEndsAt().format(DateTimeFormatter.ofPattern("HH:mm"))).append(" · ").append(data.courseMap().get(s.getCourseCode()).getName()).append(" · ").append(s.getRoom()).append(" · ").append(s.getLecturer()).append(".\n"));
+            var roomInfo=directory.roomViews(student.getCampusId());
+            entries.stream().limit(nextSession ? 1 : 6).forEach(s -> text.append("- ").append(s.getStartsAt().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).append("–").append(s.getEndsAt().format(DateTimeFormatter.ofPattern("HH:mm"))).append(" · ").append(data.courseMap().get(s.getCourseCode()).getName()).append(" · ").append(roomInfo.containsKey(s.getRoom())?roomInfo.get(s.getRoom()).label():"Phòng "+s.getRoom()).append(" · ").append(s.getLecturer()).append(".\n"));
             return text+(nextSession ? "\nĐây là buổi học tiếp theo trong lịch của bạn." : "\nMở Học vụ để xem đầy đủ lịch học của lớp.");
         }
         String code = courseCode(question);

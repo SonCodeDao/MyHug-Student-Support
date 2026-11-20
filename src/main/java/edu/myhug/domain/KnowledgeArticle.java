@@ -42,6 +42,9 @@ public class KnowledgeArticle {
     @Column(name = "SourceLabel", nullable = false, length = 200)
     private String sourceLabel;
 
+    @Column(name = "SourceUrl", length = 300)
+    private String sourceUrl;
+
     @Column(name = "VersionNo", nullable = false)
     private int versionNo = 1;
 

@@ -21,9 +21,12 @@ public class AssistantService {
     private final SchoolQuestionPolicy policy;
     private final AcademicReadService academics;
     private final ObjectMapper mapper;
+    private final edu.myhug.campus.service.SchoolInformationReadService school;
     private static final Set<SchoolQuestionPolicy.Intent> READS = Set.of(SchoolQuestionPolicy.Intent.GRADES,
             SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.FEES,
-            SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.CALCULATOR);
+            SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.CALCULATOR,SchoolQuestionPolicy.Intent.EVENTS,
+            SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP);
+    private static final Set<SchoolQuestionPolicy.Intent> PUBLIC_READS=Set.of(SchoolQuestionPolicy.Intent.EVENTS,SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP);
     private static final Set<String> MODES = Set.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE");
     private static final Set<String> STOP = Set.of("cho","cua","minh","toi","can","nao","giup","voi","ban","tui","khong","duoc","sao","vay","xin","chao","sinh","vien","truong","myhug","nhung","mot","cac","dang","muon","bao","nhieu","about","what","how","the","and","school");
 
@@ -44,11 +47,12 @@ public class AssistantService {
                         (a,b) -> a.getVersionNo() >= b.getVersionNo() ? a : b, LinkedHashMap::new)).values().stream().toList();
         var context = policy.routingHistory(history).stream().map(t -> new GeminiAssistantClient.Turn(t.role(), publicText(t.text(), user))).toList();
         String previous = context.stream().filter(t -> t.role().equals("user")).map(GeminiAssistantClient.Turn::text).collect(java.util.stream.Collectors.joining(" "));
-        var sources = retrieve(published, question, previous);
+        var sources = retrieve(published, question + (user != null && user.campusId() != null ? " " + user.campusId() : ""), previous);
         if (!gemini.isConfigured()) return send(offline(question, history, user, sources), delta);
 
         // Gemini interprets the request, never receives a connection or private database result.
-        String raw = gemini.streamAnswer(publicText(question, user), sources, context, ignored -> {});
+        String modelQuestion=publicText(question,user)+(user!=null&&user.campusId()!=null?"\n\nBối cảnh phiên từ máy chủ: cơ sở mặc định của người dùng là "+user.campusId()+". Chỉ dùng mặc định này khi người dùng hỏi cơ sở của mình; không tự thay đổi cơ sở được nêu rõ.":"");
+        String raw = gemini.streamAnswer(modelQuestion, sources, context, ignored -> {});
         Plan plan;
         try { plan = plan(mapper.readTree(raw), sources); }
         catch (Exception invalid) {
@@ -56,14 +60,16 @@ public class AssistantService {
         }
         if (!plan.actions().isEmpty()) {
             var sections = new ArrayList<String>();
+            var actualSources=new LinkedHashMap<Long,KnowledgeArticle>();if(plan.mode().equals("KNOWLEDGE"))plan.sources().forEach(a->actualSources.put(a.getArticleId(),a));boolean privateData=false;
             if (plan.mode().equals("ACADEMIC") && !plan.answer().isBlank() && plan.answer().length()<=240
                     && !Pattern.compile("\\p{N}").matcher(plan.answer()).find()) sections.add(plan.answer());
             for (var read : plan.actions()) {
                 // The account is always taken from the authenticated session, never from model output.
-                sections.add(academics.answer(read.intent(), user, read.query()));
+                if(PUBLIC_READS.contains(read.intent())){var reply=school.answer(read.intent(),user,read.query());sections.add(reply.text());reply.sources().forEach(a->actualSources.put(a.getArticleId(),a));}
+                else{sections.add(academics.answer(read.intent(), user, read.query()));privateData=true;}
             }
             if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty()) sections.add(plan.answer());
-            return send(new Answer(String.join("\n\n", sections), plan.sources(), false, "GEMINI_ACADEMIC"), delta);
+            return send(new Answer(String.join("\n\n", sections), List.copyOf(actualSources.values()), false, privateData?"GEMINI_ACADEMIC":"GEMINI"), delta);
         }
         if (plan.mode().equals("KNOWLEDGE") && (!plan.supported() || plan.sources().isEmpty()))
             return send(new Answer(plan.answer().isBlank() ? "Mình chưa có nguồn xác nhận chi tiết đó. Bạn cho mình biết rõ tên thủ tục hoặc vấn đề đang gặp nhé?" : plan.answer(), List.of(), true, "GEMINI"), delta);
@@ -113,12 +119,12 @@ public class AssistantService {
         var current=terms(query);var context=terms(previous);
         return published.stream().map(a->Map.entry(a,score(a,current)*3+score(a,context)))
                 .sorted(Map.Entry.<KnowledgeArticle,Integer>comparingByValue().reversed())
-                .limit(6).map(Map.Entry::getKey).toList();
+                .limit(3).map(Map.Entry::getKey).toList();
     }
-    private List<String> terms(String query) { return Arrays.stream(SchoolQuestionPolicy.normalize(query).split("[^a-z0-9]+"))
+    private List<String> terms(String query) { return Arrays.stream(SchoolQuestionPolicy.normalize(query).replaceAll("\\broad ?map\\b","ke hoach phat trien").replaceAll("\\bdownload\\b","tai phan mem").replaceAll("\\bjs\\b","javascript").split("[^a-z0-9]+"))
             .filter(w->w.length()>2 && !STOP.contains(w)).distinct().toList(); }
     private int score(KnowledgeArticle article,List<String> terms) {
-        String title=" "+SchoolQuestionPolicy.normalize(article.getTitle())+" ", body=" "+SchoolQuestionPolicy.normalize(article.getBody())+" ";int score=0;
+        String title=" "+SchoolQuestionPolicy.normalize(article.getTitle()+" "+Objects.toString(article.getSlug(),"")).replaceAll("[^a-z0-9]+"," ")+" ", body=" "+SchoolQuestionPolicy.normalize(article.getBody()).replaceAll("[^a-z0-9]+"," ")+" ";int score=0;
         for(String word:terms) { if(title.contains(" "+word+" "))score+=6; if(body.contains(" "+word+" "))score++; } return score;
     }
     private Answer send(Answer answer,Consumer<String> delta) { delta.accept(answer.text());return answer; }

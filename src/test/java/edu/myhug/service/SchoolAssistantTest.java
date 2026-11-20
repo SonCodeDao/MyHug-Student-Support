@@ -18,7 +18,8 @@ class SchoolAssistantTest {
     final AcademicReadService academic=mock(AcademicReadService.class);
     final SessionUser user=new SessionUser(1L,"demo","Sinh viên Demo","STUDENT","cs1");
     final ObjectMapper mapper=new ObjectMapper();
-    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper);
+    final edu.myhug.campus.service.SchoolInformationReadService school=mock(edu.myhug.campus.service.SchoolInformationReadService.class);
+    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school);
 
     SchoolAssistantTest() {
         var a=new KnowledgeArticle();a.setArticleId(42L);a.setSlug("myhug-xac-nhan");a.setTitle("Xin giấy xác nhận sinh viên");
@@ -37,20 +38,25 @@ class SchoolAssistantTest {
         when(academic.answer(SchoolQuestionPolicy.Intent.SCHEDULE,user,"Buổi học tiếp theo")).thenReturn("Lịch riêng phòng 201");
         var out=service.respond("Tui muốn biết điểm và ca học tiếp theo",List.of(),user,s->{});
         assertEquals("GEMINI_ACADEMIC",out.provider());assertTrue(out.text().contains("8.2"));assertTrue(out.text().contains("phòng 201"));
-        verify(gemini).streamAnswer(eq("Tui muốn biết điểm và ca học tiếp theo"),anyList(),eq(List.of()),any());
+        verify(gemini).streamAnswer(argThat(q->q.startsWith("Tui muốn biết điểm và ca học tiếp theo")&&q.contains("cs1")&&!q.contains("8.2")),anyList(),eq(List.of()),any());
     }
     @Test void followUpHasConversationContextInsteadOfBeingRejectedByKeywordGate()throws Exception {
         upstream(plan("ACADEMIC","",List.of(read("GRADES","Bảng điểm của mình"),read("SCHEDULE","Buổi học tiếp theo")),List.of()));
         when(academic.answer(any(),eq(user),anyString())).thenReturn("Dữ liệu từ tài khoản hiện tại");
         var history=List.of(new GeminiAssistantClient.Turn("user","Tui muốn biết điểm và ca học tiếp theo"));
         assertEquals("GEMINI_ACADEMIC",service.respond("Bạn không có dữ liệu hả",history,user,s->{}).provider());
-        verify(gemini).streamAnswer(eq("Bạn không có dữ liệu hả"),anyList(),eq(history),any());
+        verify(gemini).streamAnswer(argThat(q->q.startsWith("Bạn không có dữ liệu hả")&&q.contains("cs1")),anyList(),eq(history),any());
     }
     @Test void eachRequestedSectionKeepsItsOwnTerm()throws Exception {
         upstream(plan("ACADEMIC","",List.of(read("GRADES","Bảng điểm kỳ Xuân 2026"),read("FEES","Học phí kỳ Thu 2026")),List.of()));
         when(academic.answer(any(),eq(user),anyString())).thenReturn("Kết quả");
         service.respond("Điểm kỳ xuân với học phí kỳ thu",List.of(),user,s->{});
         verify(academic).answer(SchoolQuestionPolicy.Intent.GRADES,user,"Bảng điểm kỳ Xuân 2026");verify(academic).answer(SchoolQuestionPolicy.Intent.FEES,user,"Học phí kỳ Thu 2026");
+    }
+    @Test void eventQuestionsUseCurrentStructuredDataAndActualSourceLinks()throws Exception{
+        upstream(plan("ACADEMIC","Mình xem các hoạt động cho bạn nhé:",List.of(read("EVENTS","Sự kiện tuần tới")),List.of()));
+        when(school.answer(SchoolQuestionPolicy.Intent.EVENTS,user,"Sự kiện tuần tới")).thenReturn(new edu.myhug.campus.service.SchoolInformationReadService.Reply("Workshop ngày 24/11",List.of()));
+        var answer=service.respond("Tuần tới có gì ở trường?",List.of(),user,s->{});assertTrue(answer.text().contains("Workshop ngày 24/11"));assertEquals("GEMINI",answer.provider());verifyNoInteractions(academic);
     }
     @Test void onlyNewestPublishedPolicyVersionIsGivenToGemini()throws Exception {
         var older=new KnowledgeArticle();older.setArticleId(41L);older.setSlug("myhug-policy");older.setVersionNo(1);older.setTitle("Quy định cũ");older.setEffectiveFrom(LocalDate.of(2026,9,1));

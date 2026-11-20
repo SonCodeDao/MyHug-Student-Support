@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 import edu.myhug.domain.*;
 
 class ResultPdfServiceTest {
+    @Test void learningDocumentDownloadsPreserveVietnameseAcrossPages() throws Exception {
+        byte[] bytes=new ResultPdfService().createLearningDocument("Java nâng cao · Học liệu MyHug","Trung tâm học liệu","Phòng học và tài liệu của trường giả định.\n".repeat(130));
+        try(var document=Loader.loadPDF(bytes)) {var text=new PDFTextStripper().getText(document);assertTrue(document.getNumberOfPages()>1);assertTrue(text.contains("Trung tâm học liệu"));assertTrue(text.contains("Phòng học và tài liệu"));}
+    }
     @Test void exportedResultEmbedsVietnameseTextAndDemoNotice() throws Exception {
         var student = new Account(); student.setFullName("Nguyễn Minh An"); student.setStudentId("SV20260001"); student.setBirthYear((short) 2004);
         var item = new StudentApplication(); item.setReference("MH-TEST-PDF"); item.setUpdatedAt(LocalDateTime.now());

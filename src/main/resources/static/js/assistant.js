@@ -99,7 +99,7 @@
         meta.textContent = providerLabel(data.provider) + ' · ' + ((performance.now() - startedAt)/1000).toFixed(1) + 's'; answer.bubble.append(meta);
         if (data.sources?.length) {
           const sources = document.createElement('div'); sources.className = 'assistant-sources';
-          data.sources.forEach(source => { if (!(source.url.startsWith('/student/guides?') || source.url === '/student/academics')) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
+          data.sources.forEach(source => { if (!(source.url.startsWith('/student/guides?') || source.url === '/student/academics' || /^\/university(?:\/|\?|$)/.test(source.url))) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
         }
         showAnswerStart();
       } else if (name === 'failure') errorBox(data.message, data.retryable);

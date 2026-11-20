@@ -152,7 +152,7 @@ public class SchoolDemoInitializer implements CommandLineRunner {
                 if (existing.contains(profile.getClassName()+"|"+start)) continue;
                 var session = new AcademicSession(); session.setClassName(profile.getClassName()); session.setCampusId(profile.getCampusId()); session.setTermId(catalog.currentTerm());
                 session.setCourseCode(core.get(profile.getProgramId()).get(6+day)); session.setStartsAt(start); session.setEndsAt(start.plusHours(2));
-                session.setRoom("P."+profile.getProgramId()+"-201"); session.setLecturer("ThS. "+surnames[programOrder.indexOf(profile.getProgramId())]+" "+names[day]); sessions.save(session);
+                session.setRoom(edu.myhug.campus.service.SchoolDirectoryService.roomForProgram(profile.getProgramId())); session.setLecturer("ThS. "+surnames[programOrder.indexOf(profile.getProgramId())]+" "+names[day]); sessions.save(session);
             }
         }
     }

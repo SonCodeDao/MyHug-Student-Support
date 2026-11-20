@@ -22,7 +22,7 @@ public class AuthInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws IOException {
         String path = request.getRequestURI();
-        if (isPublic(path) || inArea(path, "/services") || isStatic(path)) {
+        if (isPublic(path) || inArea(path, "/services") || inArea(path, "/university") || isStatic(path)) {
             request.setAttribute(REQUEST_ACCESS_RESULT, "ALLOWED");
             return true;
         }
@@ -36,7 +36,8 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         if (user == null) {
             request.setAttribute(REQUEST_ACCESS_RESULT, "BLOCKED");
-            response.sendRedirect(request.getContextPath() + "/login?next=" + encodePath(path));
+            String target = path + (request.getQueryString() == null ? "" : "?" + request.getQueryString());
+            response.sendRedirect(request.getContextPath() + "/login?next=" + encodePath(target));
             return false;
         }
 

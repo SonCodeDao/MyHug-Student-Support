@@ -20,6 +20,21 @@ public class ResultPdfService {
     @Value("${myhug.pdf.font:}")
     private String configuredFont;
 
+    public byte[] createLearningDocument(String title,String owner,String body) throws IOException {
+        try(var document=new PDDocument();var buffer=new ByteArrayOutputStream()){
+            var font=PDType0Font.load(document,fontPath().toFile());PDPageContentStream stream=null;float y=0;
+            try{
+                for(String paragraph:("MYHUG · TRUNG TÂM HỌC LIỆU\n"+title+"\n"+owner+"\n\n"+body).split("\n",-1)){
+                    for(String row:wrap(paragraph,font,11,475)){
+                        if(stream==null||y<65){if(stream!=null)stream.close();var page=new PDPage(PDRectangle.A4);document.addPage(page);stream=new PDPageContentStream(document,page);y=780;}
+                        stream.beginText();stream.setFont(font,11);stream.setNonStrokingColor(.13f,.19f,.28f);stream.newLineAtOffset(60,y);stream.showText(row);stream.endText();y-=18;
+                    }
+                }
+            }finally{if(stream!=null)stream.close();}
+            document.getDocumentInformation().setTitle(title);document.getDocumentInformation().setAuthor(owner);document.save(buffer);return buffer.toByteArray();
+        }
+    }
+
     public byte[] create(StudentApplication item, Account student, ProcedureDefinition definition) throws IOException {
         try (var document = new PDDocument(); var buffer = new ByteArrayOutputStream()) {
             var font = PDType0Font.load(document, fontPath().toFile());

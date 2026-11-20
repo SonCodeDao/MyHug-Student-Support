@@ -22,6 +22,7 @@ public class AcademicController {
     private final AcademicReadService academics;
     private final GradeCalculator calculator;
     private final SchoolCatalog catalog;
+    private final edu.myhug.campus.service.SchoolDirectoryService directory;
 
     @GetMapping
     public String academic(@RequestParam(defaultValue="grades") String view, @RequestParam(defaultValue="") String term,
@@ -66,5 +67,6 @@ public class AcademicController {
         model.addAttribute("view", Set.of("grades","schedule","fees","program","calculator").contains(view) ? view : "grades");
         model.addAttribute("term", term); model.addAttribute("selectedCourse", academics.ownCourse(AuthInterceptor.current(request), form.getCourseCode()));
         model.addAttribute("tuitionUnit", catalog.tuitionPerCredit());
+        model.addAttribute("roomDetails", directory.roomViews(data.student().getCampusId()));
     }
 }
