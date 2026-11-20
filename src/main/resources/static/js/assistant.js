@@ -11,7 +11,7 @@
   const connection = document.getElementById('assistant-connection');
   const english = document.documentElement.lang === 'en';
   const t = (vi, en) => english ? en : vi;
-  const providerLabel = p => ({GEMINI:t('Gemini · nguồn MyHug','Gemini · MyHug sources'),ACADEMIC:t('Học vụ MyHug · chỉ đọc','MyHug academics · read only'),POLICY:t('Phạm vi trợ lý MyHug','MyHug assistant scope'),LOCAL:t('Hướng dẫn MyHug','MyHug guidance')})[p] || t('Hướng dẫn MyHug','MyHug guidance');
+  const providerLabel = p => ({GEMINI:t('Google Gemini','Google Gemini'),GEMINI_ACADEMIC:t('Gemini · tra cứu học vụ','Gemini · academic lookup'),ACADEMIC:t('Học vụ MyHug · chỉ đọc','MyHug academics · read only'),POLICY:t('Phạm vi trợ lý MyHug','MyHug assistant scope'),LOCAL:t('Hướng dẫn MyHug','MyHug guidance')})[p] || t('Hướng dẫn MyHug','MyHug guidance');
   let busy = false, activeRequest;
   const scroll = () => { feed.scrollTop = feed.scrollHeight; };
 
@@ -54,6 +54,7 @@
     document.querySelector('.assistant-pending')?.remove();
     const user = retryId ? null : message('student', question);
     const answer = message('assistant', '');
+    const showAnswerStart = () => { feed.scrollTop += answer.article.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12; };
     const waiting = document.createElement('div'); waiting.className = 'assistant-thinking';
     waiting.textContent = t('MyHug đang đọc câu hỏi…', 'MyHug is reading your question…'); answer.content.append(waiting);
     setBusy(true); input.value = ''; status.textContent = t('Đang xử lý câu hỏi…', 'Processing your question…');
@@ -89,10 +90,10 @@
         document.getElementById('assistant-escalate').href = '/student/cases/new?conversationId=' + data.conversationId;
       } else if (name === 'delta') {
         gotText = true; status.textContent = t('MyHug đang trả lời…', 'MyHug is replying…');
-        answerText += data.text; render(answer.content, answerText); scroll();
+        answerText += data.text; render(answer.content, answerText); showAnswerStart();
       } else if (name === 'done') {
         finished = true; answerText = data.text; render(answer.content, answerText);
-        if (connection) { connection.className = 'small ' + (data.provider === 'GEMINI' ? 'connection-ready' : 'muted'); connection.textContent = providerLabel(data.provider); }
+        if (connection) { connection.className = 'small ' + (data.provider.startsWith('GEMINI') ? 'connection-ready' : 'muted'); connection.textContent = providerLabel(data.provider); }
         answer.article.dataset.messageId = data.messageId;
         const meta = document.createElement('div'); meta.className = 'assistant-message-meta';
         meta.textContent = providerLabel(data.provider) + ' · ' + ((performance.now() - startedAt)/1000).toFixed(1) + 's'; answer.bubble.append(meta);
@@ -100,7 +101,7 @@
           const sources = document.createElement('div'); sources.className = 'assistant-sources';
           data.sources.forEach(source => { if (!(source.url.startsWith('/student/guides?') || source.url === '/student/academics')) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
         }
-        scroll();
+        showAnswerStart();
       } else if (name === 'failure') errorBox(data.message, data.retryable);
     }
     try {

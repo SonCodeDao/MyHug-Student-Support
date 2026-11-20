@@ -100,7 +100,7 @@ IF NOT EXISTS(SELECT 1 FROM sys.indexes WHERE name='IX_Session_ClassCampusDate' 
 CREATE INDEX IX_Session_ClassCampusDate ON dbo.AcademicSessions(ClassName,CampusId,StartsAt);
 GO
 IF OBJECT_ID('dbo.CK_Messages_Provider','C') IS NOT NULL ALTER TABLE dbo.Messages DROP CONSTRAINT CK_Messages_Provider;
-ALTER TABLE dbo.Messages ADD CONSTRAINT CK_Messages_Provider CHECK (Provider IS NULL OR Provider IN ('GEMINI','SIMULATED','ACADEMIC','POLICY','LOCAL'));
+ALTER TABLE dbo.Messages ADD CONSTRAINT CK_Messages_Provider CHECK (Provider IS NULL OR Provider IN ('GEMINI','GEMINI_ACADEMIC','SIMULATED','ACADEMIC','POLICY','LOCAL'));
 IF OBJECT_ID('dbo.CK_Conversations_Status','C') IS NOT NULL ALTER TABLE dbo.Conversations DROP CONSTRAINT CK_Conversations_Status;
 ALTER TABLE dbo.Conversations ADD CONSTRAINT CK_Conversations_Status CHECK (Status IN ('ACTIVE','ESCALATED','CLOSED','ARCHIVED'));
 GO

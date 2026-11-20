@@ -79,35 +79,40 @@ public class AcademicReadService {
             var s = term.isBlank() ? data.summary() : calculator.summarize(data.grades().stream().map(GradeRow::enrollment).toList(), data.courseMap());
             return "**GPA "+(term.isBlank() ? "tích lũy" : term)+" của "+identity+"**\n\n"+(s.gpa4() == null ? "Chưa có học phần hoàn tất để tính GPA." : "GPA hệ 4: **"+s.gpa4()+"/4** · Hệ 10: **"+s.gpa10()+"/10**.")
                     +"\n- Tín chỉ đã đạt: "+s.earnedCredits()+"/"+data.program().getGraduationCredits()+".\n- Tín chỉ đang học: "+s.pendingCredits()+".\n- Học phần chưa đạt sau khi đối chiếu các lượt: "+s.failedCourses()+"."
-                    +"\n\nChỉ tính học phần đã hoàn tất; mỗi mã học phần dùng một kết quả theo quy tắc học lại. Đây là dữ liệu mô phỏng, không phải quyết định công nhận tốt nghiệp.";
+                    +"\n\nGPA dùng kết quả đã hoàn tất và lượt đạt tốt nhất của từng học phần.";
         }
         if (intent == SchoolQuestionPolicy.Intent.GRADES) {
             String code = courseCode(question);
             var rows = data.grades().stream().filter(r -> code == null || r.course().getCourseCode().equals(code)).toList();
             if (rows.isEmpty()) return "Không có kết quả học phần đó trong bảng điểm của "+identity+". Mình không suy đoán điểm chưa được ghi nhận.";
             var text = new StringBuilder("**Bảng điểm của "+identity+"**\n\n");
-            rows.stream().limit(30).forEach(row -> text.append("- ").append(row.course().getCourseCode()).append(" · ").append(row.course().getName()).append(" · ").append(row.termName()).append(" · lần ").append(row.enrollment().getAttempt())
+            int limit = SchoolQuestionPolicy.normalize(question).matches(".*(?:tat ca|toan bo|full|all grades).*") ? 30 : 6;
+            rows.stream().limit(limit).forEach(row -> text.append("- ").append(row.course().getCourseCode()).append(" · ").append(row.course().getName()).append(" · ").append(row.termName()).append(" · lần ").append(row.enrollment().getAttempt())
                     .append(": ").append(row.result() == null ? row.enrollment().getStatus().equals("WITHDRAWN") ? "Đã rút, không tính GPA" : "Đang học, chưa có điểm tổng kết" : row.result().total()+"/10 · "+row.result().letter()+" · "+row.result().reason()).append(".\n"));
-            text.append("\nGPA tích lũy: ").append(data.summary().gpa4() == null ? "chưa có" : data.summary().gpa4()+"/4").append(". Xem điểm thành phần và toàn bộ học phần trong mục Học vụ. Mình không sửa bảng điểm."); return text.toString();
+            text.append("\nGPA tích lũy: ").append(data.summary().gpa4() == null ? "chưa có" : data.summary().gpa4()+"/4").append(".");
+            if (rows.size()>limit) text.append(" Đang hiển thị ").append(limit).append("/").append(rows.size()).append(" kết quả; toàn bộ bảng điểm nằm trong mục Học vụ.");
+            return text.toString();
         }
         if (intent == SchoolQuestionPolicy.Intent.FEES) {
             var text = new StringBuilder("**Học phí của "+identity+"**\n\n");
             var ledger = data.charges().stream().filter(c -> term.isBlank() || c.getTermId().equals(term)).toList();
             ledger.forEach(c -> text.append("- ").append(c.getTermId()).append(": phải thu ").append(money(c.getAmount())).append(", đã ghi nhận ").append(money(c.getPaidAmount())).append(", còn ").append(money(c.getAmount().subtract(c.getPaidAmount()))).append("; hạn ").append(c.getDueOn().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))).append(".\n"));
             var balance = ledger.stream().map(c -> c.getAmount().subtract(c.getPaidAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
-            return text+"\nTổng còn phải đóng "+(term.isBlank() ? "tất cả kỳ" : "kỳ "+term)+": **"+money(balance)+"**. Đơn giá mô phỏng: "+money(catalog.tuitionPerCredit())+"/tín chỉ. Đây là sổ theo dõi giả định, không có giao dịch thanh toán thật và AI không thay đổi công nợ.";
+            return text+"\nTổng còn phải đóng "+(term.isBlank() ? "tất cả kỳ" : "kỳ "+term)+": **"+money(balance)+"**. Đơn giá: "+money(catalog.tuitionPerCredit())+"/tín chỉ.";
         }
         if (intent == SchoolQuestionPolicy.Intent.SCHEDULE) {
             String normalized = SchoolQuestionPolicy.normalize(question); LocalDate date = normalized.contains("hom nay") ? LocalDate.now() : normalized.contains("ngay mai") ? LocalDate.now().plusDays(1) : null;
             boolean nextWeek = normalized.contains("tuan toi") || normalized.contains("tuan sau") || normalized.contains("next week");
             boolean thisWeek = normalized.contains("tuan nay") || normalized.contains("this week");
             LocalDate monday = LocalDate.now().with(java.time.temporal.TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).plusWeeks(nextWeek ? 1 : 0);
-            var entries = data.sessions().stream().filter(s -> date == null || s.getStartsAt().toLocalDate().equals(date))
+            boolean nextSession = normalized.matches(".*(?:tiep theo|ke tiep|gan nhat|sap toi|next class|next session).*") && !nextWeek;
+            var entries = data.sessions().stream().filter(s -> !s.getStartsAt().isBefore(LocalDateTime.now()))
+                    .filter(s -> date == null || s.getStartsAt().toLocalDate().equals(date))
                     .filter(s -> !(nextWeek || thisWeek) || (!s.getStartsAt().toLocalDate().isBefore(monday) && s.getStartsAt().toLocalDate().isBefore(monday.plusDays(7)))).toList();
-            if (entries.isEmpty()) return "Trong lịch mẫu hiện có, "+identity+" chưa có buổi học "+(date == null ? "trong 30 ngày tới" : "ngày "+date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))+". Điều này chỉ phản ánh dữ liệu đang được cung cấp; hãy kiểm tra thông báo Phòng Đào tạo nếu cần xác nhận.";
+            if (entries.isEmpty()) return "Trong lịch hiện có, "+identity+" chưa có buổi học "+(date == null ? "trong khoảng bạn hỏi" : "ngày "+date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")))+". Bạn có thể kiểm tra thêm thông báo của Phòng Đào tạo.";
             var text = new StringBuilder("**Lịch học của "+identity+" · lớp "+student.getClassName()+"**\n\n");
-            entries.stream().limit(12).forEach(s -> text.append("- ").append(s.getStartsAt().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).append("–").append(s.getEndsAt().format(DateTimeFormatter.ofPattern("HH:mm"))).append(" · ").append(data.courseMap().get(s.getCourseCode()).getName()).append(" · ").append(s.getRoom()).append(" · ").append(s.getLecturer()).append(".\n"));
-            return text+"\nChỉ hiển thị lớp và cơ sở "+student.getCampusId()+" của bạn. Mở Học vụ để xem đầy đủ lịch mẫu.";
+            entries.stream().limit(nextSession ? 1 : 6).forEach(s -> text.append("- ").append(s.getStartsAt().format(DateTimeFormatter.ofPattern("dd/MM HH:mm"))).append("–").append(s.getEndsAt().format(DateTimeFormatter.ofPattern("HH:mm"))).append(" · ").append(data.courseMap().get(s.getCourseCode()).getName()).append(" · ").append(s.getRoom()).append(" · ").append(s.getLecturer()).append(".\n"));
+            return text+(nextSession ? "\nĐây là buổi học tiếp theo trong lịch của bạn." : "\nMở Học vụ để xem đầy đủ lịch học của lớp.");
         }
         String code = courseCode(question);
         if (code != null && !data.courseMap().containsKey(code)) return "Mình chưa tìm thấy học phần "+code+" trong danh mục MyHug. Bạn kiểm tra lại mã hoặc hỏi Phòng Đào tạo; mình không tự tạo thông tin học phần.";

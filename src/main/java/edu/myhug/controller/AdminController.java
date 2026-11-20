@@ -270,6 +270,7 @@ public class AdminController {
             RedirectAttributes flash) {
         try {
             String normalizedSlug = slug.trim().toLowerCase().replaceAll("[^a-z0-9-]", "-");
+            if (!normalizedSlug.startsWith("myhug-")) normalizedSlug = "myhug-" + normalizedSlug;
             int version = articles.findFirstBySlugOrderByVersionNoDesc(normalizedSlug).map(item -> item.getVersionNo() + 1).orElse(1);
             KnowledgeArticle article = new KnowledgeArticle(); article.setSlug(normalizedSlug); article.setTitle(title.trim());
             article.setTopic(topic.trim()); article.setBody(body.trim()); article.setSourceLabel(sourceLabel.trim());

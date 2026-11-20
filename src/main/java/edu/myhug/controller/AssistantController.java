@@ -47,13 +47,13 @@ public class AssistantController {
         model.addAttribute("messages", history);
         var sourceMap = new HashMap<Long, List<ChatService.Source>>();
         for (var message : history) {
-            if ("ACADEMIC".equals(message.getProvider())) {
-                sourceMap.put(message.getMessageId(), List.of(new ChatService.Source("Học vụ MyHug · dữ liệu của bạn", "/student/academics")));
-                continue;
+            var links = new ArrayList<ChatService.Source>();
+            if (message.getSourceArticleIds() != null) {
+                var ids = Arrays.stream(message.getSourceArticleIds().split(",")).filter(s -> s.matches("[0-9]+")).limit(6).map(Long::valueOf).toList();
+                links.addAll(articles.findAllById(ids).stream().map(a -> new ChatService.Source(a.getTitle(), "/student/guides?q=" + java.net.URLEncoder.encode(a.getTitle(), java.nio.charset.StandardCharsets.UTF_8))).toList());
             }
-            if (message.getSourceArticleIds() == null) continue;
-            var ids = Arrays.stream(message.getSourceArticleIds().split(",")).filter(s -> s.matches("[0-9]+")).limit(3).map(Long::valueOf).toList();
-            sourceMap.put(message.getMessageId(), articles.findAllById(ids).stream().map(a -> new ChatService.Source(a.getTitle(), "/student/guides?q=" + java.net.URLEncoder.encode(a.getTitle(), java.nio.charset.StandardCharsets.UTF_8))).toList());
+            if (Set.of("ACADEMIC","GEMINI_ACADEMIC").contains(message.getProvider() == null ? "" : message.getProvider())) links.add(new ChatService.Source("Học vụ MyHug · dữ liệu của bạn", "/student/academics"));
+            if (!links.isEmpty()) sourceMap.put(message.getMessageId(), links);
         }
         model.addAttribute("messageSources", sourceMap);
         if (!history.isEmpty() && history.get(history.size()-1).getSenderRole().equals("STUDENT")) model.addAttribute("pendingQuestion", history.get(history.size()-1));

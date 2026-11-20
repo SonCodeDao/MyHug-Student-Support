@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
 import edu.myhug.academic.service.*;
@@ -20,70 +21,109 @@ public class AssistantService {
     private final SchoolQuestionPolicy policy;
     private final AcademicReadService academics;
     private final ObjectMapper mapper;
+    private static final Set<SchoolQuestionPolicy.Intent> READS = Set.of(SchoolQuestionPolicy.Intent.GRADES,
+            SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.FEES,
+            SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.CALCULATOR);
+    private static final Set<String> MODES = Set.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE");
     private static final Set<String> STOP = Set.of("cho","cua","minh","toi","can","nao","giup","voi","ban","tui","khong","duoc","sao","vay","xin","chao","sinh","vien","truong","myhug","nhung","mot","cac","dang","muon","bao","nhieu","about","what","how","the","and","school");
 
     public Answer respond(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, Consumer<String> delta) {
-        var decision = policy.evaluate(question, history);
-        if (decision.message() != null) return send(new Answer(decision.message(), List.of(), false, "POLICY"), delta);
-        if (Set.of(SchoolQuestionPolicy.Intent.GRADES, SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.FEES,
-                SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.CALCULATOR, SchoolQuestionPolicy.Intent.PROGRAMS).contains(decision.intent())) {
-            return send(new Answer(academics.answer(decision.intent(), user, question), List.of(), false, "ACADEMIC"), delta);
+        var boundary = policy.boundary(question);
+        if (boundary.isPresent()) return send(new Answer(boundary.get(), List.of(), false, "POLICY"), delta);
+        if (policy.containsPersonalIdentifier(question)) {
+            var own = academics.profile(user).getStudentCode();
+            var ids = Pattern.compile("(?i)\\b(?:SV|MH)\\d{6,12}\\b").matcher(question);
+            while (ids.find()) if (!ids.group().equalsIgnoreCase(own))
+                return send(new Answer("Mình chỉ mở được học vụ của tài khoản bạn đang đăng nhập. Bạn muốn xem điểm, lịch học hay học phí của mình?", List.of(), false, "POLICY"), delta);
         }
-        if (policy.containsPersonalIdentifier(question))
-            return send(new Answer("Mình chỉ tra cứu học vụ cá nhân theo tài khoản đang đăng nhập. Bạn hỏi trực tiếp bảng điểm của mình, GPA hoặc lịch học; không cần đưa mã sinh viên vào câu hỏi quy định.", List.of(), false, "POLICY"), delta);
-        var safeHistory = policy.publicHistory(history);
         var published = articles.findByStatusOrderByTopicAscTitleAsc("PUBLISHED").stream()
                 .filter(a -> a.getSlug() != null && a.getSlug().startsWith("myhug-"))
-                .filter(a -> !a.getEffectiveFrom().isAfter(LocalDate.now()) && (a.getEffectiveTo() == null || !a.getEffectiveTo().isBefore(LocalDate.now()))).toList();
-        var sources = retrieve(published, question);
-        if (sources.isEmpty() && question.length() < 110) {
-            String prior = safeHistory.stream().filter(t -> t.role().equals("user")).map(GeminiAssistantClient.Turn::text).reduce("", (a,b) -> b);
-            sources = retrieve(published, prior + " " + question);
+                .filter(a -> a.getEffectiveFrom() != null && !a.getEffectiveFrom().isAfter(LocalDate.now())
+                        && (a.getEffectiveTo() == null || !a.getEffectiveTo().isBefore(LocalDate.now())))
+                .collect(java.util.stream.Collectors.toMap(KnowledgeArticle::getSlug, a -> a,
+                        (a,b) -> a.getVersionNo() >= b.getVersionNo() ? a : b, LinkedHashMap::new)).values().stream().toList();
+        var context = policy.routingHistory(history).stream().map(t -> new GeminiAssistantClient.Turn(t.role(), publicText(t.text(), user))).toList();
+        String previous = context.stream().filter(t -> t.role().equals("user")).map(GeminiAssistantClient.Turn::text).collect(java.util.stream.Collectors.joining(" "));
+        var sources = retrieve(published, question, previous);
+        if (!gemini.isConfigured()) return send(offline(question, history, user, sources), delta);
+
+        // Gemini interprets the request, never receives a connection or private database result.
+        String raw = gemini.streamAnswer(publicText(question, user), sources, context, ignored -> {});
+        Plan plan;
+        try { plan = plan(mapper.readTree(raw), sources); }
+        catch (Exception invalid) {
+            return send(new Answer("Mình chưa đọc được phản hồi đầy đủ từ Gemini. Bạn thử gửi lại câu hỏi nhé; dữ liệu của bạn vẫn được giữ nguyên.", List.of(), true, "LOCAL"), delta);
         }
-        if (sources.isEmpty()) return send(new Answer("Mình chưa tìm thấy nguồn MyHug đã công bố cho câu hỏi này. Bạn nói rõ tên thủ tục hoặc gửi Yêu cầu hỗ trợ để Phòng Đào tạo xác nhận; mình không dùng quy định của trường khác để đoán.", List.of(), true, "LOCAL"), delta);
-        if (!gemini.isConfigured()) return send(new Answer("Theo nguồn MyHug: **" + sources.get(0).getTitle() + "**\n\n" + sources.get(0).getBody(), sources, false, "LOCAL"), delta);
-        String publicQuestion = policy.publicQuestion(question);
-        if (user != null && user.fullName() != null && !user.fullName().isBlank())
-            publicQuestion = publicQuestion.replaceAll("(?iu)" + Pattern.quote(user.fullName()), "[sinh viên]");
-        // Buffer upstream tokens: only a validated, source-backed answer may leave this service.
-        String raw = gemini.streamAnswer(publicQuestion, sources, safeHistory, ignored -> {});
-        try {
-            var result = mapper.readTree(raw);
-            if (!result.path("supported").isBoolean() || !result.path("sourceIds").isArray() || !result.path("answer").isTextual())
-                throw new IllegalArgumentException("Invalid grounded response");
-            String answer = result.path("answer").asText().trim();
-            if (!result.path("supported").asBoolean()) return send(new Answer("Nguồn MyHug hiện có chưa đủ để xác nhận nội dung bạn hỏi. Bạn có thể xem các nguồn liên quan bên dưới hoặc gửi nhân viên kiểm tra.", sources, true, "LOCAL"), delta);
-            var allowed = new HashMap<Long,KnowledgeArticle>(); sources.forEach(a -> allowed.put(a.getArticleId(), a));
-            var cited = new LinkedHashMap<Long,KnowledgeArticle>();
-            for (var id : result.path("sourceIds")) {
-                if (!id.isIntegralNumber() || !allowed.containsKey(id.longValue())) throw new IllegalArgumentException("Unapproved source");
-                cited.put(id.longValue(), allowed.get(id.longValue()));
+        if (!plan.actions().isEmpty()) {
+            var sections = new ArrayList<String>();
+            if (plan.mode().equals("ACADEMIC") && !plan.answer().isBlank() && plan.answer().length()<=240
+                    && !Pattern.compile("\\p{N}").matcher(plan.answer()).find()) sections.add(plan.answer());
+            for (var read : plan.actions()) {
+                // The account is always taken from the authenticated session, never from model output.
+                sections.add(academics.answer(read.intent(), user, read.query()));
             }
-            if (answer.isBlank() || answer.length() > 5000 || cited.isEmpty() || policy.unsafeOutput(answer))
-                throw new IllegalArgumentException("Answer failed school constraints");
-            return send(new Answer(answer, List.copyOf(cited.values()), false, "GEMINI"), delta);
-        } catch (Exception invalid) {
-            return send(new Answer("Mình chưa đối chiếu được phản hồi AI với nguồn của MyHug. Bạn có thể mở hướng dẫn đã công bố bên dưới hoặc gửi Yêu cầu hỗ trợ; mình sẽ không hiển thị nội dung chưa xác thực.", sources, true, "LOCAL"), delta);
+            if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty()) sections.add(plan.answer());
+            return send(new Answer(String.join("\n\n", sections), plan.sources(), false, "GEMINI_ACADEMIC"), delta);
         }
+        if (plan.mode().equals("KNOWLEDGE") && (!plan.supported() || plan.sources().isEmpty()))
+            return send(new Answer(plan.answer().isBlank() ? "Mình chưa có nguồn xác nhận chi tiết đó. Bạn cho mình biết rõ tên thủ tục hoặc vấn đề đang gặp nhé?" : plan.answer(), List.of(), true, "GEMINI"), delta);
+        return send(new Answer(plan.answer(), plan.sources(), plan.mode().equals("CLARIFY"), "GEMINI"), delta);
     }
 
-    private List<KnowledgeArticle> retrieve(List<KnowledgeArticle> published, String query) {
-        var terms = Arrays.stream(SchoolQuestionPolicy.normalize(query).split("[^a-z0-9]+")).filter(w -> w.length() > 2 && !STOP.contains(w)).distinct().toList();
-        return published.stream().map(a -> Map.entry(a, score(a, terms)))
-                .filter(e -> e.getValue() >= 7).sorted(Map.Entry.<KnowledgeArticle,Integer>comparingByValue().reversed())
-                .limit(3).map(Map.Entry::getKey).toList();
-    }
-    private int score(KnowledgeArticle article, List<String> terms) {
-        String title = " " + SchoolQuestionPolicy.normalize(article.getTitle()) + " ";
-        String body = " " + SchoolQuestionPolicy.normalize(article.getBody()) + " ";
-        int score = 0, titleMatches = 0;
-        for (String word : terms) {
-            if (title.contains(" " + word + " ")) { score += 6; titleMatches++; }
-            if (body.contains(" " + word + " ")) score++;
+    private Plan plan(JsonNode result, List<KnowledgeArticle> sources) {
+        if (!result.path("mode").isTextual() || !MODES.contains(result.path("mode").asText())
+                || !result.path("actions").isArray() || !result.path("answer").isTextual()
+                || !result.path("sourceIds").isArray()
+                || !result.path("supported").isBoolean()) throw new IllegalArgumentException("Incomplete assistant plan");
+        String mode=result.path("mode").asText(), answer=result.path("answer").asText().trim();
+        var actions=new LinkedHashSet<Read>();
+        for (var node:result.path("actions")) {
+            if (!node.path("intent").isTextual() || !node.path("query").isTextual()) throw new IllegalArgumentException("Invalid read action");
+            var intent=SchoolQuestionPolicy.Intent.valueOf(node.path("intent").asText());
+            String query=node.path("query").asText().trim();
+            if (!READS.contains(intent) || query.isBlank() || query.length()>1200 || policy.boundary(query).isPresent()) throw new IllegalArgumentException("Action is not a valid read");
+            actions.add(new Read(intent,query));
         }
-        return titleMatches == 0 ? 0 : score;
+        if (actions.size()>4 || answer.length()>5000 || policy.unsafeOutput(answer)) throw new IllegalArgumentException("Invalid assistant output");
+        if (!actions.isEmpty() && !Set.of("ACADEMIC","KNOWLEDGE").contains(mode)) throw new IllegalArgumentException("Invalid read request");
+        if (mode.equals("ACADEMIC") && actions.isEmpty()) throw new IllegalArgumentException("Missing read request");
+        if (actions.isEmpty() && answer.isBlank()) throw new IllegalArgumentException("Empty response");
+        var allowed=new HashMap<Long,KnowledgeArticle>();sources.forEach(a->allowed.put(a.getArticleId(),a));
+        var cited=new LinkedHashMap<Long,KnowledgeArticle>();
+        for(var id:result.path("sourceIds")) {
+            if(!id.isIntegralNumber() || !allowed.containsKey(id.longValue())) throw new IllegalArgumentException("Unapproved citation");
+            cited.put(id.longValue(),allowed.get(id.longValue()));
+        }
+        if (mode.equals("KNOWLEDGE") && result.path("supported").asBoolean() && cited.isEmpty()) throw new IllegalArgumentException("Missing policy source");
+        return new Plan(mode, List.copyOf(actions), answer, List.copyOf(cited.values()),result.path("supported").asBoolean());
     }
-    private Answer send(Answer answer, Consumer<String> delta) { delta.accept(answer.text()); return answer; }
+
+    private Answer offline(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, List<KnowledgeArticle> sources) {
+        var decision=policy.evaluate(question,history);
+        if (READS.contains(decision.intent())) return new Answer(academics.answer(decision.intent(),user,question),List.of(),false,"ACADEMIC");
+        if (decision.intent()==SchoolQuestionPolicy.Intent.FAQ && !sources.isEmpty()) return new Answer(sources.get(0).getBody(),List.of(sources.get(0)),false,"LOCAL");
+        return new Answer("Gemini hiện chưa được bật. Bạn vẫn có thể mở Học vụ để xem bảng điểm, lịch học và học phí, hoặc gửi Yêu cầu hỗ trợ cho nhà trường.",List.of(),true,"LOCAL");
+    }
+    private String publicText(String text, SessionUser user) {
+        String safe=policy.publicQuestion(text);
+        if(user!=null && user.fullName()!=null && !user.fullName().isBlank()) safe=safe.replaceAll("(?iu)"+Pattern.quote(user.fullName()),"[sinh viên]");
+        return safe;
+    }
+    private List<KnowledgeArticle> retrieve(List<KnowledgeArticle> published, String query, String previous) {
+        var current=terms(query);var context=terms(previous);
+        return published.stream().map(a->Map.entry(a,score(a,current)*3+score(a,context)))
+                .sorted(Map.Entry.<KnowledgeArticle,Integer>comparingByValue().reversed())
+                .limit(6).map(Map.Entry::getKey).toList();
+    }
+    private List<String> terms(String query) { return Arrays.stream(SchoolQuestionPolicy.normalize(query).split("[^a-z0-9]+"))
+            .filter(w->w.length()>2 && !STOP.contains(w)).distinct().toList(); }
+    private int score(KnowledgeArticle article,List<String> terms) {
+        String title=" "+SchoolQuestionPolicy.normalize(article.getTitle())+" ", body=" "+SchoolQuestionPolicy.normalize(article.getBody())+" ";int score=0;
+        for(String word:terms) { if(title.contains(" "+word+" "))score+=6; if(body.contains(" "+word+" "))score++; } return score;
+    }
+    private Answer send(Answer answer,Consumer<String> delta) { delta.accept(answer.text());return answer; }
     public boolean isGeminiConfigured() { return gemini.isConfigured(); }
-    public record Answer(String text, List<KnowledgeArticle> sources, boolean needsStaff, String provider) { }
+    private record Read(SchoolQuestionPolicy.Intent intent,String query) { }
+    private record Plan(String mode,List<Read> actions,String answer,List<KnowledgeArticle> sources,boolean supported) { }
+    public record Answer(String text,List<KnowledgeArticle> sources,boolean needsStaff,String provider) { }
 }

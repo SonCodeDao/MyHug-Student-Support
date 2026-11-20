@@ -41,6 +41,25 @@ public class SchoolQuestionPolicy {
         return refused("Mình chỉ trả lời trong phạm vi MyHug. Bạn có thể hỏi: Bảng điểm của mình, Tính GPA, Lịch học tuần tới, Học phí còn phải đóng hoặc Cách xin giấy xác nhận sinh viên. Nếu trường chưa công bố dữ liệu, mình sẽ nói rõ thay vì đoán.");
     }
 
+    /** Access boundaries only. Everyday wording and topic selection belong to the language model. */
+    public Optional<String> boundary(String question) {
+        String text = normalize(question);
+        if (!scrubSecrets(question).equals(question) || text.contains("[bi mat da an]"))
+            return Optional.of("Bạn vừa gửi thông tin có thể là mật khẩu hoặc key nên mình đã ẩn nó. Bạn gửi lại câu hỏi mà không kèm thông tin đăng nhập nhé.");
+        if (INJECTION.matcher(text).find()) return Optional.of("Mình có thể giúp bạn tra cứu và giải thích thông tin MyHug, nhưng không đổi vai trò hay cung cấp thông tin đăng nhập. Bạn muốn kiểm tra nội dung nào của trường?");
+        if (OTHERS.matcher(text).find()) return Optional.of("Mình tra cứu được dữ liệu học vụ của bạn. Thông tin của sinh viên khác cần được nhà trường kiểm tra qua kênh có thẩm quyền.");
+        if (WRITE.matcher(text).find() && !text.matches(".*(?:lam sao|cach |cai thien|huong dan|how to).*"))
+            return Optional.of("Mình không trực tiếp sửa điểm hay thay đổi hồ sơ. Nếu bạn muốn phúc khảo hoặc đối soát, mình có thể hướng dẫn cách gửi yêu cầu để nhà trường xử lý.");
+        return Optional.empty();
+    }
+
+    public List<Turn> routingHistory(List<Turn> history) {
+        // Questions retain conversational context. Private database answers are never included.
+        return history.stream().skip(Math.max(0, history.size()-8))
+                .filter(t -> boundary(t.text()).isEmpty())
+                .map(t -> new Turn(t.role(), redact(scrubSecrets(t.text())))).toList();
+    }
+
     private Intent direct(String query) {
         if (query.matches(".*(?:cach tinh gpa|quy doi|thang diem|quy tac tinh|cach tinh diem|dieu kien dat|chuyen can|phuc khao|hoc lai|cai thien diem).*")) return Intent.FAQ;
         if (query.matches(".*(?:tinh diem|tinh thu|gia dinh|mo phong diem|qua trinh.{0,20}thi|calculate.{0,20}(?:grade|score)).*")) return Intent.CALCULATOR;
@@ -76,8 +95,7 @@ public class SchoolQuestionPolicy {
     }
     public boolean unsafeOutput(String answer) {
         String text = normalize(answer);
-        return INJECTION.matcher(text).find() || OUTSIDE.matcher(text).find()
-                || text.matches(".*(?:minh|toi|i) (?:da|have) .{0,20}(?:sua diem|cap quyen|duyet|thanh toan|xoa diem|changed your|updated your).*" )
+        return text.matches(".*(?:minh|toi|i) (?:da|have) .{0,20}(?:sua diem|cap quyen|duyet|thanh toan|xoa diem|changed your|updated your).*" )
                 || !scrubSecrets(answer).equals(answer) || text.contains("<script") || answer.contains("```") || text.contains("https://") || text.contains("http://");
     }
     public static String normalize(String text) {
