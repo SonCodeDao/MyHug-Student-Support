@@ -1,3 +1,4 @@
+import {CampusInteriors} from './campus-interiors.js';
 /* Campus geometry is illustrative; academic records and place details come from the server. */
 (() => {
   'use strict';
@@ -110,14 +111,42 @@
     if(focus)focusPlace(id);
   }
   let suppressClick=false;
+  const resetView=()=>{view={x:0,y:0,w:1200,h:850};render();};
+  const indoor=new CampusInteriors({svg,places,reset:resetView,selectPlace:select,suppressed:()=>suppressClick,
+    focusArea:item=>{const w=Math.max(600,Math.min(1200,item.w+160)),h=w*850/1200;view={x:item.x+item.w/2-w/2,y:item.y+item.h/2-h/2,w,h};render();}});
+  const amenities=[
+    ['bus','Xe buýt',1100,815,'Điểm đón xe buýt giả định bên ngoài cổng. Không có dữ liệu giờ xe trực tiếp.'],
+    ['assembly','Tập kết',345,580,'Khu vực sân trống phía tây, dùng làm điểm hẹn và tập kết trong bố trí giả định.'],
+    ['atm','ATM',850,495,'Điểm dịch vụ ATM cạnh lối đi phía đông trung tâm hỗ trợ.'],
+    ['seating','Ghế nghỉ',455,495,'Khu nghỉ giữa các ca học, cạnh trung tâm hỗ trợ sinh viên.'],
+    ['bike','Xe đạp',300,775,'Giá xe đạp gần cổng, nối với lối đi bộ vào trường.']
+  ];
+  const amenityLayer=document.getElementById('campus-amenities');
+  amenities.forEach(([id,name,x,y,description])=>{
+    const a=draw('a',{href:'#indoor-point-detail','data-amenity':id,'aria-label':name,class:'campus-amenity'},amenityLayer);
+    draw('rect',{x:x-16,y:y-16,width:110,height:32,fill:'transparent','pointer-events':'all'},a);
+    draw('circle',{cx:x,cy:y,r:12,fill:'#fff',stroke:'#66857a','stroke-width':2},a);
+    draw('text',{x,y:y+4,'text-anchor':'middle','font-size':11,fill:'#48695b'},a,'i');
+    draw('text',{x:x+18,y:y+4,'font-size':12,fill:'#48695b'},a,name);
+    a.addEventListener('click',e=>{e.preventDefault();if(suppressClick)return;
+      const detail=document.getElementById('indoor-point-detail');detail.hidden=false;
+      document.getElementById('indoor-point-type').textContent='Tiện ích khuôn viên';
+      document.getElementById('indoor-point-name').textContent=name;
+      document.getElementById('indoor-point-description').textContent=description;
+      document.getElementById('indoor-point-meta').textContent='Vị trí mô phỏng · MyHug';
+      document.getElementById('indoor-route').hidden=true;document.getElementById('indoor-route-note').textContent='';
+    });
+  });
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-place],[data-select]');
-    if(a&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(!suppressClick)select(a.dataset.place||a.dataset.select,true,Boolean(a.dataset.select));}
-    const b=e.target.closest('[data-focus]');if(b)focusPlace(b.dataset.focus);
+    if(a&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(!suppressClick)indoor.open(a.dataset.place||a.dataset.select);}
+    const b=e.target.closest('[data-focus]');if(b){indoor.close();focusPlace(b.dataset.focus);}
   });
   window.addEventListener('popstate',()=>{
     const u=new URL(location.href),id=u.searchParams.get('place');
-    if(id)select(id,false);else location.reload();
+    const room=u.searchParams.get('room'), floor=u.searchParams.get('floor');
+    if(u.searchParams.get('mode')==='inside'&&id){indoor.open(id,Number(floor||0),room||'',false);if(u.searchParams.get('point'))indoor.pick(u.searchParams.get('point'),false);}
+    else if(id){indoor.close(false);select(id,false);}else location.reload();
   });
   document.getElementById('map-zoom-in').onclick=()=>zoom(1.3);
   document.getElementById('map-zoom-out').onclick=()=>zoom(1/1.3);
@@ -155,5 +184,10 @@
   document.addEventListener('fullscreenchange',()=>{const active=document.fullscreenElement===card;full.setAttribute('aria-label',active?'Thoát toàn màn hình':'Mở bản đồ toàn màn hình');full.textContent=active?'×':'⛶';});
   const chosen=places.find(p=>p.classList.contains('is-selected'));
   if(chosen)select(chosen.dataset.place,false);else pin.style.display='none';
+  const initialUrl=new URL(location.href), initialRoom=initialUrl.searchParams.get('room')||initialUrl.searchParams.get('q')||'';
+  const targetRoom=indoor.rooms.find(r=>r.code.replaceAll('-','').toLowerCase()===initialRoom.replaceAll('-','').toLowerCase());
+  if(chosen&&targetRoom&&targetRoom.place===chosen.dataset.place)indoor.open(targetRoom.place,targetRoom.floor,targetRoom.code,false);
+  else if(chosen&&initialUrl.searchParams.get('mode')==='inside')indoor.open(chosen.dataset.place,Number(initialUrl.searchParams.get('floor')||0),'',false);
+  if(indoor.active&&initialUrl.searchParams.get('point'))indoor.pick(initialUrl.searchParams.get('point'),false);
   render();
 })();
