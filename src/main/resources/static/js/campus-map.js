@@ -135,6 +135,7 @@ import {CampusInteriors} from './campus-interiors.js';
       document.getElementById('indoor-point-description').textContent=description;
       document.getElementById('indoor-point-meta').textContent='Vị trí mô phỏng · MyHug';
       document.getElementById('indoor-route').hidden=true;document.getElementById('indoor-route-note').textContent='';
+      document.getElementById('indoor-travel')?.replaceChildren();
     });
   });
   document.addEventListener('click',e=>{

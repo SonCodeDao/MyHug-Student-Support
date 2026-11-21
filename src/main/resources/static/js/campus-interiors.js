@@ -28,11 +28,19 @@ export function createFloorPlan(code, floor, rooms=[]) {
       area('water','Nước uống','water',950,460,130,160,'Điểm tiếp nước uống bên sân.'));
     return {code,floor,outdoors,items};
   }
-  // The circulation core stays in the same position on every level.
-  items.push(area('stairs-west','Thang bộ Tây','stairs',100,180,140,200,'Thang bộ nối các tầng; giữ lối đi thông thoáng.',{door:[170,380]}),
-    area('wc','WC & tiếp cận','wc',900,180,180,200,'Nhà vệ sinh nam, nữ và buồng tiếp cận.',{door:[990,380]}),
-    area('stairs-east','Thang bộ Đông','stairs',900,460,180,180,'Thang bộ phía đông và cửa ra hành lang.',{door:[990,460]}),
-    area('lift','Thang máy','lift',100,460,140,180,'Thang máy kết nối các tầng; ưu tiên người cần hỗ trợ tiếp cận.',{door:[170,460]}));
+  const vertical=floorCounts[code]>1;
+  const entrance=floor===0?{x:550,y:660,w:100,h:46}:null;
+  const links=[floor-1,floor+1].filter(f=>f>=0&&f<floorCounts[code]);
+  const travel=links.map(f=>f===0?'tầng trệt':`tầng ${f}`).join(' / ');
+  items.push(area('wc','WC & tiếp cận','wc',900,180,180,200,'Nhà vệ sinh nam, nữ và buồng tiếp cận.',{door:[990,380]}));
+  if(vertical){
+    items.push(area('stairs-west','Thang bộ Tây','stairs',100,180,140,200,`Đi đến ${travel}. Thang nằm trong lõi tòa, không phải cửa ra khuôn viên ở tầng này.`,{door:[170,380],links}),
+      area('stairs-east','Thang bộ Đông','stairs',900,460,180,180,`Đi đến ${travel}. Cửa thang mở ra hành lang của tầng.`,{door:[990,460],links}),
+      area('lift','Thang máy','lift',100,460,140,180,'Sảnh đón thang máy. Chọn tầng đến để di chuyển trong tòa.',{door:[170,460],links:Array.from({length:floorCounts[code]},(_,i)=>i).filter(f=>f!==floor)}));
+  }else{
+    const utility=code==='CAFE'?['Kho khô','Phòng nhân viên','Kho vệ sinh']:code==='GATE'?['Kho bảo vệ','Phòng trực','Kho thiết bị']:['Kho vật tư','Phòng nhân viên','Phòng kỹ thuật'];
+    [[100,180,140,200],[100,460,140,180],[900,460,180,180]].forEach(([x,y,w,h],i)=>items.push(area(`utility-${i}`,utility[i],'office',x,y,w,h,'Khu phụ trợ của công trình một tầng; không có thang lên tầng.',{door:[x+w/2,i===0?y+h:y]})));
+  }
   const slots=[[260,180,300,200],[580,180,300,200],[260,460,240,180],[700,460,180,180]];
   let functional;
   if(names[code]) {
@@ -50,10 +58,11 @@ export function createFloorPlan(code, floor, rooms=[]) {
     functional=catalog[code].map(([name,type],i)=>({id:`${code}-${floor}-${i}`,name,type,description:`${name} · ${code==='LIB'?'Thư viện MyHug':code==='HUB'?'Trung tâm hỗ trợ sinh viên':code==='CAFE'?'Căng tin MyHug':'Cổng chính MyHug'}. Liên hệ nhân viên tại khu vực để được hỗ trợ.`}));
   }
   functional.slice(0,4).forEach((item,i)=>{const [x,y,w,h]=slots[i];items.push({...item,x,y,w,h,door:[x+w/2,i<2?y+h:y]});});
-  items.push(area('water','Nước uống','water',1060,395,35,50,'Điểm tiếp nước tại hành lang.',{door:[1075,420]}),
-    area('exit-west','Lối ra Tây','exit',65,395,40,50,'Cửa cuối hành lang phía tây. Bản đồ chỉ minh họa vị trí, không thay thế phương án thoát nạn.',{door:[85,420]}),
-    area('exit-east','Lối ra Đông','exit',1095,395,40,50,'Cửa cuối hành lang phía đông. Làm theo biển chỉ dẫn tại tòa khi sử dụng thực tế.',{door:[1115,420]}));
-  return {code,floor,outdoors,items};
+  items.push(area('water','Nước uống','water',1060,395,35,50,'Điểm tiếp nước tại hành lang.',{door:[1075,420]}));
+  if(floor===0)items.push(
+    area('exit-west','Ra khuôn viên Tây','exit',65,395,40,50,'Cửa ra ngoài ở tầng trệt, nối với lối đi trong khuôn viên.',{door:[85,420],exterior:true}),
+    area('exit-east','Ra khuôn viên Đông','exit',1095,395,40,50,'Cửa ra ngoài ở tầng trệt, nối với lối đi trong khuôn viên.',{door:[1115,420],exterior:true}));
+  return {code,floor,outdoors,vertical,entrance,items};
 }
 
 export class CampusInteriors {
@@ -117,12 +126,19 @@ export class CampusInteriors {
     this.node('text',{x:80,y:120,class:'indoor-map-subtitle'},this.plan.outdoors?'Bố trí khu vực · MyHug':`${this.floor===0?'Tầng trệt':`Tầng ${this.floor}`} · Chọn phòng để xem công năng và lối đi`);
     this.node('rect',{x:80,y:160,width:1040,height:500,rx:4,fill:'#fff',stroke:'#687d89','stroke-width':5});
     this.node('rect',{x:85,y:382,width:1030,height:76,fill:'#ece9df'});
-    this.node('rect',{x:550,y:420,width:100,height:280,fill:'#ece9df'});
+    this.node('rect',{x:550,y:420,width:100,height:this.plan.entrance?280:238,fill:'#ece9df'});
     this.node('text',{x:590,y:444,'text-anchor':'middle',class:'indoor-corridor-label'},this.plan.outdoors?'LỐI ĐI NỘI BỘ':'HÀNH LANG');
     if(!this.plan.outdoors){
-      this.node('path',{d:'M550 660V706H650V660',fill:'#ece9df',stroke:'#687d89','stroke-width':4});
-      this.node('path',{d:'M570 706H630',stroke:'#fff','stroke-width':8});
-      this.node('text',{x:600,y:742,'text-anchor':'middle',class:'indoor-map-subtitle'},this.floor===0?'↑ SẢNH VÀO TÒA':'SẢNH THANG · CHỌN TẦNG Ở PHÍA TRÊN');
+      if(this.plan.entrance){
+        this.node('path',{d:'M553 660H647',stroke:'#ece9df','stroke-width':9});
+        this.node('path',{'data-main-entrance':'true',d:'M550 660V706H650V660',fill:'#ece9df',stroke:'#687d89','stroke-width':4});
+        this.node('path',{d:'M570 706H630',stroke:'#fff','stroke-width':8});
+        this.node('text',{x:600,y:742,'text-anchor':'middle',class:'indoor-map-subtitle'},'↑ LỐI VÀO TỪ KHUÔN VIÊN · TẦNG TRỆT');
+      }else{
+        this.node('path',{'data-sealed-facade':'true',d:'M550 660H650',stroke:'#687d89','stroke-width':5});
+        this.node('text',{x:600,y:600,'text-anchor':'middle',class:'indoor-map-subtitle'},'SẢNH TẦNG');
+        this.node('text',{x:600,y:742,'text-anchor':'middle',class:'indoor-map-subtitle'},'Di chuyển giữa các tầng bằng thang bộ hoặc thang máy trong tòa');
+      }
       // Windows on the facade, with a short offset from each enclosing wall.
       [290,350,410,470,610,670,730,790].forEach(x=>this.node('path',{d:`M${x} 161h35`,stroke:'#81b2ce','stroke-width':7}));
     }
@@ -136,7 +152,10 @@ export class CampusInteriors {
     this.node('rect',{x:item.x,y:item.y,width:item.w,height:item.h,rx:2,class:'indoor-area'},null,g);
     this.furniture(item,g);
     const short=item.w<60;
-    this.node('text',{x:item.x+item.w/2,y:item.y+(short?item.h/2+5:30),'text-anchor':'middle',class:'indoor-room-label'},short?(item.type==='water'?'N': '↗'):item.name,g);
+    const label=this.node('text',{x:item.x+item.w/2,y:item.y+(short?item.h/2+5:30),'text-anchor':'middle',class:'indoor-room-label'},null,g);
+    const words=(short?(item.type==='water'?'N':'↗'):item.name).split(' '),lines=[''],limit=Math.max(8,Math.floor(item.w/9)-2);
+    words.forEach(word=>{const i=lines.length-1;if(lines[i]&&(lines[i]+' '+word).length>limit)lines.push(word);else lines[i]+=(lines[i]?' ':'')+word;});
+    lines.forEach((line,i)=>this.node('tspan',{x:item.x+item.w/2,dy:i?19:0},line,label));
     if(item.academic)this.node('text',{x:item.x+item.w/2,y:item.y+51,'text-anchor':'middle',class:'indoor-capacity'},`${item.capacity} chỗ · ${item.code || item.id}`,g);
     if(item.door&&!short){const [x,y]=item.door,up=y===item.y;this.node('path',{d:`M${x-14} ${y}h28`,stroke:'#fff','stroke-width':7},null,g);this.node('path',{d:`M${x-14} ${y}v${up?28:-28}a28 28 0 0 ${up?0:1} 28 ${up?-28:28}`,fill:'none',stroke:'#95a4ad','stroke-width':1.5},null,g);}
   }
@@ -149,7 +168,8 @@ export class CampusInteriors {
       for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){const x=p.x+30+j*(p.w-50)/cols,y=p.y+85+i*29;r(x,y,30,16,p.type==='dining'?'#ded0b9':'#c5d6df');r(x+6,y+18,17,7,'#e6ebeb');}
     }else if(p.type==='stairs'){
       for(let i=0;i<8;i++)line(`M${p.x+22} ${p.y+65+i*12}h${p.w-44}`);
-      line(`M${p.x+p.w/2} ${p.y+165}v-90l-7 10m7-10 7 10`);
+      if(this.floor<floorCounts[this.plan.code]-1)line(`M${p.x+p.w/2-9} ${p.y+165}v-90l-7 10m7-10 7 10`);
+      if(this.floor>0)line(`M${p.x+p.w/2+9} ${p.y+75}v90l-7-10m7 10 7-10`);
     }else if(p.type==='lift'){
       r(p.x+20,p.y+61,p.w-40,76,'#d5dde4');line(`M${p.x+p.w/2} ${p.y+61}v76`);
     }else if(p.type==='wc'){
@@ -177,6 +197,11 @@ export class CampusInteriors {
     document.getElementById('indoor-point-description').textContent=item.description;
     document.getElementById('indoor-point-meta').textContent=item.academic?`${item.capacity} chỗ · Phòng có trong dữ liệu lịch học`:'Vị trí thuộc mặt bằng mô phỏng MyHug';
     document.getElementById('indoor-route-note').textContent='';
+    let travel=document.getElementById('indoor-travel');
+    if(!travel){travel=document.createElement('div');travel.id='indoor-travel';travel.className='indoor-floors';this.detail.append(travel);}travel.replaceChildren();
+    if(item.links){
+      for(const f of item.links){const b=document.createElement('button');b.type='button';b.textContent=f===0?'Xuống tầng trệt':`${f>this.floor?'Lên':'Xuống'} tầng ${f}`;b.onclick=()=>{this.open(this.place.dataset.place,f,'',false);this.pick(item.id);};travel.append(b);}
+    }
     document.getElementById('indoor-route').hidden=this.plan.outdoors;
     if(window.matchMedia('(max-width:560px)').matches)this.focusArea(item);
     document.querySelectorAll('[data-room-code]').forEach(el=>el.classList.toggle('active',el.dataset.roomCode===id&&el.closest('[data-detail]').dataset.detail===this.place.dataset.place));
