@@ -71,6 +71,23 @@ class SchoolAssistantTest {
         upstream(plan("CLARIFY","Bạn muốn xem điểm môn nào hay GPA tích lũy?",List.of(),List.of()));
         assertEquals("GEMINI",service.respond("cái đó sao",List.of(),user,s->{}).provider());verifyNoInteractions(academic);
     }
+    @Test void understandingAndRepairAreConversationsRatherThanImplicitNewsRequests()throws Exception {
+        upstream(plan("CONVERSATION","Mình hiểu bạn đang muốn tìm phòng. Câu trước mình đã trả sai chủ đề.",List.of(),List.of()));
+        var history=List.of(new GeminiAssistantClient.Turn("user","Phòng A201 ở đâu"),new GeminiAssistantClient.Turn("model","Tin mới của MyHug"));
+        var answer=service.respond("Ban hieu tui noi gi hong",history,user,s->{});
+        assertTrue(answer.text().contains("sai chủ đề"));verifyNoInteractions(school,academic);
+    }
+    @Test void unrelatedArticlesAreNotAddedWhenThereIsNoRelevantTopic()throws Exception {
+        upstream(plan("CONVERSATION","Bạn nói rõ hơn ý bạn nhé.",List.of(),List.of()));
+        service.respond("Bạn hiểu tui nói gì không",List.of(),user,s->{});
+        verify(gemini).streamAnswer(anyString(),eq(List.of()),anyList(),any());
+    }
+    @Test void learningCodeAndCollaborationAdviceAreAllowedWithoutDatabaseAccess()throws Exception {
+        upstream(plan("ADVICE","Ví dụ SQL cho bài học:\n```sql\nSELECT sv.Ten FROM SinhVien sv JOIN Lop l ON sv.LopId=l.Id;\n```",List.of(),List.of()));
+        assertEquals("GEMINI",service.respond("Giải thích SELECT JOIN trong bài SQL của trường",List.of(),user,s->{}).provider());
+        upstream(plan("ADVICE","Bạn cùng các bạn chia việc theo đầu mục.",List.of(),List.of()));
+        assertEquals("GEMINI",service.respond("Làm bài nhóm với bạn khác nên chia việc sao",List.of(),user,s->{}).provider());verifyNoInteractions(academic,school);
+    }
     @Test void publicPolicyAnswersStillRequireApprovedCitationsAndBufferUpstream()throws Exception {
         String raw=plan("KNOWLEDGE","Chuẩn bị thẻ sinh viên và đơn đề nghị.",List.of(),List.of(42L));
         when(gemini.streamAnswer(anyString(),anyList(),anyList(),any())).thenAnswer(call->{((java.util.function.Consumer<String>)call.getArgument(3)).accept("unvalidated text");return raw;});

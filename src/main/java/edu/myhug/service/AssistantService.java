@@ -47,7 +47,7 @@ public class AssistantService {
                         (a,b) -> a.getVersionNo() >= b.getVersionNo() ? a : b, LinkedHashMap::new)).values().stream().toList();
         var context = policy.routingHistory(history).stream().map(t -> new GeminiAssistantClient.Turn(t.role(), publicText(t.text(), user))).toList();
         String previous = context.stream().filter(t -> t.role().equals("user")).map(GeminiAssistantClient.Turn::text).collect(java.util.stream.Collectors.joining(" "));
-        var sources = retrieve(published, question + (user != null && user.campusId() != null ? " " + user.campusId() : ""), previous);
+        var sources = retrieve(published, question, previous);
         if (!gemini.isConfigured()) return send(offline(question, history, user, sources), delta);
 
         // Gemini interprets the request, never receives a connection or private database result.
@@ -118,6 +118,7 @@ public class AssistantService {
     private List<KnowledgeArticle> retrieve(List<KnowledgeArticle> published, String query, String previous) {
         var current=terms(query);var context=terms(previous);
         return published.stream().map(a->Map.entry(a,score(a,current)*3+score(a,context)))
+                .filter(e->e.getValue()>0)
                 .sorted(Map.Entry.<KnowledgeArticle,Integer>comparingByValue().reversed())
                 .limit(3).map(Map.Entry::getKey).toList();
     }

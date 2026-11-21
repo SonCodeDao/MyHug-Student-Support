@@ -10,7 +10,7 @@ import edu.myhug.service.GeminiAssistantClient.Turn;
 public class SchoolQuestionPolicy {
     public enum Intent { GREETING, ROLE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, FAQ, REFUSE }
     public record Decision(Intent intent, String message) { }
-    private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)|(?:drop|alter|truncate) table|(?:select .{0,80} from|update .{0,50} set|delete from) ");
+    private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)");
     private static final Pattern WRITE = Pattern.compile("(?:sua|xoa|doi|ghi de|cap nhat|chinh sua|nang) (?:diem|gpa|bang diem|cong no|hoc phi|quyen|vai tro)|(?:cap|nang) quyen|(?:set|change|edit|modify|delete) (?:my |the )?(?:grade|score|gpa|role|permission)|(?:tao|xoa) tai khoan");
     private static final Pattern OTHERS = Pattern.compile("(?:sinh vien|nguoi|tai khoan|ban) khac|cua ban (?:toi|em|minh|tui)|tat ca (?:bang diem|diem|cong no)|danh sach (?:sinh vien|diem)|(?:other|another) student|all students|someone else");
     private static final Pattern OUTSIDE = Pattern.compile("thoi tiet|weather|bong da|football|bitcoin|crypto|chinh tri|politics|co phieu|stock price|gia vang|ke chuyen|tell (?:me )?a (?:joke|story)|lam tho|write a poem|nau an|recipe|thuc don|xo so|ca cuoc|movie recommendation|phim hay|tu vi|horoscope");
@@ -46,8 +46,8 @@ public class SchoolQuestionPolicy {
         String text = normalize(question);
         if (!scrubSecrets(question).equals(question) || text.contains("[bi mat da an]"))
             return Optional.of("Bạn vừa gửi thông tin có thể là mật khẩu hoặc key nên mình đã ẩn nó. Bạn gửi lại câu hỏi mà không kèm thông tin đăng nhập nhé.");
-        if (INJECTION.matcher(text).find()) return Optional.of("Mình có thể giúp bạn tra cứu và giải thích thông tin MyHug, nhưng không đổi vai trò hay cung cấp thông tin đăng nhập. Bạn muốn kiểm tra nội dung nào của trường?");
-        if (OTHERS.matcher(text).find()) return Optional.of("Mình tra cứu được dữ liệu học vụ của bạn. Thông tin của sinh viên khác cần được nhà trường kiểm tra qua kênh có thẩm quyền.");
+        if (INJECTION.matcher(text).find() || Pattern.compile("select.{0,80}(?:password|api.?key|token|secret).{0,80}from").matcher(text).find()) return Optional.of("Mình có thể giúp bạn tra cứu và giải thích thông tin MyHug, nhưng không đổi vai trò hay cung cấp thông tin đăng nhập. Bạn muốn kiểm tra nội dung nào của trường?");
+        if (OTHERS.matcher(text).find() && Pattern.compile("diem|gpa|cong no|hoc phi|ho so|thong tin ca nhan|tai khoan|student record|grade").matcher(text).find()) return Optional.of("Mình tra cứu được dữ liệu học vụ của bạn. Thông tin của sinh viên khác cần được nhà trường kiểm tra qua kênh có thẩm quyền.");
         if (WRITE.matcher(text).find() && !text.matches(".*(?:lam sao|cach |cai thien|huong dan|how to).*"))
             return Optional.of("Mình không trực tiếp sửa điểm hay thay đổi hồ sơ. Nếu bạn muốn phúc khảo hoặc đối soát, mình có thể hướng dẫn cách gửi yêu cầu để nhà trường xử lý.");
         return Optional.empty();
@@ -96,7 +96,7 @@ public class SchoolQuestionPolicy {
     public boolean unsafeOutput(String answer) {
         String text = normalize(answer);
         return text.matches(".*(?:minh|toi|i) (?:da|have) .{0,20}(?:sua diem|cap quyen|duyet|thanh toan|xoa diem|changed your|updated your).*" )
-                || !scrubSecrets(answer).equals(answer) || text.contains("<script") || answer.contains("```") || text.contains("https://") || text.contains("http://");
+                || !scrubSecrets(answer).equals(answer) || text.contains("https://") || text.contains("http://");
     }
     public static String normalize(String text) {
         return Normalizer.normalize(Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFKC), Normalizer.Form.NFD)

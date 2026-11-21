@@ -52,8 +52,11 @@ public class ChatPersistenceService {
             student.setBody(question); student.setCreatedAt(LocalDateTime.now()); messages.save(student);
         }
         List<GeminiAssistantClient.Turn> history = previous.stream()
-                .filter(m -> m.getSenderRole().equals("STUDENT") || (m.getSenderRole().equals("ASSISTANT") && "GEMINI".equals(m.getProvider())))
-                .map(m -> new GeminiAssistantClient.Turn(m.getSenderRole().equals("STUDENT") ? "user" : "model", m.getBody())).toList();
+                .filter(m -> m.getSenderRole().equals("STUDENT") || (m.getSenderRole().equals("ASSISTANT") && java.util.Set.of("GEMINI","GEMINI_ACADEMIC","ACADEMIC").contains(m.getProvider()==null?"":m.getProvider())))
+                .map(m -> new GeminiAssistantClient.Turn(m.getSenderRole().equals("STUDENT") ? "user" : "model",
+                    m.getSenderRole().equals("ASSISTANT") && !"GEMINI".equals(m.getProvider())
+                        ? "Mình đã trả kết quả học vụ riêng cho yêu cầu ngay trước. Nội dung riêng không được đưa vào ngữ cảnh này; nếu sinh viên chỉ hỏi có hiểu ý không thì hãy trao đổi về ý định, không tự tra cứu lại."
+                        : m.getBody())).toList();
         return new Prepared(conversation.getConversationId(), conversation.getTitle(), student.getMessageId(), question, history);
     }
 

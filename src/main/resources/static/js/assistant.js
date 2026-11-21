@@ -24,8 +24,15 @@
   }
   function render(element, value) {
     element.replaceChildren();
-    let list;
+    let list, code;
     for (const line of value.split('\n')) {
+      if (line.trim().startsWith('```')) {
+        list = null;
+        if (code) code = null;
+        else { const pre = document.createElement('pre'); code = document.createElement('code'); pre.append(code); element.append(pre); }
+        continue;
+      }
+      if (code) { code.append(document.createTextNode(line + '\n')); continue; }
       const bullet = line.match(/^\s*(?:[-*]|\d+[.)])\s+(.+)/);
       if (bullet) {
         if (!list) { list = document.createElement('ul'); element.append(list); }

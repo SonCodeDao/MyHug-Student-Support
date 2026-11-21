@@ -15,7 +15,7 @@ class ChatPersistenceServiceTest {
         var privateAnswer=f.message(5L,"ASSISTANT","GEMINI_ACADEMIC","PRIVATE_GRADE_AND_SCHEDULE");
         when(f.messages.findByConversation_ConversationIdOrderByCreatedAtAsc(10L)).thenReturn(List.of(question,privateAnswer));
         var form=new ChatMessageForm();form.setConversationId(10L);form.setMessage("bạn không có dữ liệu hả");
-        var prepared=f.service.prepare(form,f.user);assertEquals(1,prepared.history().size());assertEquals(question.getBody(),prepared.history().get(0).text());assertFalse(prepared.history().toString().contains("PRIVATE_GRADE"));
+        var prepared=f.service.prepare(form,f.user);assertEquals(2,prepared.history().size());assertEquals(question.getBody(),prepared.history().get(0).text());assertEquals("model",prepared.history().get(1).role());assertFalse(prepared.history().toString().contains("PRIVATE_GRADE"));
     }
     @Test void retryReusesTheUnansweredUserMessageAndExcludesLocalFallbacksFromContext() {
         var f=new Fixture();var bad=f.message(1L,"ASSISTANT","SIMULATED","Unrelated old article");var good=f.message(2L,"ASSISTANT","GEMINI","Bạn dùng giấy xác nhận để làm gì?");var pending=f.message(3L,"STUDENT",null,"để thực tập");
