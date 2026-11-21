@@ -52,7 +52,7 @@ public class UniversityController {
   var places=directory.places(campus);var rooms=directory.rooms(campus);String selectedPlace=place;
   if(!room.isBlank())selectedPlace=rooms.stream().filter(r->r.getCode().equalsIgnoreCase(room)).map(CampusRoom::getPlaceId).findFirst().orElse("");
   String chosen=selectedPlace;String query=edu.myhug.academic.service.SchoolQuestionPolicy.normalize(q);
-  var matches=places.stream().filter(p->query.isBlank()||edu.myhug.academic.service.SchoolQuestionPolicy.normalize(p.getName()+" "+p.getCode()+" "+p.getDescription()).contains(query)||rooms.stream().anyMatch(r->r.getPlaceId().equals(p.getPlaceId())&&r.getCode().toLowerCase().contains(query))).toList();
+  var matches=places.stream().filter(p->query.isBlank()||edu.myhug.academic.service.SchoolQuestionPolicy.normalize(p.getName()+" "+p.getCode()+" "+p.getDescription()).contains(query)||rooms.stream().anyMatch(r->r.getPlaceId().equals(p.getPlaceId())&&r.getCode().toLowerCase().replaceAll("[^a-z0-9]", "").contains(query.replaceAll("[^a-z0-9]", "")))).toList();
   boolean missing=!room.isBlank()&&rooms.stream().noneMatch(r->r.getCode().equalsIgnoreCase(room));
   model.addAttribute("selectedCampus",selectedCampus);model.addAttribute("places",places);model.addAttribute("matches",matches);model.addAttribute("selected",missing?null:places.stream().filter(p->p.getPlaceId().equals(chosen)).findFirst().orElse(matches.isEmpty()?null:matches.get(0)));model.addAttribute("roomMissing",missing);model.addAttribute("rooms",rooms);model.addAttribute("room",room);model.addAttribute("q",q);return "school/map";
  }
