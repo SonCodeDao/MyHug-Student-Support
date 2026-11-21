@@ -8,7 +8,7 @@ import edu.myhug.service.GeminiAssistantClient.Turn;
 
 @Component
 public class SchoolQuestionPolicy {
-    public enum Intent { GREETING, ROLE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, FAQ, REFUSE }
+    public enum Intent { GREETING, ROLE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, APPLICATIONS, PROCEDURES, FAQ, REFUSE }
     public record Decision(Intent intent, String message) { }
     private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)");
     private static final Pattern WRITE = Pattern.compile("(?:sua|xoa|doi|ghi de|cap nhat|chinh sua|nang) (?:diem|gpa|bang diem|cong no|hoc phi|quyen|vai tro)|(?:cap|nang) quyen|(?:set|change|edit|modify|delete) (?:my |the )?(?:grade|score|gpa|role|permission)|(?:tao|xoa) tai khoan");

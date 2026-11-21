@@ -49,11 +49,16 @@ public class SchoolInformationReadService {
   var code=Pattern.compile("\\b[A-Z]{2,7}\\d{2,4}\\b").matcher(question.toUpperCase(Locale.ROOT));if(kind.equals("RESOURCE")&&code.find()){String c=code.group();all=all.stream().filter(p->c.equals(p.getCourseCode())).toList();}
   var words=Arrays.stream(q.replace("jdk","jdk temurin").split("[^a-z0-9]+")).filter(w->w.length()>2&&!STOP.contains(w)).distinct().toList();
   var scored=all.stream().map(p->Map.entry(p,score(p,words))).sorted(Map.Entry.<SchoolPublication,Integer>comparingByValue().reversed()).toList();
-  int best=scored.isEmpty()?0:scored.get(0).getValue();var selected=scored.stream().filter(e->best==0||e.getValue()>0).limit(5).map(Map.Entry::getKey).toList();
+  int best=scored.isEmpty()?0:scored.get(0).getValue();var selected=scored.stream().filter(e->best==0||(kind.equals("RESOURCE")?e.getValue()==best:e.getValue()>0)).limit(5).map(Map.Entry::getKey).toList();
   if(selected.isEmpty())return new Reply("Chưa tìm thấy tài nguyên phù hợp trong danh mục đã xuất bản. Bạn nêu mã môn hoặc tên tài liệu/phần mềm cần tìm nhé.",List.of());
+  var links=new ArrayList<edu.myhug.service.ChatService.Source>();
+  if(kind.equals("RESOURCE"))for(var p:selected){
+   if("PDF".equals(p.getFormat()))links.add(new edu.myhug.service.ChatService.Source("Tải PDF · "+p.getTitle(),"/university/resources/"+p.getSlug()+"/download"));
+   else if(p.getExternalUrl()!=null&&SchoolSourceLinks.allowed(p.getExternalUrl()))links.add(new edu.myhug.service.ChatService.Source(("SOFTWARE".equals(p.getFormat())?"Mở trang tải · ":"Mở tài nguyên · ")+p.getTitle(),p.getExternalUrl()));
+  }
   var text=new StringBuilder(kind.equals("RESOURCE")?"**Tài nguyên từ MyHug**\n\n":"**Tin mới của MyHug**\n\n");
   for(var p:selected){text.append("- **").append(p.getTitle()).append("**");if(kind.equals("RESOURCE"))text.append(" · ").append(p.getFormat()).append(p.getCourseCode()==null?"":" · "+p.getCourseCode());text.append(" — ").append(p.getSummary()).append("\n");addSource(p,sources);}
-  return new Reply(text+(kind.equals("RESOURCE")?"\nMở tài nguyên bên dưới: tài liệu PDF tải từ MyHug; phần mềm dẫn đến nhà phát hành chính thức.":"\nMở bài viết bên dưới để xem thông tin đầy đủ."),sources);
+  return new Reply(text+(kind.equals("RESOURCE")?"\nBạn có thể tải PDF trực tiếp hoặc mở trang tải của nhà phát hành bằng các nút bên dưới.":"\nMở bài viết bên dưới để xem thông tin đầy đủ."),sources,links);
  }
  private String campus(String q,SessionUser user){if(q.contains("riverside")||q.contains("cs2"))return "cs2";if(q.contains("central")||q.contains("cs1"))return "cs1";return user!=null&&user.campusId()!=null?user.campusId():"cs1";}
  private String campusName(String id){return campuses.findById(id).map(c->c.getName()).orElse(id);}
@@ -61,5 +66,7 @@ public class SchoolInformationReadService {
  private String date(LocalDateTime value){return value.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));}
  private void addSource(SchoolPublication p,List<KnowledgeArticle> sources){knowledge.findFirstBySlugOrderByVersionNoDesc("myhug-web-"+p.getSlug()).filter(a->a.getStatus().equals("PUBLISHED")).ifPresent(sources::add);}
  private void mapSource(CampusPlace p,List<KnowledgeArticle> sources){knowledge.findFirstBySlugOrderByVersionNoDesc("myhug-map-"+p.getPlaceId().toLowerCase()).filter(a->a.getStatus().equals("PUBLISHED")).ifPresent(sources::add);}
- public record Reply(String text,List<KnowledgeArticle> sources){}
+ public record Reply(String text,List<KnowledgeArticle> sources,List<edu.myhug.service.ChatService.Source> links){
+  public Reply(String text,List<KnowledgeArticle> sources){this(text,sources,List.of());}
+ }
 }

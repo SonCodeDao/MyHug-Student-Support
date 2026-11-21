@@ -13,4 +13,8 @@ class ChatSourceLinksTest {
         for(String url:List.of("javascript:alert(1)","https://evil.example","//evil.example","/university-evil","/university/map\\evil"))
             assertTrue(ChatSourceLinks.decode(ChatSourceLinks.encode(List.of(new ChatService.Source("test",url)))).isEmpty());
     }
+    @Test void onlyApprovedReadRoutesAndOfficialSoftwareHostsAreAllowed(){
+        for(String url:List.of("/student/applications/7/result.pdf","/student/applications/7","/student/procedures?q=confirm","https://www.eclipse.org/downloads/packages/"))assertEquals(1,ChatSourceLinks.decode(ChatSourceLinks.encode(List.of(new ChatService.Source("Mở",url)))).size());
+        for(String url:List.of("/student/applications/7/cancel","/admin/workspace","https://www.eclipse.org.evil.example/download"))assertTrue(ChatSourceLinks.decode(ChatSourceLinks.encode(List.of(new ChatService.Source("Mở",url)))).isEmpty());
+    }
 }

@@ -11,10 +11,38 @@
   const connection = document.getElementById('assistant-connection');
   const english = document.documentElement.lang === 'en';
   const t = (vi, en) => english ? en : vi;
+  const layout = document.querySelector('.assistant-layout');
+  const historyToggle = document.getElementById('assistant-history-toggle');
+  const historyClose = document.getElementById('assistant-history-close');
+  const historyBackdrop = document.getElementById('assistant-history-backdrop');
+  const narrow = window.matchMedia('(max-width:600px)');
+  function setHistory(collapsed, remember = true) {
+    layout.classList.toggle('history-collapsed', collapsed);
+    historyToggle.setAttribute('aria-expanded', String(!collapsed));
+    const label = collapsed ? t('Mở danh sách hội thoại','Open conversations') : t('Thu gọn danh sách hội thoại','Collapse conversations');
+    historyToggle.setAttribute('aria-label', label); historyToggle.title = label;
+    historyBackdrop.hidden = collapsed || !narrow.matches;
+    if (collapsed && document.getElementById('assistant-conversations').contains(document.activeElement)) historyToggle.focus();
+    if (!collapsed && remember && narrow.matches) document.querySelector('#assistant-conversations a, #assistant-conversations button')?.focus();
+    if (remember) { try { localStorage.setItem('myhug.assistant.history-collapsed', String(collapsed)); } catch {} }
+  }
+  let storedHistory;
+  try { storedHistory = localStorage.getItem('myhug.assistant.history-collapsed'); } catch {}
+  setHistory(storedHistory === null || storedHistory === undefined ? true : storedHistory === 'true', false);
+  historyToggle.addEventListener('click', () => setHistory(!layout.classList.contains('history-collapsed')));
+  historyClose.addEventListener('click', () => setHistory(true));
+  historyBackdrop.addEventListener('click', () => setHistory(true));
+  layout.addEventListener('keydown', e => { if (e.key === 'Escape') setHistory(true); });
+  narrow.addEventListener('change', () => setHistory(narrow.matches || layout.classList.contains('history-collapsed'), false));
   const providerLabel = p => ({GEMINI:t('Google Gemini','Google Gemini'),GEMINI_ACADEMIC:t('Gemini · tra cứu học vụ','Gemini · academic lookup'),ACADEMIC:t('Học vụ MyHug · chỉ đọc','MyHug academics · read only'),POLICY:t('Phạm vi trợ lý MyHug','MyHug assistant scope'),LOCAL:t('Hướng dẫn MyHug','MyHug guidance')})[p] || t('Hướng dẫn MyHug','MyHug guidance');
   let busy = false, activeRequest;
   const scroll = () => { feed.scrollTop = feed.scrollHeight; };
 
+  function allowedSource(url) {
+    if(typeof url!=='string'||url.includes('\\')||/[\r\n]/.test(url))return false;
+    if(/^\/university(?:\/|\?|$)/.test(url)||/^\/student\/(?:academics|guides|procedures|documents|applications)(?:\?[^\r\n]*)?$/.test(url)||/^\/student\/applications\/[1-9][0-9]*(?:\/result(?:\.pdf)?)?$/.test(url))return true;
+    try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['www.eclipse.org','adoptium.net','code.visualstudio.com','www.microsoft.com','learn.microsoft.com','git-scm.com','nodejs.org','www.libreoffice.org','projectlombok.org','spring.io','dev.java','developer.mozilla.org'].includes(u.hostname);}catch{return false;}
+  }
   function inline(parent, value) {
     value.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
       if (part.startsWith('**') && part.endsWith('**')) {
@@ -106,7 +134,7 @@
         meta.textContent = providerLabel(data.provider) + ' · ' + ((performance.now() - startedAt)/1000).toFixed(1) + 's'; answer.bubble.append(meta);
         if (data.sources?.length) {
           const sources = document.createElement('div'); sources.className = 'assistant-sources';
-          data.sources.forEach(source => { if (!(source.url.startsWith('/student/guides?') || source.url === '/student/academics' || /^\/university(?:\/|\?|$)/.test(source.url))) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; sources.append(a); }); answer.bubble.append(sources);
+          data.sources.forEach(source => { if (!allowedSource(source.url)) return; const a = document.createElement('a'); a.href = source.url; a.textContent = source.title; if(source.title.startsWith('Tải'))a.classList.add('assistant-action'); if(source.url.startsWith('https://')){a.target='_blank';a.rel='noopener noreferrer';} sources.append(a); }); answer.bubble.append(sources);
         }
         showAnswerStart();
       } else if (name === 'failure') errorBox(data.message, data.retryable);

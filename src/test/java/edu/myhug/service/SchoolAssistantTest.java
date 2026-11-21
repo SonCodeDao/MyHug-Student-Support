@@ -19,7 +19,8 @@ class SchoolAssistantTest {
     final SessionUser user=new SessionUser(1L,"demo","Sinh viên Demo","STUDENT","cs1");
     final ObjectMapper mapper=new ObjectMapper();
     final edu.myhug.campus.service.SchoolInformationReadService school=mock(edu.myhug.campus.service.SchoolInformationReadService.class);
-    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school);
+    final StudentSupportReadService support=mock(StudentSupportReadService.class);
+    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school,support);
 
     SchoolAssistantTest() {
         var a=new KnowledgeArticle();a.setArticleId(42L);a.setSlug("myhug-xac-nhan");a.setTitle("Xin giấy xác nhận sinh viên");
@@ -57,6 +58,12 @@ class SchoolAssistantTest {
         upstream(plan("ACADEMIC","Mình xem các hoạt động cho bạn nhé:",List.of(read("EVENTS","Sự kiện tuần tới")),List.of()));
         when(school.answer(SchoolQuestionPolicy.Intent.EVENTS,user,"Sự kiện tuần tới")).thenReturn(new edu.myhug.campus.service.SchoolInformationReadService.Reply("Workshop ngày 24/11",List.of()));
         var answer=service.respond("Tuần tới có gì ở trường?",List.of(),user,s->{});assertTrue(answer.text().contains("Workshop ngày 24/11"));assertEquals("GEMINI",answer.provider());verifyNoInteractions(academic);
+    }
+    @Test void applicationProgressIsReadInternallyAndReturnsRealActionLinks()throws Exception{
+        upstream(plan("ACADEMIC","",List.of(read("APPLICATIONS","Tiến độ hồ sơ của tôi")),List.of()));
+        when(support.answer(SchoolQuestionPolicy.Intent.APPLICATIONS,user,"Tiến độ hồ sơ của tôi")).thenReturn(new edu.myhug.campus.service.SchoolInformationReadService.Reply("PRIVATE_APPLICATION_STATUS",List.of(),List.of(new ChatService.Source("Xem hồ sơ","/student/applications/7"))));
+        var out=service.respond("Hồ sơ của tui tới đâu rồi",List.of(),user,s->{});assertEquals("GEMINI_ACADEMIC",out.provider());assertEquals("/student/applications/7",out.links().get(0).url());
+        verify(gemini).streamAnswer(argThat(q->!q.contains("PRIVATE_APPLICATION_STATUS")),anyList(),anyList(),any());verifyNoInteractions(academic);
     }
     @Test void onlyNewestPublishedPolicyVersionIsGivenToGemini()throws Exception {
         var older=new KnowledgeArticle();older.setArticleId(41L);older.setSlug("myhug-policy");older.setVersionNo(1);older.setTitle("Quy định cũ");older.setEffectiveFrom(LocalDate.of(2026,9,1));
@@ -107,5 +114,10 @@ class SchoolAssistantTest {
     @Test void timeoutRemainsExplicit() {
         when(gemini.streamAnswer(anyString(),anyList(),anyList(),any())).thenThrow(new AssistantUnavailableException("TIMEOUT"));
         assertThrows(AssistantUnavailableException.class,()->service.respond("Xin giấy xác nhận sinh viên",List.of(),user,s->{}));
+    }
+    @Test void transientProviderFailureRetriesTheBufferedPlanOnceWithoutDuplicateReads()throws Exception {
+        when(gemini.streamAnswer(anyString(),anyList(),anyList(),any())).thenThrow(new AssistantUnavailableException("PROVIDER")).thenReturn(plan("CONVERSATION","Mình hiểu ý bạn rồi.",List.of(),List.of()));
+        var chunks=new ArrayList<String>();var out=service.respond("Bạn hiểu ý tui không",List.of(),user,chunks::add);
+        assertEquals(List.of(out.text()),chunks);verify(gemini,times(2)).streamAnswer(anyString(),anyList(),anyList(),any());verifyNoInteractions(school,academic);
     }
 }

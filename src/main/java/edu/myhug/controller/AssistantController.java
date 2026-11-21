@@ -53,7 +53,7 @@ public class AssistantController {
                 var ids = Arrays.stream(message.getSourceArticleIds().split(",")).filter(s -> s.matches("[0-9]+")).limit(6).map(Long::valueOf).toList();
                 links.addAll(articles.findAllById(ids).stream().map(a -> new ChatService.Source(a.getTitle(), edu.myhug.campus.service.SchoolSourceLinks.url(a))).toList());
             }
-            if (Set.of("ACADEMIC","GEMINI_ACADEMIC").contains(message.getProvider() == null ? "" : message.getProvider())) links.add(new ChatService.Source("Học vụ MyHug · dữ liệu của bạn", "/student/academics"));
+            if (Set.of("ACADEMIC","GEMINI_ACADEMIC").contains(message.getProvider() == null ? "" : message.getProvider())&&links.stream().noneMatch(s->s.url().startsWith("/student/applications"))) links.add(new ChatService.Source("Học vụ MyHug · dữ liệu của bạn", "/student/academics"));
             if (!links.isEmpty()) sourceMap.put(message.getMessageId(), links);
         }
         model.addAttribute("messageSources", sourceMap);

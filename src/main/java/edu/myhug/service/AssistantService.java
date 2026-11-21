@@ -22,10 +22,11 @@ public class AssistantService {
     private final AcademicReadService academics;
     private final ObjectMapper mapper;
     private final edu.myhug.campus.service.SchoolInformationReadService school;
+    private final StudentSupportReadService support;
     private static final Set<SchoolQuestionPolicy.Intent> READS = Set.of(SchoolQuestionPolicy.Intent.GRADES,
             SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.FEES,
             SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.CALCULATOR,SchoolQuestionPolicy.Intent.EVENTS,
-            SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP);
+            SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP,SchoolQuestionPolicy.Intent.APPLICATIONS,SchoolQuestionPolicy.Intent.PROCEDURES);
     private static final Set<SchoolQuestionPolicy.Intent> PUBLIC_READS=Set.of(SchoolQuestionPolicy.Intent.EVENTS,SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP);
     private static final Set<String> MODES = Set.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE");
     private static final Set<String> STOP = Set.of("cho","cua","minh","toi","can","nao","giup","voi","ban","tui","khong","duoc","sao","vay","xin","chao","sinh","vien","truong","myhug","nhung","mot","cac","dang","muon","bao","nhieu","about","what","how","the","and","school");
@@ -52,7 +53,13 @@ public class AssistantService {
 
         // Gemini interprets the request, never receives a connection or private database result.
         String modelQuestion=publicText(question,user)+(user!=null&&user.campusId()!=null?"\n\nBối cảnh phiên từ máy chủ: cơ sở mặc định của người dùng là "+user.campusId()+". Chỉ dùng mặc định này khi người dùng hỏi cơ sở của mình; không tự thay đổi cơ sở được nêu rõ.":"");
-        String raw = gemini.streamAnswer(modelQuestion, sources, context, ignored -> {});
+        String raw;
+        try { raw = gemini.streamAnswer(modelQuestion, sources, context, ignored -> {}); }
+        catch(AssistantUnavailableException error){
+            if(!"PROVIDER".equals(error.code()))throw error;
+            // The structured plan is still buffered: no partial answer or action has reached the user.
+            raw=gemini.streamAnswer(modelQuestion,sources,context,ignored->{});
+        }
         Plan plan;
         try { plan = plan(mapper.readTree(raw), sources); }
         catch (Exception invalid) {
@@ -60,16 +67,18 @@ public class AssistantService {
         }
         if (!plan.actions().isEmpty()) {
             var sections = new ArrayList<String>();
+            var links = new ArrayList<ChatService.Source>();
             var actualSources=new LinkedHashMap<Long,KnowledgeArticle>();if(plan.mode().equals("KNOWLEDGE"))plan.sources().forEach(a->actualSources.put(a.getArticleId(),a));boolean privateData=false;
             if (plan.mode().equals("ACADEMIC") && !plan.answer().isBlank() && plan.answer().length()<=240
                     && !Pattern.compile("\\p{N}").matcher(plan.answer()).find()) sections.add(plan.answer());
             for (var read : plan.actions()) {
                 // The account is always taken from the authenticated session, never from model output.
-                if(PUBLIC_READS.contains(read.intent())){var reply=school.answer(read.intent(),user,read.query());sections.add(reply.text());reply.sources().forEach(a->actualSources.put(a.getArticleId(),a));}
+                if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS||read.intent()==SchoolQuestionPolicy.Intent.PROCEDURES){var reply=support.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS)privateData=true;}
+                else if(PUBLIC_READS.contains(read.intent())){var reply=school.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());reply.sources().forEach(a->actualSources.put(a.getArticleId(),a));}
                 else{sections.add(academics.answer(read.intent(), user, read.query()));privateData=true;}
             }
             if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty()) sections.add(plan.answer());
-            return send(new Answer(String.join("\n\n", sections), List.copyOf(actualSources.values()), false, privateData?"GEMINI_ACADEMIC":"GEMINI"), delta);
+            return send(new Answer(String.join("\n\n", sections), List.copyOf(actualSources.values()), false, privateData?"GEMINI_ACADEMIC":"GEMINI",List.copyOf(links)), delta);
         }
         if (plan.mode().equals("KNOWLEDGE") && (!plan.supported() || plan.sources().isEmpty()))
             return send(new Answer(plan.answer().isBlank() ? "Mình chưa có nguồn xác nhận chi tiết đó. Bạn cho mình biết rõ tên thủ tục hoặc vấn đề đang gặp nhé?" : plan.answer(), List.of(), true, "GEMINI"), delta);
@@ -132,5 +141,7 @@ public class AssistantService {
     public boolean isGeminiConfigured() { return gemini.isConfigured(); }
     private record Read(SchoolQuestionPolicy.Intent intent,String query) { }
     private record Plan(String mode,List<Read> actions,String answer,List<KnowledgeArticle> sources,boolean supported) { }
-    public record Answer(String text,List<KnowledgeArticle> sources,boolean needsStaff,String provider) { }
+    public record Answer(String text,List<KnowledgeArticle> sources,boolean needsStaff,String provider,List<ChatService.Source> links) {
+        public Answer(String text,List<KnowledgeArticle> sources,boolean needsStaff,String provider){this(text,sources,needsStaff,provider,List.of());}
+    }
 }

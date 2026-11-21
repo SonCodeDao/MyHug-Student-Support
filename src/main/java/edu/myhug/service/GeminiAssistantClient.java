@@ -26,6 +26,12 @@ public class GeminiAssistantClient {
             Chọn mode và actions theo ý nghĩa, có thể chọn nhiều action trong một lượt:
             GRADES xem điểm/kết quả môn; GPA điểm trung bình/tín chỉ; SCHEDULE ca/buổi học kế tiếp,
             thời khóa biểu; FEES công nợ cá nhân; PROGRAMS ngành/môn/tiên quyết;
+            APPLICATIONS tra tiến độ hồ sơ cá nhân, yêu cầu bổ sung, kết quả đã duyệt và lấy liên kết tải kết quả PDF.
+            PROCEDURES tìm thủ tục, giấy tờ cần chuẩn bị và mở đúng trang để sinh viên tự bắt đầu hồ sơ.
+            Khi hỏi 'thủ tục của tui tới đâu', 'hồ sơ đã duyệt chưa', 'tải giấy xác nhận của tui', luôn dùng APPLICATIONS.
+            Khi hỏi cách xin hoặc bắt đầu một thủ tục mới, dùng PROCEDURES; nếu chỉ giải thích quy định thì dùng mode KNOWLEDGE với nguồn đã cấp.
+            RESOURCES cũng trả nút tải PDF trực tiếp hoặc trang tải phần mềm chính thức. Không tự viết URL.
+            Không tự nộp, hủy hay sửa hồ sơ thay người dùng; các nút do máy chủ tạo và trang đích vẫn kiểm tra quyền.
             CALCULATOR tính thử điểm từ điểm quá trình, thi, chuyên cần người dùng cung cấp.
             EVENTS tra sự kiện theo thời gian/cơ sở (ví dụ tuần tới cơ sở mình); NEWS tra tin mới;
             RESOURCES tìm/tải tài liệu, giáo trình, website và phần mềm; MAP tìm phòng/tòa/chỉ đường;
@@ -139,7 +145,11 @@ public class GeminiAssistantClient {
                     String data = line.substring(5).trim();
                     if (data.isEmpty() || data.equals("[DONE]")) continue;
                     Map<?, ?> frame = mapper.readValue(data, Map.class);
-                    if (frame.containsKey("error")) throw new AssistantUnavailableException("PROVIDER");
+                    if (frame.containsKey("error")) {
+                        Object error=frame.get("error");Object code=error instanceof Map<?,?> details?details.get("code"):null;
+                        log.warn("Gemini returned a streaming error (code {})",code instanceof Number?code:"unspecified");
+                        throw new AssistantUnavailableException("PROVIDER");
+                    }
                     if (frame.get("promptFeedback") instanceof Map<?, ?> feedback && feedback.get("blockReason") != null)
                         throw new AssistantUnavailableException("BLOCKED");
                     if (frame.get("candidates") instanceof List<?> candidates && !candidates.isEmpty()
@@ -196,7 +206,7 @@ public class GeminiAssistantClient {
                                 "sourceIds", Map.of("type", "ARRAY", "items", Map.of("type", "INTEGER")), "supported", Map.of("type", "BOOLEAN"),
                                 "mode", Map.of("type", "STRING", "enum", List.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE")),
                                 "actions", Map.of("type", "ARRAY", "items", Map.of("type", "OBJECT", "properties", Map.of(
-                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP")),
+                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP","APPLICATIONS","PROCEDURES")),
                                         "query", Map.of("type", "STRING")), "required", List.of("intent","query")))),
                                 "required", List.of("answer", "sourceIds", "supported", "mode", "actions"))));
     }

@@ -15,10 +15,15 @@ public final class ChatSourceLinks {
         if(value==null||value.isBlank())return List.of();
         try{return safe(JSON.readValue(value,new TypeReference<List<ChatService.Source>>(){}));}catch(Exception ignored){return List.of();}
     }
+    public static List<ChatService.Source> forAnswer(AssistantService.Answer answer){
+        var links=new ArrayList<>(answer.links());
+        answer.sources().forEach(a->links.add(new ChatService.Source(a.getTitle(),edu.myhug.campus.service.SchoolSourceLinks.url(a))));
+        var unique=new LinkedHashMap<String,ChatService.Source>();safe(links).forEach(s->unique.putIfAbsent(s.url(),s));return List.copyOf(unique.values());
+    }
     private static List<ChatService.Source> safe(List<ChatService.Source> links){
         if(links==null)return List.of();
         return links.stream().filter(Objects::nonNull).filter(s->s.title()!=null&&s.title().length()<=200&&s.url()!=null&&s.url().length()<=500)
-            .filter(s->s.url().equals("/student/academics")||s.url().startsWith("/student/guides?")||s.url().matches("^/university(?:/.*|\\?.*|$)"))
-            .filter(s->!s.url().contains("\\")&&!s.url().matches(".*[\\p{Cntrl}].*")).limit(6).toList();
+            .filter(s->edu.myhug.campus.service.SchoolSourceLinks.allowed(s.url())||s.url().matches("^/student/(?:academics|guides|procedures|documents|applications)(?:\\?[^\\r\\n]*)?$")||s.url().matches("^/student/applications/[1-9][0-9]*(?:/result(?:\\.pdf)?)?$"))
+            .filter(s->!s.url().contains("\\")&&!s.url().matches(".*[\\p{Cntrl}].*")).limit(12).toList();
     }
 }
