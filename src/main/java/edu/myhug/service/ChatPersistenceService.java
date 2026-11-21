@@ -64,6 +64,7 @@ public class ChatPersistenceService {
         var message = new Message(); message.setConversation(conversation); message.setSenderRole("ASSISTANT");
         message.setBody(answer.text()); message.setProvider(answer.provider()); message.setCreatedAt(LocalDateTime.now());
         message.setSourceArticleIds(answer.sources().stream().map(a -> a.getArticleId().toString()).reduce((a,b) -> a + "," + b).orElse(null));
+        message.setSourceLinks(ChatSourceLinks.encode(answer.sources().stream().map(a -> new ChatService.Source(a.getTitle(), edu.myhug.campus.service.SchoolSourceLinks.url(a))).toList()));
         messages.save(message); conversation.setUpdatedAt(message.getCreatedAt()); conversations.save(conversation);
         return message;
     }

@@ -52,3 +52,11 @@ test('Lift and stairs remain aligned between floors of a building',()=>{
     }
   }
 });
+test('Assistant navigation catalog matches every displayed floor and facility',()=>{
+  const corpus=JSON.parse(readFileSync(new URL('../../main/resources/data/myhug-campus.json',import.meta.url),'utf8'));
+  const catalog=JSON.parse(readFileSync(new URL('../../main/resources/data/myhug-wayfinding.json',import.meta.url),'utf8'));
+  for(const [code,count] of Object.entries(floorCounts)){
+    assert.equal(catalog.buildings[code].floors,count);
+    for(let floor=0;floor<count;floor++)assert.deepEqual(catalog.buildings[code].plans[floor],createFloorPlan(code,floor,corpus.rooms.filter(r=>r.placeId===`cs1-${code}`)));
+  }
+});

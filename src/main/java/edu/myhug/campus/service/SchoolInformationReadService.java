@@ -19,10 +19,11 @@ public class SchoolInformationReadService {
  private final CampusRepository campuses;
  private final SchoolDirectoryService directory;
  private final KnowledgeArticleRepository knowledge;
+ private final CampusWayfindingService wayfinding;
  private static final Set<String> STOP=Set.of("truong","myhug","toi","tui","minh","ban","cho","xin","giup","co","khong","nao","nhung","cua","voi","the","nay","muon","biet","tim","xem","nguon","tai","tai lieu","phan","mem","chinh","thuc","hoc","tap","dieu","dung","nam","tuan","sap","moi","nhat","den","du","kien","ke","hoach");
  public Reply answer(SchoolQuestionPolicy.Intent intent,SessionUser user,String question){
   String q=SchoolQuestionPolicy.normalize(question),campus=campus(q,user);var sources=new ArrayList<KnowledgeArticle>();
-  if(intent==SchoolQuestionPolicy.Intent.MAP)return map(campus,q);
+  if(intent==SchoolQuestionPolicy.Intent.MAP)return wayfinding.answer(campus,q);
   String kind=switch(intent){case EVENTS->"EVENT";case RESOURCES->"RESOURCE";case ROADMAP->"ROADMAP";default->"NEWS";};
   boolean allCampuses=q.contains("toan truong")||q.contains("ca hai co so")||q.contains("all campuses");
   var all=publications.list(kind,"","",kind.equals("EVENT")&&!allCampuses?campus:"");
@@ -53,18 +54,6 @@ public class SchoolInformationReadService {
   var text=new StringBuilder(kind.equals("RESOURCE")?"**Tài nguyên từ MyHug**\n\n":"**Tin mới của MyHug**\n\n");
   for(var p:selected){text.append("- **").append(p.getTitle()).append("**");if(kind.equals("RESOURCE"))text.append(" · ").append(p.getFormat()).append(p.getCourseCode()==null?"":" · "+p.getCourseCode());text.append(" — ").append(p.getSummary()).append("\n");addSource(p,sources);}
   return new Reply(text+(kind.equals("RESOURCE")?"\nMở tài nguyên bên dưới: tài liệu PDF tải từ MyHug; phần mềm dẫn đến nhà phát hành chính thức.":"\nMở bài viết bên dưới để xem thông tin đầy đủ."),sources);
- }
- private Reply map(String campus,String q){
-  var rooms=directory.rooms(campus);var places=directory.places(campus);var sources=new ArrayList<KnowledgeArticle>();
-  var m=Pattern.compile("\\b([abcd])-?(\\d{3})\\b").matcher(q);if(m.find()){
-   String code=m.group(1).toUpperCase()+"-"+m.group(2);var room=rooms.stream().filter(r->r.getCode().equals(code)).findFirst();
-   if(room.isEmpty())return new Reply("Chưa tìm thấy phòng "+code+" tại "+campusName(campus)+". Bạn kiểm tra lại cơ sở và mã phòng.",List.of());
-   var r=room.get();var p=places.stream().filter(l->l.getPlaceId().equals(r.getPlaceId())).findFirst().orElseThrow();mapSource(p,sources);
-   return new Reply("**Phòng "+code+" · "+campusName(campus)+"**\n\n"+p.getName()+" · Tầng "+r.getFloor()+" · "+r.getCapacity()+" chỗ.\n"+r.getEquipment()+".\n\nTừ cổng chính: "+p.getDirections()+"\nMở sơ đồ ở nguồn bên dưới để xem vị trí.",sources);
-  }
-  var requested=places.stream().filter(p->{String code=SchoolQuestionPolicy.normalize(p.getCode());boolean exact=Pattern.compile("\\b"+(code.length()==1?"toa\\s+":"")+Pattern.quote(code)+"\\b").matcher(q).find();return exact||Arrays.stream(SchoolQuestionPolicy.normalize(p.getName()).split(" ")).anyMatch(w->w.length()>2&&!Set.of("toa","khu","trung","tam","sinh","vien").contains(w)&&Pattern.compile("\\b"+Pattern.quote(w)+"\\b").matcher(q).find());}).limit(3).toList();
-  if(requested.isEmpty())return new Reply("Sơ đồ "+campusName(campus)+" gồm các tòa A/B/C/D, thư viện LIB, hỗ trợ sinh viên HUB, thể thao SPORT, căng tin CAFE, bãi xe PARK và cổng GATE. Bạn cho mình biết mã phòng hoặc nơi cần đến nhé.",List.of());
-  var text=new StringBuilder("**Vị trí tại "+campusName(campus)+"**\n\n");for(var p:requested){text.append("- **").append(p.getName()).append("**: ").append(p.getDirections()).append(" Giờ hoạt động: ").append(p.getHours()).append(".\n");mapSource(p,sources);}return new Reply(text.toString(),sources);
  }
  private String campus(String q,SessionUser user){if(q.contains("riverside")||q.contains("cs2"))return "cs2";if(q.contains("central")||q.contains("cs1"))return "cs1";return user!=null&&user.campusId()!=null?user.campusId():"cs1";}
  private String campusName(String id){return campuses.findById(id).map(c->c.getName()).orElse(id);}

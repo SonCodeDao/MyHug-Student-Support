@@ -13,7 +13,8 @@ import edu.myhug.academic.service.SchoolQuestionPolicy.Intent;
 import edu.myhug.web.SessionUser;
 class SchoolInformationReadServiceTest {
  final SchoolPublicationService publications=mock(SchoolPublicationService.class);final CampusRepository campuses=mock(CampusRepository.class);final SchoolDirectoryService directory=mock(SchoolDirectoryService.class);final KnowledgeArticleRepository knowledge=mock(KnowledgeArticleRepository.class);
- final SchoolInformationReadService service=new SchoolInformationReadService(publications,campuses,directory,knowledge);
+ final SchoolInformationReadService service;
+ SchoolInformationReadServiceTest() throws Exception { service=new SchoolInformationReadService(publications,campuses,directory,knowledge,new CampusWayfindingService(directory,campuses,knowledge,new com.fasterxml.jackson.databind.ObjectMapper())); }
  final SessionUser user=new SessionUser(2L,"student2","Demo","STUDENT","cs2");
  SchoolPublication event(String title,LocalDate date){var p=new SchoolPublication();p.setTitle(title);p.setSlug(title);p.setStartsAt(date.atTime(9,0));p.setEndsAt(date.atTime(11,0));p.setDeadline(date.minusDays(1).atTime(17,0));p.setCampusId("cs2");p.setPlaceId("cs2-A");return p;}
  @Test void nextWeekEventsAreReadFromCalendarAndScopedToCurrentCampus(){var monday=LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));var first=event("Tuần tới",monday);var later=event("Ngoài khoảng",monday.plusWeeks(2));when(publications.list("EVENT","","","cs2")).thenReturn(List.of(first,later));when(directory.places("cs2")).thenReturn(List.of());var reply=service.answer(Intent.EVENTS,user,"Sự kiện tuần tới cơ sở của tôi");assertTrue(reply.text().contains("**Tuần tới**"));assertFalse(reply.text().contains("Ngoài khoảng"));verify(publications).list("EVENT","","","cs2");}

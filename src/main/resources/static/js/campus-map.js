@@ -128,16 +128,21 @@ import {CampusInteriors} from './campus-interiors.js';
     draw('circle',{cx:x,cy:y,r:12,fill:'#fff',stroke:'#66857a','stroke-width':2},a);
     draw('text',{x,y:y+4,'text-anchor':'middle','font-size':11,fill:'#48695b'},a,'i');
     draw('text',{x:x+18,y:y+4,'font-size':12,fill:'#48695b'},a,name);
-    a.addEventListener('click',e=>{e.preventDefault();if(suppressClick)return;
-      const detail=document.getElementById('indoor-point-detail');detail.hidden=false;
-      document.getElementById('indoor-point-type').textContent='Tiện ích khuôn viên';
-      document.getElementById('indoor-point-name').textContent=name;
-      document.getElementById('indoor-point-description').textContent=description;
-      document.getElementById('indoor-point-meta').textContent='Vị trí mô phỏng · MyHug';
-      document.getElementById('indoor-route').hidden=true;document.getElementById('indoor-route-note').textContent='';
-      document.getElementById('indoor-travel')?.replaceChildren();
-    });
+    a.addEventListener('click',e=>{e.preventDefault();if(!suppressClick)showAmenity(id);});
   });
+  function showAmenity(id){
+    const item=amenities.find(a=>a[0]===id);if(!item)return;
+    const [,name,x,y,description]=item;
+    document.getElementById('indoor-point-detail').hidden=false;
+    document.getElementById('indoor-point-type').textContent='Tiện ích khuôn viên';
+    document.getElementById('indoor-point-name').textContent=name;
+    document.getElementById('indoor-point-description').textContent=description;
+    document.getElementById('indoor-point-meta').textContent='Vị trí mô phỏng · MyHug';
+    document.getElementById('indoor-route').hidden=true;document.getElementById('indoor-route-note').textContent='';
+    document.getElementById('indoor-travel')?.replaceChildren();
+    pin.setAttribute('transform',`translate(${x} ${y-25})`);pin.style.display='';
+  }
+
   document.addEventListener('click',e=>{
     const a=e.target.closest('[data-place],[data-select]');
     if(a&& !e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){e.preventDefault();if(!suppressClick)indoor.open(a.dataset.place||a.dataset.select);}
@@ -190,5 +195,7 @@ import {CampusInteriors} from './campus-interiors.js';
   if(chosen&&targetRoom&&targetRoom.place===chosen.dataset.place)indoor.open(targetRoom.place,targetRoom.floor,targetRoom.code,false);
   else if(chosen&&initialUrl.searchParams.get('mode')==='inside')indoor.open(chosen.dataset.place,Number(initialUrl.searchParams.get('floor')||0),'',false);
   if(indoor.active&&initialUrl.searchParams.get('point'))indoor.pick(initialUrl.searchParams.get('point'),false);
+  if(indoor.active&&initialUrl.searchParams.get('route')==='1'&&indoor.selected)indoor.route();
+  if(!indoor.active&&initialUrl.searchParams.get('poi'))showAmenity(initialUrl.searchParams.get('poi'));
   render();
 })();

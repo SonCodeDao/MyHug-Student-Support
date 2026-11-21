@@ -210,11 +210,13 @@ export class CampusInteriors {
   route(){
     if(!this.selected?.door)return;
     this.routeLayer.replaceChildren();const [x,y]=this.selected.door;
-    const start=this.floor===0?[600,690]:[170,460];
+    const from=new URL(location.href).searchParams.get('from');
+    const origin=this.plan.items.find(item=>item.academic&&item.id===from&&item.door);
+    const start=origin?origin.door:this.floor===0?[600,690]:[170,460];
     this.node('path',{d:`M${start[0]} ${start[1]}V420H${x}V${y}`,fill:'none',stroke:'#2863bd','stroke-width':7,'stroke-linejoin':'round','stroke-linecap':'round'},null,this.routeLayer);
     this.node('circle',{cx:start[0],cy:start[1],r:10,fill:'#fff',stroke:'#2863bd','stroke-width':4},null,this.routeLayer);
     this.node('circle',{cx:x,cy:y,r:9,fill:'#2863bd',stroke:'#fff','stroke-width':3},null,this.routeLayer);
-    document.getElementById('indoor-route-note').textContent=this.floor===0?'Lối đi minh họa từ sảnh vào qua hành lang đến cửa phòng.':'Lối đi minh họa từ sảnh thang máy qua hành lang đến cửa phòng. Chọn Tầng trệt để xem lối vào tòa.';
+    document.getElementById('indoor-route-note').textContent=origin?`Lối đi từ ${origin.name} qua hành lang đến ${this.selected.name}.`:this.floor===0?'Lối đi minh họa từ sảnh vào qua hành lang đến cửa phòng.':'Lối đi minh họa từ sảnh thang máy qua hành lang đến cửa phòng. Chọn Tầng trệt để xem lối vào tòa.';
     if(window.matchMedia('(max-width:560px)').matches){
       this.focusArea({x:Math.min(start[0],x),y:Math.min(420,y),w:Math.abs(start[0]-x),h:Math.max(start[1],y)-Math.min(420,y)});
       this.svg.closest('.campus-viewport').scrollIntoView({block:'center',behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});

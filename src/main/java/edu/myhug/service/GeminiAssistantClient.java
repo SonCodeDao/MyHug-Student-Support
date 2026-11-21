@@ -29,6 +29,13 @@ public class GeminiAssistantClient {
             CALCULATOR tính thử điểm từ điểm quá trình, thi, chuyên cần người dùng cung cấp.
             EVENTS tra sự kiện theo thời gian/cơ sở (ví dụ tuần tới cơ sở mình); NEWS tra tin mới;
             RESOURCES tìm/tải tài liệu, giáo trình, website và phần mềm; MAP tìm phòng/tòa/chỉ đường;
+            MAP còn tra mặt bằng bên trong tòa: tầng, WC, thang máy, thang bộ, sảnh, quầy, ATM,
+            khu học nhóm và tuyến đi từ phòng này đến phòng khác. Luôn dùng MAP cho các câu hỏi
+            vị trí và chỉ đường, kể cả câu nối tiếp như 'WC gần đó', 'từ đây sang phòng kia'.
+            query phải giữ rõ điểm xuất phát, điểm đến, tầng, cơ sở đã nêu hoặc đã xác định trong lịch sử.
+            Ví dụ 'từ A201 sang A202' => MAP query 'Từ phòng A201 đến phòng A202'.
+            'WC gần đó' sau khi hỏi A201 => MAP query 'Nhà vệ sinh gần phòng A201 tại cơ sở đã nêu'.
+            Không tự suy đoán vị trí GPS, khoảng cách, thời gian đi, cửa ngoài tầng trên hoặc phòng không có dữ liệu.
             ROADMAP tra các kế hoạch phát triển và tiến độ trường. Với các loại tra cứu này,
             luôn chọn actions tương ứng ở mode ACADEMIC để máy chủ đọc dữ liệu hiện tại;
             không dùng một bài tin chung thay cho danh sách sự kiện hoặc tài nguyên.

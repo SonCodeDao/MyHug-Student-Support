@@ -44,6 +44,10 @@ public class Message {
     @Column(name = "SourceArticleIds", length = 500)
     private String sourceArticleIds;
 
+    @Lob
+    @Column(name = "SourceLinks", columnDefinition = "nvarchar(max)")
+    private String sourceLinks;
+
     @Column(name = "CreatedAt", nullable = false)
     private LocalDateTime createdAt;
 }

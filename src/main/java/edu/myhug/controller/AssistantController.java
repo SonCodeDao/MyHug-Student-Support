@@ -48,7 +48,8 @@ public class AssistantController {
         var sourceMap = new HashMap<Long, List<ChatService.Source>>();
         for (var message : history) {
             var links = new ArrayList<ChatService.Source>();
-            if (message.getSourceArticleIds() != null) {
+            links.addAll(ChatSourceLinks.decode(message.getSourceLinks()));
+            if (links.isEmpty() && message.getSourceArticleIds() != null) {
                 var ids = Arrays.stream(message.getSourceArticleIds().split(",")).filter(s -> s.matches("[0-9]+")).limit(6).map(Long::valueOf).toList();
                 links.addAll(articles.findAllById(ids).stream().map(a -> new ChatService.Source(a.getTitle(), edu.myhug.campus.service.SchoolSourceLinks.url(a))).toList());
             }
