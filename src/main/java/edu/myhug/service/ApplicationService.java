@@ -91,21 +91,25 @@ public class ApplicationService {
         try { String json = objectMapper.writeValueAsString(data); require(json.length() <= 4000, "Thông tin biểu mẫu quá dài.", "Form data is too long."); item.setFormData(json); }
         catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalArgumentException("Không thể lưu biểu mẫu."); }
         if (submit) {
-            procedure(item.getProcedureId());
+            var definition = procedure(item.getProcedureId());
             require(purpose.length() >= 10, "Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose.");
             require(details.length() >= 10, "Thông tin bổ sung cần ít nhất 10 ký tự.", "Enter at least 10 characters of supporting details.");
-            require(attachments.countByApplicationId(id) > 0, "Đính kèm ít nhất một giấy tờ trước khi nộp.", "Attach at least one supporting document before submitting.");
+            if (definition.isAttachmentRequired()) {
+                require(attachments.countByApplicationId(id) > 0,
+                        "Hồ sơ này cần ít nhất một tài liệu đã tải lên. Xem mục Giấy tờ đính kèm.",
+                        "Upload at least one supporting document for this procedure.");
+            }
             boolean duplicate = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream().anyMatch(a ->
                     !a.getApplicationId().equals(id) && a.getProcedureId().equals(item.getProcedureId())
                     && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO").contains(a.getStatus()));
             require(!duplicate, "Bạn đã có hồ sơ cùng thủ tục đang được xử lý.", "You already have an active application for this procedure.");
             item.setStatus("SUBMITTED"); item.setSubmittedAt(LocalDateTime.now());
-            item.setDueAt(LocalDateTime.now().plusDays(procedure(item.getProcedureId()).getProcessingDays()));
+            item.setDueAt(LocalDateTime.now().plusDays(definition.getProcessingDays()));
         }
         item.setPurpose(purpose); item.setDetails(details); item.setDelivery(delivery); item.setUpdatedAt(LocalDateTime.now());
         applications.save(item);
         event(item, user, submit ? "SUBMITTED" : item.getStatus(), text.t(submit ? "Đã nộp hồ sơ để tiếp nhận." : "Đã lưu nội dung.", submit ? "Application submitted." : "Changes saved."), false);
-        if (submit) notify(item.getStudentId(), text.t("Đã tiếp nhận hồ sơ ", "Application received: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
+        if (submit) notify(item.getStudentId(), text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
     }
 
     @Transactional

@@ -9,6 +9,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ProcedureDefinition {
+    public boolean isAttachmentRequired() {
+        return java.util.Set.of("xac-nhan", "cap-lai-the", "bao-luu", "gia-han", "phuc-khao").contains(procedureId);
+    }
     @Id @Column(name = "ProcedureId", length = 40)
     private String procedureId;
     @Column(name = "Title", length = 180) private String title;
