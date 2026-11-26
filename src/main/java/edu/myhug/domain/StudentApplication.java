@@ -21,6 +21,9 @@ public class StudentApplication {
     @Column(name = "Delivery", length = 20) private String delivery;
     @Column(name = "Status", length = 24) private String status;
     @Column(name = "AssigneeId") private Long assigneeId;
+    @Column(name = "AssignedAt") private LocalDateTime assignedAt;
+    @Column(name = "DecisionById") private Long decisionById;
+    @Column(name = "DecisionAt") private LocalDateTime decisionAt;
     @Column(name = "ResultNote", length = 2000) private String resultNote;
     @Column(name = "CreatedAt") private LocalDateTime createdAt;
     @Column(name = "UpdatedAt") private LocalDateTime updatedAt;

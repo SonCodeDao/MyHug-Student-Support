@@ -57,7 +57,7 @@ public class StudentController {
         try { model.addAttribute("day",studentDay.load(user,all)); }
         catch (IllegalArgumentException missing) { model.addAttribute("academicNotice",missing.getMessage()); }
         model.addAttribute("applications", all.stream().limit(4).toList());
-        model.addAttribute("activeApplications", all.stream().filter(a -> java.util.Set.of("SUBMITTED", "REVIEWING").contains(a.getStatus())).count());
+        model.addAttribute("activeApplications", all.stream().filter(a -> java.util.Set.of("SUBMITTED", "REVIEWING", "APPROVAL_PENDING").contains(a.getStatus())).count());
         model.addAttribute("actionCount", all.stream().filter(a -> java.util.Set.of("DRAFT", "NEEDS_INFO").contains(a.getStatus())).count());
         model.addAttribute("resultsCount", all.stream().filter(a -> a.getStatus().equals("APPROVED")).count());
         model.addAttribute("definitions", procedures.findAll().stream().collect(java.util.stream.Collectors.toMap(edu.myhug.domain.ProcedureDefinition::getProcedureId, java.util.function.Function.identity())));
@@ -129,7 +129,9 @@ public class StudentController {
         }
         try {
             feedbackService.submitCaseFeedback(id, form.getRating(), form.getComment(), user);
-            flash.addFlashAttribute("success", "Cảm ơn bạn đã đánh giá dịch vụ.");
+            flash.addFlashAttribute("success", form.getRating() <= 2
+                    ? "Cảm ơn bạn đã phản hồi. Yêu cầu đã được mở lại để tiếp tục xem xét."
+                    : "Cảm ơn bạn đã đánh giá dịch vụ.");
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());
         }

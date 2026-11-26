@@ -5,21 +5,59 @@
 <header th:replace="~{fragments/common :: navigation}"></header>
 <main class="container-wide">
   <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="page-head"><div><p class="eyebrow" th:text="${supportCase.caseNumber}">MH-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.student.fullName}">Sinh viên</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div><a class="button button-secondary" th:href="@{/staff}" th:text="#{staff.backToDesk}">Quay lại bàn phục vụ</a></div>
+  <div class="page-head">
+    <div><p class="eyebrow" th:text="${supportCase.caseNumber}">MH-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.student.fullName}">Sinh viên</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div>
+    <a class="button button-secondary" th:href="@{/staff}" th:text="#{staff.backToDesk}">Quay lại bàn phục vụ</a>
+  </div>
+
   <div class="grid grid-2">
     <section class="card card-pad">
-      <div style="display:flex;justify-content:space-between;gap:16px;align-items:center"><h2 class="section-title" th:text="#{staff.requestInfo}">Thông tin yêu cầu</h2><span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}">OPEN</span></div>
+      <div class="case-status-heading"><h2 class="section-title" th:text="#{staff.requestInfo}">Thông tin yêu cầu</h2><span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}">OPEN</span></div>
       <p class="muted" th:text="${supportCase.summary}">Nội dung yêu cầu</p>
-      <dl class="detail-grid"><dt th:text="#{staff.student}">Sinh viên</dt><dd th:text="${supportCase.student.fullName}">Tên</dd><dt th:text="#{staff.studentId}">Mã sinh viên</dt><dd th:text="${supportCase.student.studentId != null ? supportCase.student.studentId : #messages.msg('staff.counterGuest')}">SV</dd><dt th:text="#{staff.service}">Dịch vụ</dt><dd th:text="${supportCase.service.name}">Dịch vụ</dd><dt th:text="#{staff.received}">Tiếp nhận</dt><dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd><dt th:text="#{staff.assignee}">Phụ trách</dt><dd th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : #messages.msg('staff.notAssigned')}">Chưa phân công</dd></dl>
-      <form th:action="@{/staff/cases/{id}/status(id=${supportCase.caseId})}" method="post" class="form-grid" style="margin-top:20px"><div class="field"><label for="case-status" th:text="#{staff.selectStatus}">Trạng thái</label><select id="case-status" name="status" required><option value="OPEN" th:selected="${supportCase.status == 'OPEN'}" th:text="#{case.status.new}">Mới tiếp nhận</option><option value="IN_PROGRESS" th:selected="${supportCase.status == 'IN_PROGRESS'}" th:text="#{case.status.inProgress}">Đang xử lý</option><option value="WAITING_STUDENT" th:selected="${supportCase.status == 'WAITING_STUDENT'}" th:text="#{case.status.waitingStudent}">Chờ sinh viên</option><option value="RESOLVED" th:selected="${supportCase.status == 'RESOLVED'}" th:text="#{case.status.resolved}">Đã giải quyết</option><option value="CLOSED" th:selected="${supportCase.status == 'CLOSED'}" th:text="#{case.status.closed}">Đã đóng</option></select></div><div class="form-actions"><button class="button button-secondary" type="submit" th:text="#{staff.updateStatus}">Cập nhật trạng thái</button></div></form>
+      <dl class="detail-grid">
+        <dt th:text="#{staff.student}">Sinh viên</dt><dd th:text="${supportCase.student.fullName}">Tên</dd>
+        <dt th:text="#{staff.studentId}">Mã sinh viên</dt><dd th:text="${supportCase.student.studentId != null ? supportCase.student.studentId : #messages.msg('staff.counterGuest')}">SV</dd>
+        <dt th:text="#{staff.service}">Dịch vụ</dt><dd th:text="${supportCase.service.name}">Dịch vụ</dd>
+        <dt th:text="#{staff.received}">Tiếp nhận</dt><dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
+        <dt th:text="${@portalText.t('Người phụ trách','Assigned processor')}"></dt><dd th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : @portalText.t('Chưa nhận','Not assigned')}"></dd>
+        <dt th:text="${@portalText.t('Hạn phản hồi','Response deadline')}"></dt><dd th:text="${supportCase.slaDueAt != null ? #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy HH:mm') : '—'}"></dd>
+      </dl>
+      <form th:action="@{/staff/cases/{id}/status(id=${supportCase.caseId})}" method="post" class="form-grid case-status-form">
+        <div class="field"><label for="case-status" th:text="#{staff.selectStatus}">Trạng thái</label><select id="case-status" name="status" required>
+          <option value="OPEN" th:selected="${supportCase.status == 'OPEN'}" th:text="#{case.status.new}">Mới tiếp nhận</option>
+          <option value="IN_PROGRESS" th:selected="${supportCase.status == 'IN_PROGRESS'}" th:text="${@portalText.t('Tiếp nhận / tiếp tục xử lý','Accept / continue processing')}"></option>
+          <option value="WAITING_STUDENT" th:selected="${supportCase.status == 'WAITING_STUDENT'}" th:text="#{case.status.waitingStudent}">Chờ sinh viên</option>
+          <option value="RESOLVED" th:selected="${supportCase.status == 'RESOLVED'}" th:text="#{case.status.resolved}">Đã giải quyết</option>
+          <option th:if="${currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')}" value="CLOSED" th:selected="${supportCase.status == 'CLOSED'}" th:text="#{case.status.closed}">Đã đóng</option>
+        </select></div>
+        <div class="form-actions"><button class="button button-secondary" type="submit" th:text="#{staff.updateStatus}">Cập nhật trạng thái</button></div>
+      </form>
+      <p class="small muted" th:text="${@portalText.t('Hãy gửi kết quả cho sinh viên trước khi đánh dấu đã giải quyết. Chỉ giám sát mới đóng hẳn yêu cầu.','Send the outcome to the student before marking the request resolved. Only a supervisor can close it permanently.')}"></p>
     </section>
+
     <section class="card card-pad">
-      <h2 class="section-title" th:text="#{staff.replyToStudent}">Trao đổi với sinh viên</h2>
+      <h2 class="section-title" th:text="${@portalText.t('Trao đổi với sinh viên','Conversation with student')}"></h2>
       <div th:if="${#lists.isEmpty(messages)}" class="empty-state"><strong th:text="#{staff.noConversation}">Chưa có trao đổi</strong></div>
-      <div class="case-thread" th:unless="${#lists.isEmpty(messages)}"><article th:each="message : ${messages}" class="thread-message" th:classappend="${' thread-' + #strings.toLowerCase(message.senderRole)}"><div class="thread-meta"><strong th:switch="${message.senderRole}"><span th:case="'STUDENT'" th:text="${supportCase.student.fullName}">Sinh viên</span><span th:case="'STAFF'" th:text="#{case.staff}">Nhân viên</span><span th:case="'ASSISTANT'" th:text="#{case.assistant}">Trợ lý</span><span th:case="*" th:text="#{case.systemUpdate}">Cập nhật hồ sơ</span></strong><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy HH:mm')}">10:00</time></div><p th:text="${message.body}">Nội dung trao đổi</p></article></div>
-      <form th:if="${supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" th:action="@{/staff/cases/{id}/reply(id=${supportCase.caseId})}" th:object="${replyForm}" method="post" class="grid" style="gap:10px;margin-top:18px"><div class="field"><label for="staff-reply" th:text="#{staff.publicReply}">Phản hồi công khai</label><textarea id="staff-reply" th:field="*{body}" maxlength="1200" required th:placeholder="#{staff.replyPlaceholder}"></textarea><span class="field-error" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span></div><div class="form-actions"><button class="button" type="submit" th:text="#{staff.sendReply}">Gửi phản hồi</button></div></form>
+      <div class="case-thread" th:unless="${#lists.isEmpty(messages)}"><article th:each="message : ${messages}" class="thread-message" th:classappend="${' thread-' + #strings.toLowerCase(message.senderRole)}"><div class="thread-meta"><strong th:switch="${message.senderRole}"><span th:case="'STUDENT'" th:text="${supportCase.student.fullName}">Sinh viên</span><span th:case="'STAFF'" th:text="#{case.staff}">Nhân viên</span><span th:case="'ASSISTANT'" th:text="#{case.assistant}">Trợ lý</span><span th:case="*" th:text="#{case.systemUpdate}">Cập nhật hệ thống</span></strong><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy HH:mm')}">10:00</time></div><p th:text="${message.body}">Nội dung trao đổi</p></article></div>
+      <form th:if="${supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED' and (supportCase.assignee == null or supportCase.assignee.accountId == currentUser.accountId)}" th:action="@{/staff/cases/{id}/reply(id=${supportCase.caseId})}" th:object="${replyForm}" method="post" class="grid case-reply-form">
+        <div class="field"><label for="staff-reply" th:text="#{staff.publicReply}">Phản hồi công khai</label><textarea id="staff-reply" th:field="*{body}" maxlength="1200" required th:placeholder="#{staff.replyPlaceholder}"></textarea><span class="field-error" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span></div>
+        <p class="small muted" th:if="${supportCase.assignee == null}" th:text="${@portalText.t('Gửi phản hồi sẽ đồng thời ghi nhận bạn là người tiếp nhận.','Replying will also record you as the processor.')}"></p>
+        <div class="form-actions"><button class="button" type="submit" th:text="#{staff.sendReply}">Gửi phản hồi</button></div>
+      </form>
+      <p th:if="${supportCase.assignee != null and supportCase.assignee.accountId != currentUser.accountId and supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" class="notice" th:text="${@portalText.t('Yêu cầu đang thuộc về nhân viên khác. Giám sát cần ghi nhận chuyển giao trước khi bạn phản hồi.','This request belongs to another staff member. A supervisor must record the transfer before you reply.')}"></p>
+      <p th:if="${supportCase.status == 'CLOSED'}" class="notice" th:text="${@portalText.t('Yêu cầu đã đóng hẳn; sinh viên có thể gửi yêu cầu mới nếu cần hỗ trợ khác.','This request is closed. The student can submit a new request if more help is needed.')}"></p>
     </section>
   </div>
+
+  <section th:if="${(currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')) and supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" class="card card-pad workflow-panel" style="margin-top:18px">
+    <h2 class="section-title" th:text="${@portalText.t('Phân công / chuyển giao','Assign / transfer')}"></h2>
+    <p class="muted" th:text="${@portalText.t('Chỉ nhân viên cùng cơ sở nhận được yêu cầu. Bản ghi bàn giao sẽ xuất hiện trong cuộc trao đổi và người liên quan sẽ được thông báo.','Only staff at this campus can receive the request. The handoff is recorded in the conversation and the people involved are notified.')}"></p>
+    <form th:action="@{/staff/cases/{id}/assign(id=${supportCase.caseId})}" method="post" class="form-grid">
+      <div class="field"><label for="case-assignee" th:text="${@portalText.t('Nhân viên nhận','Receiving staff')}"></label><select id="case-assignee" name="assigneeId" required><option value="" th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"></option><option th:each="person : ${assignableStaff}" th:value="${person.accountId}" th:selected="${supportCase.assignee != null and person.accountId == supportCase.assignee.accountId}" th:text="${person.fullName + ' · ' + (person.role == 'SUPERVISOR' ? @portalText.t('Giám sát','Supervisor') : @portalText.t('Nhân viên','Staff'))}"></option></select></div>
+      <div class="field"><label for="case-handoff-reason" th:text="${@portalText.t('Lý do hiển thị với sinh viên','Reason visible to student')}"></label><input id="case-handoff-reason" name="reason" required minlength="8" maxlength="300" th:placeholder="${@portalText.t('Ví dụ: đúng chuyên môn hoặc đổi ca trực.','For example: specialist expertise or shift change.')}"></div>
+      <div class="form-actions"><button class="button button-secondary" type="submit" th:text="${@portalText.t('Ghi nhận chuyển giao','Record transfer')}"></button></div>
+    </form>
+  </section>
 </main>
 <footer th:replace="~{fragments/common :: footer}"></footer>
 </body>

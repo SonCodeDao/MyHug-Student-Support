@@ -64,7 +64,19 @@ public class StaffController {
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());
         }
-        return "redirect:/staff";
+        return "redirect:/staff/cases/" + id;
+    }
+
+    @PostMapping("/cases/{id}/assign")
+    public String assignCase(@PathVariable long id, @RequestParam Long assigneeId, @RequestParam String reason,
+            HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            supportCaseService.assign(id, assigneeId, reason, AuthInterceptor.current(request));
+            flash.addFlashAttribute("success", "Đã ghi nhận phân công / chuyển giao yêu cầu.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/staff/cases/" + id;
     }
 
     @GetMapping("/cases/{id}")
@@ -121,5 +133,7 @@ public class StaffController {
         model.addAttribute("supportCase", thread.supportCase());
         model.addAttribute("messages", thread.messages());
         model.addAttribute("replyForm", replyForm);
+        model.addAttribute("assignableStaff", user.hasRole("SUPERVISOR") || user.hasRole("ADMIN")
+                ? supportCaseService.assignableStaff(id, user) : List.of());
     }
 }

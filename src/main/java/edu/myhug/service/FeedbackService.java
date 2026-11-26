@@ -6,6 +6,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.myhug.domain.Feedback;
+import edu.myhug.domain.Conversation;
+import edu.myhug.domain.Message;
+import edu.myhug.domain.Notification;
+import edu.myhug.repository.ConversationRepository;
+import edu.myhug.repository.MessageRepository;
+import edu.myhug.repository.NotificationRepository;
 import edu.myhug.repository.AccountRepository;
 import edu.myhug.repository.FeedbackRepository;
 import edu.myhug.repository.SupportCaseRepository;
@@ -18,6 +24,9 @@ public class FeedbackService {
     private final FeedbackRepository feedbacks;
     private final SupportCaseRepository cases;
     private final AccountRepository accounts;
+    private final ConversationRepository conversations;
+    private final MessageRepository messages;
+    private final NotificationRepository notifications;
 
     @Transactional(readOnly = true)
     public Feedback existingCaseFeedback(long caseId, SessionUser user) {
@@ -45,6 +54,53 @@ public class FeedbackService {
         feedback.setRating((byte) rating);
         feedback.setComment(normalizedComment == null || normalizedComment.isBlank() ? null : normalizedComment);
         feedback.setCreatedAt(LocalDateTime.now());
-        return feedbacks.save(feedback);
+        Feedback saved = feedbacks.save(feedback);
+        if (rating <= 2) reopenForFollowUp(supportCase, rating);
+        return saved;
+    }
+
+    private void reopenForFollowUp(edu.myhug.domain.SupportCase supportCase, int rating) {
+        LocalDateTime now = LocalDateTime.now();
+        supportCase.setStatus("IN_PROGRESS");
+        supportCase.setClosedAt(null);
+        supportCase.setUpdatedAt(now);
+        cases.save(supportCase);
+        Conversation conversation = conversations.findFirstBySupportCase_CaseIdOrderByUpdatedAtDesc(supportCase.getCaseId())
+                .orElseGet(() -> {
+                    Conversation created = new Conversation();
+                    created.setStudent(supportCase.getStudent());
+                    created.setSupportCase(supportCase);
+                    created.setTitle(supportCase.getCaseNumber() + " · " + supportCase.getSubject());
+                    created.setStatus("ESCALATED");
+                    created.setCreatedAt(now);
+                    created.setUpdatedAt(now);
+                    return conversations.save(created);
+                });
+        Message message = new Message();
+        message.setConversation(conversation);
+        message.setSenderRole("SYSTEM");
+        message.setBody("Sinh viên đánh giá " + rating + "/5. Yêu cầu được mở lại để giám sát rà soát và tiếp tục hỗ trợ.");
+        message.setCreatedAt(now);
+        messages.save(message);
+        conversation.setUpdatedAt(now);
+        conversations.save(conversation);
+        String body = "Yêu cầu được mở lại theo đánh giá của bạn. Nhân viên phụ trách sẽ tiếp tục theo dõi.";
+        notify(supportCase.getStudent(), "Đã mở lại yêu cầu " + supportCase.getCaseNumber(), body, now);
+        if (supportCase.getAssignee() != null) {
+            notify(supportCase.getAssignee(), "Cần theo dõi lại " + supportCase.getCaseNumber(),
+                    "Sinh viên chưa hài lòng và yêu cầu đã được mở lại.", now);
+        } else {
+            accounts.findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(supportCase.getCampus().getCampusId(), "STAFF")
+                    .ifPresent(account -> notify(account, "Cần theo dõi lại " + supportCase.getCaseNumber(), body, now));
+        }
+    }
+
+    private void notify(edu.myhug.domain.Account account, String title, String body, LocalDateTime now) {
+        Notification notification = new Notification();
+        notification.setAccount(account);
+        notification.setTitle(title);
+        notification.setBody(body);
+        notification.setCreatedAt(now);
+        notifications.save(notification);
     }
 }

@@ -75,12 +75,14 @@ public class PortalDemoInitializer implements CommandLineRunner {
     private void seedApplications() {
         var student = accounts.findByUsernameIgnoreCase("demo.student").orElse(null);
         var staff = accounts.findByUsernameIgnoreCase("demo.staff").orElse(null);
-        if (student == null || staff == null || student.getCampus() == null) return;
+        var supervisor = accounts.findByUsernameIgnoreCase("demo.supervisor").orElse(null);
+        if (student == null || staff == null || supervisor == null || student.getCampus() == null) return;
         var existing = applications.findByStudentIdOrderByUpdatedAtDesc(student.getAccountId());
-        sample(existing, student, staff, "MH-DEMO-HS-001", "cap-lai-the", "DRAFT", "Đề nghị cấp lại thẻ sinh viên bị hỏng.", "Thẻ bị mờ thông tin, cần cấp lại để sử dụng tại thư viện và khi làm thủ tục.", "{\"reason\":\"Thẻ bị hỏng\",\"lostDate\":\"" + LocalDate.now().minusDays(2) + "\"}", null);
-        sample(existing, student, staff, "MH-DEMO-HS-002", "gia-han", "NEEDS_INFO", "Đề nghị gia hạn đóng học phí học kỳ hiện tại.", "Em đề nghị được gia hạn để hoàn thành nghĩa vụ học phí theo kế hoạch cá nhân. Đây là hồ sơ mô phỏng.", "{\"semester\":\"Học kỳ Fall 2026\",\"amount\":\"3000000\",\"paymentDate\":\"" + LocalDate.now().plusDays(10) + "\"}", "Vui lòng bổ sung đơn đề nghị có chữ ký và giấy tờ liên quan đến hoàn cảnh trước khi nộp lại.");
-        sample(existing, student, staff, "MH-DEMO-HS-003", "xac-nhan", "APPROVED", "Xin giấy xác nhận đang theo học để bổ sung hồ sơ thực tập.", "Đề nghị cấp một bản xác nhận thông tin sinh viên, nhận trực tuyến. Dữ liệu và kết quả chỉ phục vụ demo.", "{\"destination\":\"Đơn vị tiếp nhận thực tập\",\"copies\":\"1\"}", "Đã kiểm tra hồ sơ. Xác nhận Nguyễn Minh An, mã SV20260001, đang theo học trong dữ liệu mô phỏng của MyHug. Kết quả này dùng để trình diễn hệ thống và không thay thế giấy tờ do nhà trường cấp.");
-        sample(existing, student, staff, "MH-DEMO-HS-004", "phuc-khao", "SUBMITTED", "Đề nghị phúc khảo kết quả môn lập trình Java.", "Em đề nghị kiểm tra lại kết quả bài thi thực hành của học kỳ Fall 2026. Thông tin môn và kết quả là dữ liệu mô phỏng.", "{\"course\":\"JAV203 - Lập trình Java\",\"examDate\":\"" + LocalDate.now().minusDays(3) + "\",\"examClass\":\"WD2026 - Ca 1\"}", null);
+        sample(existing, student, staff, supervisor, "MH-DEMO-HS-001", "cap-lai-the", "DRAFT", "Đề nghị cấp lại thẻ sinh viên bị hỏng.", "Thẻ bị mờ thông tin, cần cấp lại để sử dụng tại thư viện và khi làm thủ tục.", "{\"reason\":\"Thẻ bị hỏng\",\"lostDate\":\"" + LocalDate.now().minusDays(2) + "\"}", null);
+        sample(existing, student, staff, supervisor, "MH-DEMO-HS-002", "gia-han", "NEEDS_INFO", "Đề nghị gia hạn đóng học phí học kỳ hiện tại.", "Em đề nghị được gia hạn để hoàn thành nghĩa vụ học phí theo kế hoạch cá nhân. Đây là hồ sơ mô phỏng.", "{\"semester\":\"Học kỳ Fall 2026\",\"amount\":\"3000000\",\"paymentDate\":\"" + LocalDate.now().plusDays(10) + "\"}", "Vui lòng bổ sung đơn đề nghị có chữ ký và giấy tờ liên quan đến hoàn cảnh trước khi nộp lại.");
+        sample(existing, student, staff, supervisor, "MH-DEMO-HS-003", "xac-nhan", "APPROVED", "Xin giấy xác nhận đang theo học để bổ sung hồ sơ thực tập.", "Đề nghị cấp một bản xác nhận thông tin sinh viên, nhận trực tuyến. Dữ liệu và kết quả chỉ phục vụ demo.", "{\"destination\":\"Đơn vị tiếp nhận thực tập\",\"copies\":\"1\"}", "Đã kiểm tra hồ sơ. Xác nhận Nguyễn Minh An, mã SV20260001, đang theo học trong dữ liệu mô phỏng của MyHug. Kết quả này dùng để trình diễn hệ thống và không thay thế giấy tờ do nhà trường cấp.");
+        sample(existing, student, staff, supervisor, "MH-DEMO-HS-004", "phuc-khao", "SUBMITTED", "Đề nghị phúc khảo kết quả môn lập trình Java.", "Em đề nghị kiểm tra lại kết quả bài thi thực hành của học kỳ Fall 2026. Thông tin môn và kết quả là dữ liệu mô phỏng.", "{\"course\":\"JAV203 - Lập trình Java\",\"examDate\":\"" + LocalDate.now().minusDays(3) + "\",\"examClass\":\"WD2026 - Ca 1\"}", null);
+        sample(existing, student, staff, supervisor, "MH-DEMO-HS-005", "bao-luu", "APPROVAL_PENDING", "Đề nghị bảo lưu kết quả học tập trong một học kỳ.", "Em đề nghị bảo lưu kết quả học tập trong học kỳ Spring 2027 theo tình huống mô phỏng.", "{\"semester\":\"Spring 2027\",\"returnDate\":\"" + LocalDate.now().plusMonths(8) + "\"}", "Nhân viên đã đối chiếu thông tin và đề xuất chấp thuận. Chờ giám sát rà soát quyết định cuối cùng.");
         String note = "Lịch mẫu MyHug: trao đổi về thủ tục và kế hoạch học tập.";
         if (appointments.findByStudentIdOrderByCreatedAtDesc(student.getAccountId()).stream().noneMatch(a -> note.equals(a.getNote()))) {
             slots.findByCampusIdAndActiveTrueAndStartsAtAfterOrderByStartsAtAsc(student.getCampus().getCampusId(), LocalDateTime.now()).stream()
@@ -91,19 +93,36 @@ public class PortalDemoInitializer implements CommandLineRunner {
         }
     }
 
-    private void sample(List<StudentApplication> existing, Account student, Account staff, String ref, String procedure, String status, String purpose, String details, String data, String outcome) {
+    private void sample(List<StudentApplication> existing, Account student, Account staff, Account supervisor, String ref, String procedure, String status, String purpose, String details, String data, String outcome) {
         if (existing.stream().anyMatch(a -> a.getReference().equals(ref))) return;
         var a = new StudentApplication(); a.setReference(ref); a.setStudentId(student.getAccountId()); a.setCampusId(student.getCampus().getCampusId());
         a.setProcedureId(procedure); a.setPurpose(purpose); a.setDetails(details); a.setFormData(data); a.setDelivery("ONLINE"); a.setStatus(status);
         var now = LocalDateTime.now(); a.setCreatedAt(now.minusDays(1)); a.setUpdatedAt(now); a.setResultNote(outcome);
         if (!status.equals("DRAFT")) { a.setSubmittedAt(now.minusHours(18)); a.setDueAt(now.plusDays(2)); }
-        if (status.equals("NEEDS_INFO") || status.equals("APPROVED")) a.setAssigneeId(staff.getAccountId());
+        if (status.equals("NEEDS_INFO") || status.equals("APPROVAL_PENDING") || status.equals("APPROVED")) { a.setAssigneeId(staff.getAccountId()); a.setAssignedAt(now.minusHours(17)); }
+        if (status.equals("APPROVED")) { a.setDecisionById(supervisor.getAccountId()); a.setDecisionAt(now); }
         applications.save(a);
         var e = new ApplicationEvent(); e.setApplicationId(a.getApplicationId()); e.setActorId(student.getAccountId()); e.setActorName(student.getFullName());
         e.setAction("DRAFT"); e.setNote("Đã tạo hồ sơ mẫu để trình diễn quy trình."); e.setCreatedAt(a.getCreatedAt()); events.save(e);
         if (!status.equals("DRAFT")) {
-            var next = new ApplicationEvent(); next.setApplicationId(a.getApplicationId()); next.setActorId(staff.getAccountId()); next.setActorName(staff.getFullName());
-            next.setAction(status); next.setNote(outcome == null ? "Hồ sơ đã được tiếp nhận trong hệ thống mô phỏng." : outcome); next.setCreatedAt(now); events.save(next);
+            var submitted = new ApplicationEvent(); submitted.setApplicationId(a.getApplicationId()); submitted.setActorId(student.getAccountId()); submitted.setActorName(student.getFullName());
+            submitted.setAction("SUBMITTED"); submitted.setNote("Sinh viên đã gửi hồ sơ trong hệ thống mô phỏng."); submitted.setCreatedAt(now.minusHours(18)); events.save(submitted);
+            if (a.getAssigneeId() != null) {
+                var assigned = new ApplicationEvent(); assigned.setApplicationId(a.getApplicationId()); assigned.setActorId(supervisor.getAccountId()); assigned.setActorName(supervisor.getFullName());
+                assigned.setAction("ASSIGNED"); assigned.setNote("Được giao cho " + staff.getFullName() + " · Phân công mô phỏng theo đơn vị phụ trách."); assigned.setCreatedAt(now.minusHours(17)); events.save(assigned);
+                var received = new ApplicationEvent(); received.setApplicationId(a.getApplicationId()); received.setActorId(staff.getAccountId()); received.setActorName(staff.getFullName());
+                received.setAction("RECEIVED"); received.setNote("Nhân viên đã tiếp nhận và bắt đầu kiểm tra."); received.setCreatedAt(now.minusHours(16)); events.save(received);
+            }
+            if (status.equals("APPROVED")) {
+                var proposed = new ApplicationEvent(); proposed.setApplicationId(a.getApplicationId()); proposed.setActorId(staff.getAccountId()); proposed.setActorName(staff.getFullName());
+                proposed.setAction("APPROVAL_PENDING"); proposed.setNote("Nhân viên đã trình hồ sơ để giám sát duyệt."); proposed.setCreatedAt(now.minusHours(1)); events.save(proposed);
+            }
+            if (!status.equals("SUBMITTED")) {
+                var next = new ApplicationEvent(); next.setApplicationId(a.getApplicationId());
+                Account actor = status.equals("APPROVED") ? supervisor : staff;
+                next.setActorId(actor.getAccountId()); next.setActorName(actor.getFullName());
+                next.setAction(status); next.setNote(outcome == null ? "Hồ sơ đã được tiếp nhận trong hệ thống mô phỏng." : outcome); next.setCreatedAt(now); events.save(next);
+            }
         }
     }
 

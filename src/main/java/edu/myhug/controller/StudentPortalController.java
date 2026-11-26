@@ -71,6 +71,10 @@ public class StudentPortalController {
             model.addAttribute("procedureFields", applicationService.fields(definition));
             model.addAttribute("fieldValues", model.containsAttribute("oldFields") ? model.getAttribute("oldFields") : applicationService.formData(item));
             model.addAttribute("studentAccount", accounts.findById(item.getStudentId()).orElseThrow());
+            model.addAttribute("assignedStaff", item.getAssigneeId() == null ? null : accounts.findById(item.getAssigneeId()).orElse(null));
+            model.addAttribute("decisionMaker", item.getDecisionById() == null ? null : accounts.findById(item.getDecisionById()).orElse(null));
+            model.addAttribute("assignableStaff", (user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"))
+                    ? accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(item.getCampusId(), List.of("STAFF", "SUPERVISOR")) : List.of());
             model.addAttribute("attachments", attachments.findByApplicationIdOrderByUploadedAtAsc(id));
             model.addAttribute("events", events.findByApplicationIdOrderByCreatedAtAscEventIdAsc(id).stream().filter(e -> !user.hasRole("STUDENT") || !e.isInternal()).toList());
             model.addAttribute("editable", user.hasRole("STUDENT") && Set.of("DRAFT", "NEEDS_INFO").contains(item.getStatus()));

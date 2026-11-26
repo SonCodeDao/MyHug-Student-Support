@@ -120,6 +120,61 @@ public class SupportCaseService {
         return new CaseThread(supportCase, thread);
     }
 
+    @Transactional(readOnly = true)
+    public List<Account> assignableStaff(long caseId, SessionUser supervisor) {
+        SupportCase supportCase = cases.findByCaseId(caseId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+        verifyStaffCampus(supportCase, supervisor);
+        if (!(supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN"))) {
+            throw new IllegalArgumentException("Chỉ giám sát hoặc quản trị viên được phân công yêu cầu.");
+        }
+        return accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
+                supportCase.getCampus().getCampusId(), List.of("STAFF", "SUPERVISOR"));
+    }
+
+    @Transactional
+    public SupportCase assign(long caseId, Long targetAccountId, String reason, SessionUser supervisor) {
+        SupportCase supportCase = cases.findByCaseId(caseId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+        verifyStaffCampus(supportCase, supervisor);
+        if (!(supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN"))) {
+            throw new IllegalArgumentException("Chỉ giám sát hoặc quản trị viên được phân công yêu cầu.");
+        }
+        if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
+            throw new IllegalArgumentException("Yêu cầu đã kết thúc và không thể phân công.");
+        }
+        if (targetAccountId == null) throw new IllegalArgumentException("Chọn nhân viên nhận yêu cầu.");
+        String handoff = reason == null ? "" : reason.trim();
+        if (handoff.length() < 8 || handoff.length() > 300) throw new IllegalArgumentException("Ghi lý do chuyển giao từ 8 đến 300 ký tự.");
+        Account target = accounts.findById(targetAccountId).filter(Account::isActive)
+                .orElseThrow(() -> new IllegalArgumentException("Nhân viên nhận không còn hoạt động."));
+        if (!Set.of("STAFF", "SUPERVISOR").contains(target.getRole()) || target.getCampus() == null
+                || !supportCase.getCampus().getCampusId().equals(target.getCampus().getCampusId())) {
+            throw new IllegalArgumentException("Chỉ được giao cho nhân viên hoặc giám sát đang hoạt động tại cùng cơ sở.");
+        }
+        Account previous = supportCase.getAssignee();
+        if (previous != null && previous.getAccountId().equals(targetAccountId)) {
+            throw new IllegalArgumentException("Yêu cầu đã được giao cho nhân viên này.");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        supportCase.setAssignee(target);
+        supportCase.setUpdatedAt(now);
+        supportCase = cases.save(supportCase);
+        String action = previous == null ? "phân công" : "chuyển giao";
+        String actorName = supervisor.fullName() == null ? "Giám sát" : supervisor.fullName();
+        Conversation conversation = conversationFor(supportCase, now);
+        String previousName = previous == null ? "chưa có người phụ trách" : previous.getFullName();
+        append(conversation, "SYSTEM", actorName + " đã " + action + " yêu cầu từ " + previousName + " cho "
+                + target.getFullName() + ". Lý do: " + handoff, now);
+        notify(target, "Bạn được giao yêu cầu " + supportCase.getCaseNumber(),
+                "Mở yêu cầu để tiếp nhận và tiếp tục hỗ trợ sinh viên.", now);
+        if (previous != null) notify(previous, "Đã chuyển yêu cầu " + supportCase.getCaseNumber(),
+                "Giám sát đã bàn giao yêu cầu cho " + target.getFullName() + ".", now);
+        notify(supportCase.getStudent(), "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(),
+                "Nhân viên phụ trách yêu cầu của bạn: " + target.getFullName() + ".", now);
+        return supportCase;
+    }
+
     @Transactional
     public SupportCase replyAsStudent(long caseId, String body, SessionUser student) {
         validateMessage(body);
@@ -156,7 +211,13 @@ public class SupportCaseService {
         LocalDateTime now = LocalDateTime.now();
         Account assignedStaff = accounts.findById(staff.accountId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản nhân viên."));
+        if (supportCase.getAssignee() != null && !supportCase.getAssignee().getAccountId().equals(staff.accountId())) {
+            throw new IllegalArgumentException("Yêu cầu đang được giao cho nhân viên khác. Hãy nhờ giám sát chuyển giao trước.");
+        }
         Conversation conversation = conversationFor(supportCase, now);
+        if (supportCase.getAssignee() == null) {
+            append(conversation, "SYSTEM", assignedStaff.getFullName() + " đã tiếp nhận và phụ trách yêu cầu.", now.minusSeconds(1));
+        }
         append(conversation, "STAFF", body.trim(), now);
         supportCase.setAssignee(assignedStaff);
         supportCase.setStatus("WAITING_STUDENT");
@@ -179,11 +240,43 @@ public class SupportCaseService {
         if (supportCase.getStatus().equals(status)) return supportCase;
 
         LocalDateTime now = LocalDateTime.now();
+        boolean supervisor = staff.hasRole("SUPERVISOR") || staff.hasRole("ADMIN");
+        if (status.equals("CLOSED") && !supervisor) {
+            throw new IllegalArgumentException("Chỉ giám sát hoặc quản trị viên được đóng hẳn yêu cầu đã giải quyết.");
+        }
+        if (status.equals("IN_PROGRESS") && supportCase.getStatus().equals("OPEN")) {
+            if (supportCase.getAssignee() != null && !supportCase.getAssignee().getAccountId().equals(staff.accountId())) {
+                throw new IllegalArgumentException("Yêu cầu đã được giao cho nhân viên khác. Hãy nhờ giám sát chuyển giao.");
+            }
+            if (supportCase.getAssignee() == null) {
+                supportCase.setAssignee(accounts.findById(staff.accountId())
+                        .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản nhân viên.")));
+                Conversation conversation = conversationFor(supportCase, now);
+                append(conversation, "SYSTEM", staff.fullName() + " đã tiếp nhận và phụ trách yêu cầu.", now);
+            }
+        } else if (!(status.equals("CLOSED") && supervisor)
+                && !(status.equals("IN_PROGRESS") && supportCase.getStatus().equals("RESOLVED") && supervisor)) {
+            if (supportCase.getAssignee() == null || !supportCase.getAssignee().getAccountId().equals(staff.accountId())) {
+                throw new IllegalArgumentException("Chỉ nhân viên đang phụ trách được cập nhật trạng thái. Giám sát cần ghi nhận chuyển giao trước.");
+            }
+        }
+        if (status.equals("RESOLVED") || status.equals("WAITING_STUDENT")) {
+            Conversation conversation = conversationFor(supportCase, now);
+            Message latest = messages.findByConversation_ConversationIdOrderByCreatedAtAsc(conversation.getConversationId()).stream().reduce((first, second) -> second).orElse(null);
+            if (latest == null || !"STAFF".equals(latest.getSenderRole())) {
+                throw new IllegalArgumentException("Gửi phản hồi hoặc kết quả cho sinh viên trước khi chuyển trạng thái.");
+            }
+        }
+        if (supportCase.getStatus().equals("RESOLVED") && status.equals("IN_PROGRESS") && !supervisor) {
+            throw new IllegalArgumentException("Chỉ giám sát được mở lại yêu cầu đã giải quyết.");
+        }
         supportCase.setStatus(status);
-        supportCase.setAssignee(accounts.getReferenceById(staff.accountId()));
         supportCase.setUpdatedAt(now);
         supportCase.setClosedAt((status.equals("RESOLVED") || status.equals("CLOSED")) ? now : null);
         supportCase = cases.save(supportCase);
+        Conversation conversation = conversationFor(supportCase, now);
+        append(conversation, "SYSTEM", (staff.fullName() == null ? "Nhân viên" : staff.fullName())
+                + " cập nhật trạng thái: " + statusLabel(status) + ".", now);
         notify(supportCase.getStudent(), "Cập nhật yêu cầu " + supportCase.getCaseNumber(),
                 "Trạng thái mới: " + statusLabel(status) + ".", now);
         return supportCase;
@@ -257,7 +350,7 @@ public class SupportCaseService {
             case "OPEN" -> "Mới tiếp nhận";
             case "IN_PROGRESS" -> "Đang xử lý";
             case "WAITING_STUDENT" -> "Chờ sinh viên bổ sung";
-            case "RESOLVED" -> "Đã giải quyết";
+            case "RESOLVED" -> "Đã giải quyết · chờ phản hồi";
             case "CLOSED" -> "Đã đóng";
             default -> status;
         };

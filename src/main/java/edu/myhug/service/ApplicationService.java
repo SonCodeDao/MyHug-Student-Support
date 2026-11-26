@@ -73,6 +73,7 @@ public class ApplicationService {
         var item = accessible(id, user);
         require(user.hasRole("STUDENT") && item.getStudentId().equals(user.accountId()), "Chỉ chủ hồ sơ được sửa.", "Only the owner can edit this application.");
         require(EDITABLE.contains(item.getStatus()), "Hồ sơ không thể chỉnh sửa ở trạng thái này.", "This application cannot be edited now.");
+        boolean resubmission = submit && "NEEDS_INFO".equals(item.getStatus());
         purpose = clean(purpose, 2000); details = clean(details, 2000);
         require(Set.of("ONLINE", "CAMPUS").contains(delivery), "Cách nhận kết quả không hợp lệ.", "Invalid delivery method.");
         Map<String, String> data = new LinkedHashMap<>();
@@ -101,15 +102,19 @@ public class ApplicationService {
             }
             boolean duplicate = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream().anyMatch(a ->
                     !a.getApplicationId().equals(id) && a.getProcedureId().equals(item.getProcedureId())
-                    && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO").contains(a.getStatus()));
+                    && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(a.getStatus()));
             require(!duplicate, "Bạn đã có hồ sơ cùng thủ tục đang được xử lý.", "You already have an active application for this procedure.");
             item.setStatus("SUBMITTED"); item.setSubmittedAt(LocalDateTime.now());
             item.setDueAt(LocalDateTime.now().plusDays(definition.getProcessingDays()));
+            item.setResultNote(null);
         }
         item.setPurpose(purpose); item.setDetails(details); item.setDelivery(delivery); item.setUpdatedAt(LocalDateTime.now());
         applications.save(item);
-        event(item, user, submit ? "SUBMITTED" : item.getStatus(), text.t(submit ? "Đã nộp hồ sơ để tiếp nhận." : "Đã lưu nội dung.", submit ? "Application submitted." : "Changes saved."), false);
-        if (submit) notify(item.getStudentId(), text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
+        event(item, user, submit ? (resubmission ? "RESUBMITTED" : "SUBMITTED") : item.getStatus(), text.t(submit ? "Đã nộp hồ sơ để tiếp nhận." : "Đã lưu nội dung.", submit ? "Application submitted." : "Changes saved."), false);
+        if (submit) {
+            notify(item.getStudentId(), text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
+            if (item.getAssigneeId() != null) notifyAccount(item.getAssigneeId(), text.t("Sinh viên đã bổ sung hồ sơ ", "Student resubmitted application ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), "/staff/applications/" + item.getApplicationId());
+        }
     }
 
     @Transactional
@@ -145,27 +150,69 @@ public class ApplicationService {
         require(user.hasRole("STUDENT") && Set.of("DRAFT", "SUBMITTED", "NEEDS_INFO").contains(item.getStatus()), "Hồ sơ đang xử lý hoặc kết thúc không thể hủy.", "Applications under review or completed cannot be cancelled.");
         item.setStatus("CANCELLED"); item.setUpdatedAt(LocalDateTime.now()); applications.save(item);
         event(item, user, "CANCELLED", text.t("Sinh viên hủy hồ sơ.", "Cancelled by student."), false);
+        if (item.getAssigneeId() != null) notifyAccount(item.getAssigneeId(), item.getReference() + " · " + text.status("CANCELLED"), text.t("Sinh viên đã hủy hồ sơ này.", "The student cancelled this application."), "/staff/workspace");
     }
 
     @Transactional
     public void review(long id, String action, String note, SessionUser user) {
         var item = accessible(id, user);
-        require(!user.hasRole("STUDENT"), "Bạn không có quyền xử lý hồ sơ.", "You cannot review applications.");
+        require(user.hasRole("STAFF") || user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Bạn không có quyền xử lý hồ sơ.", "You cannot review applications.");
         note = clean(note, 2000);
         if ("NOTE".equals(action)) {
             require(!note.isBlank(), "Nhập nội dung ghi chú.", "Enter an internal note.");
             event(item, user, "NOTE", note, true); return;
         }
-        require(Set.of("SUBMITTED", "REVIEWING").contains(item.getStatus()), "Hồ sơ chưa nộp, đang chờ bổ sung hoặc đã kết thúc.", "Application is not available for review.");
-        require(item.getAssigneeId() == null || item.getAssigneeId().equals(user.accountId()) || user.hasRole("ADMIN") || user.hasRole("SUPERVISOR"), "Hồ sơ đang do nhân viên khác xử lý.", "Another staff member is assigned to this application.");
-        require(Set.of("REVIEWING", "NEEDS_INFO", "APPROVED", "REJECTED").contains(action), "Thao tác không hợp lệ.", "Invalid action.");
-        if (!"REVIEWING".equals(action)) {
-            require("REVIEWING".equals(item.getStatus()), "Tiếp nhận hồ sơ trước khi đưa ra kết quả.", "Claim the application before making a decision.");
-            require(note.length() >= 10, "Ghi rõ yêu cầu bổ sung hoặc kết quả, tối thiểu 10 ký tự.", "Explain the required changes or outcome in at least 10 characters.");
+        LocalDateTime now = LocalDateTime.now();
+        if ("REVIEWING".equals(action)) {
+            require("SUBMITTED".equals(item.getStatus()), "Hồ sơ không còn ở hàng chờ tiếp nhận.", "This application is no longer awaiting intake.");
+            require(item.getAssigneeId() == null || item.getAssigneeId().equals(user.accountId()), "Hồ sơ đã được giao cho nhân viên khác. Hãy yêu cầu giám sát chuyển giao.", "This application is assigned to another staff member. Ask a supervisor to transfer it.");
+            item.setAssigneeId(user.accountId()); item.setAssignedAt(now); item.setStatus("REVIEWING"); item.setUpdatedAt(now); applications.save(item);
+            event(item, user, "RECEIVED", text.t("Đã tiếp nhận và bắt đầu xử lý hồ sơ.", "Application received and processing started."), false);
+            notify(item.getStudentId(), item.getReference() + " · " + text.t("Đã tiếp nhận", "Received"), text.t("Nhân viên phụ trách đã bắt đầu kiểm tra hồ sơ.", "The assigned staff member has started reviewing your application."), item.getApplicationId());
+            return;
         }
-        item.setAssigneeId(user.accountId()); item.setStatus(action); item.setResultNote(note); item.setUpdatedAt(LocalDateTime.now()); applications.save(item);
-        event(item, user, action, note.isBlank() ? text.t("Nhân viên đã tiếp nhận hồ sơ.", "Application claimed by staff.") : note, false);
-        notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note.isBlank() ? text.t("Hồ sơ đang được xử lý.", "Your application is under review.") : note, item.getApplicationId());
+        if ("APPROVED".equals(action) || "REJECTED".equals(action)) {
+            require(user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Chỉ giám sát hoặc quản trị viên được duyệt kết quả.", "Only a supervisor or administrator can decide the outcome.");
+            require("APPROVAL_PENDING".equals(item.getStatus()), "Nhân viên xử lý phải trình hồ sơ chờ duyệt trước.", "The processor must submit the application for approval first.");
+            require(item.getAssigneeId() != null, "Hồ sơ phải có nhân viên xử lý trước khi được duyệt.", "A processor must be assigned before an application can be approved.");
+            require(!item.getAssigneeId().equals(user.accountId()), "Người xử lý không thể tự duyệt hồ sơ của mình.", "The processor cannot approve their own application.");
+            require(note.length() >= 10, "Ghi rõ lý do và kết quả, tối thiểu 10 ký tự.", "Provide a reason and outcome in at least 10 characters.");
+            item.setStatus(action); item.setResultNote(note); item.setDecisionById(user.accountId()); item.setDecisionAt(now); item.setUpdatedAt(now); applications.save(item);
+            event(item, user, action, note, false);
+            notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note, item.getApplicationId());
+            return;
+        }
+        require("REVIEWING".equals(item.getStatus()), "Chỉ hồ sơ đang xử lý mới có thể được chuyển bước.", "Only an application under review can move to the next step.");
+        require(item.getAssigneeId() != null && item.getAssigneeId().equals(user.accountId()), "Chỉ nhân viên đang phụ trách được cập nhật bước xử lý.", "Only the assigned processor can update this step.");
+        require(Set.of("NEEDS_INFO", "APPROVAL_PENDING").contains(action), "Thao tác không hợp lệ.", "Invalid action.");
+        require(note.length() >= 10, "Ghi rõ nội dung yêu cầu hoặc đề xuất, tối thiểu 10 ký tự.", "Explain the request or recommendation in at least 10 characters.");
+        item.setStatus(action); item.setResultNote(note); item.setUpdatedAt(now); applications.save(item);
+        event(item, user, action, note, false);
+        notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note, item.getApplicationId());
+    }
+
+    @Transactional
+    public void assign(long id, Long targetAccountId, String reason, SessionUser user) {
+        var item = accessible(id, user);
+        require(user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Chỉ giám sát hoặc quản trị viên được phân công hồ sơ.", "Only a supervisor or administrator can assign applications.");
+        require(!Set.of("DRAFT", "APPROVED", "REJECTED", "CANCELLED").contains(item.getStatus()), "Hồ sơ này không thể phân công.", "This application cannot be assigned.");
+        require(targetAccountId != null, "Chọn nhân viên nhận hồ sơ.", "Choose a staff member to receive the application.");
+        reason = clean(reason, 300);
+        require(reason.length() >= 8, "Ghi lý do chuyển giao, tối thiểu 8 ký tự.", "Explain the handoff in at least 8 characters.");
+        Account target = accounts.findById(targetAccountId).filter(Account::isActive)
+                .orElseThrow(() -> new IllegalArgumentException(text.t("Nhân viên nhận không còn hoạt động.", "The selected staff member is inactive.")));
+        require(Set.of("STAFF", "SUPERVISOR").contains(target.getRole()), "Tài khoản nhận phải là nhân viên hoặc giám sát.", "The recipient must be staff or a supervisor.");
+        require(target.getCampus() != null && item.getCampusId().equals(target.getCampus().getCampusId()), "Chỉ được giao cho nhân viên cùng cơ sở.", "Applications can only be assigned within the same campus.");
+        Long previousId = item.getAssigneeId();
+        require(!targetAccountId.equals(previousId), "Hồ sơ đã thuộc về nhân viên này.", "This application is already assigned to that staff member.");
+        LocalDateTime now = LocalDateTime.now();
+        item.setAssigneeId(targetAccountId); item.setAssignedAt(now); item.setUpdatedAt(now); applications.save(item);
+        boolean transfer = previousId != null;
+        String action = transfer ? "TRANSFERRED" : "ASSIGNED";
+        event(item, user, action, text.t("Được giao cho ", "Assigned to ") + target.getFullName() + ". " + reason, false);
+        notifyAccount(targetAccountId, item.getReference() + " · " + text.status(action), text.t("Bạn được phân công xử lý hồ sơ.", "You have been assigned this application."), "/staff/applications/" + id);
+        if (transfer) notifyAccount(previousId, item.getReference() + " · " + text.t("Đã chuyển giao", "Transferred"), text.t("Hồ sơ đã được chuyển cho ", "The application was transferred to ") + target.getFullName() + ".", "/staff/workspace");
+        notify(item.getStudentId(), item.getReference() + " · " + text.t("Đã phân công người phụ trách", "Processor assigned"), text.t("Người phụ trách: ", "Assigned processor: ") + target.getFullName() + ".", id);
     }
 
     private void event(StudentApplication item, SessionUser actor, String action, String note, boolean internal) {
@@ -174,8 +221,12 @@ public class ApplicationService {
     }
 
     private void notify(Long accountId, String title, String body, Long applicationId) {
+        notifyAccount(accountId, title, body, "/student/applications/" + applicationId);
+    }
+
+    private void notifyAccount(Long accountId, String title, String body, String actionUrl) {
         var n = new Notification(); n.setAccount(accounts.getReferenceById(accountId)); n.setTitle(title);
-        n.setBody(body.length() > 600 ? body.substring(0, 600) : body); n.setActionUrl("/student/applications/" + applicationId); n.setCreatedAt(LocalDateTime.now()); notifications.save(n);
+        n.setBody(body.length() > 600 ? body.substring(0, 600) : body); n.setActionUrl(actionUrl); n.setCreatedAt(LocalDateTime.now()); notifications.save(n);
     }
 
     private String clean(String value, int max) {

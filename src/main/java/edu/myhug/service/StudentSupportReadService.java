@@ -19,7 +19,7 @@ public class StudentSupportReadService {
     private final StudentApplicationRepository applications;
     private final ProcedureDefinitionRepository definitions;
     private static final Set<String> STOP=Set.of("toi","tui","minh","ban","cua","cho","giup","thu","tuc","ho","so","den","dau","roi","the","nao","ket","qua","tai","xuong","pdf","muon","can","xin","xem","trang","thai","duoc","chua","dang","lam","nhung","giay");
-    private static final Map<String,String> STATUS=Map.of("DRAFT","Bản nháp chưa nộp","SUBMITTED","Đã nộp, chờ tiếp nhận","REVIEWING","Đang được xử lý","NEEDS_INFO","Cần bổ sung hồ sơ","APPROVED","Đã duyệt, có kết quả","REJECTED","Không được duyệt","CANCELLED","Đã hủy");
+    private static final Map<String,String> STATUS=Map.of("DRAFT","Bản nháp chưa nộp","SUBMITTED","Đã nộp, chờ tiếp nhận","REVIEWING","Đang được nhân viên phụ trách xử lý","NEEDS_INFO","Cần bạn bổ sung hồ sơ","APPROVAL_PENDING","Nhân viên đã xử lý xong, đang chờ giám sát duyệt","APPROVED","Đã được duyệt, có kết quả","REJECTED","Không được duyệt","CANCELLED","Đã hủy");
 
     public Reply answer(SchoolQuestionPolicy.Intent intent,SessionUser user,String query){
         String q=SchoolQuestionPolicy.normalize(query);
@@ -52,7 +52,7 @@ public class StudentSupportReadService {
             text.append(downloading?"Bạn chưa có kết quả phù hợp đã được duyệt để tải. Mình không tạo nút tải cho hồ sơ chưa được duyệt.":"Chưa tìm thấy hồ sơ phù hợp trong tài khoản của bạn. Bạn có thể mở danh sách hoặc cho mình mã hồ sơ để kiểm tra chính xác hơn.");
             links.add(new ChatService.Source("Hồ sơ của tôi","/student/applications"));return new Reply(text.toString(),List.of(),links);
         }
-        var priority=Map.of("NEEDS_INFO",0,"REVIEWING",1,"SUBMITTED",2,"APPROVED",3,"DRAFT",4,"REJECTED",5,"CANCELLED",6);
+        var priority=Map.of("NEEDS_INFO",0,"REVIEWING",1,"APPROVAL_PENDING",2,"SUBMITTED",3,"APPROVED",4,"DRAFT",5,"REJECTED",6,"CANCELLED",7);
         mine=mine.stream().sorted(Comparator.comparingInt(a->priority.getOrDefault(a.getStatus(),7))).toList();
         text.append("**Tiến độ hồ sơ của bạn**\n\n");
         if(mine.size()>3)text.append("Có ").append(mine.size()).append(" hồ sơ phù hợp. Dưới đây là các hồ sơ cần chú ý trước; mở danh sách để xem tất cả.\n\n");
@@ -61,7 +61,7 @@ public class StudentSupportReadService {
             text.append("- **").append(a.getReference()).append(" · ").append(title).append("**\n  ").append(STATUS.getOrDefault(a.getStatus(),a.getStatus()));
             if(a.getUpdatedAt()!=null)text.append(" · Cập nhật ").append(a.getUpdatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
             if(a.getResultNote()!=null&&!a.getResultNote().isBlank())text.append("\n  Phản hồi: ").append(a.getResultNote().substring(0,Math.min(500,a.getResultNote().length())));
-            if(a.getDueAt()!=null&&Set.of("SUBMITTED","REVIEWING","NEEDS_INFO").contains(a.getStatus()))text.append("\n  Mốc xử lý dự kiến: ").append(a.getDueAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+            if(a.getDueAt()!=null&&Set.of("SUBMITTED","REVIEWING","NEEDS_INFO","APPROVAL_PENDING").contains(a.getStatus()))text.append("\n  Mốc xử lý dự kiến: ").append(a.getDueAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             text.append("\n\n");
             String base="/student/applications/"+a.getApplicationId();
             links.add(new ChatService.Source((Set.of("DRAFT","NEEDS_INFO").contains(a.getStatus())?"Mở / bổ sung · ":"Xem tiến độ · ")+a.getReference(),base));

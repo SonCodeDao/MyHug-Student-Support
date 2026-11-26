@@ -36,11 +36,51 @@ class ApplicationServiceTest {
         assertThrows(IllegalArgumentException.class, () -> f.service.upload(10L, fake, f.student));
         verify(f.attachments, never()).save(any());
     }
-    @Test void staffMustClaimBeforeApprovingAndCannotApproveADraft() {
+    @Test void staffCannotApproveEvenBeforeApprovalIsRequested() {
         var f = new Fixture();
         assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "All supporting documents checked", f.staff));
         f.item.setStatus("SUBMITTED");
         assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "All supporting documents checked", f.staff));
+    }
+
+    @Test void processingAndFinalApprovalBelongToDifferentPeople() {
+        var f = new Fixture(); f.item.setStatus("SUBMITTED");
+        f.service.review(10L, "REVIEWING", "", f.staff);
+        assertEquals(f.staff.accountId(), f.item.getAssigneeId());
+        f.service.review(10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
+        assertEquals("APPROVAL_PENDING", f.item.getStatus());
+        assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "Approved after independent review", f.staff));
+
+        var supervisor = new SessionUser(4L, "supervisor", "Demo Supervisor", "SUPERVISOR", "cs1");
+        f.service.review(10L, "APPROVED", "Approved after independent review", supervisor);
+        assertEquals("APPROVED", f.item.getStatus());
+        assertEquals(4L, f.item.getDecisionById());
+        assertNotNull(f.item.getDecisionAt());
+    }
+
+    @Test void supervisorAssignmentRecordsTheHandoffAndNotifiesTheNewOwner() {
+        var f = new Fixture(); f.item.setStatus("SUBMITTED");
+        var target = new Account(); target.setAccountId(5L); target.setFullName("Receiving Staff"); target.setRole("STAFF"); target.setActive(true);
+        var campus = new Campus(); campus.setCampusId("cs1"); target.setCampus(campus);
+        when(f.accounts.findById(5L)).thenReturn(Optional.of(target));
+        var supervisor = new SessionUser(4L, "supervisor", "Demo Supervisor", "SUPERVISOR", "cs1");
+
+        f.service.assign(10L, 5L, "This staff member handles fee cases", supervisor);
+
+        assertEquals(5L, f.item.getAssigneeId()); assertNotNull(f.item.getAssignedAt());
+        var event = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
+        verify(f.events).save(event.capture()); assertEquals("ASSIGNED", event.getValue().getAction());
+        verify(f.notifications, times(2)).save(any());
+    }
+
+    @Test void supervisorCannotAssignAcrossCampuses() {
+        var f = new Fixture();
+        var target = new Account(); target.setAccountId(5L); target.setFullName("Other Campus Staff"); target.setRole("STAFF"); target.setActive(true);
+        var campus = new Campus(); campus.setCampusId("cs2"); target.setCampus(campus);
+        when(f.accounts.findById(5L)).thenReturn(Optional.of(target));
+        var supervisor = new SessionUser(4L, "supervisor", "Demo Supervisor", "SUPERVISOR", "cs1");
+        assertThrows(IllegalArgumentException.class, () -> f.service.assign(10L, 5L, "This staff member handles fee cases", supervisor));
+        verify(f.applications, never()).save(any());
     }
     @Test void internalNoteDoesNotNotifyTheStudent() {
         var f = new Fixture(); f.item.setStatus("REVIEWING");

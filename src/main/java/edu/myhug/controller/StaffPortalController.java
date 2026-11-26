@@ -30,27 +30,40 @@ public class StaffPortalController {
 
     @GetMapping({"/staff/workspace", "/admin/workspace"})
     public String workspace(@RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "") String q,
-            @RequestParam(defaultValue = "applications") String view, HttpServletRequest request, Model model) {
+            @RequestParam(defaultValue = "applications") String view, @RequestParam(defaultValue = "all") String owner,
+            HttpServletRequest request, Model model) {
         model.addAttribute("view", view.equals("appointments") ? "appointments" : "applications");
         var user = AuthInterceptor.current(request);
         var all = user.hasRole("ADMIN") ? applications.findAll() : applications.findByCampusIdOrderByUpdatedAtDesc(user.campusId());
         var visible = all.stream().filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus())).toList();
-        model.addAttribute("items", visible.stream().filter(a -> status.isBlank() || status.equals(a.getStatus())).filter(a -> q.isBlank() || (a.getReference() + a.getPurpose()).toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT))).toList());
+        model.addAttribute("items", visible.stream().filter(a -> status.isBlank() || status.equals(a.getStatus()))
+                .filter(a -> owner.equals("mine") ? Objects.equals(a.getAssigneeId(), user.accountId()) : owner.equals("unassigned") ? a.getAssigneeId() == null : true)
+                .filter(a -> q.isBlank() || (a.getReference() + a.getPurpose()).toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT))).toList());
         model.addAttribute("pending", visible.stream().filter(a -> Set.of("SUBMITTED", "REVIEWING").contains(a.getStatus())).count());
+        model.addAttribute("approvalPending", visible.stream().filter(a -> a.getStatus().equals("APPROVAL_PENDING")).count());
         model.addAttribute("waitingInfo", visible.stream().filter(a -> a.getStatus().equals("NEEDS_INFO")).count());
-        model.addAttribute("overdue", visible.stream().filter(a -> Set.of("SUBMITTED", "REVIEWING").contains(a.getStatus()) && a.getDueAt() != null && a.getDueAt().isBefore(LocalDateTime.now())).count());
+        model.addAttribute("overdue", visible.stream().filter(a -> Set.of("SUBMITTED", "REVIEWING", "APPROVAL_PENDING").contains(a.getStatus()) && a.getDueAt() != null && a.getDueAt().isBefore(LocalDateTime.now())).count());
         model.addAttribute("definitions", procedures.findAll().stream().collect(Collectors.toMap(ProcedureDefinition::getProcedureId, Function.identity())));
         model.addAttribute("accountMap", accounts.findAll().stream().collect(Collectors.toMap(Account::getAccountId, Account::getFullName)));
         var slotMap = slots.findAll().stream().collect(Collectors.toMap(AppointmentSlot::getSlotId, Function.identity()));
         model.addAttribute("slotMap", slotMap);
         model.addAttribute("bookings", appointments.findAll().stream().filter(a -> user.hasRole("ADMIN") || slotMap.get(a.getSlotId()).getCampusId().equals(user.campusId())).sorted(Comparator.comparing(StudentAppointment::getCreatedAt).reversed()).toList());
-        model.addAttribute("status", status); model.addAttribute("q", q); return "portal/workspace";
+        model.addAttribute("status", status); model.addAttribute("q", q); model.addAttribute("owner", owner); return "portal/workspace";
     }
 
     @PostMapping({"/staff/applications/{id}/review", "/admin/applications/{id}/review"})
     public String review(@PathVariable long id, @RequestParam String action, @RequestParam(defaultValue = "") String note, HttpServletRequest request, RedirectAttributes flash) {
         var user = AuthInterceptor.current(request);
         try { applicationService.review(id, action, note, user); flash.addFlashAttribute("success", text.t("Đã cập nhật hồ sơ và thông báo cho sinh viên.", "Application updated and student notified.")); }
+        catch (IllegalArgumentException e) { flash.addFlashAttribute("error", e.getMessage()); }
+        return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
+    }
+
+    @PostMapping({"/staff/applications/{id}/assign", "/admin/applications/{id}/assign"})
+    public String assign(@PathVariable long id, @RequestParam Long assigneeId, @RequestParam String reason,
+            HttpServletRequest request, RedirectAttributes flash) {
+        var user = AuthInterceptor.current(request);
+        try { applicationService.assign(id, assigneeId, reason, user); flash.addFlashAttribute("success", text.t("Đã ghi nhận người phụ trách và bàn giao hồ sơ.", "The processor and handoff have been recorded.")); }
         catch (IllegalArgumentException e) { flash.addFlashAttribute("error", e.getMessage()); }
         return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
     }
