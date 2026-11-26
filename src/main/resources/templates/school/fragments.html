@@ -1,4 +1,21 @@
 <!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><body>
 <div th:fragment="nav" class="school-top"><div class="school-identity"><span class="eyebrow">MYHUG UNIVERSITY</span><span class="small muted">Trường giả định · Thông tin trong dự án</span></div><nav class="school-nav" aria-label="Thông tin trường"><a th:href="@{/university}" th:attr="aria-current=${section == 'home' ? 'page' : null}">Cổng trường</a><a th:href="@{/university/news}" th:attr="aria-current=${section == 'news' ? 'page' : null}">Tin tức</a><a th:href="@{/university/events}" th:attr="aria-current=${section == 'events' ? 'page' : null}">Sự kiện</a><a th:href="@{/university/resources}" th:attr="aria-current=${section == 'resources' ? 'page' : null}">Tài nguyên học tập</a><a th:href="@{/university/map}" th:attr="aria-current=${section == 'map' ? 'page' : null}">Bản đồ cơ sở</a><a th:href="@{/university/roadmap}" th:attr="aria-current=${section == 'roadmap' ? 'page' : null}">Kế hoạch phát triển</a></nav></div>
-<article th:fragment="card(p)" class="card school-card"><div class="school-card-meta"><span class="status" th:text="${p.category}"></span><small th:if="${p.kind == 'RESOURCE'}" th:text="${p.format}"></small><small th:if="${p.kind == 'NEWS'}" th:text="${#temporals.format(p.publishedAt,'dd/MM/yyyy')}"></small></div><h2><a th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.title}"></a></h2><p th:text="${p.summary}"></p><div class="school-card-bottom"><span th:if="${p.startsAt != null}" th:text="${#temporals.format(p.startsAt,'dd/MM/yyyy · HH:mm')}"></span><span th:if="${p.courseCode != null}" th:text="${p.courseCode}"></span><a class="text-link" th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.kind == 'RESOURCE' ? 'Mở tài nguyên →' : 'Xem chi tiết →'}"></a></div></article>
+<article th:fragment="card(p)" class="card school-card" th:classappend="${' school-card-' + #strings.toLowerCase(p.kind)}">
+  <a class="school-card-image" tabindex="-1" aria-hidden="true" th:href="@{/university/read/{slug}(slug=${p.slug})}">
+    <img th:replace="~{school/fragments :: cover(${p})}">
+  </a>
+  <div class="school-card-content"><div class="school-card-meta"><span class="status" th:text="${p.category}"></span><small th:if="${p.kind == 'RESOURCE'}" th:text="${p.format}"></small><small th:if="${p.kind == 'NEWS'}" th:text="${#temporals.format(p.publishedAt,'dd/MM/yyyy')}"></small></div><h2><a th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.title}"></a></h2><p th:text="${p.summary}"></p><div class="school-card-bottom"><span th:if="${p.startsAt != null}" th:text="${#temporals.format(p.startsAt,'dd/MM/yyyy · HH:mm')}"></span><span th:if="${p.courseCode != null}" th:text="${p.courseCode}"></span><a class="text-link" th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.kind == 'RESOURCE' ? 'Mở tài nguyên →' : 'Xem chi tiết →'}"></a></div></div>
+</article>
+<img th:fragment="cover(p)"
+     th:with="photo=${p.kind == 'RESOURCE'
+       ? (p.format == 'SOFTWARE' ? 'resource-software' : p.format == 'WEBSITE' ? 'resource-web' : 'resource-books')
+       : (p.kind == 'EVENT'
+          ? (p.slug == 'workshop-java' or p.slug == 'sql-lab' ? 'lab-photo'
+              : p.slug == 'library-tour' ? 'library-photo'
+              : p.slug == 'design-review' ? 'design-photo'
+              : p.slug == 'english-talk' ? 'language-photo'
+              : p.slug == 'sports-day' ? 'sports-photo' : 'event-photo')
+          : 'campus-photo')}"
+     th:src="@{/images/school/{file}(file=${photo + '.jpg'})}"
+     alt="" loading="lazy" decoding="async">
 </body></html>

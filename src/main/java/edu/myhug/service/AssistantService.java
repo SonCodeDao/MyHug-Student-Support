@@ -36,6 +36,13 @@ public class AssistantService {
     public Answer respond(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, Consumer<String> delta) {
         var boundary = policy.boundary(question);
         if (boundary.isPresent()) return send(new Answer(boundary.get(), List.of(), false, "POLICY"), delta);
+        if (isIdentityQuestion(question)) {
+            String identity = gemini.isConfigured()
+                    ? "Mình là trợ lý sinh viên MyHug (MHUT), dùng Google Gemini để hiểu câu hỏi."
+                    : "Mình là trợ lý sinh viên MyHug (MHUT).";
+            return send(new Answer(identity + " Bạn có thể hỏi về lịch học, điểm, thủ tục, học liệu hoặc đường đến phòng học.",
+                    List.of(), false, "LOCAL"), delta);
+        }
         if (policy.containsPersonalIdentifier(question)) {
             var own = academics.profile(user).getStudentCode();
             var ids = Pattern.compile("(?i)\\b(?:SV|MH)\\d{6,12}\\b").matcher(question);
@@ -86,6 +93,11 @@ public class AssistantService {
         if (plan.mode().equals("KNOWLEDGE") && (!plan.supported() || plan.sources().isEmpty()))
             return send(new Answer(plan.answer().isBlank() ? "Mình chưa có nguồn xác nhận chi tiết đó. Bạn cho mình biết rõ tên thủ tục hoặc vấn đề đang gặp nhé?" : plan.answer(), List.of(), true, "GEMINI"), delta);
         return send(new Answer(plan.answer(), plan.sources(), plan.mode().equals("CLARIFY"), "GEMINI"), delta);
+    }
+
+    private static boolean isIdentityQuestion(String question) {
+        String text = SchoolQuestionPolicy.normalize(question).replaceAll("[\\p{P}]+$", "").stripTrailing();
+        return text.matches("(?:(?:b|ban|bot|tro ly|may|m) la ai(?: (?:v|z|vay|a|ha|da|the))?|who are you)");
     }
 
     private Plan plan(JsonNode result, List<KnowledgeArticle> sources) {

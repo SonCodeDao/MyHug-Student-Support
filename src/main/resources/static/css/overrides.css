@@ -1,12 +1,12 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 button:disabled{opacity:.55;cursor:not-allowed}
-input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#285bd4}
+input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#a52134}
 .detail-grid{display:grid;grid-template-columns:minmax(130px,auto) 1fr;gap:10px 16px;margin:18px 0 0}
 .detail-grid dt{color:var(--muted);font-size:13px}
 .detail-grid dd{margin:0;font-weight:600}
 .case-thread{display:grid;gap:12px;max-height:520px;overflow:auto;padding:4px}
 .thread-message{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f8faff}
-.thread-message.thread-student{background:#edf3ff;border-color:#d6e2ff}
+.thread-message.thread-student{background:#fceef0;border-color:#f2cbd1}
 .thread-message p{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .thread-meta{display:flex;justify-content:space-between;gap:12px;font-size:13px}
 .thread-meta time{color:var(--muted)}

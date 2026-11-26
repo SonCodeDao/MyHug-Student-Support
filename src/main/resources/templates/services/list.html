@@ -3,10 +3,19 @@
 <header th:replace="~{fragments/common :: navigation}"></header>
 <main class="container-wide">
   <div class="page-head"><div><p class="eyebrow">MyHug</p><h1 th:text="#{catalog.title}">Dịch vụ sinh viên</h1><p class="muted" th:text="#{catalog.subtitle}">Chọn kênh phù hợp với yêu cầu của bạn.</p></div><span class="metric small" th:text="#{catalog.results(${servicesPage.totalElements})}">0 dịch vụ</span></div>
+  <div class="service-browser-layout">
+  <aside class="card service-category-panel" aria-label="Danh mục dịch vụ">
+    <h2 th:text="#{catalog.category}">Danh mục</h2>
+    <nav class="service-category-list" aria-label="Lọc theo danh mục">
+      <a class="service-category-link" th:href="@{/services(keyword=${keyword},channel=${channel},sort=${sort})}" th:attr="aria-current=${category == '' ? 'page' : null}" th:classappend="${category == '' ? ' active' : ''}"><span class="service-category-icon">✦</span><span th:text="#{catalog.anyCategory}">Tất cả nhóm</span></a>
+      <a class="service-category-link" th:each="item : ${categories}" th:href="@{/services(keyword=${keyword},category=${item},channel=${channel},sort=${sort})}" th:attr="aria-current=${category == item ? 'page' : null}" th:classappend="${category == item ? ' active' : ''}"><span class="service-category-icon" th:text="${#strings.substring(item,0,1)}">D</span><span th:text="${item}">Danh mục</span></a>
+    </nav>
+  </aside>
+  <div class="service-browser-content">
   <form class="card card-pad service-filter" th:action="@{/services}" method="get">
     <div class="form-grid">
       <div class="field"><label for="keyword" th:text="#{catalog.search}">Tìm dịch vụ</label><input id="keyword" name="keyword" maxlength="100" th:value="${keyword}" placeholder=""></div>
-      <div class="field"><label for="category" th:text="#{catalog.category}">Nhóm dịch vụ</label><select id="category" name="category"><option value="" th:selected="${category == ''}" th:text="#{catalog.anyCategory}">Tất cả nhóm</option><option th:each="item : ${categories}" th:value="${item}" th:text="${item}" th:selected="${category == item}"></option></select></div>
+      <input type="hidden" name="category" th:value="${category}">
       <div class="field"><label for="channel" th:text="#{catalog.channel}">Kênh phục vụ</label><select id="channel" name="channel"><option value="all" th:selected="${channel == 'all'}" th:text="#{catalog.anyChannel}">Tất cả kênh</option><option value="online" th:selected="${channel == 'online'}" th:text="#{catalog.online}">Hỗ trợ trực tuyến</option><option value="queue" th:selected="${channel == 'queue'}" th:text="#{catalog.queue}">Hàng chờ tại cơ sở</option></select></div>
       <div class="field"><label for="sort" th:text="#{catalog.sort}">Sắp xếp theo</label><select id="sort" name="sort"><option value="name" th:selected="${sort == 'name'}" th:text="#{catalog.sortName}">Tên dịch vụ</option><option value="duration" th:selected="${sort == 'duration'}" th:text="#{catalog.sortDuration}">Thời lượng dự kiến</option><option value="category" th:selected="${sort == 'category'}" th:text="#{catalog.sortCategory}">Nhóm dịch vụ</option></select></div>
     </div>
@@ -28,4 +37,6 @@
     <a th:if="${servicesPage.hasNext()}" th:href="@{/services(page=${pageNumber + 1},keyword=${keyword},category=${category},channel=${channel},sort=${sort})}" th:text="#{catalog.next}">Sau</a><span th:if="${!servicesPage.hasNext()}" class="disabled" th:text="#{catalog.next}">Sau</span>
     <a th:if="${!servicesPage.last}" th:href="@{/services(page=${servicesPage.totalPages - 1},keyword=${keyword},category=${category},channel=${channel},sort=${sort})}" th:text="#{catalog.last}">Cuối</a><span th:if="${servicesPage.last}" class="disabled" th:text="#{catalog.last}">Cuối</span>
   </nav>
+  </div>
+  </div>
 </main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>

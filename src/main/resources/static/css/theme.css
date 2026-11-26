@@ -1,0 +1,172 @@
+:root[data-theme=dark]{color-scheme:dark;--ink:#e7edf6;--muted:#a5b2c4;--line:#354255;--blue:#f3a1ac;--blue-dark:#ffd1d7;--blue-soft:#41262e;--surface:#1b2431;--canvas:#111821;--shadow:0 16px 40px #0005}
+:root[data-theme=dark] body{background:#111821;color:#e7edf6}
+:root[data-theme=dark] .app-header,:root[data-theme=dark] .app-sidebar,:root[data-theme=dark] .footer,:root[data-theme=dark] .school-top,:root[data-theme=dark] .assistant-sidebar,:root[data-theme=dark] .assistant-head,:root[data-theme=dark] .assistant-composer,:root[data-theme=dark] .chat-composer,:root[data-theme=dark] .support-chat-header,:root[data-theme=dark] .support-chat-composer{background:#18212d!important;color:#e7edf6;border-color:#354255}
+:root[data-theme=dark] .card,:root[data-theme=dark] .metric,:root[data-theme=dark] .hero,:root[data-theme=dark] .service-card,:root[data-theme=dark] .table-wrap,:root[data-theme=dark] .assistant-layout,:root[data-theme=dark] .assistant-main,:root[data-theme=dark] .assistant-feed,:root[data-theme=dark] .chat-shell,:root[data-theme=dark] .chat-main,:root[data-theme=dark] .support-chat-card,:root[data-theme=dark] .school-card,:root[data-theme=dark] .school-article,:root[data-theme=dark] .school-link-grid>a,:root[data-theme=dark] .account-dropdown,:root[data-theme=dark] .select-menu{background:#1b2431!important;color:#e7edf6;border-color:#354255}
+:root[data-theme=dark] .hero-panel,:root[data-theme=dark] .chat-sidebar,:root[data-theme=dark] .assistant-sidebar,:root[data-theme=dark] .assistant-composer,:root[data-theme=dark] .chat-messages,:root[data-theme=dark] .support-chat-history,:root[data-theme=dark] .portal-filter,:root[data-theme=dark] .demo-credentials,:root[data-theme=dark] .school-card-meta .status{background:#202c3b!important;color:#cad7e8}
+:root[data-theme=dark] input:not([type=radio]):not([type=checkbox]):not([type=submit]),:root[data-theme=dark] textarea,:root[data-theme=dark] select,:root[data-theme=dark] .select-trigger,:root[data-theme=dark] .select-option{background:#151d28!important;color:#e7edf6;border-color:#43536a}
+:root[data-theme=dark] input::placeholder,:root[data-theme=dark] textarea::placeholder{color:#8999ad}
+:root[data-theme=dark] .button-secondary,:root[data-theme=dark] .button-quiet,:root[data-theme=dark] .theme-toggle,:root[data-theme=dark] .assistant-icon-button{background:#202c3b;color:#dce7f6;border-color:#43536a}
+:root[data-theme=dark] .button-secondary:hover,:root[data-theme=dark] .button-quiet:hover{background:#2a394c}
+:root[data-theme=dark] th{background:#202c3b;color:#b6c4d8}:root[data-theme=dark] td,:root[data-theme=dark] th{border-color:#354255}:root[data-theme=dark] tbody tr:hover{background:#202b39}:root[data-theme=dark] .board-scroll tbody tr:nth-child(even){background:#202a37}:root[data-theme=dark] .board-scroll tbody tr.called{background:#433c2c}:root[data-theme=dark] .board-scroll tbody tr.serving{background:#442730}
+:root[data-theme=dark] .message.student,:root[data-theme=dark] .assistant-message.student .assistant-bubble{background:#43262e;border-color:#81505a;color:#eef4ff}:root[data-theme=dark] .message.system{background:#242f3e;color:#c5d0e0}:root[data-theme=dark] .message-content code:not(pre code){background:#263448;color:#f2c4cb}:root[data-theme=dark] .message-content pre{background:#151d28;border-color:#354255;color:#e7edf6}
+:root[data-theme=dark] .notice-success{background:#19372d;color:#a9e1c1;border-color:#315c49}:root[data-theme=dark] .notice-error{background:#3a2428;color:#ffc0b6;border-color:#693a3d}:root[data-theme=dark] .status{background:#293646;color:#cad7e8}
+:root[data-theme=dark] a{color:#f4a9b4}:root[data-theme=dark] .button{color:#fff}:root[data-theme=dark] .button-danger{background:#2c2024;color:#ffaaa3;border-color:#714346}
+:root[data-theme=dark] .navigation-backdrop{background:#02060ab8}:root[data-theme=dark] .select-option:hover,:root[data-theme=dark] .select-option:focus-visible{background:#442730;color:#fce1e6}
+:root[data-theme=dark] .school-card-image,:root[data-theme=dark] .school-detail-image{background:#202c3b}:root[data-theme=dark] .school-card-image>span{background:#17212be8;color:#e7edf6;border-color:#465a70}
+:root[data-theme=dark] .school-nav a[aria-current=page],:root[data-theme=dark] .app-sidebar a[aria-current=page]{background:#442730;color:#fce1e6}
+:root[data-theme=dark] .assistant-welcome,:root[data-theme=dark] .assistant-message.assistant .assistant-bubble{color:#e7edf6}
+:root[data-theme=dark] .assistant-pending,:root[data-theme=dark] .assistant-thinking{background:#202c3b;color:#cbd8e9}
+:root[data-theme=dark] .board,:root[data-theme=dark] .queue-kiosk,:root[data-theme=dark] .queue-page{background:#111821!important;color:#e7edf6}:root[data-theme=dark] .board-list,:root[data-theme=dark] .board-list table{background:#1b2431;color:#e7edf6}
+:root[data-theme=dark] .result-sheet,:root[data-theme=dark] .portal-steps,:root[data-theme=dark] .workflow-panel,:root[data-theme=dark] .workflow-timeline,:root[data-theme=dark] .academic-panel,:root[data-theme=dark] .school-room{background:#1b2431;color:#e7edf6;border-color:#354255}
+:root[data-theme=dark] .hero-panel-row,:root[data-theme=dark] .school-task,:root[data-theme=dark] .school-registered-row{border-color:#354255}:root[data-theme=dark] .school-room.active{background:#41262e}:root[data-theme=dark] .school-map svg a rect{fill:#243140;stroke:#60738a}:root[data-theme=dark] .school-map svg a text{fill:#dce7f3}:root[data-theme=dark] .school-map svg a.selected rect,:root[data-theme=dark] .school-map svg a:hover rect{fill:#314967;stroke:#f4a9b4}
+:root[data-theme=dark] .support-chat-history{background:#1b2431!important;color:#e7edf6}:root[data-theme=dark] .support-chat-page .support-chat-message{background:#202c3b;border-color:#354255}:root[data-theme=dark] .support-chat-page .support-chat-message>small,:root[data-theme=dark] .support-chat-page .support-chat-message>time{color:#a5b2c4}:root[data-theme=dark] .support-chat-page .support-chat-message>p{color:#e7edf6}:root[data-theme=dark] .support-chat-page .support-chat-message.chat-student{background:#43262e;border-color:#81505a}:root[data-theme=dark] .support-chat-page .support-chat-message.chat-system{background:#202c3b;color:#cbd8e9}
+
+/* Brand accents and interactive surfaces shared by the portal. */
+:root {
+  --brand-fill: #a52134;
+  --brand-fill-hover: #861a2a;
+  --brand-outline: #b75262;
+  --control-hover: #fbf5f6;
+}
+:root[data-theme=dark] {
+  --brand-fill: #b32a40;
+  --brand-fill-hover: #9a2134;
+  --brand-outline: #d47786;
+  --control-hover: #2b303a;
+}
+
+.button:not(.button-secondary, .button-quiet, .button-danger) {
+  background-color: var(--brand-fill);
+  color: #fff;
+}
+.button:not(.button-secondary, .button-quiet, .button-danger):hover {
+  background-color: var(--brand-fill-hover);
+}
+.auth-aside {
+  background-color: var(--blue-soft);
+}
+.auth-aside p {
+  color: var(--muted);
+}
+:root[data-theme=dark] .auth-aside {
+  background-color: var(--surface);
+}
+:root[data-theme=dark] .auth-aside h1 {
+  color: var(--ink);
+}
+:root[data-theme=dark] .brand {
+  color: var(--ink);
+}
+
+:is(.choice-option, .slot-option):has(input:checked) {
+  background-color: var(--blue-soft);
+  border-color: var(--brand-outline);
+  color: var(--ink);
+}
+.slot-option:has(input:checked) {
+  box-shadow: 0 0 0 1px var(--brand-outline);
+}
+:is(input[type=checkbox], input[type=radio]) {
+  accent-color: var(--brand-fill);
+}
+
+:root[data-theme=dark] :is(
+  .role-pill, .assistant-suggestions button, .assistant-sources > a, .source-chip,
+  .school-filter-row > a, .filter-choice-group button, .academic-term-choices a,
+  .academic-weights span, .service-meta .status, .navigation-tag,
+  .pagination a, .pagination .disabled, .pagination-current,
+  .campus-map-card, .campus-control, .campus-map-tools output, .campus-location-code,
+  .indoor-navigation, .indoor-floors button, .indoor-point-detail,
+  .academic-review-summary > div, .thread-message, .ticket-facts > div,
+  .landing-footer-card
+) {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme=dark] :is(
+  .school-filter-row > a.active, .filter-choice-group button[aria-pressed=true],
+  .academic-term-choices a.active, .assistant-history-item > a.active,
+  .assistant-history > a.active, .conversation-item.active, .indoor-floors button[aria-pressed=true],
+  .campus-location-list a.active, .thread-message.thread-student,
+  .notification-item.unread, .notification-unread, .quick-icon, .application-symbol,
+  .date-tile strong, .pagination-current
+) {
+  background-color: var(--blue-soft);
+  border-color: var(--brand-outline);
+  color: var(--blue-dark);
+}
+:root[data-theme=dark] :is(
+  .assistant-suggestions button, .assistant-history-tools button,
+  .assistant-history-item > a, .assistant-history > a,
+  .school-filter-row > a, .filter-choice-group button,
+  .academic-term-choices a, .campus-control, .indoor-floors button,
+  .campus-location-list a, .quick-action, .account-dropdown > a,
+  .header-notifications, .app-sidebar nav > a, .service-card-link
+):hover {
+  background-color: var(--control-hover);
+  color: var(--ink);
+}
+:root[data-theme=dark] .select-option:is(:hover, :focus-visible, [aria-selected=true]) {
+  background-color: var(--blue-soft) !important;
+  color: var(--blue-dark);
+}
+:root[data-theme=dark] .upload-form input::file-selector-button {
+  background-color: var(--blue-soft);
+  border-color: var(--brand-outline);
+  color: var(--blue-dark);
+}
+:root[data-theme=dark] :is(.assistant-error, .assistant-delete-button:hover) {
+  background-color: #3a2428;
+  border-color: #693a3d;
+  color: #ffc0b6;
+}
+/* The QR code needs a light quiet zone to remain scannable. */
+:root[data-theme=dark] .ticket-qr-panel {
+  background-color: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+:root[data-theme=dark] .ticket-qr-panel :is(img, canvas, svg) {
+  background-color: #fff;
+}
+
+.auth-campus-photo {
+  display: block;
+  width: min(100%, 640px);
+  height: clamp(138px, 24vh, 280px);
+  margin-top: 24px;
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: center 54%;
+}
+.school-photo-credit {
+  margin: 8px 0 18px;
+}
+:root[data-theme=dark] :is(.status-serving, .status-in_progress, .application-reviewing, .application-submitted) {
+  background-color: var(--blue-soft);
+  color: var(--blue-dark);
+}
+:root[data-theme=dark] :is(.status-resolved, .status-completed, .application-approved) {
+  background-color: #19372d;
+  color: #a9e1c1;
+}
+:root[data-theme=dark] :is(.status-called, .application-needs_info) {
+  background-color: #403321;
+  color: #f5d598;
+}
+:root[data-theme=dark] :is(.application-rejected, .application-cancelled) {
+  background-color: #3a2428;
+  color: #ffc0b6;
+}
+:root[data-theme=dark] .application-approval_pending {
+  background-color: #332a42;
+  color: #ddc8fa;
+}
+:root[data-theme=dark] .application-draft {
+  background-color: #293646;
+  color: #cad7e8;
+}
+:root[data-theme=dark] :is(.portal-steps .done, .school-nav a[aria-current=page], .app-sidebar nav>a[aria-current=page]) {
+  color: var(--blue-dark);
+}

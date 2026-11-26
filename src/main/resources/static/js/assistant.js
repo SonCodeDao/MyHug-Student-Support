@@ -44,38 +44,50 @@
     try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['www.eclipse.org','adoptium.net','code.visualstudio.com','www.microsoft.com','learn.microsoft.com','git-scm.com','nodejs.org','www.libreoffice.org','projectlombok.org','spring.io','dev.java','developer.mozilla.org'].includes(u.hostname);}catch{return false;}
   }
   function inline(parent, value) {
-    value.split(/(\*\*[^*]+\*\*)/g).forEach(part => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        const strong = document.createElement('strong'); strong.textContent = part.slice(2, -2); parent.append(strong);
+    const parts = value.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g);
+    parts.forEach(part => {
+      if (part.startsWith('**') && part.endsWith('**')) { const node = document.createElement('strong'); node.textContent = part.slice(2,-2); parent.append(node); }
+      else if (part.startsWith('`') && part.endsWith('`')) { const node = document.createElement('code'); node.textContent = part.slice(1,-1); parent.append(node); }
+      else if (part.startsWith('*') && part.endsWith('*')) { const node = document.createElement('em'); node.textContent = part.slice(1,-1); parent.append(node); }
+      else if (part.startsWith('[')) {
+        const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (match && allowedSource(match[2])) { const link = document.createElement('a'); link.href = match[2]; link.textContent = match[1]; if (match[2].startsWith('https://')) { link.target='_blank'; link.rel='noopener noreferrer'; } parent.append(link); }
+        else parent.append(document.createTextNode(part));
       } else parent.append(document.createTextNode(part));
     });
   }
   function render(element, value) {
     element.replaceChildren();
-    let list, code;
+    let list, listType, code, paragraph;
     for (const line of value.split('\n')) {
       if (line.trim().startsWith('```')) {
-        list = null;
+        list = null; paragraph = null;
         if (code) code = null;
         else { const pre = document.createElement('pre'); code = document.createElement('code'); pre.append(code); element.append(pre); }
         continue;
       }
       if (code) { code.append(document.createTextNode(line + '\n')); continue; }
-      const bullet = line.match(/^\s*(?:[-*]|\d+[.)])\s+(.+)/);
-      if (bullet) {
-        if (!list) { list = document.createElement('ul'); element.append(list); }
-        const item = document.createElement('li'); inline(item, bullet[1]); list.append(item);
-      } else {
-        list = null;
-        if (line.trim()) { const p = document.createElement('p'); inline(p, line); element.append(p); }
+      const heading = line.match(/^\s*(#{1,3})\s+(.+)/), bullet = line.match(/^\s*[-*]\s+(.+)/), ordered = line.match(/^\s*\d+[.)]\s+(.+)/), quote = line.match(/^\s*>\s?(.*)/);
+      if (!line.trim()) { list = null; paragraph = null; continue; }
+      if (heading) { list = null; paragraph = null; const h = document.createElement(heading[1].length === 1 ? 'h2' : 'h3'); inline(h, heading[2]); element.append(h); continue; }
+      if (bullet || ordered) {
+        paragraph = null; const type = ordered ? 'ol' : 'ul';
+        if (!list || listType !== type) { list = document.createElement(type); listType = type; element.append(list); }
+        const item = document.createElement('li'); inline(item, (bullet || ordered)[1]); list.append(item); continue;
       }
+      list = null;
+      if (quote) { paragraph = null; const block = document.createElement('blockquote'); inline(block, quote[1]); element.append(block); continue; }
+      if (!paragraph) { paragraph = document.createElement('p'); element.append(paragraph); }
+      else paragraph.append(document.createElement('br'));
+      inline(paragraph, line);
     }
   }
-  document.querySelectorAll('.message-content').forEach(element => render(element, element.textContent));
+  document.querySelectorAll('.assistant-message.assistant .message-content').forEach(element => render(element, element.textContent));
   function message(role, value) {
     const article = document.createElement('article'); article.className = 'assistant-message ' + role;
     const bubble = document.createElement('div'); bubble.className = 'assistant-bubble';
-    const content = document.createElement('div'); content.className = 'message-content'; render(content, value);
+    const content = document.createElement('div'); content.className = 'message-content';
+    if (role === 'assistant') render(content, value); else content.textContent = value;
     bubble.append(content); article.append(bubble); feed.append(article); scroll();
     return { article, bubble, content };
   }
@@ -116,7 +128,7 @@
     function event(name, data) {
       if (name === 'started') {
         conversation.value = data.conversationId; userMessageId = data.userMessageId;
-        if (user) { user.article.dataset.messageId = data.userMessageId; if (data.safeMessage) render(user.content, data.safeMessage); }
+        if (user) { user.article.dataset.messageId = data.userMessageId; if (data.safeMessage) user.content.textContent = data.safeMessage; }
         history.replaceState(null,'','/assistant?conversationId=' + data.conversationId);
         document.querySelectorAll('.assistant-history a').forEach(a => a.classList.remove('active'));
         let entry = document.querySelector('.assistant-history a[href="/assistant?conversationId=' + data.conversationId + '"]');

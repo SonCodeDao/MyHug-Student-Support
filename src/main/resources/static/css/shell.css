@@ -15,7 +15,7 @@
 .app-sidebar nav { display: grid; gap: 2px; }
 .app-sidebar nav>a { display: flex; align-items: center; gap: 11px; min-height: 38px; padding: 8px 12px; border-radius: 6px; color: #5c687a; font-size: 14px; font-weight: 500; }
 .app-sidebar nav>a:hover { background: #f6f7f9; color: #26364b; }
-.app-sidebar nav>a[aria-current=page] { background: #edf2fd; color: #2d55b9; font-weight: 650; }
+.app-sidebar nav>a[aria-current=page] { background: #faeef0; color: #a52134; font-weight: 650; }
 .navigation-group { color: #8b95a4; font-size: 10px; font-weight: 650; letter-spacing: .07em; margin: 14px 12px 4px; }
 .app-sidebar nav>.navigation-group:first-child { margin-top: 0; }
 .nav-mark { display: grid; place-items: center; width: 18px; height: 20px; color: #8591a3; flex-shrink: 0; }
@@ -39,7 +39,7 @@ body:has(.app-sidebar) .button { border-radius: 7px; min-height: 40px; font-size
 .skip-link:focus { top: 10px; }
 .filter-choice-group { display: flex; flex-wrap: wrap; gap: 7px; }
 .filter-choice-group button { padding: 7px 11px; min-height: 36px; background: #fff; border: 1px solid var(--line); border-radius: 6px; color: #64738a; font-size: 12px; }
-.filter-choice-group button[aria-pressed=true] { background: #edf2fd; color: #315ccd; border-color: #aec0e9; font-weight: 600; }
+.filter-choice-group button[aria-pressed=true] { background: #faeef0; color: #a52134; border-color: #d59aa3; font-weight: 600; }
 .portal-filter:has(.filter-choice-group) { align-items: flex-end; }
 .portal-filter .field:has(.filter-choice-group) { flex: 2; min-width: 260px; }
 .enquiry-list { display: grid; gap: 12px; }

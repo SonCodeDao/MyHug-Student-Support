@@ -26,6 +26,18 @@ class ApplicationServiceTest {
         assertThrows(IllegalArgumentException.class, () -> f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of(), f.student));
         verify(f.applications, never()).save(any());
     }
+    @Test void canSubmitProcedureWithoutFilesWhenAllFormFieldsAreComplete() {
+        var f = new Fixture();
+        f.item.setProcedureId("phuc-khao");
+        when(f.procedures.findById("phuc-khao")).thenReturn(Optional.of(f.procedure("phuc-khao")));
+        when(f.applications.findByStudentIdOrderByUpdatedAtDesc(1L)).thenReturn(List.of(f.item));
+
+        f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of("field_semester", "2026-1"), f.student);
+
+        assertEquals("SUBMITTED", f.item.getStatus());
+        verify(f.applications).save(f.item);
+        verify(f.attachments, never()).countByApplicationIdAndAttachmentType(10L, "STUDENT");
+    }
     @Test void anApprovedApplicationCannotBeEdited() {
         var f = new Fixture(); f.item.setStatus("APPROVED");
         assertThrows(IllegalArgumentException.class, () -> f.service.save(10L, "Changed purpose", "Changed information", "ONLINE", false, Map.of(), f.student));
@@ -140,5 +152,6 @@ class ApplicationServiceTest {
             when(applications.findById(10L)).thenReturn(Optional.of(item)); when(procedures.findById("test")).thenReturn(Optional.of(p));
             when(accounts.lockByAccountId(1L)).thenReturn(Optional.of(new Account()));
         }
+        private ProcedureDefinition procedure(String id) { var p=new ProcedureDefinition();p.setProcedureId(id);p.setTitle("Demo procedure");p.setActive(true);p.setDepartment("Phòng đào tạo");p.setFieldsSpec("semester|Semester|text|required");return p; }
     }
 }

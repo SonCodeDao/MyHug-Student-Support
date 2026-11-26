@@ -6,7 +6,7 @@
 .academic-table-heading, .academic-section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin: 0 0 18px; }
 .academic-term-choices, .academic-weights { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .academic-term-choices a { padding: 8px 13px; font-size: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--muted); }
-.academic-term-choices a.active { color: var(--blue); border-color: #b6c5e6; background: #eef3fe; }
+.academic-term-choices a.active { color: var(--blue); border-color: #b6c5e6; background: #fceef0; }
 .academic-grade-table table { min-width: 850px; }
 .academic-grade-table td { font-size: 13px; }
 .academic-grade-table td:first-child { min-width: 190px; max-width: 280px; }

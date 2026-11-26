@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8fa">
   <title th:text="${title + ' · MyHug'}">MyHug</title>
+  <script>(function(){try{var t=localStorage.getItem('myhug.theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}})();</script>
   <link rel="stylesheet" th:href="@{/css/app.css}">
   <link rel="stylesheet" th:href="@{/css/overrides.css}">
   <link rel="stylesheet" th:href="@{/css/queue-tickets.css}">
@@ -16,6 +17,9 @@
   <link rel="stylesheet" th:href="@{/css/academic.css}">
   <link rel="stylesheet" th:href="@{/css/school.css}">
   <link rel="stylesheet" th:href="@{/css/campus-map.css}">
+  <link rel="stylesheet" th:href="@{/css/support-chat.css}">
+  <link rel="stylesheet" th:href="@{/css/experience.css}">
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
   <link rel="icon" type="image/png" th:href="@{/images/myhug-logo.png}">
   <script th:src="@{/js/shell.js}" defer></script>
 </head>
@@ -30,6 +34,7 @@
     <span class="app-role" th:if="${shell}" th:text="${currentUser.hasRole('STUDENT') ? @portalText.t('Cổng sinh viên','Student portal') : (currentUser.hasRole('ADMIN') ? @portalText.t('Quản trị hệ thống','Administration') : @portalText.t('Không gian nhân viên','Staff workspace'))}"></span>
     <nav class="public-nav" th:unless="${shell}" th:aria-label="#{nav.aria}"><a th:href="@{/}" th:text="${@portalText.t('Trang chủ','Home')}"></a><a th:href="@{/university}">Trường MyHug</a><a th:href="@{/services}" th:text="${@portalText.t('Dịch vụ','Services')}"></a><a th:href="@{/home/help}" th:text="${@portalText.t('Trợ giúp','Help')}"></a><a th:href="@{/queue/kiosk}" th:text="${@portalText.t('Đến cơ sở','Visit campus')}"></a></nav>
     <div class="app-account">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Bật giao diện tối" title="Giao diện sáng / tối" aria-pressed="false"><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.6 8.6 0 1 0 20.3 15.3Z"></path></svg></button>
       <a th:if="${shell and currentUser.hasRole('STUDENT')}" class="header-notifications" th:href="@{/student/notifications}" th:aria-label="${#locale.language == 'en' ? 'Notifications' : 'Thông báo'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
       <div class="language-switch"><a th:href="@{${currentPath}(lang='vi')}" th:aria-current="${#locale.language == 'vi' ? 'page' : null}">VI</a><span>/</span><a th:href="@{${currentPath}(lang='en')}" th:aria-current="${#locale.language == 'en' ? 'page' : null}">EN</a></div>
       <details th:if="${currentUser != null}" class="account-menu"><summary><span class="avatar" th:text="${#strings.substring(currentUser.fullName,0,1)}"></span><span class="account-name" th:text="${currentUser.fullName}"></span><span aria-hidden="true">⌄</span></summary><div class="account-dropdown"><strong th:text="${currentUser.fullName}"></strong><a th:if="${currentUser.hasRole('STUDENT')}" th:href="@{/student/profile}" th:text="${@portalText.t('Thông tin cá nhân','My profile')}"></a><form th:action="@{/logout}" method="post"><button class="button button-quiet button-full" th:text="${@portalText.t('Đăng xuất','Sign out')}"></button></form></div></details>

@@ -100,11 +100,6 @@ public class ApplicationService {
             var definition = procedure(item.getProcedureId());
             require(purpose.length() >= 10, "Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose.");
             require(details.length() >= 10, "Thông tin bổ sung cần ít nhất 10 ký tự.", "Enter at least 10 characters of supporting details.");
-            if (definition.isAttachmentRequired()) {
-                require(attachments.countByApplicationIdAndAttachmentType(id, "STUDENT") > 0,
-                        "Hồ sơ này cần ít nhất một tài liệu đã tải lên. Xem mục Giấy tờ đính kèm.",
-                        "Upload at least one supporting document for this procedure.");
-            }
             boolean duplicate = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream().anyMatch(a ->
                     !a.getApplicationId().equals(id) && a.getProcedureId().equals(item.getProcedureId())
                     && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(a.getStatus()));

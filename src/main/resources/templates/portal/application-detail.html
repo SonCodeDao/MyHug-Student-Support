@@ -59,17 +59,18 @@
       </article>
 
       <article class="card card-pad">
-        <h2 class="section-title" th:text="${@portalText.t('Giấy tờ đính kèm','Supporting documents')}"></h2>
+        <h2 class="section-title" th:text="${@portalText.t('Giấy tờ bổ sung','Optional supporting documents')}"></h2>
+        <p class="small muted" th:text="${@portalText.t('Bạn có thể nộp hồ sơ trước mà không cần tải tệp. Danh sách dưới đây để tham khảo; nếu cần thêm giấy tờ, nhân viên sẽ gửi yêu cầu bổ sung cụ thể.','You can submit without uploading files. The list below is guidance; if anything else is needed, staff will request it specifically.')}"></p>
         <ul class="requirements"><li th:each="r : ${#strings.arraySplit(definition.requirements,';')}" th:text="${r}"></li></ul>
-        <p class="small muted" th:text="${@portalText.t('Tối đa 4 tệp PDF, PNG hoặc JPG; mỗi tệp tối đa 5 MB. Dùng tài liệu giả lập khi demo.','Up to four PDF, PNG or JPG files, 5 MB each. Use fictional documents for this demo.')}"></p>
+        <p class="small muted" th:text="${@portalText.t('Tối đa 4 tệp PDF, PNG hoặc JPG; mỗi tệp tối đa 5 MB. Chỉ tải tài liệu mô phỏng cần thiết cho hồ sơ demo.','Up to four PDF, PNG or JPG files, 5 MB each. Upload only fictional documents needed for the demo.')}"></p>
         <div class="document-row" th:each="f : ${attachments}">
           <div><strong th:text="${f.filename}"></strong><small class="muted" th:text="${#temporals.format(f.uploadedAt,'dd/MM HH:mm')}"></small></div>
           <a class="button button-secondary" th:href="${(staffView ? (currentUser.hasRole('ADMIN') ? '/admin' : '/staff') : '/student') + '/attachments/' + f.attachmentId}" th:text="${@portalText.t('Tải xuống','Download')}"></a>
           <form th:if="${editable}" th:action="@{/student/applications/{aid}/attachments/{id}/remove(aid=${item.applicationId},id=${f.attachmentId})}" method="post"><button class="button button-danger" data-confirm="Gỡ tài liệu này?" th:text="${@portalText.t('Gỡ','Remove')}"></button></form>
         </div>
         <p class="muted" th:if="${#lists.isEmpty(attachments)}" th:text="${@portalText.t('Chưa có tài liệu đính kèm.','No supporting documents yet.')}"></p>
-        <p th:if="${editable}" class="small muted" th:text="${definition.attachmentRequired ? @portalText.t('Thủ tục này cần ít nhất một tệp trước khi nộp.','This procedure requires at least one file before submission.') : @portalText.t('Tệp minh chứng không bắt buộc cho thủ tục này.','Supporting attachments are optional for this procedure.')}"></p>
-        <form th:if="${editable}" th:action="@{/student/applications/{id}/upload(id=${item.applicationId})}" method="post" enctype="multipart/form-data" class="upload-form"><label for="file" class="label" th:text="${@portalText.t('Chọn tài liệu','Choose document')}"></label><input id="file" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required><button class="button button-secondary" th:text="${@portalText.t('Đính kèm','Upload')}"></button><small class="muted" th:text="${@portalText.t('Lưu nội dung phía trên trước khi đính kèm để không mất phần chưa lưu.','Save the form above before uploading to keep your unsaved changes.')}"></small></form>
+        <p th:if="${editable}" class="small muted" th:text="${@portalText.t('Tài liệu không bắt buộc. Nếu thiếu giấy tờ, nhân viên sẽ bấm “Yêu cầu bổ sung” và ghi rõ nội dung cần gửi.','Files are optional. If something is missing, staff will select “Request additional information” and specify what to provide.')}"></p>
+        <form th:if="${editable}" th:action="@{/student/applications/{id}/upload(id=${item.applicationId})}" method="post" enctype="multipart/form-data" class="upload-form"><label for="file" class="label" th:text="${@portalText.t('Tải tài liệu tùy chọn','Upload an optional document')}"></label><input id="file" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required><button class="button button-secondary" th:text="${@portalText.t('Đính kèm','Upload')}"></button><small class="muted" th:text="${@portalText.t('Lưu nội dung phía trên trước khi đính kèm để không mất phần chưa lưu.','Save the form above before uploading to keep your unsaved changes.')}"></small></form>
       </article>
 
       <article th:if="${staffView and canTransfer and item.status != 'APPROVED' and item.status != 'REJECTED' and item.status != 'CANCELLED'}" class="card card-pad workflow-panel" id="application-transfer">
