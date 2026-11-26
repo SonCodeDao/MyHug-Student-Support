@@ -8,3 +8,23 @@
 @media(max-width:900px){.service-browser-layout{grid-template-columns:1fr}.service-category-panel{position:static}.service-category-list{display:flex;flex-wrap:wrap;gap:7px}.service-category-link{border:1px solid var(--line);background:var(--surface,#fff)}.service-category-link.active{border-color:#d59aa3}.service-filter .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service-filter .field:first-child{grid-column:1/-1}}
 @media(max-width:600px){.service-category-panel{padding:12px}.service-category-panel h2{margin-bottom:9px}.service-category-list{flex-wrap:nowrap;overflow:auto;padding-bottom:3px}.service-category-link{white-space:nowrap}.service-filter .form-grid{grid-template-columns:1fr}.service-filter .field:first-child{grid-column:auto}.service-catalog{grid-template-columns:1fr}}
 @media(max-width:600px){.service-browser-layout,.service-category-panel,.service-browser-content{width:100%;min-width:0;max-width:100%}.service-category-list{width:100%;max-width:100%}.service-catalog.grid-3{grid-template-columns:minmax(0,1fr)}.service-catalog .service-card{min-width:0}.service-card h2{overflow-wrap:anywhere}}
+
+.school-detail-image { position: relative; }
+.school-cover-mark {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 9px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 6px #0003;
+}
+.school-cover-mark img {
+  display: block;
+  object-fit: contain;
+}
+.school-card:hover .school-card-image .school-cover-mark img { transform: none; }
