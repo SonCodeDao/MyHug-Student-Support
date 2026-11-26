@@ -20,7 +20,7 @@ public class AuthenticationService {
                 .filter(account -> account.isActive() && passwordEncoder.matches(password, account.getPasswordHash()))
                 .map(account -> new SessionUser(account.getAccountId(), account.getUsername(),
                         account.getFullName(), account.getRole(),
-                        account.getCampus() == null ? null : account.getCampus().getCampusId()))
+                        account.getCampus() == null ? null : account.getCampus().getCampusId(), account.getDepartment()))
                 .orElse(null);
     }
 }

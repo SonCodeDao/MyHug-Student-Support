@@ -30,6 +30,7 @@ import edu.myhug.repository.CampusRepository;
 import edu.myhug.repository.CampusServiceRepository;
 import edu.myhug.repository.CounterRepository;
 import edu.myhug.repository.KnowledgeArticleRepository;
+import edu.myhug.repository.ProcedureDefinitionRepository;
 import edu.myhug.repository.SystemSettingRepository;
 import edu.myhug.repository.WorkShiftRepository;
 import edu.myhug.service.ShiftService;
@@ -47,6 +48,7 @@ public class AdminController {
     private final CounterRepository counters;
     private final AccountRepository accounts;
     private final KnowledgeArticleRepository articles;
+    private final ProcedureDefinitionRepository procedures;
     private final AuditLogRepository auditLogs;
     private final SystemSettingRepository settings;
     private final PasswordEncoder passwordEncoder;
@@ -62,6 +64,7 @@ public class AdminController {
         model.addAttribute("services", services.findAll());
         model.addAttribute("counters", counters.findAllByOrderByNameAsc());
         model.addAttribute("accounts", accounts.findAllByOrderByUsernameAsc());
+        model.addAttribute("departments", procedures.findAll().stream().map(p -> p.getDepartment()).filter(java.util.Objects::nonNull).distinct().sorted().toList());
         model.addAttribute("accountFormAction", editAccountId == null ? "/admin/accounts" : "/admin/accounts/" + editAccountId);
         model.addAttribute("articles", articles.findAll());
         model.addAttribute("settings", settings.findAll());
@@ -160,13 +163,14 @@ public class AdminController {
     @PostMapping("/accounts")
     public String createAccount(@RequestParam String username, @RequestParam String password,
             @RequestParam String fullName, @RequestParam String email, @RequestParam String role,
-            @RequestParam(required = false) String campusId, @RequestParam(defaultValue = "false") boolean active,
+            @RequestParam(required = false) String campusId, @RequestParam(required = false) String department,
+            @RequestParam(defaultValue = "false") boolean active,
             RedirectAttributes flash) {
         String normalizedRole = role == null ? "" : role.trim().toUpperCase(Locale.ROOT);
         String normalizedUsername = username == null ? "" : username.trim();
         String normalizedName = fullName == null ? "" : fullName.trim();
         String normalizedEmail = email == null ? "" : email.trim();
-        if (!List.of("STUDENT", "STAFF", "SUPERVISOR", "ADMIN").contains(normalizedRole)
+        if (!List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN").contains(normalizedRole)
                 || !normalizedUsername.matches("^[A-Za-z0-9._-]{3,50}$")
                 || normalizedName.isBlank() || normalizedName.length() > 120
                 || !normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$") || normalizedEmail.length() > 160
@@ -177,16 +181,22 @@ public class AdminController {
             return "redirect:/admin#accounts";
         }
         try {
-            boolean needsCampus = List.of("STUDENT", "STAFF", "SUPERVISOR").contains(normalizedRole);
+            boolean needsCampus = List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER").contains(normalizedRole);
+            String normalizedDepartment = department == null ? "" : department.trim();
+            boolean needsDepartment = List.of("STAFF", "DEPARTMENT_MANAGER").contains(normalizedRole);
+            if (needsDepartment && (normalizedDepartment.isBlank() || procedures.findAll().stream().noneMatch(p -> p.getDepartment() != null && p.getDepartment().equalsIgnoreCase(normalizedDepartment)))) {
+                throw new IllegalArgumentException("Chọn phòng ban đang phụ trách.");
+            }
             Campus assignedCampus = campusId == null || campusId.isBlank() ? null
                     : campuses.findById(campusId).filter(Campus::isActive)
                             .orElseThrow(() -> new IllegalArgumentException("Chọn cơ sở đang hoạt động."));
             if (needsCampus && assignedCampus == null) {
-                throw new IllegalArgumentException("Sinh viên, nhân viên và giám sát cần được gắn cơ sở.");
+                throw new IllegalArgumentException("Sinh viên, nhân viên, quản lý phòng ban và giám sát cần được gắn cơ sở.");
             }
             Account account = new Account(); account.setUsername(normalizedUsername); account.setPasswordHash(passwordEncoder.encode(password));
             account.setFullName(normalizedName); account.setEmail(normalizedEmail); account.setRole(normalizedRole); account.setActive(active);
             account.setCampus(assignedCampus);
+            account.setDepartment(needsDepartment ? normalizedDepartment : null);
             account.setCreatedAt(LocalDateTime.now()); accounts.save(account);
             flash.addFlashAttribute("success", "Đã tạo tài khoản. Hãy bàn giao mật khẩu qua kênh nội bộ của trường.");
         } catch (RuntimeException ex) { flash.addFlashAttribute("error", ex.getMessage() == null ? "Không tạo được tài khoản. Kiểm tra dữ liệu nhập." : ex.getMessage()); }
@@ -196,7 +206,8 @@ public class AdminController {
     @PostMapping("/accounts/{id}")
     public String updateAccount(@org.springframework.web.bind.annotation.PathVariable Long id,
             @RequestParam String fullName, @RequestParam String email, @RequestParam String role,
-            @RequestParam(required = false) String campusId, @RequestParam(required = false) String password,
+            @RequestParam(required = false) String campusId, @RequestParam(required = false) String department,
+            @RequestParam(required = false) String password,
             @RequestParam(defaultValue = "false") boolean active, HttpServletRequest request,
             RedirectAttributes flash) {
         Account account = accounts.findById(id).orElse(null);
@@ -210,7 +221,7 @@ public class AdminController {
         SessionUser operator = AuthInterceptor.current(request);
         boolean editingSelf = operator != null && id.equals(operator.accountId());
         if (normalizedName.isBlank() || normalizedName.length() > 120 || !normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-                || normalizedEmail.length() > 160 || !List.of("STUDENT", "STAFF", "SUPERVISOR", "ADMIN").contains(normalizedRole)
+                || normalizedEmail.length() > 160 || !List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN").contains(normalizedRole)
                 || (password != null && !password.isBlank() && (password.length() < 8 || password.length() > 72))
                 || accounts.existsByEmailIgnoreCaseAndAccountIdNot(normalizedEmail, id)
                 || (editingSelf && (!active || !normalizedRole.equalsIgnoreCase(account.getRole())))
@@ -220,13 +231,19 @@ public class AdminController {
             return "redirect:/admin#accounts";
         }
         try {
-            if (List.of("STUDENT", "STAFF", "SUPERVISOR").contains(normalizedRole)
+            if (List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER").contains(normalizedRole)
                     && (campusId == null || campusId.isBlank())) {
-                throw new IllegalArgumentException("Sinh viên, nhân viên và giám sát cần được gắn cơ sở.");
+                throw new IllegalArgumentException("Sinh viên, nhân viên, quản lý phòng ban và giám sát cần được gắn cơ sở.");
+            }
+            String normalizedDepartment = department == null ? "" : department.trim();
+            boolean needsDepartment = List.of("STAFF", "DEPARTMENT_MANAGER").contains(normalizedRole);
+            if (needsDepartment && (normalizedDepartment.isBlank() || procedures.findAll().stream().noneMatch(p -> p.getDepartment() != null && p.getDepartment().equalsIgnoreCase(normalizedDepartment)))) {
+                throw new IllegalArgumentException("Chọn phòng ban đang phụ trách.");
             }
             account.setFullName(normalizedName);
             account.setEmail(normalizedEmail);
             account.setRole(normalizedRole);
+            account.setDepartment(needsDepartment ? normalizedDepartment : null);
             account.setActive(active);
             account.setCampus(campusId == null || campusId.isBlank() ? null
                     : campuses.findById(campusId).filter(Campus::isActive)

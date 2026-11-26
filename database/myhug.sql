@@ -80,15 +80,30 @@ BEGIN
         BirthYear SMALLINT NULL,
         Role NVARCHAR(20) NOT NULL,
         CampusId NVARCHAR(20) NULL,
+        Department NVARCHAR(100) NULL,
         Active BIT NOT NULL CONSTRAINT DF_Accounts_Active DEFAULT (1),
         CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_Accounts_CreatedAt DEFAULT (SYSUTCDATETIME()),
         CONSTRAINT UQ_Accounts_Username UNIQUE (Username),
         CONSTRAINT UQ_Accounts_Email UNIQUE (Email),
         CONSTRAINT FK_Accounts_Campuses FOREIGN KEY (CampusId) REFERENCES dbo.Campuses(CampusId),
-        CONSTRAINT CK_Accounts_Role CHECK (Role IN (N'STUDENT', N'STAFF', N'SUPERVISOR', N'ADMIN')),
+        CONSTRAINT CK_Accounts_Role CHECK (Role IN (N'STUDENT', N'STAFF', N'SUPERVISOR', N'DEPARTMENT_MANAGER', N'ADMIN')),
         CONSTRAINT CK_Accounts_BirthYear CHECK (BirthYear IS NULL OR BirthYear BETWEEN 1900 AND 2100)
     );
 END;
+GO
+
+IF COL_LENGTH('dbo.Accounts','Department') IS NULL ALTER TABLE dbo.Accounts ADD Department NVARCHAR(100) NULL;
+DECLARE @accountRoleConstraintName sysname;
+DECLARE @accountRoleDropSql nvarchar(max);
+SELECT TOP (1) @accountRoleConstraintName = name FROM sys.check_constraints
+WHERE parent_object_id = OBJECT_ID(N'dbo.Accounts') AND definition LIKE N'%SUPERVISOR%' AND definition LIKE N'%STUDENT%';
+IF @accountRoleConstraintName IS NOT NULL
+BEGIN
+    SET @accountRoleDropSql = N'ALTER TABLE dbo.Accounts DROP CONSTRAINT ' + QUOTENAME(@accountRoleConstraintName);
+    EXEC sys.sp_executesql @accountRoleDropSql;
+END;
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.Accounts') AND name = N'CK_Accounts_Role')
+    ALTER TABLE dbo.Accounts ADD CONSTRAINT CK_Accounts_Role CHECK (Role IN (N'STUDENT',N'STAFF',N'SUPERVISOR',N'DEPARTMENT_MANAGER',N'ADMIN'));
 GO
 
 IF OBJECT_ID(N'dbo.WorkShifts', N'U') IS NULL
@@ -321,6 +336,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Accounts WHERE Username = N'demo.student')
       (N'demo.staff', N'BOOTSTRAP_BCRYPT_HASH', N'Trần Hoàng Nam', N'staff@myhug.demo', N'0900000002', NULL, NULL, N'STAFF', N'cs1'),
       (N'demo.admin', N'BOOTSTRAP_BCRYPT_HASH', N'Lê Thu Phương', N'admin@myhug.demo', N'0900000003', NULL, NULL, N'ADMIN', N'cs1');
 
+IF NOT EXISTS (SELECT 1 FROM dbo.Accounts WHERE Username = N'demo.manager')
+    INSERT dbo.Accounts(Username, PasswordHash, FullName, Email, Phone, Role, CampusId, Department) VALUES
+      (N'demo.manager', N'BOOTSTRAP_BCRYPT_HASH', N'Nguyễn Thu Hà', N'manager.academic@myhug.demo', N'0900000011', N'DEPARTMENT_MANAGER', N'cs1', N'Phòng đào tạo'),
+      (N'demo.manager-affairs', N'BOOTSTRAP_BCRYPT_HASH', N'Trần Minh Thư', N'manager.affairs@myhug.demo', N'0900000012', N'DEPARTMENT_MANAGER', N'cs1', N'Phòng công tác sinh viên'),
+      (N'demo.manager-finance', N'BOOTSTRAP_BCRYPT_HASH', N'Phạm Quốc Bảo', N'manager.finance@myhug.demo', N'0900000013', N'DEPARTMENT_MANAGER', N'cs1', N'Phòng tài chính'),
+      (N'demo.manager-exams', N'BOOTSTRAP_BCRYPT_HASH', N'Lê Hoàng Yến', N'manager.exams@myhug.demo', N'0900000014', N'DEPARTMENT_MANAGER', N'cs1', N'Phòng khảo thí');
+
 IF NOT EXISTS (SELECT 1 FROM dbo.KnowledgeArticles WHERE Slug = N'xac-nhan-sinh-vien' AND VersionNo = 1)
     INSERT dbo.KnowledgeArticles(Slug, Title, Topic, Body, SourceLabel, EffectiveFrom) VALUES
       (N'xac-nhan-sinh-vien', N'Xin giấy xác nhận sinh viên', N'Học vụ', N'Sinh viên chuẩn bị thẻ sinh viên và đơn đề nghị xác nhận. Nộp hồ sơ tại quầy Học vụ hoặc gửi yêu cầu trực tuyến. Thời gian xử lý demo: 1 ngày làm việc.', N'Cẩm nang dịch vụ sinh viên · bản mô phỏng', '2026-01-01'),
@@ -427,8 +449,11 @@ CREATE TABLE dbo.StudentApplications (
 IF OBJECT_ID(N'dbo.ApplicationAttachments', N'U') IS NULL
 CREATE TABLE dbo.ApplicationAttachments (
  AttachmentId BIGINT IDENTITY PRIMARY KEY, ApplicationId BIGINT NOT NULL REFERENCES dbo.StudentApplications(ApplicationId),
- Filename NVARCHAR(180) NOT NULL, ContentType NVARCHAR(80) NOT NULL, Content VARBINARY(MAX) NOT NULL, UploadedAt DATETIME2 NOT NULL
+ Filename NVARCHAR(180) NOT NULL, ContentType NVARCHAR(80) NOT NULL, Content VARBINARY(MAX) NOT NULL, UploadedAt DATETIME2 NOT NULL,
+ AttachmentType NVARCHAR(20) NOT NULL CONSTRAINT DF_ApplicationAttachments_Type DEFAULT (N'STUDENT')
 );
+IF COL_LENGTH('dbo.ApplicationAttachments','AttachmentType') IS NULL
+    ALTER TABLE dbo.ApplicationAttachments ADD AttachmentType NVARCHAR(20) NOT NULL CONSTRAINT DF_ApplicationAttachments_Type DEFAULT (N'STUDENT');
 IF OBJECT_ID(N'dbo.ApplicationEvents', N'U') IS NULL
 CREATE TABLE dbo.ApplicationEvents (
  EventId BIGINT IDENTITY PRIMARY KEY, ApplicationId BIGINT NOT NULL REFERENCES dbo.StudentApplications(ApplicationId),

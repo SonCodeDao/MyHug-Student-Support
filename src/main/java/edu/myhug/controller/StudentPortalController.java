@@ -73,9 +73,19 @@ public class StudentPortalController {
             model.addAttribute("studentAccount", accounts.findById(item.getStudentId()).orElseThrow());
             model.addAttribute("assignedStaff", item.getAssigneeId() == null ? null : accounts.findById(item.getAssigneeId()).orElse(null));
             model.addAttribute("decisionMaker", item.getDecisionById() == null ? null : accounts.findById(item.getDecisionById()).orElse(null));
-            model.addAttribute("assignableStaff", (user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"))
-                    ? accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(item.getCampusId(), List.of("STAFF", "SUPERVISOR")) : List.of());
-            model.addAttribute("attachments", attachments.findByApplicationIdOrderByUploadedAtAsc(id));
+            String department = definition.getDepartment();
+            boolean canTransfer = user.hasRole("ADMIN") || user.hasRole("DEPARTMENT_MANAGER")
+                    || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId()));
+            model.addAttribute("assignableStaff", canTransfer && department != null
+                    ? accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                            item.getCampusId(), department, List.of("STAFF")) : List.of());
+            model.addAttribute("canTransfer", canTransfer);
+            model.addAttribute("attachments", attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "STUDENT"));
+            model.addAttribute("resultAttachments", applicationService.resultAttachments(id, user));
+            model.addAttribute("canUploadResult", (user.hasRole("STAFF") && "REVIEWING".equals(item.getStatus()) && Objects.equals(item.getAssigneeId(), user.accountId()))
+                    || ((user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"))
+                        && ("APPROVAL_PENDING".equals(item.getStatus()) || "APPROVED".equals(item.getStatus()))
+                        && !Objects.equals(item.getAssigneeId(), user.accountId())));
             model.addAttribute("events", events.findByApplicationIdOrderByCreatedAtAscEventIdAsc(id).stream().filter(e -> !user.hasRole("STUDENT") || !e.isInternal()).toList());
             model.addAttribute("editable", user.hasRole("STUDENT") && Set.of("DRAFT", "NEEDS_INFO").contains(item.getStatus()));
             model.addAttribute("staffView", !user.hasRole("STUDENT")); return "portal/application-detail";
@@ -105,7 +115,7 @@ public class StudentPortalController {
     public ResponseEntity<byte[]> attachment(@PathVariable long id, HttpServletRequest request) {
         try {
             var file = attachments.findById(id).orElseThrow(() -> new IllegalArgumentException("Missing"));
-            applicationService.accessible(file.getApplicationId(), AuthInterceptor.current(request));
+            file = applicationService.attachment(id, AuthInterceptor.current(request));
             return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(file.getFilename(), StandardCharsets.UTF_8).build().toString())
                     .header("X-Content-Type-Options", "nosniff").cacheControl(CacheControl.noStore()).contentType(MediaType.parseMediaType(file.getContentType())).body(file.getContent());
         } catch (IllegalArgumentException e) { return ResponseEntity.notFound().build(); }

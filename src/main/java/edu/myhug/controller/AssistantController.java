@@ -31,12 +31,13 @@ public class AssistantController {
     private final AssistantService assistantService;
     private final ThreadPoolTaskExecutor chatExecutor;
     private final PortalText text;
+    private final AssistantConversationService assistantConversations;
 
     @GetMapping
     public String chat(@RequestParam(required = false) Long conversationId, HttpServletRequest request, Model model) {
         var user = AuthInterceptor.current(request);
         model.addAttribute("form", new ChatMessageForm());
-        model.addAttribute("conversations", conversations.findByStudent_AccountIdAndStatusNotOrderByUpdatedAtDesc(user.accountId(), "ARCHIVED"));
+        model.addAttribute("conversations", conversations.findByStudent_AccountIdAndSupportCaseIsNullAndStatusNotOrderByUpdatedAtDesc(user.accountId(), "ARCHIVED"));
         model.addAttribute("articles", articles.findByStatusOrderByTopicAscTitleAsc("PUBLISHED"));
         model.addAttribute("geminiConfigured", assistantService.isGeminiConfigured());
         List<edu.myhug.domain.Message> history = List.of();
@@ -59,6 +60,24 @@ public class AssistantController {
         model.addAttribute("messageSources", sourceMap);
         if (!history.isEmpty() && history.get(history.size()-1).getSenderRole().equals("STUDENT")) model.addAttribute("pendingQuestion", history.get(history.size()-1));
         return "student/assistant";
+    }
+
+    @PostMapping("/conversation/{conversationId}/delete")
+    public String deleteConversation(@PathVariable long conversationId, HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            assistantConversations.deleteOne(conversationId, AuthInterceptor.current(request));
+            flash.addFlashAttribute("success", text.t("Đã xóa hội thoại.", "Conversation deleted."));
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", text.t("Không tìm thấy hội thoại của bạn.", "Conversation not found."));
+        }
+        return "redirect:/assistant";
+    }
+
+    @PostMapping("/conversations/delete")
+    public String deleteAllConversations(HttpServletRequest request, RedirectAttributes flash) {
+        int deleted = assistantConversations.deleteAll(AuthInterceptor.current(request));
+        flash.addFlashAttribute("success", text.t("Đã xóa " + deleted + " hội thoại.", "Deleted " + deleted + " conversations."));
+        return "redirect:/assistant";
     }
 
     @PostMapping(value = "/message/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)

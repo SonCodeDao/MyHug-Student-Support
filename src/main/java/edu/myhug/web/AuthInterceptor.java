@@ -65,7 +65,13 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (normalized.equals("ADMIN")) return true;
         if (inArea(path, "/admin")) return false;
         if (inArea(path, "/ops")) return normalized.equals("SUPERVISOR");
-        if (inArea(path, "/staff")) return normalized.equals("STAFF") || normalized.equals("SUPERVISOR");
+        if (inArea(path, "/staff")) {
+            if (normalized.equals("DEPARTMENT_MANAGER")) {
+                return path.equals("/staff/workspace") || path.startsWith("/staff/applications/")
+                        || path.equals("/staff/academic-changes") || path.startsWith("/staff/academic-changes/");
+            }
+            return normalized.equals("STAFF") || normalized.equals("SUPERVISOR");
+        }
         if (inArea(path, "/student") || inArea(path, "/assistant")) {
             return normalized.equals("STUDENT");
         }

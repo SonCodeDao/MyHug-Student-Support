@@ -36,20 +36,14 @@
     </section>
 
     <section class="card card-pad">
-      <h2 class="section-title" th:text="${@portalText.t('Trao đổi với sinh viên','Conversation with student')}"></h2>
-      <div th:if="${#lists.isEmpty(messages)}" class="empty-state"><strong th:text="#{staff.noConversation}">Chưa có trao đổi</strong></div>
-      <div class="case-thread" th:unless="${#lists.isEmpty(messages)}"><article th:each="message : ${messages}" class="thread-message" th:classappend="${' thread-' + #strings.toLowerCase(message.senderRole)}"><div class="thread-meta"><strong th:switch="${message.senderRole}"><span th:case="'STUDENT'" th:text="${supportCase.student.fullName}">Sinh viên</span><span th:case="'STAFF'" th:text="#{case.staff}">Nhân viên</span><span th:case="'ASSISTANT'" th:text="#{case.assistant}">Trợ lý</span><span th:case="*" th:text="#{case.systemUpdate}">Cập nhật hệ thống</span></strong><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy HH:mm')}">10:00</time></div><p th:text="${message.body}">Nội dung trao đổi</p></article></div>
-      <form th:if="${supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED' and (supportCase.assignee == null or supportCase.assignee.accountId == currentUser.accountId)}" th:action="@{/staff/cases/{id}/reply(id=${supportCase.caseId})}" th:object="${replyForm}" method="post" class="grid case-reply-form">
-        <div class="field"><label for="staff-reply" th:text="#{staff.publicReply}">Phản hồi công khai</label><textarea id="staff-reply" th:field="*{body}" maxlength="1200" required th:placeholder="#{staff.replyPlaceholder}"></textarea><span class="field-error" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span></div>
-        <p class="small muted" th:if="${supportCase.assignee == null}" th:text="${@portalText.t('Gửi phản hồi sẽ đồng thời ghi nhận bạn là người tiếp nhận.','Replying will also record you as the processor.')}"></p>
-        <div class="form-actions"><button class="button" type="submit" th:text="#{staff.sendReply}">Gửi phản hồi</button></div>
-      </form>
-      <p th:if="${supportCase.assignee != null and supportCase.assignee.accountId != currentUser.accountId and supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" class="notice" th:text="${@portalText.t('Yêu cầu đang thuộc về nhân viên khác. Giám sát cần ghi nhận chuyển giao trước khi bạn phản hồi.','This request belongs to another staff member. A supervisor must record the transfer before you reply.')}"></p>
-      <p th:if="${supportCase.status == 'CLOSED'}" class="notice" th:text="${@portalText.t('Yêu cầu đã đóng hẳn; sinh viên có thể gửi yêu cầu mới nếu cần hỗ trợ khác.','This request is closed. The student can submit a new request if more help is needed.')}"></p>
+      <h2 class="section-title">Chat 1:1 với sinh viên</h2>
+      <p class="muted">Cuộc trao đổi này được gắn với mã yêu cầu và hiển thị cho sinh viên cùng nhân viên đang phụ trách.</p>
+      <p class="small muted" th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}">0 tin nhắn</p>
+      <a class="button" th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/cases/' + supportCase.caseId + '/chat'}">Mở chat 1:1</a>
     </section>
   </div>
 
-  <section th:if="${(currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')) and supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" class="card card-pad workflow-panel" style="margin-top:18px">
+  <section th:if="${(currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN') or (currentUser.hasRole('STAFF') and supportCase.assignee != null and supportCase.assignee.accountId == currentUser.accountId)) and supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" class="card card-pad workflow-panel" style="margin-top:18px">
     <h2 class="section-title" th:text="${@portalText.t('Phân công / chuyển giao','Assign / transfer')}"></h2>
     <p class="muted" th:text="${@portalText.t('Chỉ nhân viên cùng cơ sở nhận được yêu cầu. Bản ghi bàn giao sẽ xuất hiện trong cuộc trao đổi và người liên quan sẽ được thông báo.','Only staff at this campus can receive the request. The handoff is recorded in the conversation and the people involved are notified.')}"></p>
     <form th:action="@{/staff/cases/{id}/assign(id=${supportCase.caseId})}" method="post" class="form-grid">

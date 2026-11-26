@@ -14,4 +14,5 @@ public class ApplicationAttachment {
     @Column(name = "ContentType", length = 80) private String contentType;
     @Column(name = "Content", columnDefinition = "varbinary(max)") private byte[] content;
     @Column(name = "UploadedAt") private LocalDateTime uploadedAt;
+    @Column(name = "AttachmentType", nullable = false, length = 20) private String attachmentType = "STUDENT";
 }

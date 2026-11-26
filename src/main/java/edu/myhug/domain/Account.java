@@ -54,6 +54,9 @@ public class Account {
     @JoinColumn(name = "CampusId")
     private Campus campus;
 
+    @Column(name = "Department", length = 100)
+    private String department;
+
     @Column(name = "Active", nullable = false)
     private boolean active = true;
 

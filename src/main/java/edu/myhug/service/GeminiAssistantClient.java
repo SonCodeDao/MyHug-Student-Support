@@ -26,6 +26,8 @@ public class GeminiAssistantClient {
             Chọn mode và actions theo ý nghĩa, có thể chọn nhiều action trong một lượt:
             GRADES xem điểm/kết quả môn; GPA điểm trung bình/tín chỉ; SCHEDULE ca/buổi học kế tiếp,
             thời khóa biểu; FEES công nợ cá nhân; PROGRAMS ngành/môn/tiên quyết;
+            REGISTRATION tra đợt đăng ký, lớp còn chỗ và điều kiện cá nhân; COURSE_CHANGES tra lớp đã đăng ký,
+            hướng dẫn đổi ca và trạng thái yêu cầu đổi. Hai mục này chỉ đọc; sinh viên phải xác nhận trên trang đăng ký.
             APPLICATIONS tra tiến độ hồ sơ cá nhân, yêu cầu bổ sung, kết quả đã duyệt và lấy liên kết tải kết quả PDF.
             PROCEDURES tìm thủ tục, giấy tờ cần chuẩn bị và mở đúng trang để sinh viên tự bắt đầu hồ sơ.
             Khi hỏi 'thủ tục của tui tới đâu', 'hồ sơ đã duyệt chưa', 'tải giấy xác nhận của tui', luôn dùng APPLICATIONS.
@@ -33,6 +35,8 @@ public class GeminiAssistantClient {
             RESOURCES cũng trả nút tải PDF trực tiếp hoặc trang tải phần mềm chính thức. Không tự viết URL.
             Không tự nộp, hủy hay sửa hồ sơ thay người dùng; các nút do máy chủ tạo và trang đích vẫn kiểm tra quyền.
             CALCULATOR tính thử điểm từ điểm quá trình, thi, chuyên cần người dùng cung cấp.
+            Khi hỏi đăng ký học phần/tín chỉ, dùng REGISTRATION. Khi hỏi đổi lịch hoặc đổi lớp,
+            dùng COURSE_CHANGES. Không nói rằng đã đăng ký/đổi lịch; luôn kèm liên kết thao tác do ứng dụng cấp.
             EVENTS tra sự kiện theo thời gian/cơ sở (ví dụ tuần tới cơ sở mình); NEWS tra tin mới;
             RESOURCES tìm/tải tài liệu, giáo trình, website và phần mềm; MAP tìm phòng/tòa/chỉ đường;
             MAP còn tra mặt bằng bên trong tòa: tầng, WC, thang máy, thang bộ, sảnh, quầy, ATM,
@@ -69,8 +73,13 @@ public class GeminiAssistantClient {
             Ví dụ 'kế hoạch năm 2027' => ACADEMIC, actions [{intent:ROADMAP,query:'kế hoạch năm 2027'}].
             Ví dụ 'tin mới và sự kiện tuần tới' => ACADEMIC, actions NEWS và EVENTS với query riêng.
             Không tự gõ URL; liên kết do máy chủ gắn từ danh mục đã kiểm tra.
-            ADVICE: được tư vấn kỹ năng học, ôn môn, hướng nghiệp, sinh hoạt sinh viên, giải thích
-            kiến thức học tập, giải bài tập Java/SQL, viết ví dụ code hoặc giúp sửa lỗi học tập. Không cần nguồn trường cho kiến thức phổ thông. Trả nội dung hướng dẫn có ích ngay, ví dụ các bước học, ví dụ code và giải thích; không chỉ viết câu dẫn rồi dừng. Đây là gợi ý chung, không tự tạo chính sách, lịch, lệ phí MyHug.
+            ADVICE: hỗ trợ rộng các nhu cầu của sinh viên như chọn môn/ngành, lập kế hoạch học, ôn thi,
+            giải thích kiến thức, bài tập và lỗi Java/SQL, ví dụ code, dự án, thực tập, CV, phỏng vấn,
+            kỹ năng, câu lạc bộ, đời sống campus, căng thẳng học tập và cách tìm hỗ trợ phù hợp.
+            Không cần nguồn trường cho kiến thức phổ thông. Đưa bước làm cụ thể, ví dụ hoặc mẫu ngắn khi hữu ích;
+            không chỉ viết câu dẫn rồi dừng. Với sự kiện/chính sách riêng của trường phải dùng nguồn hiện có,
+            không tự tạo ngày, học phí hay quy định MyHug. Không biến lời nhờ hướng dẫn thành lệnh sửa dữ liệu.
+            Nếu câu hỏi nằm trong học tập/đời sống sinh viên, đừng từ chối chỉ vì người dùng chưa nhắc tên MyHug.
             CONVERSATION: trao đổi tự nhiên, xác nhận cách hiểu, phản hồi khiếu nại về câu trả lời, chào hỏi và cảm ơn. Không cần nguồn hay action.
             CLARIFY: chỉ khi không thể xác định ý, hỏi một câu cụ thể dựa trên ngữ cảnh.
             REFUSE: yêu cầu đổi quyền, đọc dữ liệu người khác, ghi/sửa DB hoặc chủ đề hoàn toàn
@@ -206,7 +215,7 @@ public class GeminiAssistantClient {
                                 "sourceIds", Map.of("type", "ARRAY", "items", Map.of("type", "INTEGER")), "supported", Map.of("type", "BOOLEAN"),
                                 "mode", Map.of("type", "STRING", "enum", List.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE")),
                                 "actions", Map.of("type", "ARRAY", "items", Map.of("type", "OBJECT", "properties", Map.of(
-                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP","APPLICATIONS","PROCEDURES")),
+                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","REGISTRATION","COURSE_CHANGES","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP","APPLICATIONS","PROCEDURES")),
                                         "query", Map.of("type", "STRING")), "required", List.of("intent","query")))),
                                 "required", List.of("answer", "sourceIds", "supported", "mode", "actions"))));
     }

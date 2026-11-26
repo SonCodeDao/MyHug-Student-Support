@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Trao đổi riêng · MyHug')}"></head>
+<body class="portal-page support-chat-page">
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container-wide">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <div class="page-head support-chat-titlebar">
+    <div><a class="back-link" th:href="${chatBasePath + '/cases/' + supportCase.caseId}" th:text="${@portalText.t('← Quay lại yêu cầu','← Back to request')}"></a><p class="eyebrow" th:text="${supportCase.caseNumber}"></p><h1 th:text="${supportCase.subject}"></h1></div>
+    <span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"></span>
+  </div>
+
+  <section class="card support-chat-card" aria-label="Trao đổi riêng về yêu cầu hỗ trợ">
+    <header class="support-chat-header">
+      <div class="support-chat-avatar" aria-hidden="true" th:text="${studentView ? 'MH' : #strings.substring(participantName,0,1)}">MH</div>
+      <div><strong th:text="${participantName}">Nhân viên phụ trách</strong><small th:text="${studentView ? (supportCase.assignee == null ? 'Yêu cầu đang chờ nhân viên nhận' : 'Nhân viên phụ trách yêu cầu của bạn') : 'Trao đổi riêng với sinh viên về yêu cầu này'}"></small></div>
+      <div class="support-chat-header-meta"><span th:text="${supportCase.service.name}"></span><span>·</span><span th:text="${supportCase.campus.name}"></span></div>
+    </header>
+
+    <div class="support-chat-history" aria-live="polite" aria-relevant="additions text">
+      <div class="support-chat-empty" th:if="${#lists.isEmpty(messages)}"><strong>Chưa có tin nhắn</strong><p>Gửi nội dung đầu tiên để bắt đầu trao đổi trực tiếp về yêu cầu này.</p></div>
+      <article th:each="message : ${messages}" class="support-chat-message" th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole)}">
+        <small th:text="${message.senderRole == 'STUDENT' ? (studentView ? 'Bạn' : supportCase.student.fullName) : message.senderRole == 'STAFF' ? (supportCase.assignee != null ? supportCase.assignee.fullName : 'Nhân viên MyHug') : 'Cập nhật hệ thống'}">Người gửi</small>
+        <p th:text="${message.body}">Nội dung tin nhắn</p>
+        <time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}">10:00</time>
+      </article>
+    </div>
+
+    <form th:if="${canReply}" th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat'}" method="post" class="support-chat-composer">
+      <label class="sr-only" for="chat-message">Tin nhắn</label>
+      <textarea id="chat-message" name="body" rows="2" maxlength="1200" required placeholder="Nhập tin nhắn của bạn…"></textarea>
+      <div><small>Tối đa 1.200 ký tự · Trao đổi được lưu trong hồ sơ hỗ trợ.</small><button class="button" type="submit">Gửi tin nhắn</button></div>
+    </form>
+    <div class="support-chat-closed notice" th:if="${!canReply and !replyBlockedByOwner}">Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.</div>
+    <div class="support-chat-closed notice" th:if="${replyBlockedByOwner}">Yêu cầu đang được một nhân viên khác phụ trách. Giám sát cần chuyển giao trước khi bạn trả lời.</div>
+  </section>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

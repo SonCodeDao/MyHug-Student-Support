@@ -125,8 +125,11 @@ public class SupportCaseService {
         SupportCase supportCase = cases.findByCaseId(caseId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
         verifyStaffCampus(supportCase, supervisor);
-        if (!(supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN"))) {
-            throw new IllegalArgumentException("Chỉ giám sát hoặc quản trị viên được phân công yêu cầu.");
+        boolean manager = supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN");
+        boolean assignedStaff = supervisor.hasRole("STAFF") && supportCase.getAssignee() != null
+                && supportCase.getAssignee().getAccountId().equals(supervisor.accountId());
+        if (!manager && !assignedStaff) {
+            throw new IllegalArgumentException("Giám sát hoặc nhân viên đang phụ trách mới được phân công/chuyển giao yêu cầu.");
         }
         return accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
                 supportCase.getCampus().getCampusId(), List.of("STAFF", "SUPERVISOR"));
@@ -137,8 +140,12 @@ public class SupportCaseService {
         SupportCase supportCase = cases.findByCaseId(caseId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
         verifyStaffCampus(supportCase, supervisor);
-        if (!(supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN"))) {
-            throw new IllegalArgumentException("Chỉ giám sát hoặc quản trị viên được phân công yêu cầu.");
+        boolean manager = supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN");
+        Account currentOwner = supportCase.getAssignee();
+        boolean assignedStaff = supervisor.hasRole("STAFF") && currentOwner != null
+                && currentOwner.getAccountId().equals(supervisor.accountId());
+        if (!manager && !assignedStaff) {
+            throw new IllegalArgumentException("Giám sát hoặc nhân viên đang phụ trách mới được phân công/chuyển giao yêu cầu.");
         }
         if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
             throw new IllegalArgumentException("Yêu cầu đã kết thúc và không thể phân công.");
@@ -156,6 +163,7 @@ public class SupportCaseService {
         if (previous != null && previous.getAccountId().equals(targetAccountId)) {
             throw new IllegalArgumentException("Yêu cầu đã được giao cho nhân viên này.");
         }
+        if (!manager && previous == null) throw new IllegalArgumentException("Nhân viên chỉ có thể chuyển giao yêu cầu mình đang phụ trách.");
         LocalDateTime now = LocalDateTime.now();
         supportCase.setAssignee(target);
         supportCase.setUpdatedAt(now);

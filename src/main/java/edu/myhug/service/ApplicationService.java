@@ -3,6 +3,7 @@ package edu.myhug.service;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.Map;
@@ -62,8 +63,12 @@ public class ApplicationService {
     public StudentApplication accessible(long id, SessionUser user) {
         var item = applications.findById(id).orElseThrow(() -> new IllegalArgumentException(text.t("Không tìm thấy hồ sơ.", "Application not found.")));
         boolean student = user.hasRole("STUDENT") && item.getStudentId().equals(user.accountId());
-        boolean staff = (user.hasRole("STAFF") || user.hasRole("SUPERVISOR")) && item.getCampusId().equals(user.campusId());
-        require(student || staff || user.hasRole("ADMIN"), "Bạn không có quyền xem hồ sơ này.", "You cannot access this application.");
+        boolean sameCampus = item.getCampusId().equals(user.campusId());
+        boolean staff = (user.hasRole("STAFF") || user.hasRole("SUPERVISOR")) && sameCampus;
+        boolean departmentManager = user.hasRole("DEPARTMENT_MANAGER") && sameCampus && user.department() != null
+                && procedures.findById(item.getProcedureId()).map(p -> p.getDepartment() != null
+                        && p.getDepartment().equalsIgnoreCase(user.department())).orElse(false);
+        require(student || staff || departmentManager || user.hasRole("ADMIN"), "Bạn không có quyền xem hồ sơ này.", "You cannot access this application.");
         return item;
     }
 
@@ -96,7 +101,7 @@ public class ApplicationService {
             require(purpose.length() >= 10, "Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose.");
             require(details.length() >= 10, "Thông tin bổ sung cần ít nhất 10 ký tự.", "Enter at least 10 characters of supporting details.");
             if (definition.isAttachmentRequired()) {
-                require(attachments.countByApplicationId(id) > 0,
+                require(attachments.countByApplicationIdAndAttachmentType(id, "STUDENT") > 0,
                         "Hồ sơ này cần ít nhất một tài liệu đã tải lên. Xem mục Giấy tờ đính kèm.",
                         "Upload at least one supporting document for this procedure.");
             }
@@ -123,7 +128,7 @@ public class ApplicationService {
         var item = accessible(id, user);
         require(user.hasRole("STUDENT") && EDITABLE.contains(item.getStatus()), "Hồ sơ không nhận tài liệu ở trạng thái này.", "Documents cannot be changed at this stage.");
         require(file != null && !file.isEmpty() && file.getSize() <= 5 * 1024 * 1024, "Chọn tệp PDF, PNG hoặc JPG tối đa 5 MB.", "Choose a PDF, PNG or JPG file up to 5 MB.");
-        require(attachments.countByApplicationId(id) < 4, "Mỗi hồ sơ nhận tối đa 4 tài liệu.", "Each application supports up to four documents.");
+        require(attachments.countByApplicationIdAndAttachmentType(id, "STUDENT") < 4, "Mỗi hồ sơ nhận tối đa 4 tài liệu.", "Each application supports up to four documents.");
         byte[] bytes = file.getBytes();
         String type = bytes.length >= 5 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F' && bytes[4] == '-' ? "application/pdf"
                 : bytes.length >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G' && bytes[4] == 13 && bytes[5] == 10 && bytes[6] == 26 && bytes[7] == 10 ? "image/png"
@@ -132,14 +137,66 @@ public class ApplicationService {
         String filename = file.getOriginalFilename() == null ? "document" : file.getOriginalFilename().replaceAll("[\\\\/\\r\\n\\p{Cntrl}]", "_");
         if (filename.length() > 180) filename = filename.substring(filename.length() - 180);
         var attachment = new ApplicationAttachment(); attachment.setApplicationId(id); attachment.setFilename(filename);
-        attachment.setContentType(type); attachment.setContent(bytes); attachment.setUploadedAt(LocalDateTime.now()); attachments.save(attachment);
+        attachment.setContentType(type); attachment.setContent(bytes); attachment.setUploadedAt(LocalDateTime.now()); attachment.setAttachmentType("STUDENT"); attachments.save(attachment);
         event(item, user, "UPLOAD", filename, false);
+    }
+
+    @Transactional
+    public void uploadResult(long id, MultipartFile file, SessionUser user) throws IOException {
+        var item = accessible(id, user);
+        require(user.hasRole("STAFF") || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"),
+                "Chỉ nhân viên phụ trách hoặc quản lý phòng ban được tải tài liệu kết quả.", "Only the assigned processor or department manager can upload result files.");
+        boolean processor = user.hasRole("STAFF") && "REVIEWING".equals(item.getStatus())
+                && Objects.equals(item.getAssigneeId(), user.accountId());
+        boolean managerReview = (user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"))
+                && "APPROVAL_PENDING".equals(item.getStatus()) && !Objects.equals(item.getAssigneeId(), user.accountId());
+        boolean approvedFollowUp = (user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN")) && "APPROVED".equals(item.getStatus());
+        require(processor || managerReview || approvedFollowUp,
+                "Chỉ tải tệp khi đang xử lý, chờ quản lý duyệt hoặc bổ sung hồ sơ đã duyệt.",
+                "Upload while processing, awaiting manager approval, or adding a file to an approved application.");
+        require(attachments.countByApplicationIdAndAttachmentType(id, "RESULT") < 4,
+                "Mỗi hồ sơ nhận tối đa 4 tệp kết quả.", "Each application supports up to four result files.");
+        require(file != null && !file.isEmpty() && file.getSize() <= 5 * 1024 * 1024,
+                "Chọn tệp PDF, PNG hoặc JPG tối đa 5 MB.", "Choose a PDF, PNG or JPG file up to 5 MB.");
+        byte[] bytes = file.getBytes();
+        String type = bytes.length >= 5 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F' && bytes[4] == '-'
+                ? "application/pdf"
+                : bytes.length >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G' && bytes[4] == 13 && bytes[5] == 10 && bytes[6] == 26 && bytes[7] == 10 ? "image/png"
+                : bytes.length >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff ? "image/jpeg" : null;
+        require(type != null, "Nội dung tệp không đúng định dạng PDF/PNG/JPG.", "The file contents do not match PDF/PNG/JPG.");
+        String filename = file.getOriginalFilename() == null ? "document" : file.getOriginalFilename().replaceAll("[\\\\/\\r\\n\\p{Cntrl}]", "_");
+        if (filename.length() > 180) filename = filename.substring(filename.length() - 180);
+        var attachment = new ApplicationAttachment(); attachment.setApplicationId(id); attachment.setFilename(filename);
+        attachment.setContentType(type); attachment.setContent(bytes); attachment.setUploadedAt(LocalDateTime.now()); attachment.setAttachmentType("RESULT");
+        attachments.save(attachment);
+        event(item, user, "RESULT_FILE", text.t("Đã tải tài liệu kết quả: ", "Uploaded result file: ") + filename, true);
+        if (approvedFollowUp) notify(item.getStudentId(), item.getReference() + " · " + text.t("Có tài liệu kết quả mới", "New result document"), filename, id);
+    }
+
+    @Transactional(readOnly = true)
+    public ApplicationAttachment attachment(long attachmentId, SessionUser user) {
+        var file = attachments.findById(attachmentId).orElseThrow(() -> new IllegalArgumentException("Tài liệu không tồn tại."));
+        var item = accessible(file.getApplicationId(), user);
+        if (user.hasRole("STUDENT")) {
+            require("STUDENT".equals(file.getAttachmentType())
+                            || ("RESULT".equals(file.getAttachmentType()) && "APPROVED".equals(item.getStatus())),
+                    "Tài liệu kết quả chỉ tải được sau khi hồ sơ được duyệt.", "Result files are available only after approval.");
+        }
+        return file;
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApplicationAttachment> resultAttachments(long id, SessionUser user) {
+        var item = accessible(id, user);
+        if (user.hasRole("STUDENT") && !"APPROVED".equals(item.getStatus())) return List.of();
+        return attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "RESULT");
     }
 
     @Transactional
     public void removeAttachment(long attachmentId, SessionUser user) {
         var file = attachments.findById(attachmentId).orElseThrow(() -> new IllegalArgumentException("Tài liệu không tồn tại."));
         var item = accessible(file.getApplicationId(), user);
+        require("STUDENT".equals(file.getAttachmentType()), "Chỉ tài liệu do sinh viên tải lên mới có thể gỡ.", "Only student-uploaded documents can be removed.");
         require(user.hasRole("STUDENT") && EDITABLE.contains(item.getStatus()), "Không thể xóa tài liệu đã nộp.", "Submitted documents cannot be removed.");
         attachments.delete(file); event(item, user, "UPLOAD", text.t("Đã gỡ tài liệu: ", "Document removed: ") + file.getFilename(), false);
     }
@@ -156,7 +213,7 @@ public class ApplicationService {
     @Transactional
     public void review(long id, String action, String note, SessionUser user) {
         var item = accessible(id, user);
-        require(user.hasRole("STAFF") || user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Bạn không có quyền xử lý hồ sơ.", "You cannot review applications.");
+        require(user.hasRole("STAFF") || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"), "Bạn không có quyền xử lý hồ sơ.", "You cannot review applications.");
         note = clean(note, 2000);
         if ("NOTE".equals(action)) {
             require(!note.isBlank(), "Nhập nội dung ghi chú.", "Enter an internal note.");
@@ -164,6 +221,7 @@ public class ApplicationService {
         }
         LocalDateTime now = LocalDateTime.now();
         if ("REVIEWING".equals(action)) {
+            require(user.hasRole("STAFF"), "Chỉ nhân viên mới tiếp nhận và xử lý hồ sơ.", "Only staff can accept and process an application.");
             require("SUBMITTED".equals(item.getStatus()), "Hồ sơ không còn ở hàng chờ tiếp nhận.", "This application is no longer awaiting intake.");
             require(item.getAssigneeId() == null || item.getAssigneeId().equals(user.accountId()), "Hồ sơ đã được giao cho nhân viên khác. Hãy yêu cầu giám sát chuyển giao.", "This application is assigned to another staff member. Ask a supervisor to transfer it.");
             item.setAssigneeId(user.accountId()); item.setAssignedAt(now); item.setStatus("REVIEWING"); item.setUpdatedAt(now); applications.save(item);
@@ -172,7 +230,7 @@ public class ApplicationService {
             return;
         }
         if ("APPROVED".equals(action) || "REJECTED".equals(action)) {
-            require(user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Chỉ giám sát hoặc quản trị viên được duyệt kết quả.", "Only a supervisor or administrator can decide the outcome.");
+            require(user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"), "Chỉ quản lý phòng ban hoặc quản trị viên được duyệt kết quả.", "Only a department manager or administrator can decide the outcome.");
             require("APPROVAL_PENDING".equals(item.getStatus()), "Nhân viên xử lý phải trình hồ sơ chờ duyệt trước.", "The processor must submit the application for approval first.");
             require(item.getAssigneeId() != null, "Hồ sơ phải có nhân viên xử lý trước khi được duyệt.", "A processor must be assigned before an application can be approved.");
             require(!item.getAssigneeId().equals(user.accountId()), "Người xử lý không thể tự duyệt hồ sơ của mình.", "The processor cannot approve their own application.");
@@ -194,15 +252,26 @@ public class ApplicationService {
     @Transactional
     public void assign(long id, Long targetAccountId, String reason, SessionUser user) {
         var item = accessible(id, user);
-        require(user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"), "Chỉ giám sát hoặc quản trị viên được phân công hồ sơ.", "Only a supervisor or administrator can assign applications.");
+        boolean manager = user.hasRole("DEPARTMENT_MANAGER");
+        boolean assignedStaff = user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId());
+        require(manager || user.hasRole("ADMIN") || assignedStaff,
+                "Quản lý phòng ban hoặc nhân viên đang phụ trách mới được phân công/bàn giao.",
+                "Only a department manager, administrator, or assigned processor can transfer an application.");
         require(!Set.of("DRAFT", "APPROVED", "REJECTED", "CANCELLED").contains(item.getStatus()), "Hồ sơ này không thể phân công.", "This application cannot be assigned.");
         require(targetAccountId != null, "Chọn nhân viên nhận hồ sơ.", "Choose a staff member to receive the application.");
         reason = clean(reason, 300);
         require(reason.length() >= 8, "Ghi lý do chuyển giao, tối thiểu 8 ký tự.", "Explain the handoff in at least 8 characters.");
         Account target = accounts.findById(targetAccountId).filter(Account::isActive)
                 .orElseThrow(() -> new IllegalArgumentException(text.t("Nhân viên nhận không còn hoạt động.", "The selected staff member is inactive.")));
-        require(Set.of("STAFF", "SUPERVISOR").contains(target.getRole()), "Tài khoản nhận phải là nhân viên hoặc giám sát.", "The recipient must be staff or a supervisor.");
+        require("STAFF".equals(target.getRole()), "Hồ sơ chỉ được giao cho nhân viên xử lý.", "Applications must be assigned to a staff processor.");
         require(target.getCampus() != null && item.getCampusId().equals(target.getCampus().getCampusId()), "Chỉ được giao cho nhân viên cùng cơ sở.", "Applications can only be assigned within the same campus.");
+        String department = procedure(item.getProcedureId()).getDepartment();
+        require(department != null && target.getDepartment() != null && department.equalsIgnoreCase(target.getDepartment()),
+                "Người nhận phải thuộc đúng phòng ban xử lý hồ sơ.", "The recipient must belong to the application’s department.");
+        require(!manager || (user.department() != null && department.equalsIgnoreCase(user.department())),
+                "Quản lý chỉ được điều phối hồ sơ thuộc phòng ban của mình.", "Managers may only assign work within their department.");
+        require(manager || user.hasRole("ADMIN") || item.getAssigneeId() != null,
+                "Nhân viên chỉ có thể bàn giao hồ sơ mình đang phụ trách.", "Staff can only transfer an application they currently own.");
         Long previousId = item.getAssigneeId();
         require(!targetAccountId.equals(previousId), "Hồ sơ đã thuộc về nhân viên này.", "This application is already assigned to that staff member.");
         LocalDateTime now = LocalDateTime.now();

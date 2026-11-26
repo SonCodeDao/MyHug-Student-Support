@@ -23,6 +23,7 @@ public class AcademicController {
     private final GradeCalculator calculator;
     private final SchoolCatalog catalog;
     private final edu.myhug.campus.service.SchoolDirectoryService directory;
+    private final AcademicRegistrationService registrations;
 
     @GetMapping
     public String academic(@RequestParam(defaultValue="grades") String view, @RequestParam(defaultValue="") String term,
@@ -64,9 +65,30 @@ public class AcademicController {
     private String csvCell(String value) { return "\""+(value.matches("^[=+@-].*") ? "'" : "")+value.replace("\"", "\"\"")+"\""; }
     private void populate(String view, String term, HttpServletRequest request, Model model, AcademicReadService.Snapshot data, GradeSimulationForm form) {
         model.addAttribute("data", data); model.addAttribute("schoolName", catalog.name());
-        model.addAttribute("view", Set.of("grades","schedule","fees","program","calculator").contains(view) ? view : "grades");
+        String safeView = Set.of("grades","schedule","fees","program","calculator","registration").contains(view) ? view : "grades";
+        model.addAttribute("view", safeView);
         model.addAttribute("term", term); model.addAttribute("selectedCourse", academics.ownCourse(AuthInterceptor.current(request), form.getCourseCode()));
         model.addAttribute("tuitionUnit", catalog.tuitionPerCredit());
         model.addAttribute("roomDetails", directory.roomViews(data.student().getCampusId()));
+        if (safeView.equals("registration")) model.addAttribute("registrationDashboard", registrations.dashboard(AuthInterceptor.current(request)));
+    }
+
+    @PostMapping("/registration")
+    public String register(@RequestParam String sectionCode, HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            registrations.register(sectionCode, AuthInterceptor.current(request));
+            flash.addFlashAttribute("success", "Đăng ký lớp học phần thành công.");
+        } catch (IllegalArgumentException invalid) { flash.addFlashAttribute("error", invalid.getMessage()); }
+        return "redirect:/student/academics?view=registration";
+    }
+
+    @PostMapping("/registration/{registrationId}/change")
+    public String requestScheduleChange(@PathVariable long registrationId, @RequestParam String targetSectionCode,
+            @RequestParam String reason, HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            registrations.requestChange(registrationId, targetSectionCode, reason, AuthInterceptor.current(request));
+            flash.addFlashAttribute("success", "Đã gửi yêu cầu đổi lớp. Phòng Đào tạo sẽ xem xét trước khi cập nhật lịch.");
+        } catch (IllegalArgumentException invalid) { flash.addFlashAttribute("error", invalid.getMessage()); }
+        return "redirect:/student/academics?view=registration";
     }
 }

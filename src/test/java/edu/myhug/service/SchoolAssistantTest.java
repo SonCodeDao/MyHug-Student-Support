@@ -20,7 +20,8 @@ class SchoolAssistantTest {
     final ObjectMapper mapper=new ObjectMapper();
     final edu.myhug.campus.service.SchoolInformationReadService school=mock(edu.myhug.campus.service.SchoolInformationReadService.class);
     final StudentSupportReadService support=mock(StudentSupportReadService.class);
-    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school,support);
+    final AcademicRegistrationService registrations=mock(AcademicRegistrationService.class);
+    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school,support,registrations);
 
     SchoolAssistantTest() {
         var a=new KnowledgeArticle();a.setArticleId(42L);a.setSlug("myhug-xac-nhan");a.setTitle("Xin giấy xác nhận sinh viên");

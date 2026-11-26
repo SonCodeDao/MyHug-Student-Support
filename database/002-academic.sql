@@ -20,7 +20,7 @@ CREATE TABLE dbo.AcademicTerms (
     Name NVARCHAR(100) NOT NULL,
     StartsOn DATE NOT NULL,
     EndsOn DATE NOT NULL,
-    Status NVARCHAR(20) NOT NULL CHECK (Status IN ('CLOSED','CURRENT','UPCOMING')),
+    Status NVARCHAR(20) NOT NULL CONSTRAINT CK_AcademicTerms_Status CHECK (Status IN ('CLOSED','CURRENT','UPCOMING','REGISTRATION')),
     CHECK (EndsOn > StartsOn)
 );
 GO

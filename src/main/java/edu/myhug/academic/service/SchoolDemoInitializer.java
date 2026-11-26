@@ -30,6 +30,7 @@ public class SchoolDemoInitializer implements CommandLineRunner {
     private final AcademicStudentRepository students;
     private final AcademicEnrollmentRepository enrollments;
     private final AcademicSessionRepository sessions;
+    private final AcademicSectionRepository sections;
     private final StudentChargeRepository charges;
     private final AccountRepository accounts;
     private final CampusRepository campuses;
@@ -40,6 +41,7 @@ public class SchoolDemoInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         seedCatalog();
+        seedSections();
         var primary = accounts.findByUsernameIgnoreCase("demo.student").orElseThrow();
         var secondary = accounts.findByUsernameIgnoreCase("demo.student2").orElseGet(() -> {
             var account = new Account(); account.setUsername("demo.student2"); account.setFullName("Lê Thảo Vy");
@@ -95,6 +97,7 @@ public class SchoolDemoInitializer implements CommandLineRunner {
         term("2026-SPRING", "Xuân 2026", LocalDate.of(2026,1,5), LocalDate.of(2026,5,15), "CLOSED");
         term("2026-SUMMER", "Hè 2026", LocalDate.of(2026,6,1), LocalDate.of(2026,8,21), "CLOSED");
         term("2026-FALL", "Thu 2026", LocalDate.of(2026,9,7), LocalDate.of(2026,12,31), "CURRENT"); terms.flush();
+        term("2027-SPRING", "Xuân 2027", LocalDate.of(2027,1,4), LocalDate.of(2027,5,14), "REGISTRATION"); terms.flush();
     }
     private void term(String id, String name, LocalDate start, LocalDate end, String status) {
         if (terms.existsById(id)) return;
@@ -127,6 +130,29 @@ public class SchoolDemoInitializer implements CommandLineRunner {
                 }
             }
         } enrollments.flush();
+    }
+
+    private void seedSections() {
+        var term = terms.findById("2027-SPRING").orElseThrow();
+        for (var course : courses.findAllByOrderByCourseCodeAsc()) {
+            int hash = Math.abs(course.getCourseCode().hashCode());
+            for (String campus : List.of("cs1", "cs2")) {
+                int campusOffset = campus.equals("cs1") ? 0 : 2;
+                for (int index = 0; index < 2; index++) {
+                    String code = "SP27-" + course.getCourseCode() + "-" + campus.toUpperCase(Locale.ROOT) + "-" + (index + 1);
+                    if (sections.existsById(code)) continue;
+                    int day = 1 + (hash + campusOffset + index * 2) % 5;
+                    var section = new AcademicSection(); section.setSectionCode(code); section.setCourseCode(course.getCourseCode());
+                    section.setTermId(term.getTermId()); section.setCampusId(campus); section.setDayOfWeek(day);
+                    section.setStartsAt(java.time.LocalTime.of(index == 0 ? 9 : 13, 0));
+                    section.setEndsAt(java.time.LocalTime.of(index == 0 ? 11 : 15, 0));
+                    section.setRoom((campus.equals("cs1") ? "A" : "B") + (201 + hash % 18));
+                    section.setLecturer(List.of("ThS. Nguyễn Minh Tâm", "ThS. Trần Quốc Bảo", "Cô Lê Thu Hà", "ThS. Phạm Hoàng Long").get(hash % 4));
+                    section.setCapacity(28 + hash % 13); section.setActive(true); sections.save(section);
+                }
+            }
+        }
+        sections.flush();
     }
     private void seedCharges(Map<String, AcademicCourse> courseMap, String primary) {
         Set<String> existing = charges.findAll().stream().map(c -> c.getStudentCode()+"|"+c.getTermId()).collect(Collectors.toSet());

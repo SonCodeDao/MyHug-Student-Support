@@ -76,6 +76,7 @@ public class ChatPersistenceService {
     public List<Message> history(Long id, SessionUser user) {
         conversations.findById(id).filter(c -> c.getStudent().getAccountId().equals(user.accountId()))
                 .filter(c -> !"ARCHIVED".equals(c.getStatus()))
+                .filter(c -> c.getSupportCase() == null)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hội thoại."));
         return messages.findByConversation_ConversationIdOrderByCreatedAtAsc(id);
     }

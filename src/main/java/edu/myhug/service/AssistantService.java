@@ -23,9 +23,11 @@ public class AssistantService {
     private final ObjectMapper mapper;
     private final edu.myhug.campus.service.SchoolInformationReadService school;
     private final StudentSupportReadService support;
+    private final AcademicRegistrationService registrations;
     private static final Set<SchoolQuestionPolicy.Intent> READS = Set.of(SchoolQuestionPolicy.Intent.GRADES,
             SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.FEES,
-            SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.CALCULATOR,SchoolQuestionPolicy.Intent.EVENTS,
+            SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.REGISTRATION, SchoolQuestionPolicy.Intent.COURSE_CHANGES,
+            SchoolQuestionPolicy.Intent.CALCULATOR,SchoolQuestionPolicy.Intent.EVENTS,
             SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP,SchoolQuestionPolicy.Intent.APPLICATIONS,SchoolQuestionPolicy.Intent.PROCEDURES);
     private static final Set<SchoolQuestionPolicy.Intent> PUBLIC_READS=Set.of(SchoolQuestionPolicy.Intent.EVENTS,SchoolQuestionPolicy.Intent.NEWS,SchoolQuestionPolicy.Intent.RESOURCES,SchoolQuestionPolicy.Intent.MAP,SchoolQuestionPolicy.Intent.ROADMAP);
     private static final Set<String> MODES = Set.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE");
@@ -75,6 +77,7 @@ public class AssistantService {
                 // The account is always taken from the authenticated session, never from model output.
                 if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS||read.intent()==SchoolQuestionPolicy.Intent.PROCEDURES){var reply=support.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS)privateData=true;}
                 else if(PUBLIC_READS.contains(read.intent())){var reply=school.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());reply.sources().forEach(a->actualSources.put(a.getArticleId(),a));}
+                else if(read.intent()==SchoolQuestionPolicy.Intent.REGISTRATION||read.intent()==SchoolQuestionPolicy.Intent.COURSE_CHANGES){sections.add(registrations.assistantAnswer(read.intent(),user));links.add(new ChatService.Source("Mở đăng ký tín chỉ & đổi lớp","/student/academics?view=registration"));privateData=true;}
                 else{sections.add(academics.answer(read.intent(), user, read.query()));privateData=true;}
             }
             if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty()) sections.add(plan.answer());
@@ -115,7 +118,11 @@ public class AssistantService {
 
     private Answer offline(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, List<KnowledgeArticle> sources) {
         var decision=policy.evaluate(question,history);
+        if (decision.intent()==SchoolQuestionPolicy.Intent.REGISTRATION || decision.intent()==SchoolQuestionPolicy.Intent.COURSE_CHANGES)
+            return new Answer(registrations.assistantAnswer(decision.intent(), user), List.of(), false, "ACADEMIC",
+                    List.of(new ChatService.Source("Mở đăng ký tín chỉ & đổi lớp", "/student/academics?view=registration")));
         if (READS.contains(decision.intent())) return new Answer(academics.answer(decision.intent(),user,question),List.of(),false,"ACADEMIC");
+        if (decision.intent()==SchoolQuestionPolicy.Intent.ADVICE) return new Answer("Câu hỏi này thuộc hỗ trợ học tập và đời sống sinh viên. Gemini hiện chưa được bật nên mình chưa thể phân tích tình huống cụ thể; bạn vẫn có thể mở mục Học vụ hoặc gửi yêu cầu hỗ trợ cho nhà trường.",List.of(),false,"LOCAL");
         if (decision.intent()==SchoolQuestionPolicy.Intent.FAQ && !sources.isEmpty()) return new Answer(sources.get(0).getBody(),List.of(sources.get(0)),false,"LOCAL");
         return new Answer("Gemini hiện chưa được bật. Bạn vẫn có thể mở Học vụ để xem bảng điểm, lịch học và học phí, hoặc gửi Yêu cầu hỗ trợ cho nhà trường.",List.of(),true,"LOCAL");
     }

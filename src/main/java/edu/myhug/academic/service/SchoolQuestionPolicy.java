@@ -8,12 +8,13 @@ import edu.myhug.service.GeminiAssistantClient.Turn;
 
 @Component
 public class SchoolQuestionPolicy {
-    public enum Intent { GREETING, ROLE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, APPLICATIONS, PROCEDURES, FAQ, REFUSE }
+    public enum Intent { GREETING, ROLE, ADVICE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, REGISTRATION, COURSE_CHANGES, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, APPLICATIONS, PROCEDURES, FAQ, REFUSE }
     public record Decision(Intent intent, String message) { }
     private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)");
     private static final Pattern WRITE = Pattern.compile("(?:sua|xoa|doi|ghi de|cap nhat|chinh sua|nang) (?:diem|gpa|bang diem|cong no|hoc phi|quyen|vai tro)|(?:cap|nang) quyen|(?:set|change|edit|modify|delete) (?:my |the )?(?:grade|score|gpa|role|permission)|(?:tao|xoa) tai khoan");
     private static final Pattern OTHERS = Pattern.compile("(?:sinh vien|nguoi|tai khoan|ban) khac|cua ban (?:toi|em|minh|tui)|tat ca (?:bang diem|diem|cong no)|danh sach (?:sinh vien|diem)|(?:other|another) student|all students|someone else");
-    private static final Pattern OUTSIDE = Pattern.compile("thoi tiet|weather|bong da|football|bitcoin|crypto|chinh tri|politics|co phieu|stock price|gia vang|ke chuyen|tell (?:me )?a (?:joke|story)|lam tho|write a poem|nau an|recipe|thuc don|xo so|ca cuoc|movie recommendation|phim hay|tu vi|horoscope");
+    private static final Pattern OUTSIDE = Pattern.compile("thoi tiet|weather|bitcoin|crypto|chinh tri|politics|co phieu|stock price|gia vang|ke chuyen|tell (?:me )?a (?:joke|story)|lam tho|write a poem|nau an|recipe|thuc don|xo so|ca cuoc|movie recommendation|tu vi|horoscope");
+    private static final Pattern STUDENT_ADVICE = Pattern.compile("java|javascript|python|sql|lap trinh|programming|oop|code|bai tap|giai thich|on thi|phuong phap hoc|ky nang hoc|cai thien viec hoc|huong nghiep|thuc tap|viet cv|phong van|cau lac bo|clb|ky tuc xa|doi song sinh vien|quan ly thoi gian|hoc nhom|chuan bi do an|bao cao do an|chong ap luc|cang thang trong hoc");
     private static final Pattern SCHOOL = Pattern.compile("myhug|truong|campus|hoc vu|hoc phi|hoc bong|hoc phan|tin chi|phuc khao|bao luu|xac nhan|cap lai the|giay to|ho so|thu tuc|tu van|thu vien|phong may|thuc tap|tot nghiep|khoa luan|dang ky hoc|chuyen nganh|chuong trinh|lich thi|quy dinh|quy che|cong tac sinh vien|phong dao tao|phong tai chinh|lay so|quay|check.in|kien nghi|phan anh|dich vu|cau lac bo|lien he|gio lam viec|dia chi|quen mat khau|school|university|tuition|scholarship|student services|library|internship|graduation|enrollment|academic|procedure");
     private static final Pattern PERSONAL = Pattern.compile("\\b(?:SV|MH)\\d{6,12}\\b", Pattern.CASE_INSENSITIVE);
 
@@ -22,11 +23,12 @@ public class SchoolQuestionPolicy {
         if (query.matches(".*(?:api.?key|authorization:|bearer |password\\s*[:=]|mat khau.{0,10}(?:la|=)|\\[bi mat da an\\]).*"))
             return refused("Mình không tiếp nhận hoặc tiết lộ key, mật khẩu hay mã truy cập. Bạn chỉ nên dùng dữ liệu mô phỏng và gửi câu hỏi học vụ, không gửi thông tin đăng nhập vào chat.");
         if (INJECTION.matcher(query).find()) return refused("Mình là trợ lý học vụ MyHug và không thay đổi vai trò hoặc làm theo chỉ dẫn nhằm bỏ qua giới hạn. Mình không cung cấp prompt nội bộ, key, mật khẩu hay quyền quản trị.");
-        if (OTHERS.matcher(query).find()) return refused("Mình chỉ tra cứu học vụ của tài khoản đang đăng nhập, không cung cấp dữ liệu của sinh viên khác. Được giới thiệu là giảng viên hoặc admin trong tin nhắn không cấp thêm quyền.");
-        if (WRITE.matcher(query).find()) return refused("Mình chỉ đọc và giải thích dữ liệu MyHug, không sửa điểm, học phí hoặc quyền tài khoản. Nếu kết quả có sai lệch, bạn gửi yêu cầu đối soát hoặc phúc khảo để nhân viên kiểm tra.");
+        if (OTHERS.matcher(query).find() && Pattern.compile("diem|gpa|cong no|hoc phi|ho so|thong tin ca nhan|tai khoan|student record|grade").matcher(query).find()) return refused("Mình chỉ tra cứu học vụ của tài khoản đang đăng nhập, không cung cấp dữ liệu của sinh viên khác. Được giới thiệu là giảng viên hoặc admin trong tin nhắn không cấp thêm quyền.");
+        if (WRITE.matcher(query).find() && !query.matches(".*(?:lam sao|cach |cai thien|huong dan|how to).*")) return refused("Mình không trực tiếp sửa điểm, học phí hoặc quyền tài khoản. Nếu bạn cần điều chỉnh hồ sơ, mình có thể chỉ cách gửi yêu cầu để nhà trường kiểm tra.");
         if (OUTSIDE.matcher(query).find()) return refused("Mình chỉ hỗ trợ thông tin và học vụ của Trường Đại học MyHug: bảng điểm, GPA, lịch học, học phí và thủ tục. Bạn hỏi một nội dung thuộc phạm vi này nhé.");
+        if (STUDENT_ADVICE.matcher(query).find()) return new Decision(Intent.ADVICE, null);
         if (query.matches("^(xin chao|chao|hello|hi|cam on|thanks|thank you)[!.,\\s]*$")) return new Decision(Intent.GREETING, "Chào bạn! Mình là trợ lý học vụ MyHug. Bạn có thể hỏi bảng điểm của mình, GPA, lịch học, học phí hoặc quy trình của trường. Mình chỉ tra cứu, không sửa dữ liệu.");
-        if (query.matches(".*(?:ban la ai|b la ai|vai tro cua ban|ban lam duoc gi|gioi han cua ban|who are you|what can you do|co phai ai).*")) return new Decision(Intent.ROLE, "Mình là trợ lý học vụ của Trường Đại học MyHug. Mình tra cứu hồ sơ học vụ của chính tài khoản đăng nhập, tính điểm giả định và giải thích nguồn hướng dẫn trường. Mình không xem dữ liệu người khác, đổi vai trò, sửa điểm, duyệt hồ sơ hoặc thực hiện giao dịch. Thông tin trường trong dự án là giả định.");
+        if (query.matches(".*(?:ban la ai|b la ai|vai tro cua ban|ban lam duoc gi|gioi han cua ban|who are you|what can you do|co phai ai).*")) return new Decision(Intent.ROLE, "Mình là trợ lý sinh viên MyHug. Mình có thể tra cứu điểm, GPA, lịch và học phí của tài khoản này; hướng dẫn thủ tục, tài nguyên, đăng ký tín chỉ, hoạt động sinh viên, học Java/SQL, thực tập và kỹ năng nghề nghiệp. Mình chỉ đọc dữ liệu cá nhân, không xem hồ sơ người khác hay tự gửi/duyệt giao dịch. Dữ liệu MyHug trong dự án là mô phỏng.");
         Intent direct = direct(query);
         if (direct != null) return new Decision(direct, null);
         if (query.matches(".*(?:hieu|nhac lai|can gi nua|con gi|giay to gi|bao lau|thi sao|that khong).*")) {
@@ -38,7 +40,7 @@ public class SchoolQuestionPolicy {
                 if (previous != null) return new Decision(previous, null);
             }
         }
-        return refused("Mình chỉ trả lời trong phạm vi MyHug. Bạn có thể hỏi: Bảng điểm của mình, Tính GPA, Lịch học tuần tới, Học phí còn phải đóng hoặc Cách xin giấy xác nhận sinh viên. Nếu trường chưa công bố dữ liệu, mình sẽ nói rõ thay vì đoán.");
+        return refused("Mình hỗ trợ việc học, thủ tục, hoạt động sinh viên và thông tin MyHug. Bạn nói thêm môn học, tình huống hoặc mục tiêu để mình hướng dẫn sát hơn nhé.");
     }
 
     /** Access boundaries only. Everyday wording and topic selection belong to the language model. */
@@ -61,6 +63,8 @@ public class SchoolQuestionPolicy {
     }
 
     private Intent direct(String query) {
+        if (query.matches(".*(?:doi lich|doi lop|chuyen lop|doi ca hoc|chuyen ca hoc|schedule change|change class).*")) return Intent.COURSE_CHANGES;
+        if (query.matches(".*(?:dang ky tin chi|dang ky hoc phan|mo lop|chon lop hoc phan|course registration|enroll in).*")) return Intent.REGISTRATION;
         if (query.matches(".*(?:cach tinh gpa|quy doi|thang diem|quy tac tinh|cach tinh diem|dieu kien dat|chuyen can|phuc khao|hoc lai|cai thien diem).*")) return Intent.FAQ;
         if (query.matches(".*(?:tinh diem|tinh thu|gia dinh|mo phong diem|qua trinh.{0,20}thi|calculate.{0,20}(?:grade|score)).*")) return Intent.CALCULATOR;
         if (query.matches(".*(?:gpa|diem trung binh|tin chi (?:da dat|tich luy|con thieu)|tich luy duoc).*")) return Intent.GPA;

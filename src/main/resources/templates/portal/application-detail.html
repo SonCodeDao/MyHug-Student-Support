@@ -72,13 +72,13 @@
         <form th:if="${editable}" th:action="@{/student/applications/{id}/upload(id=${item.applicationId})}" method="post" enctype="multipart/form-data" class="upload-form"><label for="file" class="label" th:text="${@portalText.t('Chọn tài liệu','Choose document')}"></label><input id="file" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required><button class="button button-secondary" th:text="${@portalText.t('Đính kèm','Upload')}"></button><small class="muted" th:text="${@portalText.t('Lưu nội dung phía trên trước khi đính kèm để không mất phần chưa lưu.','Save the form above before uploading to keep your unsaved changes.')}"></small></form>
       </article>
 
-      <article th:if="${staffView and (currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')) and item.status != 'APPROVED' and item.status != 'REJECTED' and item.status != 'CANCELLED'}" class="card card-pad workflow-panel">
-        <h2 class="section-title" th:text="${@portalText.t('Phân công / chuyển giao','Assign / transfer')}"></h2>
-        <p class="muted" th:text="${@portalText.t('Giám sát chọn nhân viên cùng cơ sở nhận hồ sơ. Mỗi lần giao hoặc chuyển đều được lưu vào nhật ký và thông báo cho người liên quan.','A supervisor assigns the application to an active colleague at the same campus. Each assignment is logged and the people involved are notified.')}"></p>
+      <article th:if="${staffView and canTransfer and item.status != 'APPROVED' and item.status != 'REJECTED' and item.status != 'CANCELLED'}" class="card card-pad workflow-panel" id="application-transfer">
+        <h2 class="section-title" th:text="${@portalText.t('Bàn giao hồ sơ','Transfer application')}"></h2>
+        <p class="muted" th:text="${@portalText.t('Chọn nhân viên cùng cơ sở và cùng phòng ban. Người giao, người nhận và lý do sẽ được lưu trong lịch sử; sinh viên và người nhận được thông báo.','Choose an active colleague in the same campus and department. The sender, recipient and reason are recorded; the student and recipient are notified.')}"></p>
         <form th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}" method="post" class="portal-stack">
-          <div class="field"><label for="assigneeId" th:text="${@portalText.t('Nhân viên nhận xử lý','Receiving processor')}"></label><select id="assigneeId" name="assigneeId" required><option value="" th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"></option><option th:each="person : ${assignableStaff}" th:value="${person.accountId}" th:selected="${item.assigneeId != null and person.accountId == item.assigneeId}" th:text="${person.fullName + ' · ' + (person.role == 'SUPERVISOR' ? @portalText.t('Giám sát','Supervisor') : @portalText.t('Nhân viên','Staff'))}"></option></select></div>
+          <div class="field"><label for="assigneeId" th:text="${@portalText.t('Nhân viên nhận xử lý','Receiving processor')}"></label><select id="assigneeId" name="assigneeId" required><option value="" th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"></option><option th:each="person : ${assignableStaff}" th:value="${person.accountId}" th:selected="${item.assigneeId != null and person.accountId == item.assigneeId}" th:text="${person.fullName + ' · ' + person.department}"></option></select></div>
           <div class="field"><label for="handoff-reason" th:text="${@portalText.t('Lý do hiển thị với sinh viên','Reason visible to student')}"></label><textarea id="handoff-reason" name="reason" required minlength="8" maxlength="300" rows="2" th:placeholder="${@portalText.t('Ví dụ: chuyển cho chuyên viên phụ trách học vụ.','For example: transferred to the academic records specialist.')}"></textarea></div>
-          <button class="button button-secondary" th:text="${@portalText.t('Ghi nhận bàn giao','Record handoff')}"></button>
+          <button class="button button-secondary" th:text="${@portalText.t('Chuyển hồ sơ và thông báo','Transfer and notify')}"></button>
         </form>
       </article>
 
@@ -92,16 +92,31 @@
           <div class="field"><label for="processing-note" th:text="${@portalText.t('Ghi chú gửi sinh viên / nội dung trình duyệt','Student update / approval summary')}"></label><textarea id="processing-note" name="note" required minlength="10" maxlength="2000" rows="4" th:placeholder="${@portalText.t('Viết rõ giấy tờ còn thiếu hoặc kết quả kiểm tra đề xuất.','Explain missing documents or summarize the review recommendation.')}"></textarea></div>
           <div class="button-row"><button class="button button-secondary" name="action" value="NEEDS_INFO" th:text="${@portalText.t('Yêu cầu sinh viên bổ sung','Request student documents')}"></button><button class="button" name="action" value="APPROVAL_PENDING" data-confirm="Chuyển hồ sơ sang giám sát để duyệt?" th:text="${@portalText.t('Trình giám sát duyệt','Submit for supervisor approval')}"></button></div>
         </form>
-        <form th:if="${item.status == 'APPROVAL_PENDING' and (currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')) and item.assigneeId != currentUser.accountId}" th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}" method="post" class="portal-stack">
+        <form th:if="${item.status == 'APPROVAL_PENDING' and (currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')) and item.assigneeId != currentUser.accountId}" th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}" method="post" class="portal-stack">
           <div class="field"><label for="decision-note" th:text="${@portalText.t('Lý do và kết quả cuối cùng','Reason and final decision')}"></label><textarea id="decision-note" name="note" required minlength="10" maxlength="2000" rows="4" th:placeholder="${@portalText.t('Nêu kết quả duyệt hoặc lý do từ chối để sinh viên biết bước tiếp theo.','State the approval outcome or reason for rejection so the student knows what to do next.')}"></textarea></div>
           <div class="button-row"><button class="button" name="action" value="APPROVED" data-confirm="Duyệt và phát hành kết quả mô phỏng?" th:text="${@portalText.t('Duyệt và phát hành kết quả','Approve and issue result')}"></button><button class="button button-danger" name="action" value="REJECTED" data-confirm="Ghi nhận quyết định từ chối?" th:text="${@portalText.t('Từ chối có lý do','Reject with reason')}"></button></div>
         </form>
-        <p class="muted" th:if="${item.status == 'APPROVAL_PENDING' and item.assigneeId == currentUser.accountId}" th:text="${@portalText.t('Bạn là người xử lý hồ sơ này nên không thể tự duyệt. Hãy chuyển giao cho giám sát khác.','You processed this application and cannot approve it yourself. Transfer it to another supervisor.')}"></p>
+        <p class="muted" th:if="${item.status == 'APPROVAL_PENDING' and item.assigneeId == currentUser.accountId}" th:text="${@portalText.t('Người xử lý không thể tự duyệt hồ sơ. Quản lý phòng ban của thủ tục sẽ nhận bước duyệt cuối.','The processor cannot approve their own work. The department manager for this procedure must make the final decision.')}"></p>
+        <form th:if="${canUploadResult}" th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/result-files'}" method="post" enctype="multipart/form-data" class="upload-form result-upload-form">
+          <label for="result-file" class="label" th:text="${@portalText.t('Đính kèm tài liệu do trường phát hành','Attach a university-issued result file')}"></label>
+          <input id="result-file" type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+          <button class="button button-secondary" th:text="${@portalText.t('Tải tệp kết quả','Upload result file')}"></button>
+          <small class="muted" th:text="${@portalText.t('PDF, PNG hoặc JPG · tối đa 5 MB. Sinh viên chỉ tải được sau khi hồ sơ được duyệt.','PDF, PNG or JPG · up to 5 MB. Students can download it only after approval.')}"></small>
+        </form>
         <form th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}" method="post" class="workflow-note-form">
           <div class="field"><label th:for="${'internal-note-' + item.applicationId}" th:text="${@portalText.t('Ghi chú nội bộ','Internal note')}"></label><textarea th:id="${'internal-note-' + item.applicationId}" name="note" required minlength="2" maxlength="2000" rows="2"></textarea></div>
           <button class="button button-secondary" name="action" value="NOTE" th:text="${@portalText.t('Lưu ghi chú nội bộ','Save internal note')}"></button>
           <small class="muted" th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"></small>
         </form>
+      </article>
+
+      <article th:if="${staffView or (item.status == 'APPROVED')}" class="card card-pad">
+        <h2 class="section-title" th:text="${@portalText.t('Tài liệu kết quả do trường phát hành','University result files')}"></h2>
+        <div class="document-row" th:each="f : ${resultAttachments}">
+          <div><strong th:text="${f.filename}"></strong><small class="muted" th:text="${#temporals.format(f.uploadedAt,'dd/MM HH:mm')}"></small></div>
+          <a class="button button-secondary" th:href="${(staffView ? (currentUser.hasRole('ADMIN') ? '/admin' : '/staff') : '/student') + '/attachments/' + f.attachmentId}" th:text="${@portalText.t('Tải xuống','Download')}"></a>
+        </div>
+        <p class="small muted" th:if="${#lists.isEmpty(resultAttachments)}" th:text="${@portalText.t('Chưa có tệp kết quả được phát hành.','No result files have been issued yet.')}"></p>
       </article>
     </section>
 

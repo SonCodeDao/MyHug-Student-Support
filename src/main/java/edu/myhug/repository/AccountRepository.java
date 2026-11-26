@@ -25,5 +25,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
     @EntityGraph(attributePaths = { "campus" })
     java.util.List<Account> findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(String campusId, java.util.List<String> roles);
 
+    @EntityGraph(attributePaths = { "campus" })
+    java.util.List<Account> findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+            String campusId, String department, java.util.List<String> roles);
+
     java.util.Optional<Account> findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(String campusId, String role);
 }

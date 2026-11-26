@@ -1,12 +1,14 @@
 package edu.myhug.controller;
 
 import java.time.LocalDateTime;
+import java.io.IOException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import edu.myhug.domain.*;
 import edu.myhug.repository.*;
@@ -32,10 +34,15 @@ public class StaffPortalController {
     public String workspace(@RequestParam(defaultValue = "") String status, @RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "applications") String view, @RequestParam(defaultValue = "all") String owner,
             HttpServletRequest request, Model model) {
-        model.addAttribute("view", view.equals("appointments") ? "appointments" : "applications");
         var user = AuthInterceptor.current(request);
+        boolean manager = user.hasRole("DEPARTMENT_MANAGER");
+        model.addAttribute("view", !manager && view.equals("appointments") ? "appointments" : "applications");
         var all = user.hasRole("ADMIN") ? applications.findAll() : applications.findByCampusIdOrderByUpdatedAtDesc(user.campusId());
-        var visible = all.stream().filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus())).toList();
+        var visible = all.stream().filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus()))
+                .filter(a -> !user.hasRole("DEPARTMENT_MANAGER") || (user.department() != null
+                        && procedures.findById(a.getProcedureId()).map(p -> p.getDepartment() != null
+                                && p.getDepartment().equalsIgnoreCase(user.department())).orElse(false)))
+                .toList();
         model.addAttribute("items", visible.stream().filter(a -> status.isBlank() || status.equals(a.getStatus()))
                 .filter(a -> owner.equals("mine") ? Objects.equals(a.getAssigneeId(), user.accountId()) : owner.equals("unassigned") ? a.getAssigneeId() == null : true)
                 .filter(a -> q.isBlank() || (a.getReference() + a.getPurpose()).toLowerCase(Locale.ROOT).contains(q.trim().toLowerCase(Locale.ROOT))).toList());
@@ -65,6 +72,21 @@ public class StaffPortalController {
         var user = AuthInterceptor.current(request);
         try { applicationService.assign(id, assigneeId, reason, user); flash.addFlashAttribute("success", text.t("Đã ghi nhận người phụ trách và bàn giao hồ sơ.", "The processor and handoff have been recorded.")); }
         catch (IllegalArgumentException e) { flash.addFlashAttribute("error", e.getMessage()); }
+        return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
+    }
+
+    @PostMapping({"/staff/applications/{id}/result-files", "/admin/applications/{id}/result-files"})
+    public String uploadResult(@PathVariable long id, @RequestParam MultipartFile file,
+            HttpServletRequest request, RedirectAttributes flash) {
+        var user = AuthInterceptor.current(request);
+        try {
+            applicationService.uploadResult(id, file, user);
+            flash.addFlashAttribute("success", text.t("Đã đính kèm tài liệu kết quả. Sinh viên tải được sau khi hồ sơ được duyệt.",
+                    "Result file attached. The student can download it after approval."));
+        } catch (IOException | IllegalArgumentException e) {
+            flash.addFlashAttribute("error", e instanceof IOException
+                    ? text.t("Không đọc được tệp. Vui lòng thử lại.", "Could not read the file. Please try again.") : e.getMessage());
+        }
         return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
     }
 

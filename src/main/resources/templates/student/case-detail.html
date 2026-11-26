@@ -24,19 +24,11 @@
     </section>
 
     <section class="card card-pad">
-      <h2 class="section-title" th:text="#{case.thread}">Trao đổi với nhân viên</h2>
-      <div th:if="${#lists.isEmpty(messages)}" class="empty-state"><strong th:text="#{case.noThread}">Chưa có trao đổi</strong><p th:text="#{case.initialMessage}">Nội dung gửi ban đầu sẽ được nhân viên đọc trong hồ sơ.</p></div>
-      <div class="case-thread" th:unless="${#lists.isEmpty(messages)}">
-        <article th:each="message : ${messages}" class="thread-message" th:classappend="${' thread-' + #strings.toLowerCase(message.senderRole)}">
-          <div class="thread-meta"><strong th:switch="${message.senderRole}"><span th:case="'STUDENT'" th:text="#{case.you}">Bạn</span><span th:case="'STAFF'" th:text="#{case.staff}">Nhân viên</span><span th:case="'ASSISTANT'" th:text="#{case.assistant}">Trợ lý</span><span th:case="*" th:text="#{case.systemUpdate}">Cập nhật hệ thống</span></strong><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy HH:mm')}">10:00</time></div>
-          <p th:text="${message.body}">Nội dung trao đổi</p>
-        </article>
-      </div>
-      <form th:if="${supportCase.status != 'RESOLVED' and supportCase.status != 'CLOSED'}" th:action="@{/student/cases/{id}/reply(id=${supportCase.caseId})}" th:object="${replyForm}" method="post" class="grid case-reply-form">
-        <div class="field"><label for="reply-body" th:text="#{case.replyLabel}">Bổ sung thông tin</label><textarea id="reply-body" th:field="*{body}" maxlength="1200" required th:placeholder="#{case.replyPlaceholder}"></textarea><span class="field-error" th:if="${#fields.hasErrors('body')}" th:errors="*{body}"></span></div>
-        <div class="form-actions"><button class="button" type="submit" th:text="#{case.sendReply}">Gửi phản hồi</button></div>
-      </form>
-      <p th:if="${supportCase.status == 'RESOLVED' or supportCase.status == 'CLOSED'}" class="notice" th:text="#{case.closed}">Yêu cầu đã kết thúc. Nếu vấn đề vẫn còn, hãy tạo yêu cầu mới.</p>
+      <h2 class="section-title">Trao đổi riêng với nhân viên</h2>
+      <p class="muted">Tin nhắn của bạn được lưu cùng yêu cầu này. Người phụ trách và nhóm hỗ trợ có thể đọc để tiếp tục xử lý.</p>
+      <p class="small muted" th:if="${#lists.isEmpty(messages)}">Chưa có tin nhắn. Mở cuộc trò chuyện để gửi nội dung đầu tiên.</p>
+      <p class="small muted" th:unless="${#lists.isEmpty(messages)}" th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}">0 tin nhắn</p>
+      <a class="button" th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}">Mở chat 1:1</a>
     </section>
   </div>
 

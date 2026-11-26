@@ -59,7 +59,7 @@ public class LoginController {
     private String dashboardFor(String role) {
         return switch (role.toUpperCase()) {
             case "ADMIN" -> "/admin/workspace";
-            case "STAFF", "SUPERVISOR" -> "/staff/workspace";
+            case "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER" -> "/staff/workspace";
             default -> "/student";
         };
     }

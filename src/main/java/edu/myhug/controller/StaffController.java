@@ -134,6 +134,8 @@ public class StaffController {
         model.addAttribute("messages", thread.messages());
         model.addAttribute("replyForm", replyForm);
         model.addAttribute("assignableStaff", user.hasRole("SUPERVISOR") || user.hasRole("ADMIN")
+                || (user.hasRole("STAFF") && thread.supportCase().getAssignee() != null
+                    && thread.supportCase().getAssignee().getAccountId().equals(user.accountId()))
                 ? supportCaseService.assignableStaff(id, user) : List.of());
     }
 }

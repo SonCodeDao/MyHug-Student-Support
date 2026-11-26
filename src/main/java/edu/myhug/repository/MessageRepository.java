@@ -8,4 +8,5 @@ import edu.myhug.domain.Message;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findByConversation_ConversationIdOrderByCreatedAtAsc(Long conversationId);
+    void deleteByConversation_ConversationId(Long conversationId);
 }
