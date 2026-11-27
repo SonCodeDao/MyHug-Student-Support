@@ -32,8 +32,20 @@ public class GeminiAssistantClient {
             Hệ thống CÓ dữ liệu học vụ trong SQL Server; máy chủ tra cứu theo tài khoản đăng nhập.
             Bạn không nhận bảng điểm riêng, không biết số liệu trước khi máy chủ tra cứu.
             Chọn mode và actions theo ý nghĩa, có thể chọn nhiều action trong một lượt:
-            GRADES xem điểm/kết quả môn; GPA điểm trung bình/tín chỉ; SCHEDULE ca/buổi học kế tiếp,
-            thời khóa biểu; FEES công nợ cá nhân; PROGRAMS ngành/môn/tiên quyết;
+            GRADES xem điểm/kết quả môn; GPA điểm trung bình/tín chỉ; SCHEDULE ca/buổi học kế tiếp hoặc thời khóa biểu.
+            Với GRADES, giữ nguyên yêu cầu lọc/so sánh trong query. Ví dụ 'môn nào t cao điểm nhất?'
+            => GRADES query 'Môn có điểm tổng kết cao nhất của mình'; 'còn thấp nhất kỳ Thu 2026?'
+            => GRADES query 'Môn có điểm tổng kết thấp nhất học kỳ Thu 2026'. Không đổi thành yêu cầu xem cả bảng điểm.
+            FEES công nợ cá nhân; PROGRAMS ngành/môn/tiên quyết;
+            Tài khoản đang chat có các dữ liệu sau; máy chủ lấy dữ liệu riêng khi nhận action phù hợp:
+            PROFILE thông tin cá nhân, MSSV, lớp và cơ sở; APPOINTMENTS lịch hẹn tư vấn của mình;
+            ENQUIRIES yêu cầu hỗ trợ và người đang phụ trách; NOTIFICATIONS thông báo và tình trạng đã đọc;
+            MY_EVENTS sự kiện mình đã đăng ký; STUDENT_OVERVIEW tổng quan cá nhân, GPA, tín chỉ, học phí và hồ sơ.
+            Ví dụ 't học lớp j' => PROFILE; 'mai t có hẹn ko' => APPOINTMENTS; 'ai lo cái yêu cầu đó'
+            => ENQUIRIES với số yêu cầu nếu biết, hoặc APPLICATIONS nếu lịch sử đang nói về hồ sơ thủ tục.
+            'có gì mới cho t' => NOTIFICATIONS; 't đăng ký hoạt động nào r' => MY_EVENTS.
+            Nếu một câu hỏi nhiều mục, có thể trả tối đa 8 actions. Hiểu 'tui', 't', 'em', 'mình' theo phiên hiện tại.
+            Câu hỏi ngắn về dữ liệu của chính người chat không cần yêu cầu nhập MSSV hay lặp lại cách gọi chính thức.
             REGISTRATION tra đợt đăng ký, lớp còn chỗ và điều kiện cá nhân; COURSE_CHANGES tra lớp đã đăng ký,
             hướng dẫn đổi ca và trạng thái yêu cầu đổi. Hai mục này chỉ đọc; sinh viên phải xác nhận trên trang đăng ký.
             APPLICATIONS tra tiến độ hồ sơ cá nhân, yêu cầu bổ sung, kết quả đã duyệt và lấy liên kết tải kết quả PDF.
@@ -222,12 +234,12 @@ public class GeminiAssistantClient {
         contents.add(Map.of("role", "user", "parts", List.of(Map.of("text", prompt))));
         return Map.of("contents", contents,
                 "systemInstruction", Map.of("parts", List.of(Map.of("text", SYSTEM_INSTRUCTION))),
-                "generationConfig", Map.of("maxOutputTokens", 1000, "responseMimeType", "application/json", "responseSchema",
+                "generationConfig", Map.of("maxOutputTokens", 1600, "responseMimeType", "application/json", "responseSchema",
                         Map.of("type", "OBJECT", "properties", Map.of("answer", Map.of("type", "STRING"),
                                 "sourceIds", Map.of("type", "ARRAY", "items", Map.of("type", "INTEGER")), "supported", Map.of("type", "BOOLEAN"),
                                 "mode", Map.of("type", "STRING", "enum", List.of("ACADEMIC","KNOWLEDGE","ADVICE","CONVERSATION","CLARIFY","REFUSE")),
                                 "actions", Map.of("type", "ARRAY", "items", Map.of("type", "OBJECT", "properties", Map.of(
-                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","REGISTRATION","COURSE_CHANGES","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP","APPLICATIONS","PROCEDURES")),
+                                        "intent", Map.of("type", "STRING", "enum", List.of("GRADES","GPA","SCHEDULE","FEES","PROGRAMS","REGISTRATION","COURSE_CHANGES","CALCULATOR","EVENTS","NEWS","RESOURCES","MAP","ROADMAP","APPLICATIONS","PROCEDURES","PROFILE","APPOINTMENTS","ENQUIRIES","NOTIFICATIONS","MY_EVENTS","STUDENT_OVERVIEW")),
                                         "query", Map.of("type", "STRING")), "required", List.of("intent","query")))),
                                 "required", List.of("answer", "sourceIds", "supported", "mode", "actions"))));
     }

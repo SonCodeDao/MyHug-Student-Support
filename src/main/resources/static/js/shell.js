@@ -59,35 +59,60 @@
   // One keyboard-accessible select visual used throughout the portal. The
   // original field stays in the form so MVC binding and native validation work.
   document.querySelectorAll('select:not([multiple]):not([data-native-select])').forEach((select, index) => {
-    const label = [...document.querySelectorAll('label[for]')].find(item => item.htmlFor === select.id);
+    const label = select.labels?.[0];
     const wrapper = document.createElement('div'); wrapper.className = 'select-control';
     const trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'select-trigger';
     trigger.setAttribute('role', 'combobox'); trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-label', label?.textContent?.trim() || select.getAttribute('aria-label') || (english ? 'Choose an option' : 'Chọn một tùy chọn'));
-    const list = document.createElement('div'); list.className = 'select-menu'; list.setAttribute('role', 'listbox'); list.id = 'select-menu-' + (select.id || index);
+    const list = document.createElement('div'); list.className = 'select-menu'; list.setAttribute('role', 'listbox'); list.id = 'select-menu-' + index;
     trigger.setAttribute('aria-controls', list.id);
+    trigger.setAttribute('aria-required', String(select.required));
+    const error = document.createElement('span');
+    error.className = 'select-validation';
+    error.id = 'select-validation-' + index;
+    error.hidden = true;
+    error.setAttribute('aria-live', 'polite');
+    trigger.setAttribute('aria-describedby', error.id);
     const options = [...select.options];
     options.forEach((option, optionIndex) => {
       const item = document.createElement('button'); item.type = 'button'; item.className = 'select-option'; item.setAttribute('role', 'option');
-      item.textContent = option.textContent.trim(); item.disabled = option.disabled; item.dataset.value = option.value;
-      if (option.parentElement.tagName === 'OPTGROUP') item.dataset.group = option.parentElement.label;
-      item.addEventListener('click', () => choose(option.value, true)); list.append(item);
+      item.textContent = option.textContent.trim();
+      item.disabled = option.disabled || Boolean(option.closest('optgroup:disabled'));
+      item.addEventListener('click', () => choose(optionIndex));
+      list.append(item);
     });
     const source = document.createElement('span'); source.className = 'select-source-wrap';
-    const parent = select.parentNode; parent.insertBefore(wrapper, select); wrapper.append(trigger, list, source); source.append(select);
+    const parent = select.parentNode; parent.insertBefore(wrapper, select); wrapper.append(trigger, list, source, error); source.append(select);
     select.classList.add('select-source'); select.tabIndex = -1; select.setAttribute('aria-hidden', 'true');
     function sync() {
       const selected = select.selectedOptions[0]; trigger.textContent = selected?.textContent?.trim() || (english ? 'Choose…' : 'Chọn…');
-      list.querySelectorAll('[role=option]').forEach(item => { const active = item.dataset.value === select.value; item.setAttribute('aria-selected', String(active)); item.classList.toggle('selected', active); });
-      trigger.setAttribute('aria-invalid', String(select.getAttribute('aria-invalid') === 'true'));
+      trigger.disabled = select.matches(':disabled');
+      list.querySelectorAll('[role=option]').forEach((item, position) => { const active = position === select.selectedIndex; item.setAttribute('aria-selected', String(active)); item.classList.toggle('selected', active); });
+      if (select.validity.valid) {
+        error.hidden = true;
+        error.textContent = '';
+      }
+      trigger.setAttribute('aria-invalid', String(!error.hidden || select.getAttribute('aria-invalid') === 'true'));
     }
     function close(returnFocus = false) { wrapper.classList.remove('open'); trigger.setAttribute('aria-expanded', 'false'); if (returnFocus) trigger.focus(); }
-    function open() { wrapper.classList.add('open'); trigger.setAttribute('aria-expanded', 'true'); (list.querySelector('[aria-selected=true]:not(:disabled)') || list.querySelector('.select-option:not(:disabled)'))?.focus(); }
-    function choose(value, closeMenu) {
-      select.value = value; select.dispatchEvent(new Event('change', {bubbles:true})); sync();
-      if (closeMenu) close(true);
+    function open() {
+      const bounds = trigger.getBoundingClientRect();
+      wrapper.classList.toggle('opens-up', innerHeight - bounds.bottom < 180 && bounds.top > 180);
+      wrapper.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      (list.querySelector('[aria-selected=true]:not(:disabled)') || list.querySelector('.select-option:not(:disabled)'))?.focus();
+    }
+    function choose(position) {
+      const changed = select.selectedIndex !== position;
+      select.selectedIndex = position;
+      if (changed) {
+        select.dispatchEvent(new Event('input', {bubbles:true}));
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+      sync();
+      close(true);
       const form = select.closest('form');
-      if (select.closest('.portal-filter') && form && !form.querySelector('button[type=submit],input[type=submit]')) form.requestSubmit();
+      if (changed && select.closest('.portal-filter') && form && !form.querySelector('button[type=submit],input[type=submit]')) form.requestSubmit();
     }
     trigger.addEventListener('click', () => wrapper.classList.contains('open') ? close() : open());
     trigger.addEventListener('keydown', event => {
@@ -106,8 +131,27 @@
       else return;
       event.preventDefault(); enabled[next]?.focus();
     });
-    select.addEventListener('change', sync); select.addEventListener('invalid', event => { event.preventDefault(); trigger.setAttribute('aria-invalid','true'); trigger.focus(); });
-    select.form?.addEventListener('reset', () => setTimeout(sync));
+    label?.addEventListener('click', event => {
+      if (wrapper.contains(event.target)) return;
+      event.preventDefault();
+      trigger.focus();
+    });
+    select.addEventListener('change', sync);
+    select.addEventListener('invalid', event => {
+      event.preventDefault();
+      error.hidden = false;
+      error.textContent = select.validity.valueMissing
+        ? (english ? 'Choose an option to continue.' : 'Vui lòng chọn một mục để tiếp tục.')
+        : select.validationMessage;
+      trigger.setAttribute('aria-invalid', 'true');
+      const firstInvalid = [...(select.form?.elements || [select])].find(field => field.willValidate && !field.validity.valid);
+      if (firstInvalid === select) trigger.focus();
+    });
+    select.form?.addEventListener('reset', () => setTimeout(() => {
+      error.hidden = true;
+      error.textContent = '';
+      sync();
+    }));
     document.addEventListener('click', event => { if (!wrapper.contains(event.target)) close(); });
     sync();
   });

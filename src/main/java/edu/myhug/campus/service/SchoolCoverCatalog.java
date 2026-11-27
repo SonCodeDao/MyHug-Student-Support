@@ -35,18 +35,19 @@ public class SchoolCoverCatalog {
     public Cover find(SchoolPublication publication) {
         String slug = publication.getSlug();
         return switch (publication.getKind()) {
-            case "RESOURCE" -> resourceCover(slug);
+            case "RESOURCE" -> sourcedCover(slug, "resources", PRODUCT_MARKS.contains(slug));
+            case "NEWS", "ROADMAP" -> sourcedCover(slug, "editorial", false);
             case "EVENT" -> EVENT_PHOTOS.containsKey(slug)
                     ? generatedPhoto(EVENT_PHOTOS.get(slug)) : null;
-            default -> generatedPhoto("campus-photo");
+            default -> null;
         };
     }
 
-    private Cover resourceCover(String slug) {
+    private Cover sourcedCover(String slug, String folder, boolean hasMark) {
         String source = photoSources.get(slug);
         if (source == null) return null;
-        String path = IMAGE_ROOT + "resources/" + slug;
-        String mark = PRODUCT_MARKS.contains(slug) ? path + ".svg" : null;
+        String path = IMAGE_ROOT + folder + "/" + slug;
+        String mark = hasMark ? path + ".svg" : null;
         return new Cover(path + ".jpg", source, mark, false);
     }
 

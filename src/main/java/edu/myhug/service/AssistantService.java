@@ -24,6 +24,7 @@ public class AssistantService {
     private final edu.myhug.campus.service.SchoolInformationReadService school;
     private final StudentSupportReadService support;
     private final AcademicRegistrationService registrations;
+    private final StudentAccountReadService studentAccount;
     private static final Set<SchoolQuestionPolicy.Intent> READS = Set.of(SchoolQuestionPolicy.Intent.GRADES,
             SchoolQuestionPolicy.Intent.GPA, SchoolQuestionPolicy.Intent.SCHEDULE, SchoolQuestionPolicy.Intent.FEES,
             SchoolQuestionPolicy.Intent.PROGRAMS, SchoolQuestionPolicy.Intent.REGISTRATION, SchoolQuestionPolicy.Intent.COURSE_CHANGES,
@@ -83,9 +84,10 @@ public class AssistantService {
             for (var read : plan.actions()) {
                 // The account is always taken from the authenticated session, never from model output.
                 if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS||read.intent()==SchoolQuestionPolicy.Intent.PROCEDURES){var reply=support.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS)privateData=true;}
+                else if(StudentAccountReadService.INTENTS.contains(read.intent())){var reply=studentAccount.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());privateData=true;}
                 else if(PUBLIC_READS.contains(read.intent())){var reply=school.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());reply.sources().forEach(a->actualSources.put(a.getArticleId(),a));}
                 else if(read.intent()==SchoolQuestionPolicy.Intent.REGISTRATION||read.intent()==SchoolQuestionPolicy.Intent.COURSE_CHANGES){sections.add(registrations.assistantAnswer(read.intent(),user));links.add(new ChatService.Source("Mở đăng ký tín chỉ & đổi lớp","/student/academics?view=registration"));privateData=true;}
-                else{sections.add(academics.answer(read.intent(), user, read.query()));privateData=true;}
+                else{sections.add(academics.answer(read.intent(), user, academicQuery(read, question)));privateData=true;}
             }
             if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty()) sections.add(plan.answer());
             return send(new Answer(String.join("\n\n", sections), List.copyOf(actualSources.values()), false, privateData?"GEMINI_ACADEMIC":"GEMINI",List.copyOf(links)), delta);
@@ -100,6 +102,17 @@ public class AssistantService {
         return text.matches("(?:(?:b|ban|bot|tro ly|may|m) la ai(?: (?:v|z|vay|a|ha|da|the))?|who are you)");
     }
 
+    private static String academicQuery(Read read, String originalQuestion) {
+        if (read.intent() != SchoolQuestionPolicy.Intent.GRADES) return read.query();
+        var comparison = SchoolQuestionPolicy.gradeComparison(originalQuestion);
+        return switch (comparison) {
+            case HIGHEST -> read.query() + " · điểm cao nhất";
+            case LOWEST -> read.query() + " · điểm thấp nhất";
+            case BOTH -> read.query() + " · điểm cao nhất và thấp nhất";
+            case NONE -> read.query();
+        };
+    }
+
     private Plan plan(JsonNode result, List<KnowledgeArticle> sources) {
         if (!result.path("mode").isTextual() || !MODES.contains(result.path("mode").asText())
                 || !result.path("actions").isArray() || !result.path("answer").isTextual()
@@ -111,10 +124,11 @@ public class AssistantService {
             if (!node.path("intent").isTextual() || !node.path("query").isTextual()) throw new IllegalArgumentException("Invalid read action");
             var intent=SchoolQuestionPolicy.Intent.valueOf(node.path("intent").asText());
             String query=node.path("query").asText().trim();
-            if (!READS.contains(intent) || query.isBlank() || query.length()>1200 || policy.boundary(query).isPresent()) throw new IllegalArgumentException("Action is not a valid read");
+            if (!(READS.contains(intent) || StudentAccountReadService.INTENTS.contains(intent))
+                    || query.isBlank() || query.length()>1200 || policy.boundary(query).isPresent()) throw new IllegalArgumentException("Action is not a valid read");
             actions.add(new Read(intent,query));
         }
-        if (actions.size()>4 || answer.length()>5000 || policy.unsafeOutput(answer)) throw new IllegalArgumentException("Invalid assistant output");
+        if (actions.size()>8 || answer.length()>5000 || policy.unsafeOutput(answer)) throw new IllegalArgumentException("Invalid assistant output");
         if (!actions.isEmpty() && !Set.of("ACADEMIC","KNOWLEDGE").contains(mode)) throw new IllegalArgumentException("Invalid read request");
         if (mode.equals("ACADEMIC") && actions.isEmpty()) throw new IllegalArgumentException("Missing read request");
         if (actions.isEmpty() && answer.isBlank()) throw new IllegalArgumentException("Empty response");
@@ -130,6 +144,19 @@ public class AssistantService {
 
     private Answer offline(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, List<KnowledgeArticle> sources) {
         var decision=policy.evaluate(question,history);
+        var intent = decision.intent();
+        if (StudentAccountReadService.INTENTS.contains(intent)) {
+            var reply = studentAccount.answer(intent, user, question);
+            return new Answer(reply.text(), reply.sources(), false, "ACADEMIC", reply.links());
+        }
+        if (intent == SchoolQuestionPolicy.Intent.APPLICATIONS || intent == SchoolQuestionPolicy.Intent.PROCEDURES) {
+            var reply = support.answer(intent, user, question);
+            return new Answer(reply.text(), reply.sources(), false, "ACADEMIC", reply.links());
+        }
+        if (PUBLIC_READS.contains(intent)) {
+            var reply = school.answer(intent, user, question);
+            return new Answer(reply.text(), reply.sources(), false, "LOCAL", reply.links());
+        }
         if (decision.intent()==SchoolQuestionPolicy.Intent.REGISTRATION || decision.intent()==SchoolQuestionPolicy.Intent.COURSE_CHANGES)
             return new Answer(registrations.assistantAnswer(decision.intent(), user), List.of(), false, "ACADEMIC",
                     List.of(new ChatService.Source("Mở đăng ký tín chỉ & đổi lớp", "/student/academics?view=registration")));

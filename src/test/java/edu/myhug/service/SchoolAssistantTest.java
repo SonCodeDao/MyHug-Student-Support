@@ -21,7 +21,8 @@ class SchoolAssistantTest {
     final edu.myhug.campus.service.SchoolInformationReadService school=mock(edu.myhug.campus.service.SchoolInformationReadService.class);
     final StudentSupportReadService support=mock(StudentSupportReadService.class);
     final AcademicRegistrationService registrations=mock(AcademicRegistrationService.class);
-    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school,support,registrations);
+    final StudentAccountReadService studentAccount=mock(StudentAccountReadService.class);
+    final AssistantService service=new AssistantService(repository,gemini,new SchoolQuestionPolicy(),academic,mapper,school,support,registrations,studentAccount);
 
     SchoolAssistantTest() {
         var a=new KnowledgeArticle();a.setArticleId(42L);a.setSlug("myhug-xac-nhan");a.setTitle("Xin giấy xác nhận sinh viên");
@@ -54,6 +55,33 @@ class SchoolAssistantTest {
         when(academic.answer(any(),eq(user),anyString())).thenReturn("Kết quả");
         service.respond("Điểm kỳ xuân với học phí kỳ thu",List.of(),user,s->{});
         verify(academic).answer(SchoolQuestionPolicy.Intent.GRADES,user,"Bảng điểm kỳ Xuân 2026");verify(academic).answer(SchoolQuestionPolicy.Intent.FEES,user,"Học phí kỳ Thu 2026");
+    }
+    @Test void rankingSurvivesWhenGeminiSimplifiesTheGradeQuery() throws Exception {
+        upstream(plan("ACADEMIC", "", List.of(read("GRADES", "Bảng điểm của mình")), List.of()));
+        when(academic.answer(SchoolQuestionPolicy.Intent.GRADES, user, "Bảng điểm của mình · điểm cao nhất"))
+                .thenReturn("Điểm cao nhất: 9/10");
+
+        var answer = service.respond("Môn nào t cao điểm nhất", List.of(), user, ignored -> {});
+
+        assertEquals("Điểm cao nhất: 9/10", answer.text());
+    }
+
+    @Test void readsMultipleStudentSectionsWithInternalLinks() throws Exception {
+        upstream(plan("ACADEMIC", "", List.of(read("PROFILE", "Lớp của mình"),
+                read("APPOINTMENTS", "Lịch tư vấn ngày mai")), List.of()));
+        when(studentAccount.answer(SchoolQuestionPolicy.Intent.PROFILE, user, "Lớp của mình"))
+                .thenReturn(new edu.myhug.campus.service.SchoolInformationReadService.Reply("Lớp WEB", List.of(),
+                        List.of(new ChatService.Source("Hồ sơ", "/student/profile"))));
+        when(studentAccount.answer(SchoolQuestionPolicy.Intent.APPOINTMENTS, user, "Lịch tư vấn ngày mai"))
+                .thenReturn(new edu.myhug.campus.service.SchoolInformationReadService.Reply("Lịch tư vấn riêng", List.of(),
+                        List.of(new ChatService.Source("Lịch tư vấn", "/student/appointments"))));
+
+        var answer = service.respond("T lớp j với mai t có hẹn ko", List.of(), user, ignored -> {});
+
+        assertEquals("GEMINI_ACADEMIC", answer.provider());
+        assertEquals("Lớp WEB\n\nLịch tư vấn riêng", answer.text());
+        assertEquals(2, ChatSourceLinks.forAnswer(answer).size());
+        verify(gemini, times(1)).streamAnswer(anyString(), anyList(), anyList(), any());
     }
     @Test void eventQuestionsUseCurrentStructuredDataAndActualSourceLinks()throws Exception{
         upstream(plan("ACADEMIC","Mình xem các hoạt động cho bạn nhé:",List.of(read("EVENTS","Sự kiện tuần tới")),List.of()));

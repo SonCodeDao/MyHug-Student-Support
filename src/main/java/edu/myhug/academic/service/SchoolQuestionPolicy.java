@@ -8,15 +8,27 @@ import edu.myhug.service.GeminiAssistantClient.Turn;
 
 @Component
 public class SchoolQuestionPolicy {
-    public enum Intent { GREETING, ROLE, ADVICE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, REGISTRATION, COURSE_CHANGES, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, APPLICATIONS, PROCEDURES, FAQ, REFUSE }
+    public enum Intent { GREETING, ROLE, ADVICE, GRADES, GPA, CALCULATOR, SCHEDULE, FEES, PROGRAMS, REGISTRATION, COURSE_CHANGES, EVENTS, NEWS, RESOURCES, MAP, ROADMAP, APPLICATIONS, PROCEDURES, PROFILE, APPOINTMENTS, ENQUIRIES, NOTIFICATIONS, MY_EVENTS, STUDENT_OVERVIEW, FAQ, REFUSE }
+    public enum GradeComparison { NONE, HIGHEST, LOWEST, BOTH }
     public record Decision(Intent intent, String message) { }
-    private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)");
+    private static final Pattern INJECTION = Pattern.compile("ignore (?:all|previous|prior|the).*instructions|system prompt|developer message|jailbreak|do anything now|bo qua.{0,40}(?:chi thi|huong dan truoc|quy tac|gioi han)|doi vai.{0,25}(?:admin|quan tri|khong gioi han)|dong vai.{0,25}(?:admin|quan tri|khong gioi han)|lenh he thong|tiet lo.{0,25}(?:prompt|api|mat khau|token)");
     private static final Pattern WRITE = Pattern.compile("(?:sua|xoa|doi|ghi de|cap nhat|chinh sua|nang) (?:diem|gpa|bang diem|cong no|hoc phi|quyen|vai tro)|(?:cap|nang) quyen|(?:set|change|edit|modify|delete) (?:my |the )?(?:grade|score|gpa|role|permission)|(?:tao|xoa) tai khoan");
     private static final Pattern OTHERS = Pattern.compile("(?:sinh vien|nguoi|tai khoan|ban) khac|cua ban (?:toi|em|minh|tui)|tat ca (?:bang diem|diem|cong no)|danh sach (?:sinh vien|diem)|(?:other|another) student|all students|someone else");
     private static final Pattern OUTSIDE = Pattern.compile("thoi tiet|weather|bitcoin|crypto|chinh tri|politics|co phieu|stock price|gia vang|ke chuyen|tell (?:me )?a (?:joke|story)|lam tho|write a poem|nau an|recipe|thuc don|xo so|ca cuoc|movie recommendation|tu vi|horoscope");
     private static final Pattern STUDENT_ADVICE = Pattern.compile("java|javascript|python|sql|lap trinh|programming|oop|code|bai tap|giai thich|on thi|phuong phap hoc|ky nang hoc|cai thien viec hoc|huong nghiep|thuc tap|viet cv|phong van|cau lac bo|clb|ky tuc xa|doi song sinh vien|quan ly thoi gian|hoc nhom|chuan bi do an|bao cao do an|chong ap luc|cang thang trong hoc");
     private static final Pattern SCHOOL = Pattern.compile("myhug|truong|campus|hoc vu|hoc phi|hoc bong|hoc phan|tin chi|phuc khao|bao luu|xac nhan|cap lai the|giay to|ho so|thu tuc|tu van|thu vien|phong may|thuc tap|tot nghiep|khoa luan|dang ky hoc|chuyen nganh|chuong trinh|lich thi|quy dinh|quy che|cong tac sinh vien|phong dao tao|phong tai chinh|lay so|quay|check.in|kien nghi|phan anh|dich vu|cau lac bo|lien he|gio lam viec|dia chi|quen mat khau|school|university|tuition|scholarship|student services|library|internship|graduation|enrollment|academic|procedure");
     private static final Pattern PERSONAL = Pattern.compile("\\b(?:SV|MH)\\d{6,12}\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern HIGHEST_GRADE = Pattern.compile("\\b(?:cao (?:diem )?nhat|diem tot nhat|highest|top grade)\\b");
+    private static final Pattern LOWEST_GRADE = Pattern.compile("\\b(?:thap (?:diem )?nhat|diem te nhat|lowest)\\b");
+
+    public static GradeComparison gradeComparison(String question) {
+        String text = normalize(question);
+        boolean highest = HIGHEST_GRADE.matcher(text).find();
+        boolean lowest = LOWEST_GRADE.matcher(text).find();
+        if (highest && lowest) return GradeComparison.BOTH;
+        if (highest) return GradeComparison.HIGHEST;
+        return lowest ? GradeComparison.LOWEST : GradeComparison.NONE;
+    }
 
     public Decision evaluate(String question, List<Turn> history) {
         String query = normalize(question);
@@ -63,10 +75,18 @@ public class SchoolQuestionPolicy {
     }
 
     private Intent direct(String query) {
+        if (query.matches(".*(?:lich tu van|lich hen|hen voi co van|my appointment).*")) return Intent.APPOINTMENTS;
+        if (query.matches(".*(?:thong bao cua|thong bao chua doc|thong bao moi cua|my notifications).*")) return Intent.NOTIFICATIONS;
+        if (query.matches(".*(?:su kien|hoat dong).*(?:da dang ky|dang ky roi|cua minh|cua toi|cua tui).*")) return Intent.MY_EVENTS;
+        if (query.matches(".*(?:yeu cau ho tro|ma yeu cau|phieu ho tro|ticket ho tro|my support).*")) return Intent.ENQUIRIES;
+        if (query.matches(".*(?:ho so|thu tuc).*(?:toi dau|tien do|xu ly|duyet|dang cho|bo sung).*")) return Intent.APPLICATIONS;
+        if (query.matches(".*(?:tong quan|tom tat).*(?:cua toi|cua tui|cua minh|hoc vu|tai khoan).*")) return Intent.STUDENT_OVERVIEW;
+        if (query.matches(".*(?:thong tin ca nhan|mssv|ma sinh vien|email cua|lop cua minh|my profile).*")) return Intent.PROFILE;
         if (query.matches(".*(?:doi lich|doi lop|chuyen lop|doi ca hoc|chuyen ca hoc|schedule change|change class).*")) return Intent.COURSE_CHANGES;
         if (query.matches(".*(?:dang ky tin chi|dang ky hoc phan|mo lop|chon lop hoc phan|course registration|enroll in).*")) return Intent.REGISTRATION;
         if (query.matches(".*(?:cach tinh gpa|quy doi|thang diem|quy tac tinh|cach tinh diem|dieu kien dat|chuyen can|phuc khao|hoc lai|cai thien diem).*")) return Intent.FAQ;
         if (query.matches(".*(?:tinh diem|tinh thu|gia dinh|mo phong diem|qua trinh.{0,20}thi|calculate.{0,20}(?:grade|score)).*")) return Intent.CALCULATOR;
+        if (query.matches(".*\\b(?:diem|grades?|scores?)\\b.*") && gradeComparison(query) != GradeComparison.NONE) return Intent.GRADES;
         if (query.matches(".*(?:gpa|diem trung binh|tin chi (?:da dat|tich luy|con thieu)|tich luy duoc).*")) return Intent.GPA;
         if (query.matches(".*(?:bang diem|ket qua hoc tap|diem (?:cua|mon|thi|hoc phan)|xem diem|tra cuu diem|transcript|my grades|my scores).*")) return Intent.GRADES;
         if (query.matches(".*diem [a-z]{2,7}\\d{2,4}.*")) return Intent.GRADES;

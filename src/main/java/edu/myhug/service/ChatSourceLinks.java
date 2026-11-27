@@ -23,7 +23,10 @@ public final class ChatSourceLinks {
     private static List<ChatService.Source> safe(List<ChatService.Source> links){
         if(links==null)return List.of();
         return links.stream().filter(Objects::nonNull).filter(s->s.title()!=null&&s.title().length()<=200&&s.url()!=null&&s.url().length()<=500)
-            .filter(s->edu.myhug.campus.service.SchoolSourceLinks.allowed(s.url())||s.url().matches("^/student/(?:academics|guides|procedures|documents|applications)(?:\\?[^\\r\\n]*)?$")||s.url().matches("^/student/applications/[1-9][0-9]*(?:/result(?:\\.pdf)?)?$"))
+            .filter(s->edu.myhug.campus.service.SchoolSourceLinks.allowed(s.url())||"/student".equals(s.url())
+                    ||s.url().matches("^/student/(?:academics|guides|procedures|documents|applications|appointments|profile|enquiries|notifications)(?:\\?[^\\r\\n]*)?$")
+                    ||s.url().matches("^/student/applications/[1-9][0-9]*(?:/result(?:\\.pdf)?)?$")
+                    ||s.url().matches("^/student/cases/[1-9][0-9]*$"))
             .filter(s->!s.url().contains("\\")&&!s.url().matches(".*[\\p{Cntrl}].*")).limit(12).toList();
     }
 }

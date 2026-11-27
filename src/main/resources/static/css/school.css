@@ -5,3 +5,19 @@
 
 .school-search button{white-space:nowrap}
 @media(max-width:560px){.school-search{display:grid;grid-template-columns:minmax(0,1fr) auto}.school-search input{width:100%}.school-search .text-link{grid-column:1 / -1}}
+
+.school-day-grid {
+  align-items: start;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.school-day-column {
+  display: grid;
+  min-width: 0;
+  gap: 20px;
+}
+.school-next-class .button-row { align-items: center; }
+.school-card-content h2 a { color: var(--ink); }
+.school-card-content h2 a:hover { color: var(--blue); }
+@media (max-width: 850px) {
+  .school-day-grid { grid-template-columns: minmax(0, 1fr); }
+}

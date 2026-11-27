@@ -40,7 +40,10 @@
 
   function allowedSource(url) {
     if(typeof url!=='string'||url.includes('\\')||/[\r\n]/.test(url))return false;
-    if(/^\/university(?:\/|\?|$)/.test(url)||/^\/student\/(?:academics|guides|procedures|documents|applications)(?:\?[^\r\n]*)?$/.test(url)||/^\/student\/applications\/[1-9][0-9]*(?:\/result(?:\.pdf)?)?$/.test(url))return true;
+    if (url === '/student' || /^\/university(?:\/|\?|$)/.test(url)
+        || /^\/student\/(?:academics|guides|procedures|documents|applications|appointments|profile|enquiries|notifications)(?:\?[^\r\n]*)?$/.test(url)
+        || /^\/student\/applications\/[1-9][0-9]*(?:\/result(?:\.pdf)?)?$/.test(url)
+        || /^\/student\/cases\/[1-9][0-9]*$/.test(url)) return true;
     try{const u=new URL(url);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&['www.eclipse.org','adoptium.net','code.visualstudio.com','www.microsoft.com','learn.microsoft.com','git-scm.com','nodejs.org','www.libreoffice.org','projectlombok.org','spring.io','dev.java','developer.mozilla.org'].includes(u.hostname);}catch{return false;}
   }
   function inline(parent, value) {

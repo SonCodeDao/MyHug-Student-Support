@@ -41,7 +41,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             return false;
         }
 
-        if (allowed(path, user.role())) {
+        if (allowed(path, user)) {
             request.setAttribute(REQUEST_ACCESS_RESULT, "ALLOWED");
             return true;
         }
@@ -58,22 +58,20 @@ public class AuthInterceptor implements HandlerInterceptor {
         return PUBLIC_EXACT.contains(path);
     }
 
-    private boolean allowed(String path, String role) {
+    private boolean allowed(String path, SessionUser user) {
+        String role = user.role();
         if (role == null) return false;
-        String normalized = role.toUpperCase();
+        if (inArea(path, "/staff/academic-changes")) return user.canReviewAcademicChanges();
+        String normalized = role.toUpperCase(Locale.ROOT);
         if (inArea(path, "/student") || inArea(path, "/assistant")) return normalized.equals("STUDENT");
         if (normalized.equals("ADMIN")) return true;
         if (inArea(path, "/admin")) return false;
         if (inArea(path, "/ops")) return normalized.equals("SUPERVISOR");
         if (inArea(path, "/staff")) {
             if (normalized.equals("DEPARTMENT_MANAGER")) {
-                return path.equals("/staff/workspace") || path.startsWith("/staff/applications/")
-                        || path.equals("/staff/academic-changes") || path.startsWith("/staff/academic-changes/");
+                return path.equals("/staff/workspace") || path.startsWith("/staff/applications/");
             }
             return normalized.equals("STAFF") || normalized.equals("SUPERVISOR");
-        }
-        if (inArea(path, "/student") || inArea(path, "/assistant")) {
-            return normalized.equals("STUDENT");
         }
         return true;
     }

@@ -28,3 +28,11 @@
   object-fit: contain;
 }
 .school-card:hover .school-card-image .school-cover-mark img { transform: none; }
+.select-control.opens-up .select-menu { top: auto; bottom: calc(100% + 7px); }
+.select-trigger:disabled { opacity: .56; cursor: not-allowed; }
+.select-validation:not([hidden]) {
+  display: block;
+  margin-top: 6px;
+  color: var(--blue);
+  font-size: 13px;
+}

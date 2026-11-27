@@ -85,6 +85,10 @@ public class AcademicReadService {
         if (intent == SchoolQuestionPolicy.Intent.GRADES) {
             String code = courseCode(question);
             var rows = data.grades().stream().filter(r -> code == null || r.course().getCourseCode().equals(code)).toList();
+            var comparison = SchoolQuestionPolicy.gradeComparison(question);
+            if (comparison != SchoolQuestionPolicy.GradeComparison.NONE) {
+                return compareGrades(rows, comparison);
+            }
             if (rows.isEmpty()) return "Không có kết quả học phần đó trong bảng điểm của "+identity+". Mình không suy đoán điểm chưa được ghi nhận.";
             var text = new StringBuilder("**Bảng điểm của "+identity+"**\n\n");
             int limit = SchoolQuestionPolicy.normalize(question).matches(".*(?:tat ca|toan bo|full|all grades).*") ? 30 : 6;
@@ -123,6 +127,33 @@ public class AcademicReadService {
             return "**"+c.getCourseCode()+" · "+c.getName()+"**\n\n- "+c.getCredits()+" tín chỉ.\n- Trọng số quá trình: "+c.getCourseworkWeight().multiply(new BigDecimal("100")).stripTrailingZeros().toPlainString()+"%; thi: "+c.getExamWeight().multiply(new BigDecimal("100")).stripTrailingZeros().toPlainString()+"%.\n- Tiên quyết: "+(c.getPrerequisiteCode() == null ? "không có" : c.getPrerequisiteCode())+".\n\n"+c.getDescription();
         }
         return "**Chương trình MyHug**\n\n"+programs.findAllByOrderByNameAsc().stream().map(p -> "- "+p.getProgramId()+" · "+p.getName()+" · "+p.getGraduationCredits()+" tín chỉ.").collect(Collectors.joining("\n"))+"\n\nBạn đang thuộc ngành "+data.program().getName()+". Xem danh mục để tra cứu mã và tiên quyết; AI không đăng ký học phần.";
+    }
+
+    private String compareGrades(List<GradeRow> rows, SchoolQuestionPolicy.GradeComparison comparison) {
+        var latest = new LinkedHashMap<String, GradeRow>();
+        for (var row : rows) {
+            if (row.result() != null) latest.putIfAbsent(row.course().getCourseCode(), row);
+        }
+        if (latest.isEmpty()) return "Trong phạm vi bạn hỏi, chưa có môn nào có điểm tổng kết để so sánh.";
+
+        var ranked = latest.values().stream().sorted(Comparator.comparing(row -> row.result().total())).toList();
+        var answer = new StringJoiner("\n\n");
+        if (comparison != SchoolQuestionPolicy.GradeComparison.LOWEST) {
+            answer.add(gradeExtreme(ranked, ranked.get(ranked.size() - 1).result().total(), "cao nhất"));
+        }
+        if (comparison != SchoolQuestionPolicy.GradeComparison.HIGHEST) {
+            answer.add(gradeExtreme(ranked, ranked.get(0).result().total(), "thấp nhất"));
+        }
+        return answer + "\n\nMình dùng điểm tổng kết gần nhất của mỗi môn trong phạm vi bạn hỏi.";
+    }
+
+    private String gradeExtreme(List<GradeRow> rows, BigDecimal total, String label) {
+        var tied = rows.stream().filter(row -> row.result().total().compareTo(total) == 0).toList();
+        String heading = "**Điểm " + label + ": " + total.stripTrailingZeros().toPlainString() + "/10**";
+        String subjects = tied.stream().map(row -> "**" + row.course().getName() + "** ("
+                + row.course().getCourseCode() + ", " + row.termName() + ")")
+                .collect(Collectors.joining("\n- ", "- ", ""));
+        return heading + "\n\n" + subjects;
     }
 
     private String simulate(SessionUser user, String question) {

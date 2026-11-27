@@ -182,7 +182,7 @@ public class AcademicRegistrationService {
         return students.findByAccountId(user.accountId()).orElseThrow(() -> new IllegalArgumentException("Tài khoản chưa có hồ sơ học vụ."));
     }
     private void requireRegistrar(SessionUser user) {
-        if (user == null || !(user.hasRole("ADMIN") || (user.hasRole("DEPARTMENT_MANAGER") && user.department() != null && user.department().equalsIgnoreCase("Phòng đào tạo"))))
+        if (user == null || !user.canReviewAcademicChanges())
             throw new IllegalArgumentException("Chỉ quản lý Phòng Đào tạo mới được duyệt yêu cầu đổi lớp.");
     }
     private Optional<AcademicTerm> registrationTerm() {

@@ -22,6 +22,9 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     Optional<SupportCase> findByCaseIdAndStudent_AccountId(Long caseId, Long studentId);
 
+    @EntityGraph(attributePaths = { "assignee" })
+    Optional<SupportCase> findByCaseNumberIgnoreCaseAndStudent_AccountId(String caseNumber, Long studentId);
+
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     Optional<SupportCase> findByCaseId(Long caseId);
 

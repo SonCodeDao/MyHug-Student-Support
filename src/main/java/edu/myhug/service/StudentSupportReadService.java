@@ -18,6 +18,7 @@ import edu.myhug.web.SessionUser;
 public class StudentSupportReadService {
     private final StudentApplicationRepository applications;
     private final ProcedureDefinitionRepository definitions;
+    private final AccountRepository accounts;
     private static final Set<String> STOP=Set.of("toi","tui","minh","ban","cua","cho","giup","thu","tuc","ho","so","den","dau","roi","the","nao","ket","qua","tai","xuong","pdf","muon","can","xin","xem","trang","thai","duoc","chua","dang","lam","nhung","giay");
     private static final Map<String,String> STATUS=Map.of("DRAFT","Bản nháp chưa nộp","SUBMITTED","Đã nộp, chờ tiếp nhận","REVIEWING","Đang được nhân viên phụ trách xử lý","NEEDS_INFO","Cần bạn bổ sung hồ sơ","APPROVAL_PENDING","Nhân viên đã xử lý xong, đang chờ giám sát duyệt","APPROVED","Đã được duyệt, có kết quả","REJECTED","Không được duyệt","CANCELLED","Đã hủy");
 
@@ -60,6 +61,12 @@ public class StudentSupportReadService {
             var definition=byId.get(a.getProcedureId());String title=definition==null?a.getProcedureId():definition.getTitle();
             text.append("- **").append(a.getReference()).append(" · ").append(title).append("**\n  ").append(STATUS.getOrDefault(a.getStatus(),a.getStatus()));
             if(a.getUpdatedAt()!=null)text.append(" · Cập nhật ").append(a.getUpdatedAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+            if(q.matches(".*(?:ai |phu trach|tiep nhan|nguoi duyet|phan cong).*")){
+                String assignee=a.getAssigneeId()==null?"Chưa phân công":accounts.findById(a.getAssigneeId()).map(Account::getFullName).orElse("Chưa có thông tin");
+                text.append("\n  Nhân viên phụ trách: ").append(assignee);
+                if(a.getDecisionById()!=null)accounts.findById(a.getDecisionById()).map(Account::getFullName)
+                        .ifPresent(name->text.append(" · Người đã duyệt: ").append(name));
+            }
             if(a.getResultNote()!=null&&!a.getResultNote().isBlank())text.append("\n  Phản hồi: ").append(a.getResultNote().substring(0,Math.min(500,a.getResultNote().length())));
             if(a.getDueAt()!=null&&Set.of("SUBMITTED","REVIEWING","NEEDS_INFO","APPROVAL_PENDING").contains(a.getStatus()))text.append("\n  Mốc xử lý dự kiến: ").append(a.getDueAt().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
             text.append("\n\n");

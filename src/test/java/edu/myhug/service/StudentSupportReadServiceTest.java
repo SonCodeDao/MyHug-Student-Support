@@ -11,7 +11,7 @@ import edu.myhug.web.SessionUser;
 class StudentSupportReadServiceTest {
     final StudentApplicationRepository applications=mock(StudentApplicationRepository.class);
     final ProcedureDefinitionRepository definitions=mock(ProcedureDefinitionRepository.class);
-    final StudentSupportReadService service=new StudentSupportReadService(applications,definitions);
+    final StudentSupportReadService service=new StudentSupportReadService(applications,definitions,mock(edu.myhug.repository.AccountRepository.class));
     final SessionUser user=new SessionUser(1L,"demo","Demo","STUDENT","cs1");
     @BeforeEach void setup(){var p=new ProcedureDefinition();p.setProcedureId("confirmation");p.setTitle("Giấy xác nhận sinh viên");p.setCategory("Học vụ");p.setRequirements("Thẻ sinh viên; đơn đề nghị");p.setDepartment("Phòng đào tạo");p.setActive(true);p.setProcessingDays(3);when(definitions.findAll()).thenReturn(List.of(p));}
     StudentApplication app(long id,long owner,String status){var a=new StudentApplication();a.setApplicationId(id);a.setStudentId(owner);a.setReference("HS-DEMO-"+id);a.setProcedureId("confirmation");a.setStatus(status);a.setResultNote("Cần bổ sung giấy tờ có chữ ký");return a;}
