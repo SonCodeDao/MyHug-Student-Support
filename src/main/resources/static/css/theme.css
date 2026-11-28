@@ -167,6 +167,11 @@
   background-color: #293646;
   color: #cad7e8;
 }
+:root[data-theme=dark] .status-approval_pending { background-color:#332a42; color:#ddc8fa; }
+:root[data-theme=dark] .case-next-step-icon { background:#3a2428; color:#ffc0b6; }
+:root[data-theme=dark] .case-timeline-dot { background:#dd8795; border-color:#1b2431; box-shadow:0 0 0 1px #75505a; }
+:root[data-theme=dark] .student-case-row,
+:root[data-theme=dark] .review-queue-row { border-color:var(--line); }
 :root[data-theme=dark] :is(.portal-steps .done, .school-nav a[aria-current=page], .app-sidebar nav>a[aria-current=page]) {
   color: var(--blue-dark);
 }

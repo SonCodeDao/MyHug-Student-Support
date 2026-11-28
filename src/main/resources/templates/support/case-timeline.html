@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<section th:fragment="timeline(events)" class="card card-pad case-timeline-card">
+  <div class="section-heading">
+    <div>
+      <h2 class="section-title" th:text="${@portalText.t('Lịch sử xử lý','Case activity')}" >Lịch sử xử lý</h2>
+      <p class="small muted" th:text="${@portalText.t('Các mốc tiếp nhận, trao đổi, chuyển giao và duyệt kết quả.','Intake, replies, handoffs and review decisions.')}" >Các mốc xử lý của hồ sơ</p>
+    </div>
+  </div>
+  <ol class="case-timeline" th:if="${!#lists.isEmpty(events)}">
+    <li th:each="event : ${events}" th:classappend="${' event-' + #strings.toLowerCase(event.eventType)}">
+      <span class="case-timeline-dot" aria-hidden="true"></span>
+      <div class="case-event-heading">
+        <strong th:switch="${event.eventType}">
+          <span th:case="'CREATED'" th:text="${@portalText.t('Đã tiếp nhận yêu cầu','Request received')}"></span>
+          <span th:case="'ASSIGNED'" th:text="${@portalText.t('Đã phân công người xử lý','Processor assigned')}"></span>
+          <span th:case="'TRANSFERRED'" th:text="${@portalText.t('Đã chuyển giao yêu cầu','Request transferred')}"></span>
+          <span th:case="'STUDENT_REPLIED'" th:text="${@portalText.t('Sinh viên đã phản hồi','Student replied')}"></span>
+          <span th:case="'STAFF_REPLIED'" th:text="${@portalText.t('Nhân viên đã phản hồi','Staff replied')}"></span>
+          <span th:case="'REVIEW_APPROVED'" th:text="${@portalText.t('Quản lý đã duyệt kết quả','Manager approved the outcome')}"></span>
+          <span th:case="'REVIEW_RETURNED'" th:text="${@portalText.t('Quản lý yêu cầu xử lý thêm','Manager requested more work')}"></span>
+          <span th:case="*" th:text="${@portalText.t('Cập nhật trạng thái','Status updated')}"></span>
+        </strong>
+        <time th:datetime="${event.createdAt}" th:text="${#temporals.format(event.createdAt,'dd/MM/yyyy · HH:mm')}"></time>
+      </div>
+      <p class="case-event-note" th:if="${event.note != null}" th:text="${event.note}"></p>
+      <p class="case-event-assignees" th:if="${event.previousAssignee != null or event.newAssignee != null}">
+        <span th:if="${event.previousAssignee != null}" th:text="${event.previousAssignee.fullName}"></span>
+        <span th:if="${event.previousAssignee != null and event.newAssignee != null}" aria-hidden="true"> → </span>
+        <span th:if="${event.newAssignee != null}" th:text="${event.newAssignee.fullName}"></span>
+      </p>
+      <small class="muted" th:text="${event.actor != null ? event.actor.fullName : 'MyHug'}"></small>
+    </li>
+  </ol>
+  <p class="muted" th:if="${#lists.isEmpty(events)}" th:text="${@portalText.t('Lịch sử sẽ xuất hiện khi yêu cầu có hoạt động mới.','Activity will appear here as the request progresses.')}" ></p>
+</section>
+</body>
+</html>

@@ -46,7 +46,7 @@
   <button th:if="${shell}" class="navigation-backdrop" id="navigation-backdrop" type="button" hidden th:aria-label="${#locale.language == 'en' ? 'Close navigation' : 'Đóng điều hướng'}"></button>
   <aside th:if="${shell}" class="app-sidebar" id="app-navigation" th:aria-label="#{nav.aria}">
     <nav th:if="${currentUser.hasRole('STUDENT')}">
-      <a th:href="@{/student}" data-nav-exact><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M9 10h12"/></svg></span><span th:text="${@portalText.t('Tổng quan','Overview')}"></span></a>
+      <a th:href="@{/student}" data-nav-exact><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM9 4v16M9 10h12"/></svg></span><span th:text="${@portalText.t('Hôm nay của tôi','My day')}"></span></a>
       <a th:href="@{/student/academics}"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 10-5 10 5-10 5zM6 10v7c4 3 8 3 12 0v-7M22 8v9"/></svg></span><span th:text="${@portalText.t('Học vụ MyHug','MyHug academics')}"></span></a>
       <p class="navigation-group" th:text="${@portalText.t('DỊCH VỤ SINH VIÊN','STUDENT SERVICES')}"></p>
       <a th:href="@{/student/procedures}"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></span></a>
@@ -64,6 +64,7 @@
     <nav th:if="${currentUser.hasRole('STAFF') or currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')}">
       <p class="navigation-group" th:text="${@portalText.t('XỬ LÝ DỊCH VỤ','SERVICE DESK')}"></p>
       <a th:href="${currentUser.hasRole('ADMIN') ? '/admin/workspace' : '/staff/workspace'}" data-nav-view="applications" data-nav-prefix="/staff/applications|/admin/applications"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span th:text="${@portalText.t('Hồ sơ trực tuyến','Online applications')}"></span></a>
+      <a th:if="${currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')}" th:href="@{/staff/cases/review}"><span class="nav-mark">✓</span><span th:text="${@portalText.t('Duyệt kết quả hỗ trợ','Review support outcomes')}"></span></a>
       <a th:if="${currentUser.canReviewAcademicChanges()}" th:href="@{/staff/academic-changes}"><span class="nav-mark">↔</span><span th:text="${@portalText.t('Duyệt đổi lớp học phần','Review class changes')}"></span></a>
       <th:block th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER')}">
       <a th:href="${currentUser.hasRole('ADMIN') ? '/admin/workspace?view=appointments' : '/staff/workspace?view=appointments'}" data-nav-view="appointments"><span class="nav-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM7 3v4M17 3v4M4 10h16M8 14h1M15 14h1M8 17h1"/></svg></span><span th:text="${@portalText.t('Lịch tư vấn','Appointments')}"></span></a>

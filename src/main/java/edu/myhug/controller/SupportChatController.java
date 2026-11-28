@@ -25,10 +25,11 @@ public class SupportChatController {
     public String chat(@PathVariable long id, HttpServletRequest request, Model model) {
         SessionUser user = AuthInterceptor.current(request);
         boolean student = user.hasRole("STUDENT");
+        boolean departmentReviewer = user.hasRole("DEPARTMENT_MANAGER");
         var thread = student ? supportCases.threadForStudent(id, user) : supportCases.threadForStaff(id, user);
         var item = thread.supportCase();
         boolean active = !"RESOLVED".equals(item.getStatus()) && !"CLOSED".equals(item.getStatus());
-        boolean staffCanReply = !student && active && (item.getAssignee() == null
+        boolean staffCanReply = !student && !departmentReviewer && active && (item.getAssignee() == null
                 || item.getAssignee().getAccountId().equals(user.accountId()));
         model.addAttribute("supportCase", item);
         model.addAttribute("messages", thread.messages());
@@ -36,7 +37,8 @@ public class SupportChatController {
         model.addAttribute("studentView", student);
         model.addAttribute("canReply", student ? active : staffCanReply);
         model.addAttribute("replyBlockedByOwner", !student && active && item.getAssignee() != null
-                && !item.getAssignee().getAccountId().equals(user.accountId()));
+                && !departmentReviewer && !item.getAssignee().getAccountId().equals(user.accountId()));
+        model.addAttribute("departmentReviewer", departmentReviewer);
         model.addAttribute("chatBasePath", student ? "/student" : user.hasRole("ADMIN") ? "/admin" : "/staff");
         model.addAttribute("participantName", student
                 ? (item.getAssignee() == null ? "Bộ phận hỗ trợ MyHug" : item.getAssignee().getFullName())

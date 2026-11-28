@@ -55,6 +55,17 @@ public class StaffController {
         return "staff/desk";
     }
 
+    @GetMapping("/cases/review")
+    public String reviewQueue(HttpServletRequest request, Model model) {
+        SessionUser user = AuthInterceptor.current(request);
+        if (!(user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("SUPERVISOR") || user.hasRole("ADMIN"))) {
+            return "redirect:/access-denied";
+        }
+        model.addAttribute("reviewCases", supportCaseService.reviewQueue(user));
+        model.addAttribute("campus", user.campusId() == null ? null : campuses.findById(user.campusId()).orElse(null));
+        return "staff/case-review";
+    }
+
     @PostMapping("/cases/{id}/status")
     public String updateCase(@PathVariable long id, @RequestParam String status,
             HttpServletRequest request, RedirectAttributes flash) {
@@ -73,6 +84,18 @@ public class StaffController {
         try {
             supportCaseService.assign(id, assigneeId, reason, AuthInterceptor.current(request));
             flash.addFlashAttribute("success", "Đã ghi nhận phân công / chuyển giao yêu cầu.");
+        } catch (IllegalArgumentException error) {
+            flash.addFlashAttribute("error", error.getMessage());
+        }
+        return "redirect:/staff/cases/" + id;
+    }
+
+    @PostMapping("/cases/{id}/review")
+    public String reviewCase(@PathVariable long id, @RequestParam String decision,
+            @RequestParam(defaultValue = "") String note, HttpServletRequest request, RedirectAttributes flash) {
+        try {
+            supportCaseService.reviewResolution(id, decision, note, AuthInterceptor.current(request));
+            flash.addFlashAttribute("success", "Đã ghi nhận quyết định duyệt kết quả.");
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());
         }
@@ -132,6 +155,7 @@ public class StaffController {
         var thread = supportCaseService.threadForStaff(id, user);
         model.addAttribute("supportCase", thread.supportCase());
         model.addAttribute("messages", thread.messages());
+        model.addAttribute("timeline", supportCaseService.timelineForStaff(id, user));
         model.addAttribute("replyForm", replyForm);
         model.addAttribute("assignableStaff", user.hasRole("SUPERVISOR") || user.hasRole("ADMIN")
                 || (user.hasRole("STAFF") && thread.supportCase().getAssignee() != null

@@ -15,6 +15,7 @@ import edu.myhug.repository.NotificationRepository;
 import edu.myhug.repository.AccountRepository;
 import edu.myhug.repository.FeedbackRepository;
 import edu.myhug.repository.SupportCaseRepository;
+import edu.myhug.repository.SupportCaseEventRepository;
 import edu.myhug.web.SessionUser;
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +28,7 @@ public class FeedbackService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final NotificationRepository notifications;
+    private final SupportCaseEventRepository caseEvents;
 
     @Transactional(readOnly = true)
     public Feedback existingCaseFeedback(long caseId, SessionUser user) {
@@ -61,10 +63,21 @@ public class FeedbackService {
 
     private void reopenForFollowUp(edu.myhug.domain.SupportCase supportCase, int rating) {
         LocalDateTime now = LocalDateTime.now();
+        String previousStatus = supportCase.getStatus();
         supportCase.setStatus("IN_PROGRESS");
         supportCase.setClosedAt(null);
+        supportCase.setSlaDueAt(now.plusHours(8));
         supportCase.setUpdatedAt(now);
         cases.save(supportCase);
+        var event = new edu.myhug.domain.SupportCaseEvent();
+        event.setSupportCase(supportCase);
+        event.setActor(accounts.getReferenceById(supportCase.getStudent().getAccountId()));
+        event.setEventType("STATUS_CHANGED");
+        event.setFromStatus(previousStatus);
+        event.setToStatus("IN_PROGRESS");
+        event.setNote("Yêu cầu được mở lại theo đánh giá " + rating + "/5 của sinh viên.");
+        event.setCreatedAt(now);
+        caseEvents.save(event);
         Conversation conversation = conversations.findFirstBySupportCase_CaseIdOrderByUpdatedAtDesc(supportCase.getCaseId())
                 .orElseGet(() -> {
                     Conversation created = new Conversation();

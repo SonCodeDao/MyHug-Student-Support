@@ -20,6 +20,15 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
     Page<SupportCase> findByCampus_CampusIdOrderByUpdatedAtDesc(String campusId, Pageable pageable);
 
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    List<SupportCase> findByCampus_CampusIdAndStatusOrderByUpdatedAtDesc(String campusId, String status);
+
+    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    List<SupportCase> findByStatusOrderByUpdatedAtDesc(String status);
+
+    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    List<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(Long studentId, List<String> statuses);
+
+    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     Optional<SupportCase> findByCaseIdAndStudent_AccountId(Long caseId, Long studentId);
 
     @EntityGraph(attributePaths = { "assignee" })

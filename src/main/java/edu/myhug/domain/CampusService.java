@@ -24,6 +24,9 @@ public class CampusService {
     @Column(name = "Category", nullable = false, length = 60)
     private String category;
 
+    @Column(name = "Department", length = 100)
+    private String department;
+
     @Column(name = "Description", nullable = false, length = 500)
     private String description;
 

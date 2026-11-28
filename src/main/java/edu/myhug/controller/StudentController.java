@@ -198,6 +198,7 @@ public class StudentController {
         var thread = supportCaseService.threadForStudent(id, user);
         model.addAttribute("supportCase", thread.supportCase());
         model.addAttribute("messages", thread.messages());
+        model.addAttribute("timeline", supportCaseService.timelineForStudent(thread.supportCase().getCaseId(), user));
         model.addAttribute("replyForm", replyForm);
         model.addAttribute("feedback", feedbacks.findBySupportCase_CaseIdAndAccount_AccountId(id, user.accountId()).orElse(null));
         model.addAttribute("feedbackForm", feedbackForm);

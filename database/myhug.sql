@@ -41,6 +41,7 @@ BEGIN
         ServiceId NVARCHAR(20) NOT NULL CONSTRAINT PK_Services PRIMARY KEY,
         Name NVARCHAR(150) NOT NULL,
         Category NVARCHAR(60) NOT NULL,
+        Department NVARCHAR(100) NULL,
         Description NVARCHAR(500) NOT NULL,
         AverageMinutes SMALLINT NOT NULL,
         OnlineAvailable BIT NOT NULL CONSTRAINT DF_Services_Online DEFAULT (1),
@@ -49,6 +50,10 @@ BEGIN
         CONSTRAINT CK_Services_AverageMinutes CHECK (AverageMinutes BETWEEN 1 AND 240)
     );
 END;
+GO
+
+IF COL_LENGTH(N'dbo.Services', N'Department') IS NULL
+    ALTER TABLE dbo.Services ADD Department NVARCHAR(100) NULL;
 GO
 
 IF OBJECT_ID(N'dbo.Counters', N'U') IS NULL
@@ -172,8 +177,30 @@ BEGIN
         CONSTRAINT FK_SupportCases_Campus FOREIGN KEY (CampusId) REFERENCES dbo.Campuses(CampusId),
         CONSTRAINT FK_SupportCases_Service FOREIGN KEY (ServiceId) REFERENCES dbo.Services(ServiceId),
         CONSTRAINT CK_SupportCases_Channel CHECK (Channel IN (N'AI', N'WEB', N'COUNTER')),
-        CONSTRAINT CK_SupportCases_Status CHECK (Status IN (N'OPEN', N'IN_PROGRESS', N'WAITING_STUDENT', N'RESOLVED', N'CLOSED')),
+        CONSTRAINT CK_SupportCases_Status CHECK (Status IN (N'OPEN', N'IN_PROGRESS', N'WAITING_STUDENT', N'APPROVAL_PENDING', N'RESOLVED', N'CLOSED')),
         CONSTRAINT CK_SupportCases_Priority CHECK (Priority IN (N'LOW', N'NORMAL', N'HIGH'))
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.SupportCaseEvents', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.SupportCaseEvents (
+        EventId BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT PK_SupportCaseEvents PRIMARY KEY,
+        CaseId BIGINT NOT NULL,
+        ActorAccountId BIGINT NULL,
+        EventType NVARCHAR(32) NOT NULL,
+        FromStatus NVARCHAR(24) NULL,
+        ToStatus NVARCHAR(24) NULL,
+        PreviousAssigneeId BIGINT NULL,
+        NewAssigneeId BIGINT NULL,
+        Note NVARCHAR(600) NULL,
+        CreatedAt DATETIME2(0) NOT NULL CONSTRAINT DF_SupportCaseEvents_CreatedAt DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT FK_SupportCaseEvents_Case FOREIGN KEY (CaseId) REFERENCES dbo.SupportCases(CaseId) ON DELETE CASCADE,
+        CONSTRAINT FK_SupportCaseEvents_Actor FOREIGN KEY (ActorAccountId) REFERENCES dbo.Accounts(AccountId),
+        CONSTRAINT FK_SupportCaseEvents_PreviousAssignee FOREIGN KEY (PreviousAssigneeId) REFERENCES dbo.Accounts(AccountId),
+        CONSTRAINT FK_SupportCaseEvents_NewAssignee FOREIGN KEY (NewAssigneeId) REFERENCES dbo.Accounts(AccountId),
+        CONSTRAINT CK_SupportCaseEvents_Type CHECK (EventType IN (N'CREATED',N'ASSIGNED',N'TRANSFERRED',N'STUDENT_REPLIED',N'STAFF_REPLIED',N'STATUS_CHANGED',N'REVIEW_APPROVED',N'REVIEW_RETURNED'))
     );
 END;
 GO
@@ -334,10 +361,17 @@ IF NOT EXISTS (SELECT 1 FROM dbo.Campuses WHERE CampusId = N'cs1')
       (N'cs2', N'Campus Riverside', N'Tòa B · Khu đô thị đại học');
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Services WHERE ServiceId = N'sv1')
-    INSERT dbo.Services(ServiceId, Name, Category, Description, AverageMinutes, OnlineAvailable, QueueAvailable) VALUES
-      (N'sv1', N'Học vụ & xác nhận sinh viên', N'Học vụ', N'Hướng dẫn thủ tục học vụ, giấy xác nhận và thông tin sinh viên.', 8, 1, 1),
-      (N'sv2', N'Học phí & hỗ trợ tài chính', N'Tài chính', N'Tra cứu và hướng dẫn các thủ tục học phí, hỗ trợ tài chính.', 12, 1, 1),
-      (N'sv3', N'Tư vấn học tập & nghề nghiệp', N'Tư vấn', N'Hỗ trợ lựa chọn môn học, lộ trình học và định hướng nghề nghiệp.', 20, 1, 1);
+    INSERT dbo.Services(ServiceId, Name, Category, Department, Description, AverageMinutes, OnlineAvailable, QueueAvailable) VALUES
+      (N'sv1', N'Học vụ & xác nhận sinh viên', N'Học vụ', N'Phòng đào tạo', N'Hướng dẫn thủ tục học vụ, giấy xác nhận và thông tin sinh viên.', 8, 1, 1),
+      (N'sv2', N'Học phí & hỗ trợ tài chính', N'Tài chính', N'Phòng tài chính', N'Tra cứu và hướng dẫn các thủ tục học phí, hỗ trợ tài chính.', 12, 1, 1),
+      (N'sv3', N'Tư vấn học tập & nghề nghiệp', N'Tư vấn', N'Phòng công tác sinh viên', N'Hỗ trợ lựa chọn môn học, lộ trình học và định hướng nghề nghiệp.', 20, 1, 1);
+
+UPDATE dbo.Services SET Department = CASE
+    WHEN Category LIKE N'%Học vụ%' OR Category LIKE N'%Đào tạo%' THEN N'Phòng đào tạo'
+    WHEN Category LIKE N'%Tài chính%' OR Category LIKE N'%Học phí%' THEN N'Phòng tài chính'
+    WHEN Category LIKE N'%Tư vấn%' OR Category LIKE N'%Sinh viên%' THEN N'Phòng công tác sinh viên'
+    ELSE Department END
+WHERE Department IS NULL OR Department = N'';
 
 IF NOT EXISTS (SELECT 1 FROM dbo.Counters WHERE CounterId = N'q1')
     INSERT dbo.Counters(CounterId, CampusId, ServiceId, Name) VALUES
@@ -395,6 +429,20 @@ BEGIN
     WHERE student.Username = N'demo.student' AND staff.Username = N'demo.staff';
 END;
 
+INSERT dbo.SupportCaseEvents(CaseId, ActorAccountId, EventType, ToStatus, Note, CreatedAt)
+SELECT support.CaseId, support.StudentAccountId, N'CREATED', support.Status,
+       N'Yêu cầu đã được tiếp nhận trong dữ liệu mô phỏng.', support.CreatedAt
+FROM dbo.SupportCases support
+WHERE NOT EXISTS (SELECT 1 FROM dbo.SupportCaseEvents event WHERE event.CaseId=support.CaseId AND event.EventType=N'CREATED');
+
+INSERT dbo.SupportCaseEvents(CaseId, EventType, ToStatus, NewAssigneeId, Note, CreatedAt)
+SELECT support.CaseId, N'ASSIGNED', support.Status, support.AssignedAccountId,
+       N'Người phụ trách hiện tại đã được gán trong dữ liệu ban đầu.', support.UpdatedAt
+FROM dbo.SupportCases support
+WHERE support.AssignedAccountId IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM dbo.SupportCaseEvents event WHERE event.CaseId=support.CaseId AND event.EventType=N'ASSIGNED');
+GO
+
 IF NOT EXISTS (SELECT 1 FROM dbo.Conversations WHERE StudentAccountId = (SELECT AccountId FROM dbo.Accounts WHERE Username=N'demo.student'))
 BEGIN
     DECLARE @DemoConversationId BIGINT;
@@ -423,6 +471,8 @@ END;
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupportCases_Status_UpdatedAt' AND object_id = OBJECT_ID(N'dbo.SupportCases'))
     CREATE INDEX IX_SupportCases_Status_UpdatedAt ON dbo.SupportCases(Status, UpdatedAt DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_SupportCaseEvents_Case_CreatedAt' AND object_id = OBJECT_ID(N'dbo.SupportCaseEvents'))
+    CREATE INDEX IX_SupportCaseEvents_Case_CreatedAt ON dbo.SupportCaseEvents(CaseId, CreatedAt, EventId);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_QueueTickets_Campus_Date_Status' AND object_id = OBJECT_ID(N'dbo.QueueTickets'))
     CREATE INDEX IX_QueueTickets_Campus_Date_Status ON dbo.QueueTickets(CampusId, QueueDate, Status, QueueNumber);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_WorkShifts_Staff_Start_Status' AND object_id = OBJECT_ID(N'dbo.WorkShifts'))

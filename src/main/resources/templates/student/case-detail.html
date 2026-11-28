@@ -32,6 +32,23 @@
     </section>
   </div>
 
+  <section class="card card-pad case-next-step">
+    <div class="case-next-step-icon" aria-hidden="true" th:text="${supportCase.status == 'WAITING_STUDENT' ? '!' : (supportCase.status == 'RESOLVED' ? '✓' : '↗')}"></div>
+    <div class="case-next-step-copy">
+      <strong th:switch="${supportCase.status}">
+        <span th:case="'OPEN'" th:text="${@portalText.t('Bước tiếp theo: bộ phận tiếp nhận sẽ phân công nhân viên.','Next: the department will assign a staff member.')}"></span>
+        <span th:case="'IN_PROGRESS'" th:text="${@portalText.t('Bước tiếp theo: nhân viên phụ trách tiếp tục xử lý.','Next: your assigned staff member continues processing.')}"></span>
+        <span th:case="'WAITING_STUDENT'" th:text="${@portalText.t('Bước tiếp theo: bạn cần trả lời hoặc gửi thông tin bổ sung trong chat.','Next: reply or add information in the chat.')}"></span>
+        <span th:case="'APPROVAL_PENDING'" th:text="${@portalText.t('Bước tiếp theo: quản lý đúng phòng ban duyệt kết quả nhân viên đã gửi.','Next: the responsible department manager reviews the staff outcome.')}"></span>
+        <span th:case="'RESOLVED'" th:text="${@portalText.t('Kết quả đã được quản lý duyệt. Bạn có thể xem và đánh giá dịch vụ.','The manager approved the outcome. You can review it and rate the service.')}"></span>
+        <span th:case="*" th:text="${@portalText.t('Yêu cầu đã hoàn tất.','This request is complete.')}"></span>
+      </strong>
+      <p th:if="${supportCase.slaDueAt != null}" th:text="${@portalText.t('Hạn phản hồi dự kiến: ','Expected response by: ') + #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy · HH:mm')}"></p>
+      <a class="text-link" th:if="${supportCase.status == 'WAITING_STUDENT'}" th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}" th:text="${@portalText.t('Mở chat và phản hồi →','Open chat and reply →')}"></a>
+    </div>
+  </section>
+  <div class="case-timeline-wrap" th:replace="~{support/case-timeline :: timeline(${timeline})}"></div>
+
   <section class="card card-pad" style="margin-top:18px" th:if="${feedback != null}">
     <h2 class="section-title" th:text="#{case.feedback}">Đánh giá dịch vụ</h2>
     <div class="notice notice-success"><strong><span th:text="#{case.thankYou}">Cảm ơn bạn đã đánh giá dịch vụ</span> <span th:text="${feedback.rating}">5</span>/5.</strong><p th:if="${feedback.comment != null}" th:text="${feedback.comment}">Góp ý</p></div>

@@ -23,6 +23,8 @@ class FeedbackServiceTest {
         assertNull(f.supportCase.getClosedAt());
         verify(f.cases).save(f.supportCase);
         verify(f.messages).save(argThat(m -> "SYSTEM".equals(m.getSenderRole()) && m.getBody().contains("mở lại")));
+        verify(f.caseEvents).save(argThat(event -> "STATUS_CHANGED".equals(event.getEventType())
+                && "RESOLVED".equals(event.getFromStatus()) && "IN_PROGRESS".equals(event.getToStatus())));
         verify(f.notifications, times(2)).save(any(Notification.class));
     }
 
@@ -32,7 +34,7 @@ class FeedbackServiceTest {
 
         assertEquals("RESOLVED", f.supportCase.getStatus());
         verify(f.cases, never()).save(any(SupportCase.class));
-        verifyNoInteractions(f.messages, f.notifications);
+        verifyNoInteractions(f.messages, f.notifications, f.caseEvents);
     }
 
     private static class Fixture {
@@ -42,7 +44,8 @@ class FeedbackServiceTest {
         final ConversationRepository conversations = mock(ConversationRepository.class);
         final MessageRepository messages = mock(MessageRepository.class);
         final NotificationRepository notifications = mock(NotificationRepository.class);
-        final FeedbackService service = new FeedbackService(feedbacks, cases, accounts, conversations, messages, notifications);
+        final SupportCaseEventRepository caseEvents = mock(SupportCaseEventRepository.class);
+        final FeedbackService service = new FeedbackService(feedbacks, cases, accounts, conversations, messages, notifications, caseEvents);
         final Account student = new Account();
         final Account assigned = new Account();
         final SupportCase supportCase = new SupportCase();

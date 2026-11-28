@@ -12,15 +12,20 @@ Status path: `DRAFT → SUBMITTED → REVIEWING → NEEDS_INFO → SUBMITTED` or
 
 ## Online support requests
 
-New requests start in the campus inbox. A staff member accepts an unassigned request by replying or moving it to processing. Supervisors can assign or transfer it to active staff at the same campus. Assignment, status changes and transfers are written into the conversation as system updates.
+New requests start in the campus inbox with an expected first-response deadline. A staff member accepts an unassigned request by replying or moving it to processing. Supervisors can assign or transfer it to active staff at the same campus. Transfers require a reason and notify the student, previous owner and new owner.
 
-The processor replies to the student before marking the request resolved. A supervisor closes a resolved request. If a student gives a rating of one or two stars, the request reopens for follow-up and both the student and assigned staff are notified.
+The processor replies in the 1:1 chat, can ask the student for more information, and submits a proposed outcome when processing is complete. The request then enters manager review. A department manager can review cases only for their department and campus, approve the outcome, or return it to the processor with a required reason. An approved outcome appears to the student for review and rating; a supervisor or administrator can close the record. The student can reopen follow-up with a one- or two-star rating.
+
+Each meaningful action is kept as a structured timeline event alongside the conversation: intake, assignment, transfer, student and staff replies, status changes, and manager decisions. The student dashboard shows active requests, the current owner, the next step, and the expected deadline. SLA time pauses while a reply is required from the student and resumes when the student responds.
+
+Status path: `OPEN → IN_PROGRESS ↔ WAITING_STUDENT → APPROVAL_PENDING → RESOLVED → CLOSED`. A low student rating reopens a resolved or closed request as `IN_PROGRESS`.
 
 ## Roles
 
 - **Student:** submit and edit eligible applications, answer document requests, read public history, reply to support requests and rate resolved service.
-- **Staff:** accept unassigned work, process applications assigned to them, request information, submit an approval recommendation and answer assigned support requests.
-- **Supervisor:** assign or transfer within the campus, review applications submitted for approval, close resolved support requests and monitor the work history.
+- **Staff:** accept unassigned work, process applications assigned to them, request information, submit an outcome for review and answer assigned support requests.
+- **Department manager:** review support outcomes only for the manager's department and campus; approve or return with a reason. The manager cannot approve a case they processed themselves.
+- **Supervisor:** assign or transfer within the campus, review application recommendations, review support outcomes, close approved support requests and monitor the work history.
 - **Administrator:** perform supervisor actions across campuses. Application assignment still targets staff at the application's campus.
 
 ## Database update
@@ -28,7 +33,7 @@ The processor replies to the student before marking the request resolved. A supe
 For an existing SQL Server database, run the idempotent migration before starting the updated application:
 
 ```powershell
-sqlcmd -S localhost -E -C -f 65001 -b -i database\007-application-approval-workflow.sql
+sqlcmd -S localhost -E -C -f 65001 -b -i database\011-student-day-and-support-review.sql
 ```
 
-The migration adds application assignment/decision timestamps and permits the `APPROVAL_PENDING` status. Re-running `database\myhug.sql` also applies these schema updates.
+The migration adds department ownership to services, the support activity timeline, and the `APPROVAL_PENDING` workflow stage. It also backfills basic history for existing demo requests and adds a fictional finance request waiting for manager review. Apply `database\myhug.sql` first on a new database, then run the numbered migrations in order.

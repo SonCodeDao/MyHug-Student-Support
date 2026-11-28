@@ -47,8 +47,9 @@
         <button class="button" type="submit">Gửi tin nhắn</button>
       </div>
     </form>
-    <div class="support-chat-closed notice" th:if="${!canReply and !replyBlockedByOwner}">Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.</div>
+    <div class="support-chat-closed notice" th:if="${!canReply and !replyBlockedByOwner and !departmentReviewer}">Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.</div>
     <div class="support-chat-closed notice" th:if="${replyBlockedByOwner}">Yêu cầu đang được một nhân viên khác phụ trách. Giám sát cần chuyển giao trước khi bạn trả lời.</div>
+    <div class="support-chat-closed notice" th:if="${departmentReviewer}">Quản lý đang xem cuộc trao đổi ở chế độ rà soát. Hãy gửi quyết định tại phần duyệt kết quả của hồ sơ.</div>
   </section>
 </main>
 <footer th:replace="~{fragments/common :: footer}"></footer>

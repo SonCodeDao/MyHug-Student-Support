@@ -89,8 +89,12 @@ public class MessageAttachmentService {
             if (conversation.getSupportCase() == null) throw new IllegalArgumentException("Không tìm thấy tệp đính kèm.");
             var supportCase = cases.findById(conversation.getSupportCase().getCaseId())
                     .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy tệp đính kèm."));
-            if (!user.hasRole("ADMIN") && (!(user.hasRole("STAFF") || user.hasRole("SUPERVISOR"))
-                    || user.campusId() == null || !user.campusId().equals(supportCase.getCampus().getCampusId()))) {
+            boolean sameCampus = user.campusId() != null && user.campusId().equals(supportCase.getCampus().getCampusId());
+            boolean sameDepartment = user.hasRole("DEPARTMENT_MANAGER") && sameCampus
+                    && user.department() != null && supportCase.getService().getDepartment() != null
+                    && user.department().equalsIgnoreCase(supportCase.getService().getDepartment());
+            boolean campusStaff = (user.hasRole("STAFF") || user.hasRole("SUPERVISOR")) && sameCampus;
+            if (!user.hasRole("ADMIN") && !sameDepartment && !campusStaff) {
                 throw new IllegalArgumentException("Không tìm thấy tệp đính kèm.");
             }
         }

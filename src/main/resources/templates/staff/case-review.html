@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/common :: head('Duyệt kết quả hỗ trợ')}"></head>
+<body>
+<header th:replace="~{fragments/common :: navigation}"></header>
+<main class="container-wide review-queue-page">
+  <div th:replace="~{fragments/common :: flash}"></div>
+  <div class="page-head">
+    <div>
+      <p class="eyebrow" th:text="${campus != null ? campus.name : @portalText.t('Toàn trường','All campuses')}"></p>
+      <h1 th:text="${@portalText.t('Duyệt kết quả hỗ trợ','Review support outcomes')}"></h1>
+      <p th:text="${@portalText.t('Nhân viên đã gửi kết quả. Quản lý đúng phòng ban xem xét, duyệt hoặc trả lại kèm hướng xử lý.','Staff have submitted outcomes. The responsible manager reviews, approves, or returns them with guidance.')}"></p>
+    </div>
+    <a class="button button-secondary" th:href="${currentUser.hasRole('ADMIN') ? '/admin/workspace' : '/staff/workspace'}" th:text="${@portalText.t('Không gian làm việc','Workspace')}"></a>
+  </div>
+
+  <section class="card card-pad review-queue-summary">
+    <div class="review-queue-count"><strong th:text="${#lists.size(reviewCases)}">0</strong><span th:text="${@portalText.t('hồ sơ đang chờ duyệt','cases awaiting review')}"></span></div>
+    <p class="muted" th:text="${@portalText.t('Quyền xem được giới hạn theo cơ sở và phòng ban phụ trách. Mọi quyết định được lưu vào lịch sử hồ sơ.','Access is limited to the assigned campus and department. Every decision is recorded in the case timeline.')}"></p>
+  </section>
+
+  <section class="review-queue-list" aria-live="polite">
+    <article class="card review-queue-row" th:each="item : ${reviewCases}">
+      <div class="review-queue-main">
+        <div class="review-queue-kicker"><span class="status status-approval_pending" th:text="${@portalText.t('Chờ duyệt kết quả','Outcome review')}"></span><span th:text="${item.caseNumber}"></span></div>
+        <h2 th:text="${item.subject}"></h2>
+        <p th:text="${item.student.fullName + ' · ' + (item.student.studentId != null ? item.student.studentId : item.student.username)}"></p>
+        <div class="review-queue-meta"><span th:text="${item.service.name}"></span><span th:text="${item.service.department}"></span><span th:if="${item.assignee != null}" th:text="${@portalText.t('Nhân viên xử lý: ','Handled by: ') + item.assignee.fullName}"></span><span th:if="${item.slaDueAt != null}" th:text="${@portalText.t('Hạn phản hồi: ','Response due: ') + #temporals.format(item.slaDueAt,'dd/MM · HH:mm')}"></span></div>
+      </div>
+      <a class="button" th:href="@{/staff/cases/{id}(id=${item.caseId})}" th:text="${@portalText.t('Xem kết quả & duyệt','Review outcome')}"></a>
+    </article>
+  </section>
+
+  <div class="empty-state card" th:if="${#lists.isEmpty(reviewCases)}">
+    <span class="empty-state-icon" aria-hidden="true">✓</span>
+    <h2 th:text="${@portalText.t('Không có kết quả chờ duyệt','No outcomes awaiting review')}"></h2>
+    <p th:text="${@portalText.t('Khi nhân viên gửi hồ sơ sang bước duyệt, hồ sơ sẽ xuất hiện tại đây.','Cases sent by staff for review will appear here.')}"></p>
+  </div>
+</main>
+<footer th:replace="~{fragments/common :: footer}"></footer>
+</body>
+</html>

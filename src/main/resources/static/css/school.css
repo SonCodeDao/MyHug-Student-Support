@@ -18,6 +18,29 @@
 .school-next-class .button-row { align-items: center; }
 .school-card-content h2 a { color: var(--ink); }
 .school-card-content h2 a:hover { color: var(--blue); }
+.student-support-overview { margin: 0 0 20px; }
+.student-support-overview .section-heading { align-items: flex-start; margin-bottom: 15px; }
+.student-support-overview .section-heading p { margin: 6px 0 0; }
+.student-case-list { display: grid; gap: 10px; }
+.student-case-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+.student-case-main { min-width: 0; flex: 1; }
+.student-case-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: var(--muted); font-size: 12px; }
+.student-case-kicker .status { font-size: 11px; }
+.student-case-row h3 { font-size: 16px; margin: 8px 0 5px; }
+.student-case-next { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.student-case-meta { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.student-case-row .button { flex-shrink: 0; }
+.student-case-empty { display: flex; align-items: center; gap: 15px; padding: 18px 0 2px; border-top: 1px solid var(--line); }
+.student-case-empty .empty-state-icon { width: 36px; height: 36px; margin: 0; flex-shrink: 0; }
+.student-case-empty strong { font-size: 14px; }
+.student-case-empty p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 @media (max-width: 850px) {
   .school-day-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .student-case-row { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .student-case-row .button { width: 100%; }
+  .student-case-empty { align-items: flex-start; flex-wrap: wrap; }
+  .student-case-empty > div { flex: 1; min-width: 180px; }
+  .student-case-empty .button { margin-left: 50px; }
 }
