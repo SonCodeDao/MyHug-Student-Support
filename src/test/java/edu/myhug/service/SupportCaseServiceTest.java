@@ -71,7 +71,7 @@ class SupportCaseServiceTest {
         final ConversationRepository conversations = mock(ConversationRepository.class);
         final MessageRepository messages = mock(MessageRepository.class);
         final NotificationRepository notifications = mock(NotificationRepository.class);
-        final SupportCaseService service = new SupportCaseService(cases, accounts, campuses, services, conversations, messages, notifications);
+        final SupportCaseService service = new SupportCaseService(cases, accounts, campuses, services, conversations, messages, notifications, mock(MessageAttachmentService.class));
         final Account student = account(1L, "Demo Student", "STUDENT", "cs1");
         final SupportCase supportCase = new SupportCase();
         final Conversation conversation = new Conversation();

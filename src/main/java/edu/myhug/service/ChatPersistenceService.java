@@ -9,6 +9,7 @@ import edu.myhug.dto.ChatMessageForm;
 import edu.myhug.repository.*;
 import edu.myhug.web.SessionUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -16,13 +17,18 @@ public class ChatPersistenceService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final AccountRepository accounts;
+    private final MessageAttachmentService attachmentService;
 
     @Transactional
     public Prepared prepare(ChatMessageForm form, SessionUser user) {
         var account = accounts.findById(user.accountId()).filter(a -> a.isActive() && "STUDENT".equals(a.getRole()))
                 .orElseThrow(() -> new IllegalArgumentException("Tài khoản không còn hoạt động."));
+        List<MultipartFile> uploads = form.getAttachments() == null ? List.of() : form.getAttachments();
+        boolean hasFiles = uploads.stream().anyMatch(file -> file != null && !file.isEmpty());
         String question = form.getMessage() == null ? "" : edu.myhug.academic.service.SchoolQuestionPolicy.scrubSecrets(form.getMessage().trim());
-        if (question.isBlank() || question.length() > 1200) throw new IllegalArgumentException("Câu hỏi cần 1–1.200 ký tự.");
+        if (question.isBlank() && !hasFiles) throw new IllegalArgumentException("Nhập câu hỏi hoặc đính kèm ít nhất một tệp.");
+        if (question.isBlank()) question = "Bạn xem giúp nội dung tệp đính kèm này.";
+        if (question.length() > 1200) throw new IllegalArgumentException("Câu hỏi tối đa 1.200 ký tự.");
         Conversation conversation;
         List<Message> previous;
         if (form.getConversationId() == null) {
@@ -41,15 +47,19 @@ public class ChatPersistenceService {
         }
         conversation.setUpdatedAt(LocalDateTime.now()); conversations.save(conversation);
         Message student;
+        List<GeminiAssistantClient.Attachment> modelAttachments;
         if (form.getRetryMessageId() != null) {
             if (previous.isEmpty()) throw new IllegalArgumentException("Không có câu hỏi để thử lại.");
             student = previous.get(previous.size() - 1);
             if (!student.getMessageId().equals(form.getRetryMessageId()) || !student.getSenderRole().equals("STUDENT") || !student.getBody().equals(question))
                 throw new IllegalArgumentException("Câu hỏi đã được trả lời hoặc hội thoại đã thay đổi. Tải lại trang.");
             previous = previous.subList(0, previous.size() - 1);
+            if (hasFiles) attachmentService.save(student, uploads);
+            modelAttachments = attachmentService.forMessage(student.getMessageId());
         } else {
             student = new Message(); student.setConversation(conversation); student.setSenderRole("STUDENT");
             student.setBody(question); student.setCreatedAt(LocalDateTime.now()); messages.save(student);
+            modelAttachments = attachmentService.save(student, uploads);
         }
         List<GeminiAssistantClient.Turn> history = previous.stream()
                 .filter(m -> m.getSenderRole().equals("STUDENT") || (m.getSenderRole().equals("ASSISTANT") && java.util.Set.of("GEMINI","GEMINI_ACADEMIC","ACADEMIC").contains(m.getProvider()==null?"":m.getProvider())))
@@ -57,7 +67,10 @@ public class ChatPersistenceService {
                     m.getSenderRole().equals("ASSISTANT") && !"GEMINI".equals(m.getProvider())
                         ? "Mình đã trả kết quả học vụ riêng cho yêu cầu ngay trước. Nội dung riêng không được đưa vào ngữ cảnh này; nếu sinh viên chỉ hỏi có hiểu ý không thì hãy trao đổi về ý định, không tự tra cứu lại."
                         : m.getBody())).toList();
-        return new Prepared(conversation.getConversationId(), conversation.getTitle(), student.getMessageId(), question, history);
+        var attachmentMap = attachmentService.summaries(List.of(student));
+        var visibleAttachments = attachmentMap.getOrDefault(student.getMessageId(), List.of());
+        return new Prepared(conversation.getConversationId(), conversation.getTitle(), student.getMessageId(), question, history,
+                modelAttachments, visibleAttachments);
     }
 
     @Transactional
@@ -81,5 +94,7 @@ public class ChatPersistenceService {
         return messages.findByConversation_ConversationIdOrderByCreatedAtAsc(id);
     }
 
-    public record Prepared(Long conversationId, String title, Long userMessageId, String question, List<GeminiAssistantClient.Turn> history) { }
+    public record Prepared(Long conversationId, String title, Long userMessageId, String question,
+            List<GeminiAssistantClient.Turn> history, List<GeminiAssistantClient.Attachment> modelAttachments,
+            List<MessageAttachmentService.AttachmentView> attachments) { }
 }

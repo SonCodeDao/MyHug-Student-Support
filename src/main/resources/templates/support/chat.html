@@ -17,24 +17,41 @@
       <div class="support-chat-header-meta"><span th:text="${supportCase.service.name}"></span><span>·</span><span th:text="${supportCase.campus.name}"></span></div>
     </header>
 
-    <div class="support-chat-history" aria-live="polite" aria-relevant="additions text">
+    <div id="support-chat-history" class="support-chat-history" aria-live="polite" aria-relevant="additions text">
       <div class="support-chat-empty" th:if="${#lists.isEmpty(messages)}"><strong>Chưa có tin nhắn</strong><p>Gửi nội dung đầu tiên để bắt đầu trao đổi trực tiếp về yêu cầu này.</p></div>
       <article th:each="message : ${messages}" class="support-chat-message" th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole)}">
         <small th:text="${message.senderRole == 'STUDENT' ? (studentView ? 'Bạn' : supportCase.student.fullName) : message.senderRole == 'STAFF' ? (supportCase.assignee != null ? supportCase.assignee.fullName : 'Nhân viên MyHug') : 'Cập nhật hệ thống'}">Người gửi</small>
-        <p th:text="${message.body}">Nội dung tin nhắn</p>
+        <p th:if="${!#strings.isEmpty(message.body)}" th:text="${message.body}">Nội dung tin nhắn</p>
+        <div class="support-chat-files" th:if="${attachmentMap[message.messageId] != null}">
+          <a th:each="file : ${attachmentMap[message.messageId]}" class="support-chat-file"
+             th:href="${chatBasePath + '/messages/attachments/' + file.attachmentId}">
+            <span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span>
+          </a>
+        </div>
         <time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}">10:00</time>
       </article>
     </div>
 
-    <form th:if="${canReply}" th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat'}" method="post" class="support-chat-composer">
+    <form th:if="${canReply}" th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat'}" method="post" enctype="multipart/form-data" class="support-chat-composer" id="support-chat-form">
       <label class="sr-only" for="chat-message">Tin nhắn</label>
-      <textarea id="chat-message" name="body" rows="2" maxlength="1200" required placeholder="Nhập tin nhắn của bạn…"></textarea>
-      <div><small>Tối đa 1.200 ký tự · Trao đổi được lưu trong hồ sơ hỗ trợ.</small><button class="button" type="submit">Gửi tin nhắn</button></div>
+      <textarea id="chat-message" name="body" rows="2" maxlength="1200" placeholder="Nhập tin nhắn của bạn…"></textarea>
+      <div class="support-chat-files-selected" id="support-chat-files-selected" aria-live="polite"></div>
+      <div class="support-chat-compose-row">
+        <div class="support-chat-compose-tools">
+          <label for="support-chat-attachments" class="button button-secondary support-chat-attach">
+            <span aria-hidden="true">＋</span><span>Đính kèm tệp</span>
+          </label>
+          <input id="support-chat-attachments" name="attachments" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.txt" hidden>
+          <small>Tối đa 3 tệp · PDF, PNG, JPG hoặc TXT · 4 MB/tệp</small>
+        </div>
+        <button class="button" type="submit">Gửi tin nhắn</button>
+      </div>
     </form>
     <div class="support-chat-closed notice" th:if="${!canReply and !replyBlockedByOwner}">Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.</div>
     <div class="support-chat-closed notice" th:if="${replyBlockedByOwner}">Yêu cầu đang được một nhân viên khác phụ trách. Giám sát cần chuyển giao trước khi bạn trả lời.</div>
   </section>
 </main>
 <footer th:replace="~{fragments/common :: footer}"></footer>
+<script th:src="@{/js/support-chat.js}" defer></script>
 </body>
 </html>

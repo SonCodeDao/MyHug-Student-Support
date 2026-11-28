@@ -6,6 +6,8 @@
   const input = document.getElementById('message');
   const conversation = document.getElementById('conversationId');
   const send = document.getElementById('assistant-send');
+  const filePicker = document.getElementById('assistant-files');
+  const fileList = document.getElementById('assistant-file-list');
   const stop = document.getElementById('assistant-stop');
   const status = document.getElementById('assistant-status');
   const connection = document.getElementById('assistant-connection');
@@ -94,15 +96,34 @@
     bubble.append(content); article.append(bubble); feed.append(article); scroll();
     return { article, bubble, content };
   }
+  const fileSize = bytes => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+  function showMessageFiles(article, files, saved) {
+    if (!article || !files?.length) return;
+    let list = article.querySelector('.assistant-attachment-list');
+    if (!list) { list = document.createElement('div'); list.className = 'assistant-attachment-list'; article.querySelector('.assistant-bubble').append(list); }
+    list.replaceChildren();
+    files.forEach(file => {
+      const label = file.fileName || file.name || 'Tệp đính kèm';
+      const item = saved && file.attachmentId ? document.createElement('a') : document.createElement('span');
+      item.className = 'assistant-attachment';
+      if (saved && file.attachmentId) item.href = '/student/messages/attachments/' + encodeURIComponent(file.attachmentId);
+      const icon = document.createElement('span'); icon.setAttribute('aria-hidden', 'true'); icon.textContent = '↧';
+      const name = document.createElement('span'); name.textContent = label + (file.sizeBytes || file.size ? ' · ' + fileSize(file.sizeBytes || file.size) : '');
+      item.append(icon, name); list.append(item);
+    });
+  }
   function setBusy(value) {
     busy = value; send.disabled = value; input.readOnly = value; stop.hidden = !value;
+    filePicker.disabled = value;
     form.setAttribute('aria-busy', String(value));
   }
   async function submit(question, retryId) {
-    if (busy || !question.trim()) return;
+    const selectedFiles = retryId || !filePicker ? [] : Array.from(filePicker.files);
+    if (busy || (!question.trim() && !selectedFiles.length)) return;
     document.getElementById('assistant-welcome')?.remove();
     document.querySelector('.assistant-pending')?.remove();
     const user = retryId ? null : message('student', question);
+    if (user && selectedFiles.length) showMessageFiles(user.article, selectedFiles, false);
     const answer = message('assistant', '');
     const showAnswerStart = () => { feed.scrollTop += answer.article.getBoundingClientRect().top - feed.getBoundingClientRect().top - 12; };
     const waiting = document.createElement('div'); waiting.className = 'assistant-thinking';
@@ -131,7 +152,7 @@
     function event(name, data) {
       if (name === 'started') {
         conversation.value = data.conversationId; userMessageId = data.userMessageId;
-        if (user) { user.article.dataset.messageId = data.userMessageId; if (data.safeMessage) user.content.textContent = data.safeMessage; }
+        if (user) { user.article.dataset.messageId = data.userMessageId; if (data.safeMessage) user.content.textContent = data.safeMessage; showMessageFiles(user.article, data.attachments, true); }
         history.replaceState(null,'','/assistant?conversationId=' + data.conversationId);
         document.querySelectorAll('.assistant-history a').forEach(a => a.classList.remove('active'));
         let entry = document.querySelector('.assistant-history a[href="/assistant?conversationId=' + data.conversationId + '"]');
@@ -155,7 +176,8 @@
       } else if (name === 'failure') errorBox(data.message, data.retryable);
     }
     try {
-      const body = new URLSearchParams(new FormData(form)); body.set('message', question);
+      const body = new FormData(form); body.delete('attachments'); body.set('message', question);
+      selectedFiles.forEach(file => body.append('attachments', file, file.name));
       if (retryId) body.set('retryMessageId', retryId);
       const response = await fetch('/assistant/message/stream', { method:'POST', body, signal:activeRequest.signal, headers:{Accept:'text/event-stream'} });
       if (!response.ok || !response.headers.get('content-type')?.includes('text/event-stream')) throw new Error('REQUEST');
@@ -177,10 +199,38 @@
     } finally {
       clearInterval(clock); status.textContent = ''; setBusy(false); activeRequest = null;
       if (failed && !userMessageId) input.value = question;
+      if (finished && filePicker) { filePicker.value = ''; updateFilePicker(); }
       input.focus({preventScroll:true});
     }
   }
-  form.addEventListener('submit', event => { event.preventDefault(); if (form.reportValidity()) submit(input.value.trim(), null); });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!input.value.trim() && !filePicker.files.length) {
+      status.textContent = t('Nhập câu hỏi hoặc chọn tệp đính kèm.','Enter a question or choose an attachment.');
+      input.focus(); return;
+    }
+    if (fileList.dataset.error) { fileList.setAttribute('role', 'alert'); return; }
+    if (form.reportValidity()) submit(input.value.trim(), null);
+  });
+  function updateFilePicker() {
+    if (!filePicker || !fileList) return;
+    delete fileList.dataset.error; fileList.removeAttribute('role'); fileList.replaceChildren();
+    const files = Array.from(filePicker.files);
+    files.forEach((file, index) => {
+      const chip = document.createElement('span'); chip.className = 'assistant-file-chip';
+      const name = document.createElement('span'); name.textContent = file.name + ' · ' + fileSize(file.size);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', t('Gỡ ','Remove ') + file.name);
+      remove.addEventListener('click', () => { const transfer = new DataTransfer(); files.filter((_, current) => current !== index).forEach(item => transfer.items.add(item)); filePicker.files = transfer.files; updateFilePicker(); });
+      chip.append(name, remove); fileList.append(chip);
+    });
+    const total = files.reduce((sum, file) => sum + file.size, 0);
+    if (files.length > 3 || files.some(file => file.size > 4 * 1024 * 1024) || total > 6 * 1024 * 1024)
+      fileList.dataset.error = t('Tối đa 3 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.','Up to 3 files, 4 MB each and 6 MB total.');
+    else if (files.some(file => !/\.(pdf|png|jpe?g|txt)$/i.test(file.name)))
+      fileList.dataset.error = t('Chỉ nhận tệp PDF, PNG, JPG hoặc TXT.','Only PDF, PNG, JPG or TXT files are supported.');
+    if (fileList.dataset.error) fileList.setAttribute('role', 'alert');
+  }
+  filePicker?.addEventListener('change', updateFilePicker);
   input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!busy) form.requestSubmit(); } });
   stop.addEventListener('click', () => activeRequest?.abort());
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { input.value = button.dataset.prompt; input.focus(); }));

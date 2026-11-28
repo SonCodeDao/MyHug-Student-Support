@@ -29,8 +29,8 @@ class ChatPersistenceServiceTest {
         assertThrows(IllegalArgumentException.class,()->f.service.prepare(form,new SessionUser(2L,"other","Other","STUDENT","cs1")));
     }
     private static class Fixture {
-        final ConversationRepository conversations=mock(ConversationRepository.class);final MessageRepository messages=mock(MessageRepository.class);final AccountRepository accounts=mock(AccountRepository.class);
-        final ChatPersistenceService service=new ChatPersistenceService(conversations,messages,accounts);final SessionUser user=new SessionUser(1L,"demo","Demo","STUDENT","cs1");
+        final ConversationRepository conversations=mock(ConversationRepository.class);final MessageRepository messages=mock(MessageRepository.class);final AccountRepository accounts=mock(AccountRepository.class);final MessageAttachmentService attachments=mock(MessageAttachmentService.class);
+        final ChatPersistenceService service=new ChatPersistenceService(conversations,messages,accounts,attachments);final SessionUser user=new SessionUser(1L,"demo","Demo","STUDENT","cs1");
         Fixture(){var a=new Account();a.setAccountId(1L);a.setRole("STUDENT");when(accounts.findById(1L)).thenReturn(Optional.of(a));var c=new Conversation();c.setConversationId(10L);c.setStudent(a);when(conversations.findById(10L)).thenReturn(Optional.of(c));}
         Message message(Long id,String role,String provider,String body){var m=new Message();m.setMessageId(id);m.setSenderRole(role);m.setProvider(provider);m.setBody(body);return m;}
     }

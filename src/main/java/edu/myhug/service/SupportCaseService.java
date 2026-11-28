@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.web.multipart.MultipartFile;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +38,7 @@ public class SupportCaseService {
     private final ConversationRepository conversations;
     private final MessageRepository messages;
     private final NotificationRepository notifications;
+    private final MessageAttachmentService messageAttachments;
 
     @Transactional
     public SupportCase create(SupportCaseForm form, SessionUser user, boolean fromAi) {
@@ -185,7 +187,12 @@ public class SupportCaseService {
 
     @Transactional
     public SupportCase replyAsStudent(long caseId, String body, SessionUser student) {
-        validateMessage(body);
+        return replyAsStudent(caseId, body, List.of(), student);
+    }
+
+    @Transactional
+    public SupportCase replyAsStudent(long caseId, String body, List<MultipartFile> uploads, SessionUser student) {
+        validateMessage(body, uploads);
         SupportCase supportCase = cases.findByCaseIdAndStudent_AccountId(caseId, student.accountId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu của bạn."));
         if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
@@ -193,7 +200,8 @@ public class SupportCaseService {
         }
         LocalDateTime now = LocalDateTime.now();
         Conversation conversation = conversationFor(supportCase, now);
-        append(conversation, "STUDENT", body.trim(), now);
+        Message latest = append(conversation, "STUDENT", messageBody(body, uploads), now);
+        messageAttachments.save(latest, uploads);
         if (supportCase.getStatus().equals("WAITING_STUDENT")) supportCase.setStatus("IN_PROGRESS");
         supportCase.setUpdatedAt(now);
         cases.save(supportCase);
@@ -209,7 +217,12 @@ public class SupportCaseService {
 
     @Transactional
     public SupportCase replyAsStaff(long caseId, String body, SessionUser staff) {
-        validateMessage(body);
+        return replyAsStaff(caseId, body, List.of(), staff);
+    }
+
+    @Transactional
+    public SupportCase replyAsStaff(long caseId, String body, List<MultipartFile> uploads, SessionUser staff) {
+        validateMessage(body, uploads);
         SupportCase supportCase = cases.findByCaseId(caseId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
         verifyStaffCampus(supportCase, staff);
@@ -226,7 +239,8 @@ public class SupportCaseService {
         if (supportCase.getAssignee() == null) {
             append(conversation, "SYSTEM", assignedStaff.getFullName() + " đã tiếp nhận và phụ trách yêu cầu.", now.minusSeconds(1));
         }
-        append(conversation, "STAFF", body.trim(), now);
+        Message latest = append(conversation, "STAFF", messageBody(body, uploads), now);
+        messageAttachments.save(latest, uploads);
         supportCase.setAssignee(assignedStaff);
         supportCase.setStatus("WAITING_STUDENT");
         supportCase.setUpdatedAt(now);
@@ -304,7 +318,7 @@ public class SupportCaseService {
                 });
     }
 
-    private void append(Conversation conversation, String role, String body, LocalDateTime now) {
+    private Message append(Conversation conversation, String role, String body, LocalDateTime now) {
         Message message = new Message();
         message.setConversation(conversation);
         message.setSenderRole(role);
@@ -313,6 +327,7 @@ public class SupportCaseService {
         messages.save(message);
         conversation.setUpdatedAt(now);
         conversations.save(conversation);
+        return message;
     }
 
     private void verifyStaffCampus(SupportCase supportCase, SessionUser user) {
@@ -334,9 +349,15 @@ public class SupportCaseService {
         };
     }
 
-    private void validateMessage(String body) {
-        if (body == null || body.isBlank()) throw new IllegalArgumentException("Nhập nội dung phản hồi.");
-        if (body.trim().length() > 1200) throw new IllegalArgumentException("Phản hồi tối đa 1.200 ký tự.");
+    private void validateMessage(String body, List<MultipartFile> uploads) {
+        boolean hasFiles = uploads != null && uploads.stream().anyMatch(file -> file != null && !file.isEmpty());
+        if ((body == null || body.isBlank()) && !hasFiles) throw new IllegalArgumentException("Nhập nội dung hoặc đính kèm ít nhất một tệp.");
+        if (body != null && body.trim().length() > 1200) throw new IllegalArgumentException("Phản hồi tối đa 1.200 ký tự.");
+    }
+
+    private String messageBody(String body, List<MultipartFile> uploads) {
+        if (body != null && !body.isBlank()) return body.trim();
+        return "Đã gửi tệp đính kèm.";
     }
 
     private void notifyFirstStaff(String campusId, String title, String body, LocalDateTime now) {

@@ -32,6 +32,7 @@ public class AssistantController {
     private final ThreadPoolTaskExecutor chatExecutor;
     private final PortalText text;
     private final AssistantConversationService assistantConversations;
+    private final MessageAttachmentService messageAttachments;
 
     @GetMapping
     public String chat(@RequestParam(required = false) Long conversationId, HttpServletRequest request, Model model) {
@@ -46,6 +47,7 @@ public class AssistantController {
             catch (IllegalArgumentException ignored) { model.addAttribute("chatError", text.t("Không tìm thấy hội thoại của bạn.", "Conversation not found.")); }
         }
         model.addAttribute("messages", history);
+        model.addAttribute("attachmentMap", messageAttachments.summaries(history));
         var sourceMap = new HashMap<Long, List<ChatService.Source>>();
         for (var message : history) {
             var links = new ArrayList<ChatService.Source>();
@@ -98,7 +100,7 @@ public class AssistantController {
                     LocaleContextHolder.setLocale(locale);
                     try {
                         var result = chatService.send(form, user,
-                                prepared -> event(emitter, "started", Map.of("conversationId",prepared.conversationId(),"title",prepared.title(),"userMessageId",prepared.userMessageId(),"safeMessage",prepared.question())),
+                                prepared -> event(emitter, "started", Map.of("conversationId",prepared.conversationId(),"title",prepared.title(),"userMessageId",prepared.userMessageId(),"safeMessage",prepared.question(),"attachments",prepared.attachments())),
                                 delta -> { if (closed.get()) throw new IllegalStateException("Client disconnected"); event(emitter, "delta", Map.of("text",delta)); });
                         event(emitter, "done", result); emitter.complete();
                     } catch (AssistantUnavailableException error) {

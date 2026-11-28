@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import edu.myhug.service.SupportCaseService;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class SupportChatController {
     private final SupportCaseService supportCases;
+    private final edu.myhug.service.MessageAttachmentService attachments;
 
     @GetMapping({"/student/cases/{id}/chat", "/staff/cases/{id}/chat", "/admin/cases/{id}/chat"})
     public String chat(@PathVariable long id, HttpServletRequest request, Model model) {
@@ -30,6 +32,7 @@ public class SupportChatController {
                 || item.getAssignee().getAccountId().equals(user.accountId()));
         model.addAttribute("supportCase", item);
         model.addAttribute("messages", thread.messages());
+        model.addAttribute("attachmentMap", attachments.summaries(thread.messages()));
         model.addAttribute("studentView", student);
         model.addAttribute("canReply", student ? active : staffCanReply);
         model.addAttribute("replyBlockedByOwner", !student && active && item.getAssignee() != null
@@ -42,12 +45,14 @@ public class SupportChatController {
     }
 
     @PostMapping({"/student/cases/{id}/chat", "/staff/cases/{id}/chat", "/admin/cases/{id}/chat"})
-    public String send(@PathVariable long id, @RequestParam String body, HttpServletRequest request,
+    public String send(@PathVariable long id, @RequestParam(defaultValue = "") String body,
+            @RequestParam(name = "attachments", required = false) java.util.List<MultipartFile> uploads,
+            HttpServletRequest request,
             RedirectAttributes flash) {
         SessionUser user = AuthInterceptor.current(request);
         try {
-            if (user.hasRole("STUDENT")) supportCases.replyAsStudent(id, body, user);
-            else supportCases.replyAsStaff(id, body, user);
+            if (user.hasRole("STUDENT")) supportCases.replyAsStudent(id, body, uploads, user);
+            else supportCases.replyAsStaff(id, body, uploads, user);
             flash.addFlashAttribute("success", "Đã gửi tin nhắn.");
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());

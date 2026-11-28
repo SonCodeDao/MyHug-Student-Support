@@ -60,7 +60,8 @@
         <div class="application-main">
           <h3 th:text="${b.topic}"></h3>
           <p><strong th:text="${accountMap[b.studentId]}"></strong> · <span th:text="${#temporals.format(s.startsAt,'dd/MM/yyyy HH:mm')}"></span></p>
-          <p class="small muted"><span th:text="${s.advisorName}"></span> · <span th:text="${b.mode == 'ONLINE' ? @portalText.t('Trực tuyến','Online') : s.location}"></span></p>
+          <p class="small muted"><span th:text="${s.advisorName}"></span> · <span th:if="${b.mode != 'ONLINE'}" th:text="${s.location}"></span><span th:if="${b.mode == 'ONLINE'}" th:text="${@portalText.t('Trực tuyến','Online')}"></span></p>
+          <a th:if="${b.mode == 'ONLINE'}" class="appointment-chat-link" th:href="@{/staff?view=enquiries}" th:text="${@portalText.t('Mở yêu cầu hỗ trợ chat 1:1 →','Open 1:1 support requests →')}"></a>
           <p th:text="${b.note}"></p><p th:if="${b.outcome != null}" th:text="${b.outcome}"></p>
           <span class="status" th:text="${@portalText.status(b.status)}"></span>
           <form th:if="${b.status == 'BOOKED' and !s.startsAt.isAfter(T(java.time.LocalDateTime).now())}" th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/appointments/' + b.appointmentId + '/outcome'}" method="post" class="portal-stack">

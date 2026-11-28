@@ -1,0 +1,21 @@
+.support-chat-card{height:min(690px,calc(100dvh - 230px));min-height:min(520px,calc(100dvh - 230px))}
+.support-chat-history{min-height:0;max-height:none;overscroll-behavior:contain}
+.support-chat-message{align-self:flex-start;width:fit-content;max-width:min(76%,680px)}
+.support-chat-message.chat-student{align-self:flex-end}
+.support-chat-message.chat-system{align-self:center}
+.support-chat-files{display:grid;gap:7px;margin-top:9px}
+.support-chat-file{display:inline-flex;align-items:center;gap:8px;max-width:100%;width:max-content;padding:7px 10px;border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#315ba4;font-size:13px;overflow-wrap:anywhere}
+.support-chat-file span:last-child{overflow-wrap:anywhere}
+.support-chat-file:hover{border-color:#a52134;background:#fff8f8}
+.support-chat-composer>textarea{resize:none}
+.support-chat-files-selected{display:flex;flex-wrap:wrap;gap:7px}
+.support-chat-file-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:12px;overflow-wrap:anywhere}
+.support-chat-file-chip button{border:0;background:transparent;color:var(--muted);font-size:17px;line-height:1;cursor:pointer}
+.support-chat-files-selected[data-error]::after{content:attr(data-error);width:100%;color:var(--red);font-size:12px}
+.support-chat-compose-row,.support-chat-compose-tools{display:flex;align-items:center;gap:12px}
+.support-chat-compose-row{justify-content:space-between}
+.support-chat-compose-tools small{color:var(--muted);font-size:12px}
+.support-chat-attach{min-height:38px;padding:7px 11px;font-size:13px}
+:root[data-theme=dark] .support-chat-file,:root[data-theme=dark] .support-chat-file-chip{background:#202c3b;color:#e7edf6;border-color:#354255}
+:root[data-theme=dark] .support-chat-file:hover{background:#34242b;border-color:#a52134}
+@media(max-width:700px){.support-chat-card{height:calc(100dvh - 200px);min-height:420px}.support-chat-message{max-width:92%}.support-chat-compose-row{align-items:flex-end}.support-chat-compose-tools{align-items:flex-start;flex-direction:column;gap:6px}.support-chat-compose-tools small{font-size:10px}}

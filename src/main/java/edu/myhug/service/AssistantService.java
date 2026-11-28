@@ -35,6 +35,11 @@ public class AssistantService {
     private static final Set<String> STOP = Set.of("cho","cua","minh","toi","can","nao","giup","voi","ban","tui","khong","duoc","sao","vay","xin","chao","sinh","vien","truong","myhug","nhung","mot","cac","dang","muon","bao","nhieu","about","what","how","the","and","school");
 
     public Answer respond(String question, List<GeminiAssistantClient.Turn> history, SessionUser user, Consumer<String> delta) {
+        return respond(question, history, user, List.of(), delta);
+    }
+
+    public Answer respond(String question, List<GeminiAssistantClient.Turn> history, SessionUser user,
+            List<GeminiAssistantClient.Attachment> attachments, Consumer<String> delta) {
         var boundary = policy.boundary(question);
         if (boundary.isPresent()) return send(new Answer(boundary.get(), List.of(), false, "POLICY"), delta);
         if (isIdentityQuestion(question)) {
@@ -59,16 +64,23 @@ public class AssistantService {
         var context = policy.routingHistory(history).stream().map(t -> new GeminiAssistantClient.Turn(t.role(), publicText(t.text(), user))).toList();
         String previous = context.stream().filter(t -> t.role().equals("user")).map(GeminiAssistantClient.Turn::text).collect(java.util.stream.Collectors.joining(" "));
         var sources = retrieve(published, question, previous);
-        if (!gemini.isConfigured()) return send(offline(question, history, user, sources), delta);
+        if (!gemini.isConfigured()) {
+            if (attachments != null && !attachments.isEmpty())
+                return send(new Answer("Tệp đã được lưu trong hội thoại. Gemini hiện chưa bật nên mình chưa thể đọc nội dung tệp; bạn có thể gửi lại khi kết nối Gemini hoạt động.", List.of(), true, "LOCAL"), delta);
+            return send(offline(question, history, user, sources), delta);
+        }
 
         // Gemini interprets the request, never receives a connection or private database result.
-        String modelQuestion=publicText(question,user)+(user!=null&&user.campusId()!=null?"\n\nBối cảnh phiên từ máy chủ: cơ sở mặc định của người dùng là "+user.campusId()+". Chỉ dùng mặc định này khi người dùng hỏi cơ sở của mình; không tự thay đổi cơ sở được nêu rõ.":"");
+        String modelQuestion=(question.isBlank() && attachments != null && !attachments.isEmpty()
+                ? "Bạn hãy xem và giải thích nội dung tệp đính kèm cho mình."
+                : publicText(question,user))
+                +(user!=null&&user.campusId()!=null?"\n\nBối cảnh phiên từ máy chủ: cơ sở mặc định của người dùng là "+user.campusId()+". Chỉ dùng mặc định này khi người dùng hỏi cơ sở của mình; không tự thay đổi cơ sở được nêu rõ.":"");
         String raw;
-        try { raw = gemini.streamAnswer(modelQuestion, sources, context, ignored -> {}); }
+        try { raw = stream(modelQuestion, sources, context, attachments, ignored -> {}); }
         catch(AssistantUnavailableException error){
             if(!"PROVIDER".equals(error.code()))throw error;
             // The structured plan is still buffered: no partial answer or action has reached the user.
-            raw=gemini.streamAnswer(modelQuestion,sources,context,ignored->{});
+            raw=stream(modelQuestion,sources,context,attachments,ignored->{});
         }
         Plan plan;
         try { plan = plan(mapper.readTree(raw), sources); }
@@ -95,6 +107,12 @@ public class AssistantService {
         if (plan.mode().equals("KNOWLEDGE") && (!plan.supported() || plan.sources().isEmpty()))
             return send(new Answer(plan.answer().isBlank() ? "Mình chưa có nguồn xác nhận chi tiết đó. Bạn cho mình biết rõ tên thủ tục hoặc vấn đề đang gặp nhé?" : plan.answer(), List.of(), true, "GEMINI"), delta);
         return send(new Answer(plan.answer(), plan.sources(), plan.mode().equals("CLARIFY"), "GEMINI"), delta);
+    }
+
+    private String stream(String question, List<KnowledgeArticle> sources, List<GeminiAssistantClient.Turn> context,
+            List<GeminiAssistantClient.Attachment> attachments, Consumer<String> output) {
+        if (attachments == null || attachments.isEmpty()) return gemini.streamAnswer(question, sources, context, output);
+        return gemini.streamAnswer(question, sources, context, attachments, output);
     }
 
     private static boolean isIdentityQuestion(String question) {
