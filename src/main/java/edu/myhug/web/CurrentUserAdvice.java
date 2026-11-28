@@ -8,10 +8,15 @@ import java.util.List;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import edu.myhug.repository.NotificationRepository;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 
 @ControllerAdvice
+@RequiredArgsConstructor
 public class CurrentUserAdvice {
+    private final NotificationRepository notifications;
+
     @ModelAttribute("currentUser")
     public SessionUser currentUser(HttpServletRequest request) {
         return AuthInterceptor.current(request);
@@ -35,5 +40,11 @@ public class CurrentUserAdvice {
         }
         return retainedParameters.isEmpty() ? request.getRequestURI()
                 : request.getRequestURI() + "?" + String.join("&", retainedParameters);
+    }
+
+    @ModelAttribute("unreadNotificationCount")
+    public long unreadNotificationCount(HttpServletRequest request) {
+        SessionUser user = AuthInterceptor.current(request);
+        return user == null ? 0 : notifications.countByAccount_AccountIdAndReadAtIsNull(user.accountId());
     }
 }

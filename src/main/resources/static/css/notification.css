@@ -1,0 +1,25 @@
+.header-notifications { position: relative; }
+.notification-count {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #b21f37;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+}
+.notification-item > div { min-width: 0; flex: 1; }
+.notification-item p { margin: 7px 0; }
+.notification-open-form { margin-top: 12px; }
+.notification-page-heading { align-items: flex-end; }
+.notification-inbox { padding-top: 8px; padding-bottom: 8px; }
+:root[data-theme="dark"] .notification-count { border-color: var(--surface); }
+:root[data-theme="dark"] .notification-item.unread { background: var(--blue-soft); }

@@ -32,11 +32,26 @@ class AppointmentServiceTest {
         when(f.appointments.findById(20L)).thenReturn(Optional.of(b)); when(f.slots.findById(10L)).thenReturn(Optional.of(f.slot));
         assertThrows(IllegalArgumentException.class, () -> f.service.outcome(20L, "COMPLETED", "Appointment completed successfully", new SessionUser(3L, "staff", "Staff", "STAFF", "cs1")));
     }
+    @Test void cancellingAnAppointmentNotifiesTheAdvisor() {
+        var f = new Fixture();
+        var booking = new StudentAppointment(); booking.setAppointmentId(20L); booking.setSlotId(10L); booking.setStudentId(1L); booking.setTopic("Study plan consultation"); booking.setStatus("BOOKED");
+        f.slot.setStaffId(8L);
+        when(f.appointments.findById(20L)).thenReturn(Optional.of(booking));
+        when(f.slots.findById(10L)).thenReturn(Optional.of(f.slot));
+
+        f.service.cancel(20L, f.student);
+
+        assertEquals("CANCELLED", booking.getStatus());
+        var saved = org.mockito.ArgumentCaptor.forClass(Notification.class);
+        verify(f.notifications, times(2)).save(saved.capture());
+        assertTrue(saved.getAllValues().stream().anyMatch(n -> "/staff/workspace?view=appointments".equals(n.getActionUrl())));
+    }
     private static class Fixture {
         final AppointmentSlotRepository slots = mock(AppointmentSlotRepository.class);
         final StudentAppointmentRepository appointments = mock(StudentAppointmentRepository.class);
         final AccountRepository accounts = mock(AccountRepository.class);
-        final AppointmentService service = new AppointmentService(slots, appointments, accounts, mock(NotificationRepository.class), new PortalText());
+        final NotificationRepository notifications = mock(NotificationRepository.class);
+        final AppointmentService service = new AppointmentService(slots, appointments, accounts, notifications, new PortalText());
         final SessionUser student = new SessionUser(1L, "student", "Demo", "STUDENT", "cs1");
         final AppointmentSlot slot = new AppointmentSlot();
         Fixture() {

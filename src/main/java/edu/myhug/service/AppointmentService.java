@@ -37,23 +37,30 @@ public class AppointmentService {
             var other = slots.findById(existing.getSlotId()).orElseThrow();
             require(!slot.getStartsAt().isBefore(other.getEndsAt()) || !other.getStartsAt().isBefore(slot.getEndsAt()), "Bạn đã có lịch hẹn trùng giờ.", "You already have an appointment at this time.");
         }
+        AppointmentSlot previousSlot = null;
         if (changeId != null) {
             var old = owned(changeId, user);
             require(old.getStatus().equals("BOOKED") && slots.findById(old.getSlotId()).orElseThrow().getStartsAt().isAfter(LocalDateTime.now()), "Lịch cũ đã bắt đầu hoặc kết thúc.", "The previous appointment has started or ended.");
+            previousSlot = slots.findById(old.getSlotId()).orElseThrow();
             old.setStatus("CANCELLED"); appointments.saveAndFlush(old);
         }
         var item = new StudentAppointment(); item.setStudentId(user.accountId()); item.setSlotId(slotId);
         item.setTopic(topic); item.setNote(note); item.setMode(mode); item.setStatus("BOOKED"); item.setCreatedAt(LocalDateTime.now()); appointments.save(item);
-        notify(user.accountId(), text.t("Lịch tư vấn đã được xác nhận", "Appointment confirmed"), slot.getAdvisorName() + " · " + slot.getStartsAt().toString().replace('T', ' '));
-        notify(slot.getStaffId(), text.t("Có lịch tư vấn mới", "New appointment"), user.fullName() + " · " + topic);
+        notify(user.accountId(), text.t("Lịch tư vấn đã được xác nhận", "Appointment confirmed"), slot.getAdvisorName() + " · " + slot.getStartsAt().toString().replace('T', ' '), "/student/appointments");
+        notify(slot.getStaffId(), text.t("Có lịch tư vấn mới", "New appointment"), user.fullName() + " · " + topic, "/staff/workspace?view=appointments");
+        if (previousSlot != null) notify(previousSlot.getStaffId(), text.t("Sinh viên đã đổi lịch tư vấn", "Student rescheduled an appointment"),
+                user.fullName() + " · " + previousSlot.getStartsAt().toString().replace('T', ' '), "/staff/workspace?view=appointments");
     }
 
     @Transactional
     public void cancel(Long id, SessionUser user) {
         var item = owned(id, user);
-        require(item.getStatus().equals("BOOKED") && slots.findById(item.getSlotId()).orElseThrow().getStartsAt().isAfter(LocalDateTime.now()), "Lịch đã bắt đầu hoặc kết thúc, không thể hủy.", "This appointment has started or ended and cannot be cancelled.");
+        var slot = slots.findById(item.getSlotId()).orElseThrow();
+        require(item.getStatus().equals("BOOKED") && slot.getStartsAt().isAfter(LocalDateTime.now()), "Lịch đã bắt đầu hoặc kết thúc, không thể hủy.", "This appointment has started or ended and cannot be cancelled.");
         item.setStatus("CANCELLED"); appointments.save(item);
-        notify(user.accountId(), text.t("Đã hủy lịch tư vấn", "Appointment cancelled"), item.getTopic());
+        notify(user.accountId(), text.t("Đã hủy lịch tư vấn", "Appointment cancelled"), item.getTopic(), "/student/appointments");
+        notify(slot.getStaffId(), text.t("Sinh viên đã hủy lịch tư vấn", "Student cancelled an appointment"),
+                user.fullName() + " · " + slot.getStartsAt().toString().replace('T', ' '), "/staff/workspace?view=appointments");
     }
 
     @Transactional
@@ -66,7 +73,7 @@ public class AppointmentService {
         outcome = outcome == null ? "" : outcome.trim();
         require(outcome.length() >= 10 && outcome.length() <= 1200, "Ghi nhận kết quả từ 10 đến 1.200 ký tự.", "Enter an outcome of 10–1,200 characters.");
         item.setStatus(status); item.setOutcome(outcome); appointments.save(item);
-        notify(item.getStudentId(), text.t("Cập nhật kết quả tư vấn", "Appointment outcome updated"), outcome);
+        notify(item.getStudentId(), text.t("Cập nhật kết quả tư vấn", "Appointment outcome updated"), outcome, "/student/appointments");
     }
 
     @Transactional
@@ -95,9 +102,9 @@ public class AppointmentService {
         return appointments.findById(id).filter(a -> a.getStudentId().equals(user.accountId()))
                 .orElseThrow(() -> new IllegalArgumentException(text.t("Không tìm thấy lịch hẹn của bạn.", "Appointment not found.")));
     }
-    private void notify(Long accountId, String title, String body) {
+    private void notify(Long accountId, String title, String body, String actionUrl) {
         var n = new Notification(); n.setAccount(accounts.getReferenceById(accountId)); n.setTitle(title);
-        n.setBody(body.length() > 600 ? body.substring(0, 600) : body); n.setActionUrl("/student/appointments"); n.setCreatedAt(LocalDateTime.now()); notifications.save(n);
+        n.setBody(body.length() > 600 ? body.substring(0, 600) : body); n.setActionUrl(actionUrl); n.setCreatedAt(LocalDateTime.now()); notifications.save(n);
     }
     private void require(boolean condition, String vi, String en) {
         if (!condition) throw new IllegalArgumentException(text.t(vi, en));

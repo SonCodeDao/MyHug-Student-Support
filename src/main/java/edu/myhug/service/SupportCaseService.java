@@ -100,9 +100,9 @@ public class SupportCaseService {
         append(conversation, "SYSTEM", "Yêu cầu " + supportCase.getCaseNumber()
                 + " đã được gửi tới nhân viên. Nội dung cần hỗ trợ: " + supportCase.getSummary(), now);
 
-        notify(student, "Đã tiếp nhận yêu cầu " + supportCase.getCaseNumber(),
+        notify(supportCase, student, "Đã tiếp nhận yêu cầu " + supportCase.getCaseNumber(),
                 "Yêu cầu " + service.getName() + " đã vào hàng xử lý. Mã yêu cầu: " + supportCase.getCaseNumber(), now);
-        notifyFirstStaff(campus.getCampusId(), "Có yêu cầu hỗ trợ mới " + supportCase.getCaseNumber(),
+        notifySupportTeam(supportCase, "Có yêu cầu hỗ trợ mới " + supportCase.getCaseNumber(),
                 student.getFullName() + " vừa gửi yêu cầu " + supportCase.getSubject() + ".", now);
         return supportCase;
     }
@@ -212,11 +212,11 @@ public class SupportCaseService {
                 + target.getFullName() + ". Lý do: " + handoff, now);
         recordEvent(supportCase, accountFor(supervisor), previous == null ? "ASSIGNED" : "TRANSFERRED",
                 supportCase.getStatus(), supportCase.getStatus(), previous, target, handoff, now);
-        notify(target, "Bạn được giao yêu cầu " + supportCase.getCaseNumber(),
+        notify(supportCase, target, "Bạn được giao yêu cầu " + supportCase.getCaseNumber(),
                 "Mở yêu cầu để tiếp nhận và tiếp tục hỗ trợ sinh viên.", now);
-        if (previous != null) notify(previous, "Đã chuyển yêu cầu " + supportCase.getCaseNumber(),
+        if (previous != null) notify(supportCase, previous, "Đã chuyển yêu cầu " + supportCase.getCaseNumber(),
                 "Giám sát đã bàn giao yêu cầu cho " + target.getFullName() + ".", now);
-        notify(supportCase.getStudent(), "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(),
+        notify(supportCase, supportCase.getStudent(), "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(),
                 "Nhân viên phụ trách yêu cầu của bạn: " + target.getFullName() + ".", now);
         return supportCase;
     }
@@ -248,10 +248,10 @@ public class SupportCaseService {
         recordEvent(supportCase, accountFor(student), "STUDENT_REPLIED", previousStatus, supportCase.getStatus(),
                 null, null, "Sinh viên đã gửi thêm thông tin trong cuộc trò chuyện.", now);
         if (supportCase.getAssignee() != null) {
-            notify(supportCase.getAssignee(), "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
+            notify(supportCase, supportCase.getAssignee(), "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
                     "Mở yêu cầu để đọc nội dung phản hồi mới.", now);
         } else {
-            notifyFirstStaff(supportCase.getCampus().getCampusId(), "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
+            notifySupportTeam(supportCase, "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
                     "Mở yêu cầu để đọc nội dung phản hồi mới.", now);
         }
         return supportCase;
@@ -295,7 +295,7 @@ public class SupportCaseService {
                 null, assignedStaff, "Nhân viên đã tiếp nhận yêu cầu.", now.minusSeconds(1));
         recordEvent(supportCase, assignedStaff, "STAFF_REPLIED", previousStatus, "WAITING_STUDENT", null, null,
                 "Nhân viên đã phản hồi qua chat 1:1.", now);
-        notify(supportCase.getStudent(), "Nhân viên đã phản hồi " + supportCase.getCaseNumber(),
+        notify(supportCase, supportCase.getStudent(), "Nhân viên đã phản hồi " + supportCase.getCaseNumber(),
                 "Mở yêu cầu để đọc phản hồi và gửi thêm thông tin nếu cần.", now);
         return supportCase;
     }
@@ -362,7 +362,7 @@ public class SupportCaseService {
         }
         recordEvent(supportCase, accountFor(staff), "STATUS_CHANGED", previousStatus, status, null, null,
                 "Trạng thái được cập nhật bởi " + Objects.toString(staff.fullName(), "nhân viên") + ".", now);
-        notify(supportCase.getStudent(), "Cập nhật yêu cầu " + supportCase.getCaseNumber(),
+        notify(supportCase, supportCase.getStudent(), "Cập nhật yêu cầu " + supportCase.getCaseNumber(),
                 "Trạng thái mới: " + statusLabel(status) + ".", now);
         if (status.equals("APPROVAL_PENDING")) notifyReviewers(supportCase, now);
         return supportCase;
@@ -398,9 +398,9 @@ public class SupportCaseService {
                     + (reviewNote.isBlank() ? "" : " Ghi chú: " + reviewNote);
             append(conversation, "SYSTEM", approval, now);
             recordEvent(supportCase, actor, "REVIEW_APPROVED", previousStatus, "RESOLVED", null, null, reviewNote, now);
-            notify(supportCase.getStudent(), "Kết quả yêu cầu " + supportCase.getCaseNumber() + " đã được duyệt",
+            notify(supportCase, supportCase.getStudent(), "Kết quả yêu cầu " + supportCase.getCaseNumber() + " đã được duyệt",
                     "Mở yêu cầu để xem kết quả và đánh giá dịch vụ.", now);
-            if (supportCase.getAssignee() != null) notify(supportCase.getAssignee(), "Kết quả đã được duyệt " + supportCase.getCaseNumber(),
+            if (supportCase.getAssignee() != null) notify(supportCase, supportCase.getAssignee(), "Kết quả đã được duyệt " + supportCase.getCaseNumber(),
                     "Yêu cầu đã hoàn tất bước duyệt.", now);
         } else {
             supportCase.setStatus("IN_PROGRESS");
@@ -410,9 +410,9 @@ public class SupportCaseService {
                     + " yêu cầu xử lý thêm: " + reviewNote;
             append(conversation, "SYSTEM", returned, now);
             recordEvent(supportCase, actor, "REVIEW_RETURNED", previousStatus, "IN_PROGRESS", null, null, reviewNote, now);
-            if (supportCase.getAssignee() != null) notify(supportCase.getAssignee(), "Cần xử lý thêm " + supportCase.getCaseNumber(),
+            if (supportCase.getAssignee() != null) notify(supportCase, supportCase.getAssignee(), "Cần xử lý thêm " + supportCase.getCaseNumber(),
                     reviewNote, now);
-            notify(supportCase.getStudent(), "Yêu cầu " + supportCase.getCaseNumber() + " đang được tiếp tục xử lý",
+            notify(supportCase, supportCase.getStudent(), "Yêu cầu " + supportCase.getCaseNumber() + " đang được tiếp tục xử lý",
                     "Quản lý đã yêu cầu kiểm tra thêm trước khi gửi kết quả cuối cùng.", now);
         }
         supportCase.setUpdatedAt(now);
@@ -424,12 +424,12 @@ public class SupportCaseService {
         if (department != null && !department.isBlank()) {
             List<Account> managers = accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
                     supportCase.getCampus().getCampusId(), department, List.of("DEPARTMENT_MANAGER"));
-            managers.forEach(manager -> notify(manager, "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
+            managers.forEach(manager -> notify(supportCase, manager, "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
                     "Có kết quả từ nhân viên cần quản lý phòng ban xem xét.", now));
         }
         accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
                 supportCase.getCampus().getCampusId(), List.of("SUPERVISOR")).forEach(supervisor ->
-                        notify(supervisor, "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
+                        notify(supportCase, supervisor, "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
                                 "Yêu cầu đang chờ bước duyệt kết quả.", now));
     }
 
@@ -521,17 +521,30 @@ public class SupportCaseService {
         return "Đã gửi tệp đính kèm.";
     }
 
-    private void notifyFirstStaff(String campusId, String title, String body, LocalDateTime now) {
-        accounts.findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(campusId, "STAFF")
-                .ifPresent(staff -> notify(staff, title, body, now));
+    private void notifySupportTeam(SupportCase supportCase, String title, String body, LocalDateTime now) {
+        String campusId = supportCase.getCampus().getCampusId();
+        String department = supportCase.getService().getDepartment();
+        List<Account> recipients = department == null || department.isBlank()
+                ? accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(campusId, List.of("STAFF", "SUPERVISOR"))
+                : accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                        campusId, department, List.of("STAFF", "SUPERVISOR"));
+        if (recipients.isEmpty()) {
+            accounts.findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(campusId, "STAFF")
+                    .ifPresent(staff -> notify(supportCase, staff, title, body, now));
+            return;
+        }
+        recipients.forEach(account -> notify(supportCase, account, title, body, now));
     }
 
-    private void notify(Account account, String title, String body, LocalDateTime now) {
+    private void notify(SupportCase supportCase, Account account, String title, String body, LocalDateTime now) {
         Notification notification = new Notification();
         notification.setAccount(account);
         notification.setTitle(title);
         notification.setBody(body);
         notification.setCreatedAt(now);
+        notification.setActionUrl("STUDENT".equals(account.getRole())
+                ? "/student/cases/" + supportCase.getCaseId()
+                : "/staff/cases/" + supportCase.getCaseId());
         notifications.save(notification);
     }
 

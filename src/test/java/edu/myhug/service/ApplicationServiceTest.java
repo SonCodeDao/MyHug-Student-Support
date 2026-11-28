@@ -38,6 +38,22 @@ class ApplicationServiceTest {
         verify(f.applications).save(f.item);
         verify(f.attachments, never()).countByApplicationIdAndAttachmentType(10L, "STUDENT");
     }
+    @Test void submittingAnApplicationNotifiesTheDepartmentIntakeTeam() {
+        var f = new Fixture();
+        f.item.setProcedureId("phuc-khao");
+        when(f.procedures.findById("phuc-khao")).thenReturn(Optional.of(f.procedure("phuc-khao")));
+        when(f.applications.findByStudentIdOrderByUpdatedAtDesc(1L)).thenReturn(List.of(f.item));
+        var staff = new Account(); staff.setAccountId(3L); staff.setRole("STAFF");
+        when(f.accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                "cs1", "Phòng đào tạo", List.of("STAFF", "DEPARTMENT_MANAGER"))).thenReturn(List.of(staff));
+
+        f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of("field_semester", "2026-1"), f.student);
+
+        var saved = org.mockito.ArgumentCaptor.forClass(edu.myhug.domain.Notification.class);
+        verify(f.notifications, times(2)).save(saved.capture());
+        assertEquals(List.of("/student/applications/10", "/staff/workspace"),
+                saved.getAllValues().stream().map(edu.myhug.domain.Notification::getActionUrl).toList());
+    }
     @Test void anApprovedApplicationCannotBeEdited() {
         var f = new Fixture(); f.item.setStatus("APPROVED");
         assertThrows(IllegalArgumentException.class, () -> f.service.save(10L, "Changed purpose", "Changed information", "ONLINE", false, Map.of(), f.student));
@@ -68,6 +84,19 @@ class ApplicationServiceTest {
         assertEquals("APPROVED", f.item.getStatus());
         assertEquals(4L, f.item.getDecisionById());
         assertNotNull(f.item.getDecisionAt());
+    }
+
+    @Test void submittingWorkForApprovalNotifiesTheDepartmentManager() {
+        var f = new Fixture(); f.item.setStatus("REVIEWING"); f.item.setAssigneeId(f.staff.accountId());
+        var manager = new Account(); manager.setAccountId(4L); manager.setRole("DEPARTMENT_MANAGER");
+        when(f.accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                "cs1", "Phòng đào tạo", List.of("DEPARTMENT_MANAGER"))).thenReturn(List.of(manager));
+
+        f.service.review(10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
+
+        var saved = org.mockito.ArgumentCaptor.forClass(edu.myhug.domain.Notification.class);
+        verify(f.notifications, times(2)).save(saved.capture());
+        assertEquals("/staff/applications/10", saved.getAllValues().get(1).getActionUrl());
     }
 
     @Test void departmentManagerAssignmentRecordsTheHandoffAndNotifiesTheNewOwner() {

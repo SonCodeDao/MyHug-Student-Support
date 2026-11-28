@@ -14,7 +14,7 @@
   const body = document.getElementById('chat-message');
   if (!form || !picker || !list) return;
 
-  const maxFiles = 3, maxEach = 4 * 1024 * 1024, maxTotal = 6 * 1024 * 1024;
+  const maxFiles = 5, maxEach = 4 * 1024 * 1024, maxTotal = 6 * 1024 * 1024;
   const size = bytes => bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
   function update() {
     delete list.dataset.error;
@@ -42,10 +42,10 @@
       event.preventDefault(); body.focus(); body.setCustomValidity('Nhập tin nhắn hoặc chọn tệp đính kèm.'); body.reportValidity(); body.setCustomValidity(''); return;
     }
     if (files.length > maxFiles || files.some(file => file.size > maxEach) || total > maxTotal) {
-      event.preventDefault(); list.dataset.error = 'Tối đa 3 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.'; list.setAttribute('role', 'alert'); return;
+      event.preventDefault(); list.dataset.error = 'Tối đa 5 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.'; list.setAttribute('role', 'alert'); return;
     }
-    if (files.some(file => !/\.(pdf|png|jpe?g|txt)$/i.test(file.name))) {
-      event.preventDefault(); list.dataset.error = 'Chỉ nhận tệp PDF, PNG, JPG hoặc TXT.'; list.setAttribute('role', 'alert');
+    if (files.some(file => !/\.(pdf|png|jpe?g|txt|csv|docx|xlsx|pptx)$/i.test(file.name))) {
+      event.preventDefault(); list.dataset.error = 'Chỉ nhận PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT.'; list.setAttribute('role', 'alert');
     }
   });
 })();

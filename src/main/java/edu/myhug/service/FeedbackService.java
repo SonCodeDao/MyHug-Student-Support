@@ -9,6 +9,7 @@ import edu.myhug.domain.Feedback;
 import edu.myhug.domain.Conversation;
 import edu.myhug.domain.Message;
 import edu.myhug.domain.Notification;
+import edu.myhug.domain.SupportCase;
 import edu.myhug.repository.ConversationRepository;
 import edu.myhug.repository.MessageRepository;
 import edu.myhug.repository.NotificationRepository;
@@ -98,22 +99,25 @@ public class FeedbackService {
         conversation.setUpdatedAt(now);
         conversations.save(conversation);
         String body = "Yêu cầu được mở lại theo đánh giá của bạn. Nhân viên phụ trách sẽ tiếp tục theo dõi.";
-        notify(supportCase.getStudent(), "Đã mở lại yêu cầu " + supportCase.getCaseNumber(), body, now);
+        notify(supportCase, supportCase.getStudent(), "Đã mở lại yêu cầu " + supportCase.getCaseNumber(), body, now);
         if (supportCase.getAssignee() != null) {
-            notify(supportCase.getAssignee(), "Cần theo dõi lại " + supportCase.getCaseNumber(),
+            notify(supportCase, supportCase.getAssignee(), "Cần theo dõi lại " + supportCase.getCaseNumber(),
                     "Sinh viên chưa hài lòng và yêu cầu đã được mở lại.", now);
         } else {
             accounts.findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(supportCase.getCampus().getCampusId(), "STAFF")
-                    .ifPresent(account -> notify(account, "Cần theo dõi lại " + supportCase.getCaseNumber(), body, now));
+                    .ifPresent(account -> notify(supportCase, account, "Cần theo dõi lại " + supportCase.getCaseNumber(), body, now));
         }
     }
 
-    private void notify(edu.myhug.domain.Account account, String title, String body, LocalDateTime now) {
+    private void notify(SupportCase supportCase, edu.myhug.domain.Account account, String title, String body, LocalDateTime now) {
         Notification notification = new Notification();
         notification.setAccount(account);
         notification.setTitle(title);
         notification.setBody(body);
         notification.setCreatedAt(now);
+        notification.setActionUrl("STUDENT".equals(account.getRole())
+                ? "/student/cases/" + supportCase.getCaseId()
+                : "/staff/cases/" + supportCase.getCaseId());
         notifications.save(notification);
     }
 }

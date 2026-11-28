@@ -22,11 +22,17 @@ public class SupportChatController {
     private final edu.myhug.service.MessageAttachmentService attachments;
 
     @GetMapping({"/student/cases/{id}/chat", "/staff/cases/{id}/chat", "/admin/cases/{id}/chat"})
-    public String chat(@PathVariable long id, HttpServletRequest request, Model model) {
+    public String chat(@PathVariable long id, HttpServletRequest request, Model model, RedirectAttributes flash) {
         SessionUser user = AuthInterceptor.current(request);
         boolean student = user.hasRole("STUDENT");
         boolean departmentReviewer = user.hasRole("DEPARTMENT_MANAGER");
-        var thread = student ? supportCases.threadForStudent(id, user) : supportCases.threadForStaff(id, user);
+        SupportCaseService.CaseThread thread;
+        try {
+            thread = student ? supportCases.threadForStudent(id, user) : supportCases.threadForStaff(id, user);
+        } catch (IllegalArgumentException unavailable) {
+            flash.addFlashAttribute("error", unavailable.getMessage());
+            return "redirect:" + (student ? "/student/enquiries" : user.hasRole("ADMIN") ? "/admin/workspace" : "/staff/workspace");
+        }
         var item = thread.supportCase();
         boolean active = !"RESOLVED".equals(item.getStatus()) && !"CLOSED".equals(item.getStatus());
         boolean staffCanReply = !student && !departmentReviewer && active && (item.getAssignee() == null

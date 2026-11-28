@@ -1,7 +1,8 @@
 .support-chat-card{height:min(690px,calc(100dvh - 230px));min-height:min(520px,calc(100dvh - 230px))}
 .support-chat-history{min-height:0;max-height:none;overscroll-behavior:contain}
 .support-chat-message{align-self:flex-start;width:fit-content;max-width:min(76%,680px)}
-.support-chat-message.chat-student{align-self:flex-end}
+.support-chat-message.chat-mine{align-self:flex-end;border-color:#edc7cd;border-radius:15px 15px 5px 15px;background:#fceef0}
+.support-chat-message.chat-theirs{align-self:flex-start;border-radius:15px 15px 15px 5px;background:#f7f9fc}
 .support-chat-message.chat-system{align-self:center}
 .support-chat-files{display:grid;gap:7px;margin-top:9px}
 .support-chat-file{display:inline-flex;align-items:center;gap:8px;max-width:100%;width:max-content;padding:7px 10px;border:1px solid #dce4ef;border-radius:9px;background:#fff;color:#315ba4;font-size:13px;overflow-wrap:anywhere}

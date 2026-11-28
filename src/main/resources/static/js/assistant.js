@@ -224,10 +224,10 @@
       chip.append(name, remove); fileList.append(chip);
     });
     const total = files.reduce((sum, file) => sum + file.size, 0);
-    if (files.length > 3 || files.some(file => file.size > 4 * 1024 * 1024) || total > 6 * 1024 * 1024)
-      fileList.dataset.error = t('Tối đa 3 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.','Up to 3 files, 4 MB each and 6 MB total.');
-    else if (files.some(file => !/\.(pdf|png|jpe?g|txt)$/i.test(file.name)))
-      fileList.dataset.error = t('Chỉ nhận tệp PDF, PNG, JPG hoặc TXT.','Only PDF, PNG, JPG or TXT files are supported.');
+    if (files.length > 5 || files.some(file => file.size > 4 * 1024 * 1024) || total > 6 * 1024 * 1024)
+      fileList.dataset.error = t('Tối đa 5 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.','Up to 5 files, 4 MB each and 6 MB total.');
+    else if (files.some(file => !/\.(pdf|png|jpe?g|txt|csv|docx|xlsx|pptx)$/i.test(file.name)))
+      fileList.dataset.error = t('Chỉ nhận PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT.','Only PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG or TXT files are supported.');
     if (fileList.dataset.error) fileList.setAttribute('role', 'alert');
   }
   filePicker?.addEventListener('change', updateFilePicker);

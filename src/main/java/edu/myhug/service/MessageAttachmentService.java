@@ -19,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class MessageAttachmentService {
-    public static final int MAX_FILES = 3;
+    public static final int MAX_FILES = 5;
     public static final long MAX_FILE_BYTES = 4L * 1024 * 1024;
     public static final long MAX_TOTAL_BYTES = 6L * 1024 * 1024;
     private final MessageAttachmentRepository attachments;
@@ -30,7 +30,7 @@ public class MessageAttachmentService {
         List<MultipartFile> selected = uploads == null ? List.of() : uploads.stream()
                 .filter(file -> file != null && !file.isEmpty()).toList();
         if (selected.isEmpty()) return List.of();
-        if (selected.size() > MAX_FILES) throw new IllegalArgumentException("Có thể đính kèm tối đa 3 tệp trong một tin nhắn.");
+        if (selected.size() > MAX_FILES) throw new IllegalArgumentException("Có thể đính kèm tối đa 5 tệp trong một tin nhắn.");
 
         long total = 0;
         List<GeminiAssistantClient.Attachment> saved = new ArrayList<>();
@@ -50,7 +50,7 @@ public class MessageAttachmentService {
                 item.setContent(bytes);
                 item.setUploadedAt(LocalDateTime.now());
                 attachments.save(item);
-                saved.add(new GeminiAssistantClient.Attachment(filename, type, bytes));
+                saved.add(forAssistant(filename, type, bytes));
             } catch (IOException error) {
                 throw new IllegalArgumentException("Không đọc được tệp đính kèm. Hãy chọn lại tệp.");
             }
@@ -73,7 +73,7 @@ public class MessageAttachmentService {
     @Transactional(readOnly = true)
     public List<GeminiAssistantClient.Attachment> forMessage(Long messageId) {
         return attachments.findByMessage_MessageIdOrderByAttachmentIdAsc(messageId).stream()
-                .map(file -> new GeminiAssistantClient.Attachment(file.getFileName(), file.getContentType(), file.getContent()))
+                .map(file -> forAssistant(file.getFileName(), file.getContentType(), file.getContent()))
                 .toList();
     }
 
@@ -116,15 +116,39 @@ public class MessageAttachmentService {
         if (extension.equals("png") && bytes.length >= 8 && Arrays.equals(Arrays.copyOf(bytes, 8), new byte[]{(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a})) return "image/png";
         if ((extension.equals("jpg") || extension.equals("jpeg")) && bytes.length >= 3 && (bytes[0] & 0xff) == 0xff && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff) return "image/jpeg";
         if (extension.equals("txt")) {
-            try {
-                StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes));
-                for (byte value : bytes) if (value == 0) throw new IllegalArgumentException("Tệp TXT có nội dung không hợp lệ.");
-                return "text/plain";
-            } catch (CharacterCodingException invalid) {
-                throw new IllegalArgumentException("Tệp TXT phải dùng mã hóa UTF-8.");
-            }
+            verifyUtf8Text(bytes);
+            return "text/plain";
         }
-        throw new IllegalArgumentException("Chỉ nhận tệp PDF, PNG, JPG hoặc TXT hợp lệ.");
+        if (extension.equals("csv")) {
+            verifyUtf8Text(bytes);
+            return "text/csv";
+        }
+        if (Set.of("docx", "xlsx", "pptx").contains(extension) && OfficeTextExtractor.isOpenXml(filename, bytes)) {
+            return switch (extension) {
+                case "docx" -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                case "xlsx" -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+                default -> "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+            };
+        }
+        throw new IllegalArgumentException("Chỉ nhận tệp PDF, PNG, JPG, TXT, CSV, DOCX, XLSX hoặc PPTX hợp lệ.");
+    }
+
+    private void verifyUtf8Text(byte[] bytes) {
+        try {
+            StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes));
+            for (byte value : bytes) if (value == 0) throw new IllegalArgumentException("Tệp văn bản có nội dung không hợp lệ.");
+        } catch (CharacterCodingException invalid) {
+            throw new IllegalArgumentException("Tệp TXT/CSV phải dùng mã hóa UTF-8.");
+        }
+    }
+
+    private GeminiAssistantClient.Attachment forAssistant(String filename, String contentType, byte[] content) {
+        if ("text/csv".equals(contentType) || contentType.startsWith("application/vnd.openxmlformats-officedocument.")) {
+            String text = OfficeTextExtractor.extract(filename, content);
+            if (text.isBlank()) text = "Không trích xuất được văn bản trong tệp này. Nếu đây là tài liệu quét, hãy gửi bản PDF có thể tìm kiếm hoặc ảnh rõ nét.";
+            return new GeminiAssistantClient.Attachment(filename, "text/plain", text.getBytes(StandardCharsets.UTF_8));
+        }
+        return new GeminiAssistantClient.Attachment(filename, contentType, content);
     }
 
     public record AttachmentView(Long attachmentId, String fileName, String contentType, Long sizeBytes) { }

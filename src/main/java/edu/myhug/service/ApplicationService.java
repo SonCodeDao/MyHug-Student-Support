@@ -112,8 +112,10 @@ public class ApplicationService {
         applications.save(item);
         event(item, user, submit ? (resubmission ? "RESUBMITTED" : "SUBMITTED") : item.getStatus(), text.t(submit ? "Đã nộp hồ sơ để tiếp nhận." : "Đã lưu nội dung.", submit ? "Application submitted." : "Changes saved."), false);
         if (submit) {
-            notify(item.getStudentId(), text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), item.getApplicationId());
-            if (item.getAssigneeId() != null) notifyAccount(item.getAssigneeId(), text.t("Sinh viên đã bổ sung hồ sơ ", "Student resubmitted application ") + item.getReference(), procedure(item.getProcedureId()).getTitle(), "/staff/applications/" + item.getApplicationId());
+            var definition = procedure(item.getProcedureId());
+            notify(item.getStudentId(), text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ") + item.getReference(), definition.getTitle(), item.getApplicationId());
+            if (item.getAssigneeId() != null) notifyAccount(item.getAssigneeId(), text.t("Sinh viên đã bổ sung hồ sơ ", "Student resubmitted application ") + item.getReference(), definition.getTitle(), "/staff/applications/" + item.getApplicationId());
+            else notifyApplicationTeam(item, definition);
         }
     }
 
@@ -233,6 +235,9 @@ public class ApplicationService {
             item.setStatus(action); item.setResultNote(note); item.setDecisionById(user.accountId()); item.setDecisionAt(now); item.setUpdatedAt(now); applications.save(item);
             event(item, user, action, note, false);
             notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note, item.getApplicationId());
+            notifyAccount(item.getAssigneeId(), item.getReference() + " · " + text.status(action),
+                    text.t("Quản lý đã ghi nhận quyết định cuối cùng.", "The manager recorded the final decision."),
+                    "/staff/applications/" + item.getApplicationId());
             return;
         }
         require("REVIEWING".equals(item.getStatus()), "Chỉ hồ sơ đang xử lý mới có thể được chuyển bước.", "Only an application under review can move to the next step.");
@@ -242,6 +247,7 @@ public class ApplicationService {
         item.setStatus(action); item.setResultNote(note); item.setUpdatedAt(now); applications.save(item);
         event(item, user, action, note, false);
         notify(item.getStudentId(), item.getReference() + " · " + text.status(action), note, item.getApplicationId());
+        if ("APPROVAL_PENDING".equals(action)) notifyReviewTeam(item);
     }
 
     @Transactional
@@ -286,6 +292,26 @@ public class ApplicationService {
 
     private void notify(Long accountId, String title, String body, Long applicationId) {
         notifyAccount(accountId, title, body, "/student/applications/" + applicationId);
+    }
+
+    private void notifyApplicationTeam(StudentApplication item, ProcedureDefinition definition) {
+        List<Account> recipients = accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                item.getCampusId(), definition.getDepartment(), List.of("STAFF", "DEPARTMENT_MANAGER"));
+        if (recipients.isEmpty()) recipients = accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
+                item.getCampusId(), List.of("STAFF", "DEPARTMENT_MANAGER"));
+        String title = text.t("Hồ sơ mới chờ tiếp nhận ", "New application awaiting intake: ") + item.getReference();
+        String body = text.t("Có hồ sơ ", "A new ") + definition.getTitle() + text.t(" đang chờ phòng ban tiếp nhận.", " application is awaiting department intake.");
+        recipients.forEach(account -> notifyAccount(account.getAccountId(), title, body, "/staff/workspace"));
+    }
+
+    private void notifyReviewTeam(StudentApplication item) {
+        String department = procedure(item.getProcedureId()).getDepartment();
+        if (department == null || department.isBlank()) return;
+        String title = item.getReference() + " · " + text.t("Chờ quản lý duyệt", "Awaiting manager review");
+        String body = text.t("Nhân viên đã trình hồ sơ để quản lý phòng ban xem xét.", "The processor submitted this application for department manager review.");
+        accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                item.getCampusId(), department, List.of("DEPARTMENT_MANAGER"))
+                .forEach(manager -> notifyAccount(manager.getAccountId(), title, body, "/staff/applications/" + item.getApplicationId()));
     }
 
     private void notifyAccount(Long accountId, String title, String body, String actionUrl) {

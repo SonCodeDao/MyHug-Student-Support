@@ -63,6 +63,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (role == null) return false;
         if (inArea(path, "/staff/academic-changes")) return user.canReviewAcademicChanges();
         String normalized = role.toUpperCase(Locale.ROOT);
+        if (inArea(path, "/notifications")) return true;
         if (inArea(path, "/student") || inArea(path, "/assistant")) return normalized.equals("STUDENT");
         if (normalized.equals("ADMIN")) return true;
         if (inArea(path, "/admin")) return false;
@@ -81,7 +82,7 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private boolean isProtectedArea(String path) {
         return inArea(path, "/admin") || inArea(path, "/ops") || inArea(path, "/staff")
-                || inArea(path, "/student") || inArea(path, "/assistant");
+                || inArea(path, "/student") || inArea(path, "/assistant") || inArea(path, "/notifications");
     }
 
     private boolean inArea(String path, String area) {
