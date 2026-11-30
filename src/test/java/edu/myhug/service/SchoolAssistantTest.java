@@ -66,6 +66,14 @@ class SchoolAssistantTest {
         assertEquals("Điểm cao nhất: 9/10", answer.text());
     }
 
+    @Test void recognizesCasualVietnameseQuestionsAboutTheAssistantWithoutCallingGemini() {
+        for (String question : List.of("B là AI?", "b la ai z", "b là ai vậy?")) {
+            var answer = service.respond(question, List.of(), user, ignored -> {});
+            assertTrue(answer.text().contains("trợ lý sinh viên MyHug"), question);
+        }
+        verify(gemini, never()).streamAnswer(anyString(), anyList(), anyList(), any());
+    }
+
     @Test void readsMultipleStudentSectionsWithInternalLinks() throws Exception {
         upstream(plan("ACADEMIC", "", List.of(read("PROFILE", "Lớp của mình"),
                 read("APPOINTMENTS", "Lịch tư vấn ngày mai")), List.of()));

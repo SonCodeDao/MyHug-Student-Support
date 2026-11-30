@@ -28,6 +28,12 @@
   object-fit: contain;
 }
 .school-card:hover .school-card-image .school-cover-mark img { transform: none; }
+
+/* Keep cards compact while preserving a shared baseline for metadata. */
+.school-card-content { min-height: 184px; }
+@media (max-width: 600px) {
+  .school-card-content { min-height: 164px; }
+}
 .select-control.opens-up .select-menu { top: auto; bottom: calc(100% + 7px); }
 .select-trigger:disabled { opacity: .56; cursor: not-allowed; }
 .select-validation:not([hidden]) {

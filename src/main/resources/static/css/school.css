@@ -4,7 +4,13 @@
 @media(max-width:560px){.school-grid{grid-template-columns:1fr}.school-card,.school-map,.school-article{padding:20px}.school-search{flex-wrap:wrap}.school-search input{flex-basis:70%}.school-search .button{flex:1}.school-nav a{padding:10px 12px;font-size:13px}.school-intro h1,.school-article h1{font-size:27px}.school-article .school-summary{font-size:16px}.school-place-list,.school-admin-places{grid-template-columns:1fr}.school-filter-row>span{flex-basis:100%}.school-card p{font-size:14px}.school-room-meta{font-size:13px}}
 
 .school-search button{white-space:nowrap}
-@media(max-width:560px){.school-search{display:grid;grid-template-columns:minmax(0,1fr) auto}.school-search input{width:100%}.school-search .text-link{grid-column:1 / -1}}
+@media(max-width:560px){.school-page.container-wide{width:calc(100vw - 40px);max-width:calc(100vw - 40px);min-width:0}.school-search{display:grid;width:100%;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:8px}.school-search input{grid-column:1;flex:none;width:100%!important;max-width:100%;min-width:0}.school-search button{grid-column:2;flex:none;width:88px;min-width:88px;padding-inline:8px}.school-search .text-link{grid-column:1 / -1}}
+
+@media(max-width:560px){
+  .school-nav{flex-wrap:wrap;overflow:visible;gap:4px;border-bottom:0}
+  .school-nav a{padding:8px 10px;border:1px solid transparent;border-radius:7px;font-size:12px}
+  .school-nav a[aria-current=page]{background:var(--blue-soft);border-color:var(--brand-outline)}
+}
 
 .school-day-grid {
   align-items: start;
@@ -14,6 +20,7 @@
   display: grid;
   min-width: 0;
   gap: 20px;
+  align-content: start;
 }
 .school-next-class .button-row { align-items: center; }
 .school-card-content h2 a { color: var(--ink); }
