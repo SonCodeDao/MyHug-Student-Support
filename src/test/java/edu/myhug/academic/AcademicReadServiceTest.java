@@ -29,4 +29,17 @@ class AcademicReadServiceTest {
     }
     @Test void databaseRoleOverridesForgedStudentSession(){var a=new Account();a.setAccountId(1L);a.setRole("ADMIN");when(accounts.findById(1L)).thenReturn(Optional.of(a));assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.profile(user));verifyNoInteractions(students,grades);}
     @Test void courseCalculatorCannotUseAnotherProgramsCourse(){var c=new AcademicCourse();c.setProgramId("ACC");when(courses.findById("ACC101")).thenReturn(Optional.of(c));assertThrows(IllegalArgumentException.class,()->service.ownCourse(user,"ACC101"));verifyNoInteractions(grades,charges);}
+    @Test void gradeRowsExposeAttendanceRiskAndClearOutcomeColors(){
+        var course=new AcademicCourse();
+        var inProgress=new AcademicEnrollment();inProgress.setStatus("IN_PROGRESS");inProgress.setAttendance(new java.math.BigDecimal("76"));
+        var risk=new AcademicReadService.GradeRow(inProgress,course,"Kỳ 4",null);
+        assertTrue(risk.attendanceAtRisk());assertEquals("Đang học",risk.statusLabel());assertEquals("academic-status-progress",risk.statusClass());
+        var barred=new AcademicEnrollment();barred.setStatus("COMPLETED");barred.setAttendance(new java.math.BigDecimal("79"));
+        var barredRow=new AcademicReadService.GradeRow(barred,course,"Kỳ 3",new GradeCalculator().calculate(new java.math.BigDecimal("9"),new java.math.BigDecimal("9"),new java.math.BigDecimal("79"),course()));
+        assertFalse(barredRow.attendanceAtRisk());assertEquals("Cấm thi",barredRow.statusLabel());assertEquals("academic-status-failed",barredRow.statusClass());
+        var passedEnrollment=new AcademicEnrollment();passedEnrollment.setStatus("COMPLETED");passedEnrollment.setAttendance(new java.math.BigDecimal("80"));
+        var passed=new AcademicReadService.GradeRow(passedEnrollment,course,"Kỳ 3",new GradeCalculator().calculate(new java.math.BigDecimal("9"),new java.math.BigDecimal("9"),new java.math.BigDecimal("80"),course()));
+        assertEquals("Đạt học phần",passed.statusLabel());assertEquals("academic-status-passed",passed.statusClass());
+    }
+    private AcademicCourse course(){var c=new AcademicCourse();c.setCourseCode("JAV203");c.setCredits(4);c.setCourseworkWeight(new java.math.BigDecimal("0.4"));c.setExamWeight(new java.math.BigDecimal("0.6"));return c;}
 }

@@ -50,4 +50,7 @@ public class Message {
 
     @Column(name = "CreatedAt", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "ReadAt")
+    private LocalDateTime readAt;
 }

@@ -104,7 +104,9 @@ public class SchoolDemoInitializer implements CommandLineRunner {
         var term = new AcademicTerm(); term.setTermId(id); term.setName(name); term.setStartsOn(start); term.setEndsOn(end); term.setStatus(status); terms.save(term);
     }
     private void seedEnrollments(List<AcademicStudent> profiles, Map<String,List<String>> core, String primary) {
-        Set<String> keys = enrollments.findAll().stream().map(e -> e.getStudentCode()+"|"+e.getTermId()+"|"+e.getCourseCode()+"|"+e.getAttempt()).collect(Collectors.toSet());
+        var existing = enrollments.findAll().stream().collect(Collectors.toMap(
+                e -> e.getStudentCode()+"|"+e.getTermId()+"|"+e.getCourseCode()+"|"+e.getAttempt(), e -> e, (a,b) -> a));
+        Set<String> keys = existing.keySet();
         String[] termIds = {"2026-SPRING", "2026-SUMMER", "2026-FALL"};
         for (int index = 0; index < profiles.size(); index++) {
             var profile = profiles.get(index); var own = core.get(profile.getProgramId());
@@ -112,12 +114,24 @@ public class SchoolDemoInitializer implements CommandLineRunner {
             var pool = List.of("GEN101","ENG101",own.get(0),own.get(1),own.get(2),"ENG102","LAW101",own.get(3),own.get(4),own.get(5),"MAT101","STA101",own.get(6),own.get(7),own.get(8));
             for (int number = 0; number < pool.size(); number++) {
                 String term = termIds[number / 5], course = pool.get(number);
-                String key = profile.getStudentCode()+"|"+term+"|"+course+"|1"; if (keys.contains(key)) continue;
+                String key = profile.getStudentCode()+"|"+term+"|"+course+"|1";
+                if (keys.contains(key)) {
+                    if (profile.getStudentCode().equals(primary) && number == 13) {
+                        var demoRisk = existing.get(key);
+                        if ("IN_PROGRESS".equals(demoRisk.getStatus()) && demoRisk.getAttendance() != null
+                                && demoRisk.getAttendance().compareTo(new BigDecimal("80")) >= 0) {
+                            demoRisk.setAttendance(new BigDecimal("76.00"));
+                            enrollments.save(demoRisk);
+                        }
+                    }
+                    continue;
+                }
                 var item = new AcademicEnrollment(); item.setStudentCode(profile.getStudentCode()); item.setTermId(term); item.setCourseCode(course); item.setAttempt(1);
                 boolean pending = number >= 13; item.setStatus(pending ? "IN_PROGRESS" : "COMPLETED");
                 item.setCourseworkScore(BigDecimal.valueOf(55 + (index * 3 + number * 7) % 41, 1));
                 item.setExamScore(pending ? null : BigDecimal.valueOf(45 + (index * 7 + number * 3) % 51, 1));
                 item.setAttendance(BigDecimal.valueOf(85 + (index + number) % 16));
+                if (profile.getStudentCode().equals(primary) && number == 13) item.setAttendance(new BigDecimal("76.00"));
                 if (number == 8 && index % 12 == 0) item.setExamScore(new BigDecimal("3.0"));
                 if (profile.getStudentCode().equals(primary) && number == 8) { item.setCourseworkScore(new BigDecimal("8.0")); item.setExamScore(new BigDecimal("3.0")); }
                 enrollments.save(item);

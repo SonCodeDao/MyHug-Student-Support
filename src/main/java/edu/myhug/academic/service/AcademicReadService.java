@@ -47,12 +47,15 @@ public class AcademicReadService {
         var courseMap = courses.findAll().stream().collect(Collectors.toMap(AcademicCourse::getCourseCode, Function.identity()));
         var termList = terms.findAllByOrderByStartsOnDesc();
         var termMap = termList.stream().collect(Collectors.toMap(AcademicTerm::getTermId, Function.identity()));
+        var termLabels = new HashMap<String, String>();
+        for (int index = 0; index < termList.size(); index++)
+            termLabels.put(termList.get(index).getTermId(), "Kỳ " + (termList.size() - index));
         if (selectedTerm != null && !selectedTerm.isBlank() && !termMap.containsKey(selectedTerm)) throw new IllegalArgumentException("Học kỳ không tồn tại.");
         var all = enrollments.findByStudentCodeOrderByTermIdDescCourseCodeAscAttemptDesc(student.getStudentCode());
         var rows = all.stream().filter(e -> selectedTerm == null || selectedTerm.isBlank() || e.getTermId().equals(selectedTerm))
                 .sorted(Comparator.comparing((AcademicEnrollment e) -> termMap.get(e.getTermId()).getStartsOn()).reversed()
                         .thenComparing(AcademicEnrollment::getCourseCode).thenComparing(Comparator.comparingInt(AcademicEnrollment::getAttempt).reversed()))
-                .map(e -> new GradeRow(e, courseMap.get(e.getCourseCode()), termMap.get(e.getTermId()).getName(),
+                .map(e -> new GradeRow(e, courseMap.get(e.getCourseCode()), termLabels.getOrDefault(e.getTermId(), termMap.get(e.getTermId()).getName()),
                         e.getStatus().equals("COMPLETED") ? calculator.calculate(e.getCourseworkScore(), e.getExamScore(), e.getAttendance(), courseMap.get(e.getCourseCode())) : null)).toList();
         var ledger = charges.findByStudentCodeOrderByDueOnDesc(student.getStudentCode());
         BigDecimal balance = ledger.stream().map(c -> c.getAmount().subtract(c.getPaidAmount())).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -85,6 +88,19 @@ public class AcademicReadService {
         if (intent == SchoolQuestionPolicy.Intent.GRADES) {
             String code = courseCode(question);
             var rows = data.grades().stream().filter(r -> code == null || r.course().getCourseCode().equals(code)).toList();
+            String normalized = SchoolQuestionPolicy.normalize(question);
+            boolean debtQuery = normalized.matches(".*(?:no mon|mon no|no hoc phan|hoc phan no|chua dat|rot mon|mon chua qua).*");
+            if (debtQuery) {
+                var latest = new LinkedHashMap<String, GradeRow>();
+                rows.forEach(row -> latest.putIfAbsent(row.course().getCourseCode(), row));
+                var failed = latest.values().stream().filter(row -> row.result() != null && !row.result().passed()).toList();
+                if (failed.isEmpty()) return "Không có học phần chưa đạt trong bảng điểm hiện tại của **" + identity + "**.";
+                var text = new StringBuilder("**Học phần chưa đạt (" + failed.size() + ")**\n\n");
+                failed.forEach(row -> text.append("- **").append(row.course().getCourseCode()).append(" · ")
+                        .append(row.course().getName()).append("** · ").append(row.termName()).append(" · ")
+                        .append(row.result().total()).append("/10 · ").append(row.result().reason()).append(".\n"));
+                return text.toString();
+            }
             var comparison = SchoolQuestionPolicy.gradeComparison(question);
             if (comparison != SchoolQuestionPolicy.GradeComparison.NONE) {
                 return compareGrades(rows, comparison);
@@ -186,7 +202,28 @@ public class AcademicReadService {
         return "";
     }
     public static String money(BigDecimal value) { return String.format(Locale.forLanguageTag("vi-VN"), "%,.0f", value)+" đ"; }
-    public record GradeRow(AcademicEnrollment enrollment, AcademicCourse course, String termName, GradeCalculator.Result result) { }
+    public record GradeRow(AcademicEnrollment enrollment, AcademicCourse course, String termName, GradeCalculator.Result result) {
+        private static final BigDecimal ATTENDANCE_MINIMUM = new BigDecimal("80");
+        public boolean attendanceAtRisk() {
+            return "IN_PROGRESS".equals(enrollment.getStatus()) && enrollment.getAttendance() != null
+                    && enrollment.getAttendance().compareTo(ATTENDANCE_MINIMUM) < 0;
+        }
+        public String statusLabel() {
+            if ("IN_PROGRESS".equals(enrollment.getStatus())) return "Đang học";
+            if ("WITHDRAWN".equals(enrollment.getStatus())) return "Đã rút";
+            if (result != null && enrollment.getAttendance() != null
+                    && enrollment.getAttendance().compareTo(ATTENDANCE_MINIMUM) < 0) return "Cấm thi";
+            if (result == null) return "Chưa có kết quả";
+            return result.passed() ? "Đạt học phần" : "Không đạt";
+        }
+        public String statusClass() {
+            if ("IN_PROGRESS".equals(enrollment.getStatus())) return "academic-status-progress";
+            if ("WITHDRAWN".equals(enrollment.getStatus())) return "academic-status-withdrawn";
+            return result != null && result.passed() && enrollment.getAttendance() != null
+                    && enrollment.getAttendance().compareTo(ATTENDANCE_MINIMUM) >= 0
+                    ? "academic-status-passed" : "academic-status-failed";
+        }
+    }
     public record Snapshot(AcademicStudent student, AcademicProgram program, List<AcademicTerm> terms, List<GradeRow> grades,
             GradeCalculator.Summary summary, List<StudentCharge> charges, BigDecimal balance, List<AcademicSession> sessions,
             Map<String,AcademicCourse> courseMap, List<AcademicCourse> ownCourses) { }

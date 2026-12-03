@@ -16,8 +16,18 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
     @EntityGraph(attributePaths = { "campus", "service" })
     Page<SupportCase> findByStudent_AccountIdOrderByUpdatedAtDesc(Long studentId, Pageable pageable);
 
+    @EntityGraph(attributePaths = { "campus", "service", "assignee" })
+    Page<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(Long studentId, List<String> statuses, Pageable pageable);
+
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     Page<SupportCase> findByCampus_CampusIdOrderByUpdatedAtDesc(String campusId, Pageable pageable);
+
+    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    Page<SupportCase> findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(String campusId, List<String> statuses, Pageable pageable);
+
+    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    Page<SupportCase> findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
+            String campusId, String department, List<String> statuses, Pageable pageable);
 
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     List<SupportCase> findByCampus_CampusIdAndStatusOrderByUpdatedAtDesc(String campusId, String status);
@@ -40,6 +50,8 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
     @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
     List<SupportCase> findTop12ByCampus_CampusIdAndStatusInOrderByCreatedAtAsc(String campusId, List<String> statuses);
     long countByCampus_CampusIdAndStatusIn(String campusId, List<String> statuses);
+    long countByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusIn(
+            String campusId, String department, List<String> statuses);
     long countByStatus(String status);
     long countByChannel(String channel);
     long countByStatusIn(List<String> statuses);

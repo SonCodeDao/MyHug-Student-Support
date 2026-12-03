@@ -7,7 +7,7 @@
   <div th:replace="~{fragments/common :: flash}"></div>
   <div class="page-head">
     <div><p class="eyebrow" th:text="#{admin.eyebrow}">Quản trị</p><h1 th:text="#{admin.heading}">Cấu hình hệ thống</h1><p th:text="#{admin.pageDescription}">Quản lý hệ thống.</p></div>
-    <div class="button-row"><a class="button button-secondary" th:href="@{/admin/shifts}" th:text="#{admin.shifts}">Lịch ca nhân viên</a><a class="button button-secondary" th:href="@{/}" th:text="#{admin.portal}">Cổng dịch vụ</a></div>
+    <div class="button-row"><a class="button button-secondary" href="/staff" th:text="${@portalText.t('Điều hành hỗ trợ','Support operations')}">Điều hành hỗ trợ</a><a class="button button-secondary" th:href="@{/admin/shifts}" th:text="#{admin.shifts}">Lịch ca nhân viên</a><a class="button button-secondary" th:href="@{/}" th:text="#{admin.portal}">Cổng dịch vụ</a></div>
   </div>
 
   <div class="metric-grid">

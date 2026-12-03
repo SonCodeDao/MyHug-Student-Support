@@ -75,6 +75,7 @@ public class SchoolQuestionPolicy {
     }
 
     private Intent direct(String query) {
+        if (query.matches(".*(?:no mon|mon no|no hoc phan|hoc phan no|chua dat|rot mon|mon chua qua).*")) return Intent.GRADES;
         if (query.matches(".*(?:lich tu van|lich hen|hen voi co van|my appointment).*")) return Intent.APPOINTMENTS;
         if (query.matches(".*(?:thong bao cua|thong bao chua doc|thong bao moi cua|my notifications).*")) return Intent.NOTIFICATIONS;
         if (query.matches(".*(?:su kien|hoat dong).*(?:da dang ky|dang ky roi|cua minh|cua toi|cua tui).*")) return Intent.MY_EVENTS;

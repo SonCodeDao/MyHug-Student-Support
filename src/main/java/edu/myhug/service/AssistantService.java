@@ -91,8 +91,6 @@ public class AssistantService {
             var sections = new ArrayList<String>();
             var links = new ArrayList<ChatService.Source>();
             var actualSources=new LinkedHashMap<Long,KnowledgeArticle>();if(plan.mode().equals("KNOWLEDGE"))plan.sources().forEach(a->actualSources.put(a.getArticleId(),a));boolean privateData=false;
-            if (plan.mode().equals("ACADEMIC") && !plan.answer().isBlank() && plan.answer().length()<=240
-                    && !Pattern.compile("\\p{N}").matcher(plan.answer()).find()) sections.add(plan.answer());
             for (var read : plan.actions()) {
                 // The account is always taken from the authenticated session, never from model output.
                 if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS||read.intent()==SchoolQuestionPolicy.Intent.PROCEDURES){var reply=support.answer(read.intent(),user,read.query());sections.add(reply.text());links.addAll(reply.links());if(read.intent()==SchoolQuestionPolicy.Intent.APPLICATIONS)privateData=true;}

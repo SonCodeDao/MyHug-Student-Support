@@ -68,6 +68,7 @@ public class AcademicController {
         String safeView = Set.of("grades","schedule","fees","program","calculator","registration").contains(view) ? view : "grades";
         model.addAttribute("view", safeView);
         model.addAttribute("term", term); model.addAttribute("selectedCourse", academics.ownCourse(AuthInterceptor.current(request), form.getCourseCode()));
+        model.addAttribute("attendanceAlerts", data.grades().stream().filter(AcademicReadService.GradeRow::attendanceAtRisk).toList());
         model.addAttribute("tuitionUnit", catalog.tuitionPerCredit());
         model.addAttribute("roomDetails", directory.roomViews(data.student().getCampusId()));
         if (safeView.equals("registration")) model.addAttribute("registrationDashboard", registrations.dashboard(AuthInterceptor.current(request)));

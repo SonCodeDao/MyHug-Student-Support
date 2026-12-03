@@ -43,11 +43,13 @@ public class SupportCaseService {
     private final NotificationRepository notifications;
     private final MessageAttachmentService messageAttachments;
     private final SupportCaseEventRepository caseEvents;
+    private final StudentRestrictionService studentRestrictions;
 
     @Transactional
     public SupportCase create(SupportCaseForm form, SessionUser user, boolean fromAi) {
         Account student = accounts.findById(user.accountId())
                 .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản demo."));
+        studentRestrictions.requireCanOpenNewCase(student.getAccountId());
         Campus campus = campuses.findById(form.getCampusId())
                 .filter(Campus::isActive).orElseThrow(() -> new IllegalArgumentException("Cơ sở hiện không hoạt động."));
         if (student.getCampus() != null && !student.getCampus().getCampusId().equals(campus.getCampusId())) {
@@ -126,6 +128,21 @@ public class SupportCaseService {
                 .map(item -> messages.findByConversation_ConversationIdOrderByCreatedAtAsc(item.getConversationId()))
                 .orElse(List.of());
         return new CaseThread(supportCase, thread);
+    }
+
+    @Transactional
+    public void markMessagesSeen(long caseId, SessionUser reader, boolean studentReader) {
+        CaseThread thread = studentReader ? threadForStudent(caseId, reader) : threadForStaff(caseId, reader);
+        String senderRole = studentReader ? "STAFF" : "STUDENT";
+        LocalDateTime now = LocalDateTime.now();
+        boolean changed = false;
+        for (Message message : thread.messages()) {
+            if (senderRole.equals(message.getSenderRole()) && message.getReadAt() == null) {
+                message.setReadAt(now);
+                changed = true;
+            }
+        }
+        if (changed) messages.saveAll(thread.messages());
     }
 
     @Transactional(readOnly = true)
@@ -248,11 +265,11 @@ public class SupportCaseService {
         recordEvent(supportCase, accountFor(student), "STUDENT_REPLIED", previousStatus, supportCase.getStatus(),
                 null, null, "Sinh viên đã gửi thêm thông tin trong cuộc trò chuyện.", now);
         if (supportCase.getAssignee() != null) {
-            notify(supportCase, supportCase.getAssignee(), "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
+            notifyChat(supportCase, supportCase.getAssignee(), "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
                     "Mở yêu cầu để đọc nội dung phản hồi mới.", now);
         } else {
             notifySupportTeam(supportCase, "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
-                    "Mở yêu cầu để đọc nội dung phản hồi mới.", now);
+                    "Mở yêu cầu để đọc nội dung phản hồi mới.", now, true);
         }
         return supportCase;
     }
@@ -295,7 +312,7 @@ public class SupportCaseService {
                 null, assignedStaff, "Nhân viên đã tiếp nhận yêu cầu.", now.minusSeconds(1));
         recordEvent(supportCase, assignedStaff, "STAFF_REPLIED", previousStatus, "WAITING_STUDENT", null, null,
                 "Nhân viên đã phản hồi qua chat 1:1.", now);
-        notify(supportCase, supportCase.getStudent(), "Nhân viên đã phản hồi " + supportCase.getCaseNumber(),
+        notifyChat(supportCase, supportCase.getStudent(), "Nhân viên đã phản hồi " + supportCase.getCaseNumber(),
                 "Mở yêu cầu để đọc phản hồi và gửi thêm thông tin nếu cần.", now);
         return supportCase;
     }
@@ -522,6 +539,10 @@ public class SupportCaseService {
     }
 
     private void notifySupportTeam(SupportCase supportCase, String title, String body, LocalDateTime now) {
+        notifySupportTeam(supportCase, title, body, now, false);
+    }
+
+    private void notifySupportTeam(SupportCase supportCase, String title, String body, LocalDateTime now, boolean openChat) {
         String campusId = supportCase.getCampus().getCampusId();
         String department = supportCase.getService().getDepartment();
         List<Account> recipients = department == null || department.isBlank()
@@ -530,21 +551,29 @@ public class SupportCaseService {
                         campusId, department, List.of("STAFF", "SUPERVISOR"));
         if (recipients.isEmpty()) {
             accounts.findFirstByCampus_CampusIdAndRoleAndActiveTrueOrderByCreatedAtAsc(campusId, "STAFF")
-                    .ifPresent(staff -> notify(supportCase, staff, title, body, now));
+                    .ifPresent(staff -> notify(supportCase, staff, title, body, now, openChat));
             return;
         }
-        recipients.forEach(account -> notify(supportCase, account, title, body, now));
+        recipients.forEach(account -> notify(supportCase, account, title, body, now, openChat));
     }
 
     private void notify(SupportCase supportCase, Account account, String title, String body, LocalDateTime now) {
+        notify(supportCase, account, title, body, now, false);
+    }
+
+    private void notifyChat(SupportCase supportCase, Account account, String title, String body, LocalDateTime now) {
+        notify(supportCase, account, title, body, now, true);
+    }
+
+    private void notify(SupportCase supportCase, Account account, String title, String body,
+            LocalDateTime now, boolean openChat) {
         Notification notification = new Notification();
         notification.setAccount(account);
         notification.setTitle(title);
         notification.setBody(body);
         notification.setCreatedAt(now);
-        notification.setActionUrl("STUDENT".equals(account.getRole())
-                ? "/student/cases/" + supportCase.getCaseId()
-                : "/staff/cases/" + supportCase.getCaseId());
+        String rolePath = "STUDENT".equals(account.getRole()) ? "/student" : "/staff";
+        notification.setActionUrl(rolePath + "/cases/" + supportCase.getCaseId() + (openChat ? "/chat" : ""));
         notifications.save(notification);
     }
 

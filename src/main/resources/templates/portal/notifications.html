@@ -23,7 +23,7 @@
         <p th:text="${n.body}"></p>
         <small class="muted" th:text="${#temporals.format(n.createdAt,'dd/MM/yyyy HH:mm')}"></small>
         <form th:if="${n.actionUrl != null and !#strings.isEmpty(n.actionUrl)}" th:action="@{/notifications/{id}/open(id=${n.notificationId})}" method="post" class="notification-open-form">
-          <button class="button button-secondary" th:text="${@portalText.t('Mở nội dung liên quan','Open related item')}"></button>
+          <button class="button button-secondary" th:text="${#strings.endsWith(n.actionUrl,'/chat') ? @portalText.t('Mở chat →','Open chat →') : @portalText.t('Xem hồ sơ →','Open request →')}"></button>
         </form>
       </div>
     </article>

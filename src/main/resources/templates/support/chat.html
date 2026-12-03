@@ -14,12 +14,12 @@
     <header class="support-chat-header">
       <div class="support-chat-avatar" aria-hidden="true" th:text="${studentView ? 'MH' : #strings.substring(participantName,0,1)}">MH</div>
       <div><strong th:text="${participantName}">Nhân viên phụ trách</strong><small th:text="${studentView ? (supportCase.assignee == null ? 'Yêu cầu đang chờ nhân viên nhận' : 'Nhân viên phụ trách yêu cầu của bạn') : 'Trao đổi riêng với sinh viên về yêu cầu này'}"></small></div>
-      <div class="support-chat-header-meta"><span th:text="${supportCase.service.name}"></span><span>·</span><span th:text="${supportCase.campus.name}"></span></div>
+      <div class="support-chat-header-meta"><span th:text="${supportCase.service.name}"></span><span>·</span><span th:text="${supportCase.campus.name}"></span><span id="support-chat-live" class="support-chat-live" role="status" aria-live="polite" th:text="${@portalText.t('Đang kết nối','Connecting')}"></span></div>
     </header>
 
-    <div id="support-chat-history" class="support-chat-history" aria-live="polite" aria-relevant="additions text">
+    <div id="support-chat-history" class="support-chat-history" aria-live="polite" aria-relevant="additions text" th:attr="data-student-view=${studentView},data-updates-url=${chatBasePath + '/cases/' + supportCase.caseId + '/chat/updates'},data-attachment-base=${chatBasePath + '/messages/attachments/'}">
       <div class="support-chat-empty" th:if="${#lists.isEmpty(messages)}"><strong>Chưa có tin nhắn</strong><p>Gửi nội dung đầu tiên để bắt đầu trao đổi trực tiếp về yêu cầu này.</p></div>
-      <article th:each="message : ${messages}" class="support-chat-message" th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole) + (message.senderRole == 'SYSTEM' ? '' : ((studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF') ? ' chat-mine' : ' chat-theirs'))}">
+      <article th:each="message : ${messages}" class="support-chat-message" th:attr="data-message-id=${message.messageId}" th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole) + (message.senderRole == 'SYSTEM' ? '' : ((studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF') ? ' chat-mine' : ' chat-theirs'))}">
         <small th:text="${message.senderRole == 'STUDENT' ? (studentView ? 'Bạn' : supportCase.student.fullName) : message.senderRole == 'STAFF' ? (supportCase.assignee != null ? supportCase.assignee.fullName : 'Nhân viên MyHug') : 'Cập nhật hệ thống'}">Người gửi</small>
         <p th:if="${!#strings.isEmpty(message.body)}" th:text="${message.body}">Nội dung tin nhắn</p>
         <div class="support-chat-files" th:if="${attachmentMap[message.messageId] != null}">
@@ -28,7 +28,11 @@
             <span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span>
           </a>
         </div>
-        <time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}">10:00</time>
+        <div class="support-chat-message-meta"><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}">10:00</time>
+          <span class="support-chat-receipt" th:if="${(studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF')}"
+                th:attr="data-receipt=${message.messageId}"
+                th:text="${message.readAt == null ? @portalText.t('Đã gửi ✓','Sent ✓') : @portalText.t('Đã xem · ','Seen · ') + #temporals.format(message.readAt,'HH:mm') + ' ✓✓'}">Đã gửi ✓</span>
+        </div>
       </article>
     </div>
 

@@ -27,6 +27,7 @@ import edu.myhug.repository.FeedbackRepository;
 import edu.myhug.repository.SupportCaseRepository;
 import edu.myhug.service.FeedbackService;
 import edu.myhug.service.SupportCaseService;
+import edu.myhug.service.StudentRestrictionService;
 import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,6 +43,7 @@ public class StudentController {
     private final CampusRepository campuses;
     private final NotificationRepository notifications;
     private final SupportCaseService supportCaseService;
+    private final StudentRestrictionService studentRestrictions;
     private final FeedbackService feedbackService;
     private final FeedbackRepository feedbacks;
     private final edu.myhug.repository.StudentApplicationRepository applications;
@@ -71,10 +73,16 @@ public class StudentController {
     }
 
     @GetMapping("/enquiries")
-    public String enquiries(@RequestParam(defaultValue = "0") int page, HttpServletRequest request, Model model) {
+    public String enquiries(@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "false") boolean archive, HttpServletRequest request, Model model) {
         SessionUser user = AuthInterceptor.current(request);
         model.addAttribute("services", services.findByActiveTrueOrderByCategoryAscNameAsc());
-        model.addAttribute("cases", cases.findByStudent_AccountIdOrderByUpdatedAtDesc(user.accountId(), PageRequest.of(Math.max(0, page), 8)));
+        List<String> statuses = archive ? List.of("CLOSED")
+                : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED");
+        model.addAttribute("cases", cases.findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
+                user.accountId(), statuses, PageRequest.of(Math.max(0, page), 8)));
+        model.addAttribute("archive", archive);
+        model.addAttribute("activeRestriction", studentRestrictions.activeForStudent(user.accountId()));
         model.addAttribute("notifications", notifications.findTop20ByAccount_AccountIdOrderByCreatedAtDesc(user.accountId()));
         model.addAttribute("unreadCount", notifications.countByAccount_AccountIdAndReadAtIsNull(user.accountId()));
         return "student/home";
@@ -163,6 +171,7 @@ public class StudentController {
             form.setServiceId(serviceId);
         }
         populateCaseForm(model, user.campusId());
+        model.addAttribute("activeRestriction", studentRestrictions.activeForStudent(user.accountId()));
         return "student/case-form";
     }
 
@@ -172,6 +181,7 @@ public class StudentController {
         SessionUser user = AuthInterceptor.current(request);
         if (binding.hasErrors()) {
             populateCaseForm(model, user.campusId());
+            model.addAttribute("activeRestriction", studentRestrictions.activeForStudent(user.accountId()));
             return "student/case-form";
         }
         try {
@@ -181,6 +191,7 @@ public class StudentController {
         } catch (IllegalArgumentException error) {
             model.addAttribute("formError", error.getMessage());
             populateCaseForm(model, user.campusId());
+            model.addAttribute("activeRestriction", studentRestrictions.activeForStudent(user.accountId()));
             return "student/case-form";
         }
     }

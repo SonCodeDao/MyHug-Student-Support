@@ -10,6 +10,20 @@
 .academic-grade-table table { min-width: 850px; }
 .academic-grade-table td { font-size: 13px; }
 .academic-grade-table td:first-child { min-width: 190px; max-width: 280px; }
+.academic-grade-state { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.academic-status-progress { color: #2858a8; background: #eaf1ff; }
+.academic-status-passed { color: #246642; background: #e8f5ec; }
+.academic-status-failed { color: #a42536; background: #fbeaec; }
+.academic-status-withdrawn { color: #5d6a7d; background: #eef1f5; }
+.academic-grade-alert { display: grid; gap: 8px; margin: 0 0 18px; padding: 14px 16px; border-color: #e4b5bb; background: #fff5f5; color: #742a35; }
+.academic-grade-alert ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.academic-grade-alert .text-link { width: fit-content; color: #a52134; font-weight: 650; }
+.academic-attendance-value { font-weight: 650; font-variant-numeric: tabular-nums; }
+.academic-attendance-value.is-risk, .academic-attendance-warning { color: #a52134; }
+.academic-attendance-warning { display: block; margin-top: 4px; font-size: 11px; font-weight: 650; }
+.academic-attendance-meter { width: 72px; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 99px; background: #e9edf2; }
+.academic-attendance-meter span { display: block; height: 100%; border-radius: inherit; background: #3f72c8; }
+.academic-row-attention .academic-attendance-meter span { background: #b32a40; }
 .academic-help { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 20px 0; }
 .academic-help a { color: var(--blue); }
 .academic-calculator-layout { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 24px; }

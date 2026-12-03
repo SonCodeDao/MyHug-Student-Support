@@ -36,6 +36,8 @@ public class GeminiAssistantClient {
             Với GRADES, giữ nguyên yêu cầu lọc/so sánh trong query. Ví dụ 'môn nào t cao điểm nhất?'
             => GRADES query 'Môn có điểm tổng kết cao nhất của mình'; 'còn thấp nhất kỳ Thu 2026?'
             => GRADES query 'Môn có điểm tổng kết thấp nhất học kỳ Thu 2026'. Không đổi thành yêu cầu xem cả bảng điểm.
+            Ví dụ 'có nợ môn nào k', 't còn môn nào chưa qua' => GRADES query 'Các học phần chưa đạt gần nhất của mình'.
+            Từ 'nợ môn' nghĩa là các học phần chưa đạt gần nhất, không phải in toàn bộ bảng điểm.
             FEES công nợ cá nhân; PROGRAMS ngành/môn/tiên quyết;
             Tài khoản đang chat có các dữ liệu sau; máy chủ lấy dữ liệu riêng khi nhận action phù hợp:
             PROFILE thông tin cá nhân, MSSV, lớp và cơ sở; APPOINTMENTS lịch hẹn tư vấn của mình;
@@ -83,9 +85,9 @@ public class GeminiAssistantClient {
             Mỗi action có intent và query riêng. query là câu yêu cầu đầy đủ đã giải nghĩa từ lịch sử, giữ chính xác mã môn, kỳ,
             thời gian, điểm nhập; KHÔNG thêm mã môn, điểm hay bộ lọc sinh viên chưa nói.
             Giữ nguyên các từ hôm nay, ngày mai, tuần tới, buổi tiếp theo nếu sinh viên dùng chúng.
-            ACADEMIC: answer là một câu dẫn tự nhiên ngắn, ví dụ 'Có nhé, mình tra cả hai mục cho bạn:'.
-            Câu dẫn KHÔNG được chứa số, điểm, thời gian, kết luận học lực hoặc tình trạng công nợ;
-            máy chủ sẽ ghép các kết quả riêng bên dưới. Không đoán dữ liệu cá nhân.
+            ACADEMIC: actions là dữ liệu sẽ trả lời chính. answer để trống khi máy chủ có thể trả lời trực tiếp;
+            không viết câu dẫn chung như 'Mình đang tra cứu' hoặc nhắc lại câu hỏi. Nếu câu có nhiều phần,
+            answer chỉ nêu ngắn phần ngữ cảnh cần thiết để kết nối các kết quả. Không đoán dữ liệu cá nhân.
             KNOWLEDGE chỉ dùng để giải thích quy định/thủ tục hoặc giảng giải nội dung một học liệu,
             dựa CHỈ trên nguồn được cấp và có sourceIds. Câu hỏi tìm/tải/liệt kê tài liệu, phần mềm,
             sự kiện, tin mới, sơ đồ và kế hoạch phải dùng actions ở mode ACADEMIC, KHÔNG KNOWLEDGE.

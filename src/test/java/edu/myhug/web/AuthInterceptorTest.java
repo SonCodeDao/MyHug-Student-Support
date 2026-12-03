@@ -70,6 +70,21 @@ class AuthInterceptorTest {
     }
 
     @Test
+    void departmentManagerCanOpenScopedSupportQueueButNotCounterOperations() throws Exception {
+        var queueRequest = request("/staff");
+        AuthInterceptor.signIn(queueRequest,
+                new SessionUser(4L, "demo.manager", "Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo"));
+        assertTrue(interceptor.preHandle(queueRequest, new MockHttpServletResponse(), new Object()));
+
+        var counterRequest = request("/staff/queue/call-next");
+        AuthInterceptor.signIn(counterRequest,
+                new SessionUser(4L, "demo.manager", "Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo"));
+        var counterResponse = new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(counterRequest, counterResponse, new Object()));
+        assertEquals("/access-denied", counterResponse.getRedirectedUrl());
+    }
+
+    @Test
     void publicKioskAndBoardDoNotRequireAnAccount() throws Exception {
         assertTrue(interceptor.preHandle(request("/queue/kiosk"), new MockHttpServletResponse(), new Object()));
         assertTrue(interceptor.preHandle(request("/queue/board"), new MockHttpServletResponse(), new Object()));

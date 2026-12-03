@@ -20,3 +20,4 @@
 :root[data-theme=dark] .support-chat-file,:root[data-theme=dark] .support-chat-file-chip{background:#202c3b;color:#e7edf6;border-color:#354255}
 :root[data-theme=dark] .support-chat-file:hover{background:#34242b;border-color:#a52134}
 @media(max-width:700px){.support-chat-card{height:calc(100dvh - 200px);min-height:420px}.support-chat-message{max-width:92%}.support-chat-compose-row{align-items:flex-end}.support-chat-compose-tools{align-items:flex-start;flex-direction:column;gap:6px}.support-chat-compose-tools small{font-size:10px}}
+.support-chat-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;white-space:nowrap}.support-chat-live::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#279b72;box-shadow:0 0 0 3px #279b721c}.support-chat-live[data-state=retrying]::before{background:#c88927;box-shadow:0 0 0 3px #c889271c}.support-chat-live[data-state=offline]::before{background:#b75262;box-shadow:0 0 0 3px #b752621c}

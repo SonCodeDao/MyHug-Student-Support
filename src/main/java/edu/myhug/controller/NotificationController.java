@@ -56,7 +56,7 @@ public class NotificationController {
         String path = action.split("\\?", 2)[0];
         if (user.hasRole("STUDENT")) return path.startsWith("/student/") ? action : "/notifications";
         if (user.hasRole("DEPARTMENT_MANAGER")) {
-            return path.equals("/staff/workspace") || path.matches("/staff/cases/(?:[1-9][0-9]*(?:/chat)?|review)")
+            return path.equals("/staff/workspace") || path.matches("/staff/cases/(?:[1-9][0-9]*(?:/chat|/restriction(?:/[1-9][0-9]*/revoke)?)?|review)")
                     || path.matches("/staff/applications/[1-9][0-9]*") ? action : "/notifications";
         }
         if (user.hasRole("ADMIN")) return path.startsWith("/admin/") || path.startsWith("/staff/") ? action : "/notifications";

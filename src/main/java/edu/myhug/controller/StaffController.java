@@ -20,6 +20,7 @@ import edu.myhug.repository.SupportCaseRepository;
 import edu.myhug.dto.CaseReplyForm;
 import edu.myhug.service.QueueService;
 import edu.myhug.service.SupportCaseService;
+import edu.myhug.service.StudentRestrictionService;
 import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,17 +38,30 @@ public class StaffController {
     private final CampusRepository campuses;
     private final SupportCaseService supportCaseService;
     private final QueueService queueService;
+    private final StudentRestrictionService studentRestrictions;
 
     @GetMapping
-    public String desk(@RequestParam(defaultValue = "enquiries") String view, HttpServletRequest request, Model model) {
+    public String desk(@RequestParam(defaultValue = "enquiries") String view,
+            @RequestParam(defaultValue = "false") boolean archive, HttpServletRequest request, Model model) {
         SessionUser user = AuthInterceptor.current(request);
         if (user.campusId() == null && !user.hasRole("ADMIN")) return "redirect:/access-denied";
+        if (user.hasRole("DEPARTMENT_MANAGER") && view.equals("counter")) return "redirect:/staff";
         String campusId = user.campusId() == null ? "cs1" : user.campusId();
         model.addAttribute("view", view.equals("counter") ? "counter" : "enquiries");
-        model.addAttribute("openCaseCount", cases.countByCampus_CampusIdAndStatusIn(campusId,
-                List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT")));
+        List<String> openStatuses = List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT");
+        model.addAttribute("openCaseCount", user.hasRole("DEPARTMENT_MANAGER")
+                ? cases.countByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusIn(
+                        campusId, user.department() == null ? "" : user.department(), openStatuses)
+                : cases.countByCampus_CampusIdAndStatusIn(campusId, openStatuses));
         model.addAttribute("campus", campuses.findById(campusId).orElse(null));
-        model.addAttribute("cases", cases.findByCampus_CampusIdOrderByUpdatedAtDesc(campusId, PageRequest.of(0, 30)));
+        List<String> statuses = archive ? List.of("CLOSED")
+                : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED");
+        model.addAttribute("cases", user.hasRole("DEPARTMENT_MANAGER")
+                ? cases.findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
+                        campusId, user.department() == null ? "" : user.department(), statuses, PageRequest.of(0, 30))
+                : cases.findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(
+                        campusId, statuses, PageRequest.of(0, 30)));
+        model.addAttribute("archive", archive);
         model.addAttribute("tickets", queueService.todayForStaff(campusId));
         model.addAttribute("counters", counters.findByCampus_CampusIdAndOpenTrueOrderByNameAsc(campusId));
         model.addAttribute("waitingCount", tickets.countByCampus_CampusIdAndQueueDateAndStatus(campusId,
@@ -161,5 +175,9 @@ public class StaffController {
                 || (user.hasRole("STAFF") && thread.supportCase().getAssignee() != null
                     && thread.supportCase().getAssignee().getAccountId().equals(user.accountId()))
                 ? supportCaseService.assignableStaff(id, user) : List.of());
+        boolean canManageRestrictions = studentRestrictions.canManageCase(thread.supportCase(), user);
+        model.addAttribute("canManageRestrictions", canManageRestrictions);
+        model.addAttribute("activeRestriction", canManageRestrictions
+                ? studentRestrictions.activeForStudent(thread.supportCase().getStudent().getAccountId()) : null);
     }
 }

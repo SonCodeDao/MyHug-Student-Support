@@ -70,6 +70,18 @@
       <div class="form-actions"><button class="button button-secondary" type="submit" th:text="${@portalText.t('Ghi nhận chuyển giao','Record transfer')}"></button></div>
     </form>
   </section>
+  <section th:if="${canManageRestrictions}" class="card card-pad case-restriction-panel">
+    <div class="case-review-heading"><div><h2 class="section-title">Hạn chế tạo yêu cầu mới</h2><p class="small muted">Chỉ chặn yêu cầu mới; sinh viên vẫn dùng được hồ sơ đang mở.</p></div></div>
+    <div th:if="${activeRestriction != null}" class="case-restriction-active">
+      <div><strong>Đang có hiệu lực</strong><p th:text="${'Đến ' + #temporals.format(activeRestriction.expiresAt,'dd/MM/yyyy HH:mm') + ' · ' + activeRestriction.reason}"></p></div>
+      <form th:action="@{${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/cases/' + supportCase.caseId + '/restriction/' + activeRestriction.restrictionId + '/revoke'}}" method="post"><button class="button button-secondary" type="submit">Gỡ hạn chế</button></form>
+    </div>
+    <form th:if="${activeRestriction == null}" th:action="@{${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/cases/' + supportCase.caseId + '/restriction'}}" method="post" class="case-restriction-form">
+      <div class="field"><label for="restriction-duration">Thời hạn</label><select id="restriction-duration" name="durationDays" required><option value="1">1 ngày</option><option value="3">3 ngày</option><option value="7" selected>7 ngày</option><option value="30">30 ngày</option></select></div>
+      <div class="field"><label for="restriction-reason">Lý do (ít nhất 12 ký tự)</label><textarea id="restriction-reason" name="reason" rows="2" minlength="12" maxlength="500" required></textarea></div>
+      <button class="button button-danger" type="submit">Tạm hạn chế</button>
+    </form>
+  </section>
   <div class="case-timeline-wrap" th:replace="~{support/case-timeline :: timeline(${timeline})}"></div>
 </main>
 <footer th:replace="~{fragments/common :: footer}"></footer>

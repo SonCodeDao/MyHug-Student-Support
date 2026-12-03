@@ -15,6 +15,13 @@ input[type=checkbox]{width:16px;height:16px;vertical-align:middle;accent-color:#
 .report-row-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:7px}
 .report-track{height:8px;border-radius:999px;background:#edf1f7;overflow:hidden}
 .report-track span{display:block;height:100%;min-width:2px;border-radius:inherit;background:var(--primary)}
+.case-restriction-panel{margin-top:18px;border-color:#e6c4c9}
+.case-restriction-form{display:grid;grid-template-columns:minmax(150px,.55fr) minmax(260px,1.45fr) auto;align-items:end;gap:14px;margin-top:14px}
+.case-restriction-active{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-muted,#f8f9fb)}
+.case-restriction-active p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.case-restriction-notice{margin:0 0 20px}
+.case-restriction-notice p{margin:8px 0}
+@media(max-width:760px){.case-restriction-form{grid-template-columns:1fr}.case-restriction-active{align-items:flex-start;flex-direction:column}}
 @media(max-width:640px){.detail-grid{grid-template-columns:1fr;gap:4px}.detail-grid dd{margin-bottom:10px}.case-thread{max-height:420px}}
 .button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8eafff;outline-offset:2px}
 .language-switch{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}.language-switch a{padding:4px 5px;border-radius:5px}.language-switch a[aria-current=page]{color:var(--blue);background:var(--blue-soft)}
