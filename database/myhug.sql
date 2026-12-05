@@ -119,6 +119,7 @@ CREATE TABLE dbo.Accounts (
         ROLE IN (
             N'STUDENT',
             N'STAFF',
+            N'LECTURER',
             N'SUPERVISOR',
             N'DEPARTMENT_MANAGER',
             N'ADMIN'
@@ -180,6 +181,7 @@ ADD CONSTRAINT CK_Accounts_Role CHECK (
     ROLE IN (
         N'STUDENT',
         N'STAFF',
+        N'LECTURER',
         N'SUPERVISOR',
         N'DEPARTMENT_MANAGER',
         N'ADMIN'

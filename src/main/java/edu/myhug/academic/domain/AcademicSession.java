@@ -42,4 +42,10 @@ public class AcademicSession {
 
     @Column(name = "Lecturer", nullable = true, length = 120)
     private String lecturer;
+
+    @Column(name = "LecturerAccountId")
+    private Long lecturerAccountId;
+
+    @Column(name = "Status", nullable = false, length = 20)
+    private String status = "SCHEDULED";
 }

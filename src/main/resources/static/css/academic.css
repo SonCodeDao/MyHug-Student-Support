@@ -262,6 +262,354 @@
 .academic-curriculum {
   margin-top: 22px;
 }
+.coordination-page {
+  display: grid;
+  gap: 18px;
+}
+.coordination-page > .portal-heading {
+  margin-bottom: 0;
+}
+.coordination-inline-form,
+.coordination-form {
+  display: grid;
+  align-items: end;
+  gap: 14px;
+}
+.coordination-inline-form {
+  grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr) auto;
+}
+.coordination-readonly {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.coordination-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.coordination-hint,
+.coordination-actions {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.coordination-hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+.coordination-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.coordination-list {
+  overflow: hidden;
+}
+.coordination-list-heading {
+  padding: 20px 22px 0;
+}
+.coordination-list-heading .section-title,
+.coordination-list-heading p {
+  margin-top: 0;
+}
+.coordination-table {
+  min-width: 900px;
+}
+.coordination-table td,
+.coordination-table th {
+  vertical-align: middle;
+}
+.coordination-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.coordination-row-actions form {
+  margin: 0;
+}
+.coordination-status-active {
+  color: #176b48;
+  background: #e9f6ef;
+}
+.coordination-status-cancelled {
+  color: #9c2737;
+  background: #fae9ec;
+}
+.coordination-cancelled {
+  opacity: 0.72;
+}
+.button-small {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 12px;
+}
+.lecturer-session-list {
+  display: grid;
+  gap: 12px;
+}
+.lecturer-session-card {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+.lecturer-session-date {
+  display: grid;
+  justify-items: center;
+  padding: 9px 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+.lecturer-session-date strong {
+  font-size: 24px;
+  line-height: 1.2;
+}
+.lecturer-session-date span,
+.lecturer-session-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.lecturer-session-main .academic-section-heading {
+  margin-bottom: 8px;
+}
+.lecturer-session-main h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.lecturer-session-main .eyebrow {
+  margin: 0 0 5px;
+}
+.lecturer-session-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+}
+.attendance-card {
+  overflow: hidden;
+}
+.attendance-toolbar,
+.attendance-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 20px;
+}
+.attendance-toolbar {
+  border-bottom: 1px solid var(--line);
+}
+.attendance-toolbar p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.attendance-table {
+  min-width: 720px;
+}
+.attendance-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 5px 11px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--canvas);
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.attendance-toggle:hover {
+  border-color: #c5cfdd;
+}
+.attendance-toggle:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--blue) 22%, transparent);
+  outline-offset: 2px;
+}
+.attendance-toggle-track {
+  position: relative;
+  width: 36px;
+  height: 21px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: #aab4c2;
+  transition: background-color 140ms ease;
+}
+.attendance-toggle-track::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px #10233a33;
+  content: "";
+  transition: transform 140ms ease;
+}
+.attendance-toggle.is-present {
+  border-color: #a9d7bb;
+  background: #f0faf4;
+  color: #176b48;
+}
+.attendance-toggle.is-present .attendance-toggle-track {
+  background: #239462;
+}
+.attendance-toggle.is-present .attendance-toggle-track::after {
+  transform: translateX(15px);
+}
+.attendance-note {
+  min-width: 220px;
+}
+.attendance-footer {
+  border-top: 1px solid var(--line);
+}
+.attendance-footer > span {
+  max-width: 680px;
+}
+.coordination-back {
+  width: max-content;
+  text-decoration: none;
+}
+@media (max-width: 900px) {
+  .coordination-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .coordination-inline-form,
+  .coordination-form {
+    grid-template-columns: 1fr;
+  }
+  .coordination-inline-form > *,
+  .coordination-form > * {
+    grid-column: 1;
+  }
+  .lecturer-session-card {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+  .lecturer-session-card > .button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .lecturer-session-main .academic-section-heading {
+    align-items: flex-start;
+  }
+  .lecturer-session-meta {
+    display: grid;
+    gap: 5px;
+  }
+  .attendance-toolbar,
+  .attendance-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .attendance-note {
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-table {
+    width: 100%;
+    min-width: 0;
+  }
+  .attendance-table thead {
+    display: none;
+  }
+  .attendance-table tbody,
+  .attendance-table tr {
+    display: block;
+    width: 100%;
+  }
+  .attendance-table tbody tr.attendance-student-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 15px;
+    border-bottom: 1px solid var(--line);
+  }
+  .attendance-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .attendance-table td:nth-child(1) {
+    grid-column: 1 / -1;
+  }
+  .attendance-table td:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .attendance-table td:nth-child(2)::before,
+  .attendance-table td:nth-child(3)::before,
+  .attendance-table td:nth-child(4)::before {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .attendance-table td:nth-child(2)::before {
+    content: "Lớp";
+  }
+  .attendance-table td:nth-child(3)::before {
+    content: "Trạng thái điểm danh";
+  }
+  .attendance-table td:nth-child(4)::before {
+    content: "Ghi chú";
+  }
+  .attendance-toggle {
+    max-width: 100%;
+  }
+  .attendance-toggle-track {
+    width: 34px;
+  }
+  .attendance-toggle.is-present .attendance-toggle-track::after {
+    transform: translateX(13px);
+  }
+}
+:root[data-theme="dark"] .attendance-toggle {
+  background: #182332;
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .attendance-toggle.is-present {
+  background: #19372d;
+  border-color: #315f4a;
+  color: #a9e1c1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .attendance-toggle,
+  .attendance-toggle-track,
+  .attendance-toggle-track::after {
+    transition: none;
+  }
+}
+:root[data-theme="dark"] .coordination-readonly,
+:root[data-theme="dark"] .lecturer-session-date {
+  background: #202c3b;
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] .coordination-status-active {
+  color: #a9e1c1;
+  background: #19372d;
+}
+:root[data-theme="dark"] .coordination-status-cancelled {
+  color: #ffc0c7;
+  background: #3a2428;
+}
 @media (max-width: 1100px) {
   .academic-calculator-layout {
     grid-template-columns: 1fr;

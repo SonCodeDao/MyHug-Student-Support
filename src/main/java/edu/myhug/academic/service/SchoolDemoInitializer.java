@@ -527,6 +527,17 @@ public class SchoolDemoInitializer implements CommandLineRunner {
                     sessions.save(session);
                 }
         }
+        Account lecturer = accounts.findByUsernameIgnoreCase("demo.lecturer").orElse(null);
+        if (lecturer != null) {
+            sessions.findAll().stream()
+                    .filter(item -> "WEB26-CS1".equals(item.getClassName()))
+                    .forEach(
+                            item -> {
+                                item.setLecturer(lecturer.getFullName());
+                                item.setLecturerAccountId(lecturer.getAccountId());
+                                sessions.save(item);
+                            });
+        }
     }
 
     private void seedPolicies() {

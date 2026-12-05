@@ -733,6 +733,13 @@
                 Sinh viên
               </option>
               <option
+                value="LECTURER"
+                th:selected="${accountEdit != null and accountEdit.role == 'LECTURER'}"
+                th:text="#{admin.lecturer}"
+              >
+                Giảng viên
+              </option>
+              <option
                 value="STAFF"
                 th:selected="${accountEdit != null and accountEdit.role == 'STAFF'}"
                 th:text="#{admin.staff}"

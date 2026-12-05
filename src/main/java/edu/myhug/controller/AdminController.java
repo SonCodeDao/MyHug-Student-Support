@@ -242,7 +242,7 @@ public class AdminController {
         String normalizedUsername = username == null ? "" : username.trim();
         String normalizedName = fullName == null ? "" : fullName.trim();
         String normalizedEmail = email == null ? "" : email.trim();
-        if (!List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN")
+        if (!List.of("STUDENT", "LECTURER", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN")
                         .contains(normalizedRole)
                 || !normalizedUsername.matches("^[A-Za-z0-9._-]{3,50}$")
                 || normalizedName.isBlank()
@@ -262,7 +262,7 @@ public class AdminController {
         }
         try {
             boolean needsCampus =
-                    List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER")
+                    List.of("STUDENT", "LECTURER", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER")
                             .contains(normalizedRole);
             String normalizedDepartment = department == null ? "" : department.trim();
             boolean needsDepartment =
@@ -289,7 +289,8 @@ public class AdminController {
                                                             "Chọn cơ sở đang hoạt động."));
             if (needsCampus && assignedCampus == null) {
                 throw new IllegalArgumentException(
-                        "Sinh viên, nhân viên, quản lý phòng ban và giám sát cần được gắn cơ sở.");
+                        "Sinh viên, giảng viên, nhân viên, quản lý phòng ban và giám sát cần được"
+                                + " gắn cơ sở.");
             }
             Account account = new Account();
             account.setUsername(normalizedUsername);
@@ -341,7 +342,13 @@ public class AdminController {
                 || normalizedName.length() > 120
                 || !normalizedEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
                 || normalizedEmail.length() > 160
-                || !List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN")
+                || !List.of(
+                                "STUDENT",
+                                "LECTURER",
+                                "STAFF",
+                                "SUPERVISOR",
+                                "DEPARTMENT_MANAGER",
+                                "ADMIN")
                         .contains(normalizedRole)
                 || (password != null
                         && !password.isBlank()
@@ -359,11 +366,12 @@ public class AdminController {
             return "redirect:/admin#accounts";
         }
         try {
-            if (List.of("STUDENT", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER")
+            if (List.of("STUDENT", "LECTURER", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER")
                             .contains(normalizedRole)
                     && (campusId == null || campusId.isBlank())) {
                 throw new IllegalArgumentException(
-                        "Sinh viên, nhân viên, quản lý phòng ban và giám sát cần được gắn cơ sở.");
+                        "Sinh viên, giảng viên, nhân viên, quản lý phòng ban và giám sát cần được"
+                                + " gắn cơ sở.");
             }
             String normalizedDepartment = department == null ? "" : department.trim();
             boolean needsDepartment =

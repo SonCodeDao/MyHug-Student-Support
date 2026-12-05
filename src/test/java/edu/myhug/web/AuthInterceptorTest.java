@@ -120,6 +120,47 @@ class AuthInterceptorTest {
     }
 
     @Test
+    void lecturerCanSeeOnlyTheirTeachingAreaAndRegistrarOwnsSchedulePlanning() throws Exception {
+        var lecturerRequest = request("/lecturer/schedule");
+        AuthInterceptor.signIn(
+                lecturerRequest,
+                new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
+        assertTrue(
+                interceptor.preHandle(
+                        lecturerRequest, new MockHttpServletResponse(), new Object()));
+
+        var lecturerAttendance = request("/lecturer/sessions/3/attendance");
+        AuthInterceptor.signIn(
+                lecturerAttendance,
+                new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
+        assertTrue(
+                interceptor.preHandle(
+                        lecturerAttendance, new MockHttpServletResponse(), new Object()));
+
+        var lecturerRegistrar = request("/staff/academic-schedule");
+        AuthInterceptor.signIn(
+                lecturerRegistrar,
+                new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
+        var denied = new MockHttpServletResponse();
+        assertFalse(interceptor.preHandle(lecturerRegistrar, denied, new Object()));
+        assertEquals("/access-denied", denied.getRedirectedUrl());
+
+        var registrarRequest = request("/staff/academic-schedule");
+        AuthInterceptor.signIn(
+                registrarRequest,
+                new SessionUser(
+                        4L,
+                        "demo.manager",
+                        "Quản lý đào tạo",
+                        "DEPARTMENT_MANAGER",
+                        "cs1",
+                        "Phòng đào tạo"));
+        assertTrue(
+                interceptor.preHandle(
+                        registrarRequest, new MockHttpServletResponse(), new Object()));
+    }
+
+    @Test
     void publicKioskAndBoardDoNotRequireAnAccount() throws Exception {
         assertTrue(
                 interceptor.preHandle(

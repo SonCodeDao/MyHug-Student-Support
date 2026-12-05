@@ -33,6 +33,7 @@ public class HomeController {
         if (user != null) {
             if (user.hasRole("STUDENT")) return "redirect:/student";
             if (user.hasRole("ADMIN")) return "redirect:/admin/workspace";
+            if (user.hasRole("LECTURER")) return "redirect:/lecturer/schedule";
             return "redirect:/staff/workspace";
         }
         String campusId = "cs1";

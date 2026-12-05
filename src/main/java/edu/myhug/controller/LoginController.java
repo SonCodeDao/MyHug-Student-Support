@@ -29,6 +29,7 @@ public class LoginController {
                 "demoAccounts",
                 Map.of(
                         "Sinh viên", "demo.student / student123",
+                        "Giảng viên", "demo.lecturer / lecturer123",
                         "Nhân viên", "demo.staff / staff123",
                         "Giám sát", "demo.supervisor / supervisor123",
                         "Quản trị", "demo.admin / admin123"));
@@ -67,6 +68,7 @@ public class LoginController {
     private String dashboardFor(String role) {
         return switch (role.toUpperCase()) {
             case "ADMIN" -> "/admin/workspace";
+            case "LECTURER" -> "/lecturer/schedule";
             case "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER" -> "/staff/workspace";
             default -> "/student";
         };

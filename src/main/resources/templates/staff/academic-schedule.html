@@ -1,0 +1,348 @@
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Điều phối học vụ')}"></head>
+  <body class="portal-page academic-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container coordination-page">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <p class="eyebrow">PHÒNG ĐÀO TẠO</p>
+          <h1>Điều phối lịch học</h1>
+          <p>
+            Phân lớp, học phần, giảng viên và phòng; lịch mới sẽ hiển thị trong Học vụ sinh viên.
+          </p>
+        </div>
+        <span class="status">Dữ liệu học vụ</span>
+      </div>
+
+      <section class="card card-pad coordination-filter">
+        <form
+          method="get"
+          th:action="@{/staff/academic-schedule}"
+          class="coordination-inline-form"
+        >
+          <div
+            class="field"
+            th:if="${currentUser.hasRole('ADMIN')}"
+          >
+            <label for="campusFilter">Cơ sở</label>
+            <select
+              id="campusFilter"
+              name="campus"
+            >
+              <option
+                th:each="campus : ${schedulePage.campuses}"
+                th:value="${campus.campusId}"
+                th:selected="${campus.campusId == schedulePage.campusId}"
+                th:text="${campus.name}"
+              >
+                Cơ sở
+              </option>
+            </select>
+          </div>
+          <div
+            class="field"
+            th:unless="${currentUser.hasRole('ADMIN')}"
+          >
+            <label>Cơ sở được phân quyền</label>
+            <div
+              class="coordination-readonly"
+              th:text="${schedulePage.campusNames[schedulePage.campusId]}"
+            >
+              Campus
+            </div>
+          </div>
+          <div class="field">
+            <label for="termFilter">Học kỳ</label>
+            <select
+              id="termFilter"
+              name="term"
+            >
+              <option
+                th:each="term : ${schedulePage.terms}"
+                th:value="${term.termId}"
+                th:selected="${term.termId == schedulePage.termId}"
+                th:text="${term.name}"
+              >
+                Kỳ học
+              </option>
+            </select>
+          </div>
+          <button
+            class="button button-secondary"
+            type="submit"
+          >
+            Lọc lịch
+          </button>
+        </form>
+      </section>
+
+      <section
+        class="card card-pad coordination-composer"
+        id="schedule-form"
+      >
+        <div class="academic-section-heading">
+          <div>
+            <h2
+              class="section-title"
+              th:text="${schedulePage.editing == null ? 'Xếp buổi học' : 'Cập nhật buổi học'}"
+            >
+              Xếp buổi học
+            </h2>
+            <p class="small muted">
+              Một buổi hoặc lặp hàng tuần tối đa 16 tuần. Hệ thống chặn trùng lớp, phòng và giảng
+              viên.
+            </p>
+          </div>
+          <a
+            class="button button-secondary"
+            th:if="${schedulePage.editing != null}"
+            th:href="@{/staff/academic-schedule(campus=${schedulePage.campusId},term=${schedulePage.termId})}"
+            >Hủy sửa</a
+          >
+        </div>
+        <form
+          method="post"
+          th:action="@{/staff/academic-schedule}"
+          class="coordination-form"
+        >
+          <input
+            th:if="${schedulePage.editing != null}"
+            type="hidden"
+            name="editId"
+            th:value="${schedulePage.editing.sessionId}"
+          />
+          <input
+            type="hidden"
+            name="campusId"
+            th:value="${schedulePage.campusId}"
+          />
+          <label class="field">
+            <span>Lớp học</span>
+            <select
+              name="className"
+              required
+            >
+              <option value="">Chọn lớp</option>
+              <option
+                th:each="item : ${schedulePage.classes}"
+                th:value="${item.className}"
+                th:selected="${schedulePage.editing != null and schedulePage.editing.className == item.className}"
+                th:text="${item.className + ' · ' + item.programId}"
+              >
+                WEB26-CS1
+              </option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Học phần</span>
+            <select
+              name="courseCode"
+              required
+            >
+              <option value="">Chọn học phần</option>
+              <option
+                th:each="course : ${schedulePage.courses}"
+                th:value="${course.courseCode}"
+                th:selected="${schedulePage.editing != null and schedulePage.editing.courseCode == course.courseCode}"
+                th:text="${course.courseCode + ' · ' + course.name}"
+              >
+                JAV203
+              </option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Giảng viên</span>
+            <select
+              name="lecturerAccountId"
+              required
+            >
+              <option value="">Chọn giảng viên</option>
+              <option
+                th:each="lecturer : ${schedulePage.lecturers}"
+                th:value="${lecturer.accountId}"
+                th:selected="${schedulePage.editing != null and schedulePage.editing.lecturerAccountId == lecturer.accountId}"
+                th:text="${lecturer.fullName}"
+              >
+                Giảng viên
+              </option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Phòng học</span>
+            <select
+              name="room"
+              required
+            >
+              <option value="">Chọn phòng</option>
+              <option
+                th:each="room : ${schedulePage.rooms}"
+                th:value="${room.code}"
+                th:selected="${schedulePage.editing != null and schedulePage.editing.room == room.code}"
+                th:text="${room.code + ' · Tầng ' + room.floor + ' · ' + room.capacity + ' chỗ'}"
+              >
+                A-201
+              </option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Học kỳ</span>
+            <select
+              name="termId"
+              required
+            >
+              <option value="">Chọn học kỳ</option>
+              <option
+                th:each="term : ${schedulePage.terms}"
+                th:value="${term.termId}"
+                th:selected="${schedulePage.editing != null ? schedulePage.editing.termId == term.termId : schedulePage.termId == term.termId}"
+                th:text="${term.name}"
+              >
+                Kỳ 1
+              </option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Bắt đầu</span>
+            <input
+              type="datetime-local"
+              name="startsAt"
+              required
+              th:value="${schedulePage.editing != null ? #temporals.format(schedulePage.editing.startsAt, 'yyyy-MM-dd''T''HH:mm') : ''}"
+            />
+          </label>
+          <label class="field">
+            <span>Kết thúc</span>
+            <input
+              type="datetime-local"
+              name="endsAt"
+              required
+              th:value="${schedulePage.editing != null ? #temporals.format(schedulePage.editing.endsAt, 'yyyy-MM-dd''T''HH:mm') : ''}"
+            />
+          </label>
+          <label
+            class="field"
+            th:if="${schedulePage.editing == null}"
+          >
+            <span>Lặp đến ngày</span>
+            <input
+              type="date"
+              name="repeatUntil"
+            />
+          </label>
+          <p class="coordination-hint">
+            Để trống “Lặp đến ngày” nếu chỉ xếp một buổi. Buổi lặp giữ nguyên thứ và giờ.
+          </p>
+          <div class="coordination-actions">
+            <button
+              class="button"
+              type="submit"
+              th:text="${schedulePage.editing == null ? 'Lưu lịch học' : 'Cập nhật lịch'}"
+            >
+              Lưu lịch học
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card coordination-list">
+        <div class="coordination-list-heading">
+          <div>
+            <h2 class="section-title">Lịch đã xếp</h2>
+            <p
+              class="small muted"
+              th:text="${schedulePage.items.size() + ' buổi · ' + schedulePage.campusNames[schedulePage.campusId]}"
+            >
+              Lịch học
+            </p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="coordination-table">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Lớp · học phần</th>
+                <th>Phòng</th>
+                <th>Giảng viên</th>
+                <th>Điểm danh</th>
+                <th>Trạng thái</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                th:each="item : ${schedulePage.items}"
+                th:classappend="${item.session.status == 'CANCELLED' ? ' coordination-cancelled' : ''}"
+              >
+                <td>
+                  <strong th:text="${#temporals.format(item.session.startsAt, 'dd/MM/yyyy')}"
+                    >05/12/2026</strong
+                  ><br /><span
+                    class="small muted"
+                    th:text="${#temporals.format(item.session.startsAt, 'HH:mm') + '–' + #temporals.format(item.session.endsAt, 'HH:mm')}"
+                    >08:00–10:00</span
+                  >
+                </td>
+                <td>
+                  <strong th:text="${item.session.className}">WEB26-CS1</strong><br /><span
+                    th:text="${item.course != null ? item.course.courseCode + ' · ' + item.course.name : item.session.courseCode}"
+                    >JAV203</span
+                  >
+                </td>
+                <td th:text="${item.session.room}">A-201</td>
+                <td th:text="${item.lecturerName}">ThS. Vũ Minh Khoa</td>
+                <td th:text="${item.attendanceCount + '/' + item.rosterSize + ' đã điểm danh'}"
+                  >0/16 đã điểm danh</td
+                >
+                <td>
+                  <span
+                    class="status"
+                    th:classappend="${item.session.status == 'CANCELLED' ? ' coordination-status-cancelled' : ' coordination-status-active'}"
+                    th:text="${item.session.status == 'CANCELLED' ? 'Đã hủy' : 'Đã xếp'}"
+                    >Đã xếp</span
+                  >
+                </td>
+                <td
+                  class="coordination-row-actions"
+                  th:if="${item.session.status != 'CANCELLED'}"
+                >
+                  <a
+                    class="button button-secondary button-small"
+                    th:href="@{/staff/academic-schedule(campus=${schedulePage.campusId},term=${schedulePage.termId},edit=${item.session.sessionId})}"
+                    >Sửa</a
+                  >
+                  <form
+                    method="post"
+                    th:action="@{/staff/academic-schedule/{id}/cancel(id=${item.session.sessionId})}"
+                    onsubmit="return confirm('Hủy buổi học này và thông báo cho lớp?');"
+                  >
+                    <button
+                      class="button button-danger button-small"
+                      type="submit"
+                    >
+                      Hủy
+                    </button>
+                  </form>
+                </td>
+                <td th:if="${item.session.status == 'CANCELLED'}"></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(schedulePage.items)}">
+                <td colspan="7">
+                  <div class="empty-state">
+                    Chưa có lịch học trong học kỳ này. Tạo buổi học bằng biểu mẫu phía trên.
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

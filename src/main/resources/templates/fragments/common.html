@@ -140,7 +140,7 @@
         <span
           class="app-role"
           th:if="${shell}"
-          th:text="${currentUser.hasRole('STUDENT') ? @portalText.t('Cổng sinh viên','Student portal') : (currentUser.hasRole('ADMIN') ? @portalText.t('Quản trị hệ thống','Administration') : @portalText.t('Không gian nhân viên','Staff workspace'))}"
+          th:text="${currentUser.hasRole('STUDENT') ? @portalText.t('Cổng sinh viên','Student portal') : (currentUser.hasRole('LECTURER') ? @portalText.t('Không gian giảng viên','Lecturer workspace') : (currentUser.hasRole('ADMIN') ? @portalText.t('Quản trị hệ thống','Administration') : @portalText.t('Không gian nhân viên','Staff workspace')))}"
         ></span>
         <nav
           class="public-nav"
@@ -422,6 +422,21 @@
           ></a>
         </nav>
         <nav
+          th:if="${currentUser.hasRole('LECTURER')}"
+          aria-label="Không gian giảng viên"
+        >
+          <p
+            class="navigation-group"
+            th:text="${@portalText.t('GIẢNG DẠY','TEACHING')}"
+          ></p>
+          <a th:href="@{/lecturer/schedule}"
+            ><span class="nav-mark">▦</span
+            ><span
+              th:text="${@portalText.t('Lịch giảng dạy & điểm danh','Teaching and attendance')}"
+            ></span
+          ></a>
+        </nav>
+        <nav
           th:if="${currentUser.hasRole('STAFF') or currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')}"
         >
           <p
@@ -455,6 +470,12 @@
             ><span
               th:text="${@portalText.t('Duyệt đổi lớp học phần','Review class changes')}"
             ></span
+          ></a>
+          <a
+            th:if="${currentUser.canReviewAcademicChanges()}"
+            th:href="@{/staff/academic-schedule}"
+            ><span class="nav-mark">▦</span
+            ><span th:text="${@portalText.t('Điều phối lịch học','Academic scheduling')}"></span
           ></a>
           <th:block th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER')}">
             <a

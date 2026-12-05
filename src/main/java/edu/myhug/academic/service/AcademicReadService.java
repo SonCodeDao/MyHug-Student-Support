@@ -114,11 +114,15 @@ public class AcademicReadService {
                         .map(c -> c.getAmount().subtract(c.getPaidAmount()))
                         .reduce(BigDecimal.ZERO, BigDecimal::add);
         var timetable =
-                sessions.findByClassNameAndCampusIdAndStartsAtBetweenOrderByStartsAtAsc(
-                        student.getClassName(),
-                        student.getCampusId(),
-                        LocalDate.now().atStartOfDay(),
-                        LocalDate.now().plusDays(30).atTime(23, 59));
+                sessions
+                        .findByClassNameAndCampusIdAndStartsAtBetweenOrderByStartsAtAsc(
+                                student.getClassName(),
+                                student.getCampusId(),
+                                LocalDate.now().atStartOfDay(),
+                                LocalDate.now().plusDays(30).atTime(23, 59))
+                        .stream()
+                        .filter(session -> !"CANCELLED".equals(session.getStatus()))
+                        .toList();
         return new Snapshot(
                 student,
                 programs.findById(student.getProgramId()).orElseThrow(),

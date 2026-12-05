@@ -30,6 +30,10 @@
               >Sinh viên</span
             ><span
               class="role-pill"
+              th:text="#{auth.roleLecturer}"
+              >Giảng viên</span
+            ><span
+              class="role-pill"
               th:text="#{auth.roleStaff}"
               >Nhân viên</span
             ><span
@@ -135,6 +139,14 @@
             <p>
               <span th:text="#{auth.roleStudent}">Sinh viên</span>: <code>demo.student</code> /
               <code>student123</code>
+            </p>
+            <p>
+              <span th:text="#{auth.roleLecturer}">Giảng viên</span>: <code>demo.lecturer</code> /
+              <code>lecturer123</code>
+            </p>
+            <p>
+              <span th:text="#{auth.roleRegistrar}">Quản lý Phòng Đào tạo</span>:
+              <code>demo.manager</code> / <code>manager123</code>
             </p>
             <p>
               <span th:text="#{auth.roleStaff}">Nhân viên</span>: <code>demo.staff</code> /
