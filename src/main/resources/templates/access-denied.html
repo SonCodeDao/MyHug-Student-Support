@@ -1,1 +1,24 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head(#{access.title})}"></head><body><header th:replace="~{fragments/common :: navigation}"></header><main class="container"><section class="card card-pad empty-state"><strong th:text="#{access.heading}">Không thể mở khu vực này</strong><p th:text="#{access.copy}">Tài khoản chưa đủ quyền.</p><a class="button button-secondary" th:href="@{/}" th:text="#{access.home}">Về cổng dịch vụ</a></section></main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{access.title})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container">
+      <section class="card card-pad empty-state">
+        <strong th:text="#{access.heading}">Không thể mở khu vực này</strong>
+        <p th:text="#{access.copy}">Tài khoản chưa đủ quyền.</p>
+        <a
+          class="button button-secondary"
+          th:href="@{/}"
+          th:text="#{access.home}"
+          >Về cổng dịch vụ</a
+        >
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

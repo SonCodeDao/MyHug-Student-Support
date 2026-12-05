@@ -1,11 +1,11 @@
 package edu.myhug.repository;
 
-import java.util.List;
+import edu.myhug.domain.SupportCaseEvent;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import edu.myhug.domain.SupportCaseEvent;
+import java.util.List;
 
 public interface SupportCaseEventRepository extends JpaRepository<SupportCaseEvent, Long> {
     @EntityGraph(attributePaths = {"actor", "previousAssignee", "newAssignee"})

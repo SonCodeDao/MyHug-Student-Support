@@ -1,8 +1,24 @@
 package edu.myhug.controller;
 
-import java.util.List;
+import edu.myhug.domain.QueueTicket;
+import edu.myhug.dto.QueueTicketForm;
+import edu.myhug.dto.TicketLookupForm;
+import edu.myhug.repository.CampusRepository;
+import edu.myhug.repository.CampusServiceRepository;
+import edu.myhug.repository.QueueTicketRepository;
+import edu.myhug.service.QrCodeService;
+import edu.myhug.service.QueueService;
+import edu.myhug.service.TicketLookupRateLimiter;
+import edu.myhug.web.AuthInterceptor;
+import edu.myhug.web.SessionUser;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,22 +30,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.context.i18n.LocaleContextHolder;
-
-import edu.myhug.domain.QueueTicket;
-import edu.myhug.dto.QueueTicketForm;
-import edu.myhug.dto.TicketLookupForm;
-import edu.myhug.repository.CampusRepository;
-import edu.myhug.repository.CampusServiceRepository;
-import edu.myhug.repository.QueueTicketRepository;
-import edu.myhug.service.QueueService;
-import edu.myhug.service.QrCodeService;
-import edu.myhug.service.TicketLookupRateLimiter;
-import edu.myhug.web.AuthInterceptor;
-import edu.myhug.web.SessionUser;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/queue")
@@ -44,10 +44,14 @@ public class QueueController {
     private final MessageSource messageSource;
 
     @GetMapping("/kiosk")
-    public String kiosk(@RequestParam(required = false) String serviceId,
-            @ModelAttribute("form") QueueTicketForm form, Model model) {
-        if (serviceId != null && services.findById(serviceId)
-                .filter(item -> item.isActive() && item.isQueueAvailable()).isPresent()) {
+    public String kiosk(
+            @RequestParam(required = false) String serviceId,
+            @ModelAttribute("form") QueueTicketForm form,
+            Model model) {
+        if (serviceId != null
+                && services.findById(serviceId)
+                        .filter(item -> item.isActive() && item.isQueueAvailable())
+                        .isPresent()) {
             form.setServiceId(serviceId);
         }
         populate(model);
@@ -55,8 +59,12 @@ public class QueueController {
     }
 
     @PostMapping("/kiosk")
-    public String issue(@Valid @ModelAttribute("form") QueueTicketForm form, BindingResult binding,
-            HttpServletRequest request, Model model, RedirectAttributes flash) {
+    public String issue(
+            @Valid @ModelAttribute("form") QueueTicketForm form,
+            BindingResult binding,
+            HttpServletRequest request,
+            Model model,
+            RedirectAttributes flash) {
         if (binding.hasErrors()) {
             populate(model);
             return "queue/kiosk";
@@ -64,7 +72,10 @@ public class QueueController {
         try {
             SessionUser user = AuthInterceptor.current(request);
             QueueTicket ticket = queueService.issue(form, user);
-            return "redirect:/queue/ticket/" + ticket.getTicketId() + "?access=" + ticket.getAccessToken();
+            return "redirect:/queue/ticket/"
+                    + ticket.getTicketId()
+                    + "?access="
+                    + ticket.getAccessToken();
         } catch (IllegalArgumentException ex) {
             model.addAttribute("formError", ex.getMessage());
             populate(model);
@@ -73,8 +84,12 @@ public class QueueController {
     }
 
     @GetMapping("/ticket/{id}")
-    public String issued(@PathVariable long id, @RequestParam(required = false) String access,
-            HttpServletRequest request, Model model, RedirectAttributes flash) {
+    public String issued(
+            @PathVariable long id,
+            @RequestParam(required = false) String access,
+            HttpServletRequest request,
+            Model model,
+            RedirectAttributes flash) {
         QueueTicket ticket = tickets.findWithRelationsByTicketId(id).orElse(null);
         if (!queueService.canManageTicket(ticket, access, AuthInterceptor.current(request))) {
             flash.addFlashAttribute("error", "Dùng mã vé và số điện thoại để tra cứu lại vé.");
@@ -83,14 +98,23 @@ public class QueueController {
         model.addAttribute("ticket", ticket);
         model.addAttribute("ticketAccessToken", access);
         if (access != null && !access.isBlank()) {
-            String ticketUrl = ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path("/queue/ticket/{id}").queryParam("access", access)
-                    .buildAndExpand(id).encode().toUriString();
+            String ticketUrl =
+                    ServletUriComponentsBuilder.fromCurrentContextPath()
+                            .path("/queue/ticket/{id}")
+                            .queryParam("access", access)
+                            .buildAndExpand(id)
+                            .encode()
+                            .toUriString();
             model.addAttribute("ticketUrl", ticketUrl);
             model.addAttribute("ticketQrSvg", qrCodes.renderSvg(ticketUrl));
         }
-        model.addAttribute("waitMinutes", queueService.board(ticket.getCampus().getCampusId()).stream()
-                .filter(row -> row.number() == ticket.getQueueNumber()).mapToInt(row -> Math.max(0, row.estimatedWaitMinutes())).findFirst().orElse(0));
+        model.addAttribute(
+                "waitMinutes",
+                queueService.board(ticket.getCampus().getCampusId()).stream()
+                        .filter(row -> row.number() == ticket.getQueueNumber())
+                        .mapToInt(row -> Math.max(0, row.estimatedWaitMinutes()))
+                        .findFirst()
+                        .orElse(0));
         return "queue/issued";
     }
 
@@ -101,18 +125,25 @@ public class QueueController {
     }
 
     @PostMapping("/lookup")
-    public String lookup(@Valid @ModelAttribute("form") TicketLookupForm form, BindingResult binding,
-            HttpServletRequest request, Model model) {
+    public String lookup(
+            @Valid @ModelAttribute("form") TicketLookupForm form,
+            BindingResult binding,
+            HttpServletRequest request,
+            Model model) {
         if (binding.hasErrors()) return "queue/lookup";
         String remoteAddress = request.getRemoteAddr();
         if (!lookupRateLimiter.allowAttempt(remoteAddress)) {
-            model.addAttribute("formError", "Bạn đã thử tra cứu nhiều lần. Vui lòng chờ 15 phút rồi thử lại.");
+            model.addAttribute(
+                    "formError", "Bạn đã thử tra cứu nhiều lần. Vui lòng chờ 15 phút rồi thử lại.");
             return "queue/lookup";
         }
         try {
             var access = queueService.lookupTicket(form.getTicketNumber(), form.getPhone());
             lookupRateLimiter.clear(remoteAddress);
-            return "redirect:/queue/ticket/" + access.ticket().getTicketId() + "?access=" + access.accessToken();
+            return "redirect:/queue/ticket/"
+                    + access.ticket().getTicketId()
+                    + "?access="
+                    + access.accessToken();
         } catch (IllegalArgumentException error) {
             model.addAttribute("formError", error.getMessage());
             return "queue/lookup";
@@ -120,8 +151,11 @@ public class QueueController {
     }
 
     @PostMapping("/ticket/{id}/cancel")
-    public String cancel(@PathVariable long id, @RequestParam(required = false) String access,
-            HttpServletRequest request, RedirectAttributes flash) {
+    public String cancel(
+            @PathVariable long id,
+            @RequestParam(required = false) String access,
+            HttpServletRequest request,
+            RedirectAttributes flash) {
         SessionUser user = AuthInterceptor.current(request);
         QueueTicket ticket = tickets.findWithRelationsByTicketId(id).orElse(null);
         if (!queueService.canManageTicket(ticket, access, user)) {
@@ -130,8 +164,10 @@ public class QueueController {
         }
         try {
             queueService.cancelTicket(id, access, user);
-            flash.addFlashAttribute("success",
-                    messageSource.getMessage("queue.cancelled", null, LocaleContextHolder.getLocale()));
+            flash.addFlashAttribute(
+                    "success",
+                    messageSource.getMessage(
+                            "queue.cancelled", null, LocaleContextHolder.getLocale()));
         } catch (IllegalArgumentException error) {
             flash.addFlashAttribute("error", error.getMessage());
         }
@@ -141,7 +177,10 @@ public class QueueController {
 
     @GetMapping("/board")
     public String board(@RequestParam(defaultValue = "cs1") String campusId, Model model) {
-        var campus = campuses.findById(campusId).filter(item -> item.isActive()).orElseGet(() -> campuses.findById("cs1").orElse(null));
+        var campus =
+                campuses.findById(campusId)
+                        .filter(item -> item.isActive())
+                        .orElseGet(() -> campuses.findById("cs1").orElse(null));
         if (campus == null) return "redirect:/";
         model.addAttribute("campus", campus);
         model.addAttribute("campuses", campuses.findByActiveTrueOrderByNameAsc());
@@ -151,6 +190,7 @@ public class QueueController {
 
     private void populate(Model model) {
         model.addAttribute("campuses", campuses.findByActiveTrueOrderByNameAsc());
-        model.addAttribute("services", services.findByActiveTrueAndQueueAvailableTrueOrderByNameAsc());
+        model.addAttribute(
+                "services", services.findByActiveTrueAndQueueAvailableTrueOrderByNameAsc());
     }
 }

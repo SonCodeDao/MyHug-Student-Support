@@ -1,27 +1,335 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head(#{assistant.title})}"></head>
-<body class="portal-page assistant-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main id="main-content" class="portal-container assistant-container">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <section class="assistant-layout card history-collapsed" aria-label="Trợ lý sinh viên">
-    <aside id="assistant-conversations" class="assistant-sidebar" aria-label="Danh sách hội thoại">
-      <div class="section-heading"><strong th:text="${@portalText.t('Hội thoại của bạn','Your conversations')}"></strong><a class="text-link" th:href="@{/assistant}" th:text="${@portalText.t('+ Mới','+ New')}"></a><button type="button" class="assistant-icon-button" id="assistant-history-close" aria-label="Thu gọn danh sách hội thoại">‹</button></div>
-      <form th:if="${not #lists.isEmpty(conversations)}" th:action="@{/assistant/conversations/delete}" method="post" class="assistant-history-tools" onsubmit="return confirm('Xóa toàn bộ hội thoại trợ lý? Các yêu cầu hỗ trợ sẽ được giữ nguyên.')"><button type="submit" th:text="${@portalText.t('Xóa toàn bộ lịch sử','Clear all history')}"></button></form>
-      <div class="assistant-history"><div class="assistant-history-item" th:each="c : ${conversations}"><a th:href="@{/assistant(conversationId=${c.conversationId})}" th:classappend="${activeConversationId == c.conversationId ? 'active' : ''}" th:text="${c.title}"></a><form th:action="@{/assistant/conversation/{id}/delete(id=${c.conversationId})}" method="post" onsubmit="return confirm('Xóa hội thoại này?')"><button type="submit" class="assistant-delete-button" aria-label="Xóa hội thoại" title="Xóa hội thoại">×</button></form></div><p class="small muted" th:if="${#lists.isEmpty(conversations)}" th:text="${@portalText.t('Chưa có hội thoại.','No conversations yet.')}"></p></div>
-    </aside>
-    <button type="button" class="assistant-history-backdrop" id="assistant-history-backdrop" aria-label="Đóng danh sách hội thoại" hidden></button><section class="assistant-main"><div class="assistant-head"><button type="button" id="assistant-history-toggle" class="assistant-icon-button" aria-controls="assistant-conversations" aria-expanded="false" aria-label="Mở danh sách hội thoại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 5v14M13 9h4M13 13h4"/></svg></button><div class="assistant-head-title"><h1 th:text="${@portalText.t('Trao đổi với MyHug','Talk to MyHug')}"></h1><span id="assistant-connection" class="small muted" th:attr="data-configured=${geminiConfigured}" th:text="${geminiConfigured ? @portalText.t('Gemini hiểu câu hỏi · dữ liệu học vụ từ MyHug','Gemini understands your question · MyHug provides your records') : @portalText.t('Hướng dẫn trường và học vụ nội bộ','School guidance and academic records')}"></span></div><span class="status" th:text="${@portalText.t('Chỉ đọc · trường mô phỏng','Read only · fictional school')}"></span><a class="button button-secondary assistant-toolbar-link" th:href="@{/student/procedures}"><span class="assistant-service-full" th:text="${@portalText.t('Mở dịch vụ trực tuyến','Browse online services')}"></span><span class="assistant-service-short" th:text="${@portalText.t('Dịch vụ','Services')}"></span></a></div>
-      <div class="assistant-feed" id="assistant-feed" aria-live="polite" aria-relevant="additions">
-        <div class="assistant-welcome" id="assistant-welcome" th:if="${#lists.isEmpty(messages)}"><div class="assistant-avatar" aria-hidden="true"><img th:src="@{/images/myhug-logo.png}" alt=""></div><h2 th:text="${@portalText.t('Mình có thể giúp gì cho bạn?','How can I help?')}"></h2><p class="muted" th:text="${@portalText.t('Bảng điểm, GPA, lịch học, học phí và thủ tục. Mình không sửa dữ liệu.','Grades, GPA, timetable, tuition and procedures. I cannot change records.')}"></p><div class="assistant-suggestions"><button type="button" data-prompt="Mình cần xin giấy xác nhận sinh viên để đi thực tập" th:text="${@portalText.t('Xin giấy xác nhận sinh viên','Student confirmation letter')}"></button><button type="button" data-prompt="Mình muốn gia hạn đóng học phí thì làm sao?" th:text="${@portalText.t('Gia hạn học phí','Fee extension')}"></button><button type="button" data-prompt="Cho mình xem bảng điểm và GPA tích lũy" th:text="${@portalText.t('Bảng điểm của mình','My academic results')}"></button><button type="button" data-prompt="Lịch học tuần tới của mình" th:text="${@portalText.t('Lịch học tuần tới','My upcoming classes')}"></button></div></div>
-        <article class="assistant-message" th:each="m : ${messages}" th:classappend="${#strings.toLowerCase(m.senderRole)}" th:attr="data-message-id=${m.messageId},data-message-role=${m.senderRole}">
-          <div class="assistant-bubble"><div class="message-content" th:text="${m.body}"></div><div class="assistant-attachment-list" th:if="${attachmentMap[m.messageId] != null}"><a th:each="file : ${attachmentMap[m.messageId]}" class="assistant-attachment" th:href="@{/student/messages/attachments/{id}(id=${file.attachmentId})}"><span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span></a></div><div class="assistant-message-meta"><time th:text="${#temporals.format(m.createdAt,'HH:mm')}"></time><span th:if="${m.senderRole == 'ASSISTANT'}" th:text="${@portalText.provider(m.provider)}"></span></div><div class="assistant-sources" th:if="${messageSources[m.messageId] != null}"><a th:each="s : ${messageSources[m.messageId]}" th:href="${s.url}" th:classappend="${#strings.startsWith(s.title,'Tải') ? 'assistant-action' : ''}" th:target="${#strings.startsWith(s.url,'https://') ? '_blank' : null}" th:rel="${#strings.startsWith(s.url,'https://') ? 'noopener noreferrer' : null}" th:text="${s.title}"></a></div></div>
-        </article>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{assistant.title})}"></head>
+  <body class="portal-page assistant-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main
+      id="main-content"
+      class="portal-container assistant-container"
+    >
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <section
+        class="assistant-layout card history-collapsed"
+        aria-label="Trợ lý sinh viên"
+      >
+        <aside
+          id="assistant-conversations"
+          class="assistant-sidebar"
+          aria-label="Danh sách hội thoại"
+        >
+          <div class="section-heading">
+            <strong th:text="${@portalText.t('Hội thoại của bạn','Your conversations')}"></strong
+            ><a
+              class="text-link"
+              th:href="@{/assistant}"
+              th:text="${@portalText.t('+ Mới','+ New')}"
+            ></a
+            ><button
+              type="button"
+              class="assistant-icon-button"
+              id="assistant-history-close"
+              aria-label="Thu gọn danh sách hội thoại"
+            >
+              ‹
+            </button>
+          </div>
+          <form
+            th:if="${not #lists.isEmpty(conversations)}"
+            th:action="@{/assistant/conversations/delete}"
+            method="post"
+            class="assistant-history-tools"
+            onsubmit="return confirm('Xóa toàn bộ hội thoại trợ lý? Các yêu cầu hỗ trợ sẽ được giữ nguyên.')"
+          >
+            <button
+              type="submit"
+              th:text="${@portalText.t('Xóa toàn bộ lịch sử','Clear all history')}"
+            ></button>
+          </form>
+          <div class="assistant-history">
+            <div
+              class="assistant-history-item"
+              th:each="c : ${conversations}"
+            >
+              <a
+                th:href="@{/assistant(conversationId=${c.conversationId})}"
+                th:classappend="${activeConversationId == c.conversationId ? 'active' : ''}"
+                th:text="${c.title}"
+              ></a>
+              <form
+                th:action="@{/assistant/conversation/{id}/delete(id=${c.conversationId})}"
+                method="post"
+                onsubmit="return confirm('Xóa hội thoại này?')"
+              >
+                <button
+                  type="submit"
+                  class="assistant-delete-button"
+                  aria-label="Xóa hội thoại"
+                  title="Xóa hội thoại"
+                >
+                  ×
+                </button>
+              </form>
+            </div>
+            <p
+              class="small muted"
+              th:if="${#lists.isEmpty(conversations)}"
+              th:text="${@portalText.t('Chưa có hội thoại.','No conversations yet.')}"
+            ></p>
+          </div>
+        </aside>
+        <button
+          type="button"
+          class="assistant-history-backdrop"
+          id="assistant-history-backdrop"
+          aria-label="Đóng danh sách hội thoại"
+          hidden
+        ></button>
+        <section class="assistant-main">
+          <div class="assistant-head">
+            <button
+              type="button"
+              id="assistant-history-toggle"
+              class="assistant-icon-button"
+              aria-controls="assistant-conversations"
+              aria-expanded="false"
+              aria-label="Mở danh sách hội thoại"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M4 5h16v14H4zM10 5v14M13 9h4M13 13h4" />
+              </svg>
+            </button>
+            <div class="assistant-head-title">
+              <h1 th:text="${@portalText.t('Trao đổi với MyHug','Talk to MyHug')}"></h1>
+              <span
+                id="assistant-connection"
+                class="small muted"
+                th:attr="data-configured=${geminiConfigured}"
+                th:text="${geminiConfigured ? @portalText.t('Gemini hiểu câu hỏi · dữ liệu học vụ từ MyHug','Gemini understands your question · MyHug provides your records') : @portalText.t('Hướng dẫn trường và học vụ nội bộ','School guidance and academic records')}"
+              ></span>
+            </div>
+            <span
+              class="status"
+              th:text="${@portalText.t('Chỉ đọc · trường mô phỏng','Read only · fictional school')}"
+            ></span
+            ><a
+              class="button button-secondary assistant-toolbar-link"
+              th:href="@{/student/procedures}"
+              ><span
+                class="assistant-service-full"
+                th:text="${@portalText.t('Mở dịch vụ trực tuyến','Browse online services')}"
+              ></span
+              ><span
+                class="assistant-service-short"
+                th:text="${@portalText.t('Dịch vụ','Services')}"
+              ></span
+            ></a>
+          </div>
+          <div
+            class="assistant-feed"
+            id="assistant-feed"
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <div
+              class="assistant-welcome"
+              id="assistant-welcome"
+              th:if="${#lists.isEmpty(messages)}"
+            >
+              <div
+                class="assistant-avatar"
+                aria-hidden="true"
+              >
+                <img
+                  th:src="@{/images/myhug-logo.png}"
+                  alt=""
+                />
+              </div>
+              <h2 th:text="${@portalText.t('Mình có thể giúp gì cho bạn?','How can I help?')}"></h2>
+              <p
+                class="muted"
+                th:text="${@portalText.t('Bảng điểm, GPA, lịch học, học phí và thủ tục. Mình không sửa dữ liệu.','Grades, GPA, timetable, tuition and procedures. I cannot change records.')}"
+              ></p>
+              <div class="assistant-suggestions">
+                <button
+                  type="button"
+                  data-prompt="Mình cần xin giấy xác nhận sinh viên để đi thực tập"
+                  th:text="${@portalText.t('Xin giấy xác nhận sinh viên','Student confirmation letter')}"
+                ></button
+                ><button
+                  type="button"
+                  data-prompt="Mình muốn gia hạn đóng học phí thì làm sao?"
+                  th:text="${@portalText.t('Gia hạn học phí','Fee extension')}"
+                ></button
+                ><button
+                  type="button"
+                  data-prompt="Cho mình xem bảng điểm và GPA tích lũy"
+                  th:text="${@portalText.t('Bảng điểm của mình','My academic results')}"
+                ></button
+                ><button
+                  type="button"
+                  data-prompt="Lịch học tuần tới của mình"
+                  th:text="${@portalText.t('Lịch học tuần tới','My upcoming classes')}"
+                ></button>
+              </div>
+            </div>
+            <article
+              class="assistant-message"
+              th:each="m : ${messages}"
+              th:classappend="${#strings.toLowerCase(m.senderRole)}"
+              th:attr="data-message-id=${m.messageId},data-message-role=${m.senderRole}"
+            >
+              <div class="assistant-bubble">
+                <div
+                  class="message-content"
+                  th:text="${m.body}"
+                ></div>
+                <div
+                  class="assistant-attachment-list"
+                  th:if="${attachmentMap[m.messageId] != null}"
+                >
+                  <a
+                    th:each="file : ${attachmentMap[m.messageId]}"
+                    class="assistant-attachment"
+                    th:href="@{/student/messages/attachments/{id}(id=${file.attachmentId})}"
+                    ><span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span
+                  ></a>
+                </div>
+                <div class="assistant-message-meta">
+                  <time th:text="${#temporals.format(m.createdAt,'HH:mm')}"></time
+                  ><span
+                    th:if="${m.senderRole == 'ASSISTANT'}"
+                    th:text="${@portalText.provider(m.provider)}"
+                  ></span>
+                </div>
+                <div
+                  class="assistant-sources"
+                  th:if="${messageSources[m.messageId] != null}"
+                >
+                  <a
+                    th:each="s : ${messageSources[m.messageId]}"
+                    th:href="${s.url}"
+                    th:classappend="${#strings.startsWith(s.title,'Tải') ? 'assistant-action' : ''}"
+                    th:target="${#strings.startsWith(s.url,'https://') ? '_blank' : null}"
+                    th:rel="${#strings.startsWith(s.url,'https://') ? 'noopener noreferrer' : null}"
+                    th:text="${s.title}"
+                  ></a>
+                </div>
+              </div>
+            </article>
+          </div>
+          <div
+            class="assistant-pending"
+            th:if="${pendingQuestion != null}"
+          >
+            <span
+              th:text="${@portalText.t('Câu hỏi cuối chưa nhận được câu trả lời.','Your last question has not received an answer.')}"
+            ></span
+            ><button
+              type="button"
+              class="text-link"
+              id="retry-pending"
+              th:attr="data-message=${pendingQuestion.body},data-message-id=${pendingQuestion.messageId}"
+              th:text="${@portalText.t('Thử lại','Retry')}"
+            ></button>
+          </div>
+          <div class="assistant-composer">
+            <form
+              id="assistant-form"
+              th:action="@{/assistant/message}"
+              method="post"
+              enctype="multipart/form-data"
+            >
+              <input
+                type="hidden"
+                name="conversationId"
+                id="conversationId"
+                th:value="${activeConversationId}"
+              /><label
+                for="message"
+                class="sr-only"
+                th:text="#{assistant.question}"
+              ></label
+              ><textarea
+                id="message"
+                name="message"
+                rows="2"
+                maxlength="1200"
+                th:placeholder="${@portalText.t('Nhắn cho MyHug…','Message MyHug…')}"
+              ></textarea>
+              <div class="assistant-file-controls">
+                <label
+                  for="assistant-files"
+                  class="button button-secondary"
+                  ><span aria-hidden="true">＋</span
+                  ><span th:text="${@portalText.t('Đính kèm tệp','Attach files')}"></span></label
+                ><input
+                  id="assistant-files"
+                  name="attachments"
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx"
+                  multiple
+                  hidden
+                /><small
+                  th:text="${@portalText.t('Tối đa 5 tệp · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT · 4 MB/tệp','Up to 5 files · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG or TXT · 4 MB each')}"
+                ></small>
+              </div>
+              <div
+                class="assistant-file-list"
+                id="assistant-file-list"
+                aria-live="polite"
+              ></div>
+              <div class="assistant-compose-actions">
+                <span
+                  id="assistant-status"
+                  role="status"
+                  class="small muted"
+                ></span
+                ><button
+                  class="button button-secondary"
+                  type="button"
+                  id="assistant-stop"
+                  hidden
+                  th:text="#{assistant.stop}"
+                ></button
+                ><button
+                  class="button"
+                  type="submit"
+                  id="assistant-send"
+                  th:text="${@portalText.t('Gửi ↑','Send ↑')}"
+                ></button>
+              </div>
+            </form>
+            <p
+              class="assistant-disclosure"
+              th:text="${@portalText.t('Tệp được lưu cùng hội thoại. Word DOCX, Excel XLSX, PowerPoint PPTX và CSV được trích nội dung chữ để Gemini đọc; PDF và ảnh được gửi trực tiếp cho Gemini. Không đính kèm mật khẩu hoặc dữ liệu nhạy cảm của người khác.','Files are stored with the conversation. Text is extracted from Word DOCX, Excel XLSX, PowerPoint PPTX and CSV files for Gemini; PDFs and images are sent directly. Do not attach passwords or another person’s sensitive data.')}"
+            ></p>
+          </div>
+        </section>
+      </section>
+      <div class="assistant-support">
+        <p
+          class="small muted"
+          th:text="${@portalText.t('Cần nhà trường kiểm tra trường hợp của bạn?','Need staff to review your situation?')}"
+        ></p>
+        <a
+          class="text-link"
+          id="assistant-escalate"
+          th:href="@{/student/cases/new(conversationId=${activeConversationId})}"
+          th:text="${@portalText.t('Chuyển nội dung cho nhân viên →','Send this conversation to staff →')}"
+        ></a>
       </div>
-      <div class="assistant-pending" th:if="${pendingQuestion != null}"><span th:text="${@portalText.t('Câu hỏi cuối chưa nhận được câu trả lời.','Your last question has not received an answer.')}"></span><button type="button" class="text-link" id="retry-pending" th:attr="data-message=${pendingQuestion.body},data-message-id=${pendingQuestion.messageId}" th:text="${@portalText.t('Thử lại','Retry')}"></button></div>
-      <div class="assistant-composer"><form id="assistant-form" th:action="@{/assistant/message}" method="post" enctype="multipart/form-data"><input type="hidden" name="conversationId" id="conversationId" th:value="${activeConversationId}"><label for="message" class="sr-only" th:text="#{assistant.question}"></label><textarea id="message" name="message" rows="2" maxlength="1200" th:placeholder="${@portalText.t('Nhắn cho MyHug…','Message MyHug…')}"></textarea><div class="assistant-file-controls"><label for="assistant-files" class="button button-secondary"><span aria-hidden="true">＋</span><span th:text="${@portalText.t('Đính kèm tệp','Attach files')}"></span></label><input id="assistant-files" name="attachments" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx" multiple hidden><small th:text="${@portalText.t('Tối đa 5 tệp · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT · 4 MB/tệp','Up to 5 files · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG or TXT · 4 MB each')}"></small></div><div class="assistant-file-list" id="assistant-file-list" aria-live="polite"></div><div class="assistant-compose-actions"><span id="assistant-status" role="status" class="small muted"></span><button class="button button-secondary" type="button" id="assistant-stop" hidden th:text="#{assistant.stop}"></button><button class="button" type="submit" id="assistant-send" th:text="${@portalText.t('Gửi ↑','Send ↑')}"></button></div></form><p class="assistant-disclosure" th:text="${@portalText.t('Tệp được lưu cùng hội thoại. Word DOCX, Excel XLSX, PowerPoint PPTX và CSV được trích nội dung chữ để Gemini đọc; PDF và ảnh được gửi trực tiếp cho Gemini. Không đính kèm mật khẩu hoặc dữ liệu nhạy cảm của người khác.','Files are stored with the conversation. Text is extracted from Word DOCX, Excel XLSX, PowerPoint PPTX and CSV files for Gemini; PDFs and images are sent directly. Do not attach passwords or another person’s sensitive data.')}"></p></div>
-    </section>
-  </section>
-  <div class="assistant-support"><p class="small muted" th:text="${@portalText.t('Cần nhà trường kiểm tra trường hợp của bạn?','Need staff to review your situation?')}"></p><a class="text-link" id="assistant-escalate" th:href="@{/student/cases/new(conversationId=${activeConversationId})}" th:text="${@portalText.t('Chuyển nội dung cho nhân viên →','Send this conversation to staff →')}"></a></div>
-</main><footer th:replace="~{fragments/common :: footer}"></footer><script th:src="@{/js/assistant.js}" defer></script>
-</body></html>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      th:src="@{/js/assistant.js}"
+      defer
+    ></script>
+  </body>
+</html>

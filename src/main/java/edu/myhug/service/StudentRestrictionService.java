@@ -1,12 +1,5 @@
 package edu.myhug.service;
 
-import java.time.LocalDateTime;
-import java.text.Normalizer;
-import java.util.Set;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import edu.myhug.domain.Notification;
 import edu.myhug.domain.StudentRestriction;
 import edu.myhug.repository.AccountRepository;
@@ -14,7 +7,15 @@ import edu.myhug.repository.NotificationRepository;
 import edu.myhug.repository.StudentRestrictionRepository;
 import edu.myhug.repository.SupportCaseRepository;
 import edu.myhug.web.SessionUser;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.Normalizer;
+import java.time.LocalDateTime;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -28,8 +29,10 @@ public class StudentRestrictionService {
 
     @Transactional(readOnly = true)
     public StudentRestriction activeForStudent(long studentId) {
-        return restrictions.findFirstByStudent_AccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
-                studentId, LocalDateTime.now()).orElse(null);
+        return restrictions
+                .findFirstByStudent_AccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+                        studentId, LocalDateTime.now())
+                .orElse(null);
     }
 
     @Transactional(readOnly = true)
@@ -38,47 +41,69 @@ public class StudentRestrictionService {
     }
 
     public boolean canManageCase(edu.myhug.domain.SupportCase supportCase, SessionUser actor) {
-        if (supportCase == null || actor == null || actor.role() == null
-                || !MANAGERS.contains(actor.role().toUpperCase(java.util.Locale.ROOT))) return false;
+        if (supportCase == null
+                || actor == null
+                || actor.role() == null
+                || !MANAGERS.contains(actor.role().toUpperCase(java.util.Locale.ROOT)))
+            return false;
         if (actor.hasRole("ADMIN")) return true;
-        if (actor.campusId() == null || supportCase.getCampus() == null
+        if (actor.campusId() == null
+                || supportCase.getCampus() == null
                 || !supportCase.getCampus().getCampusId().equals(actor.campusId())) return false;
         return !actor.hasRole("DEPARTMENT_MANAGER")
-                || normalize(actor.department()).equals(normalize(supportCase.getService().getDepartment()));
+                || normalize(actor.department())
+                        .equals(normalize(supportCase.getService().getDepartment()));
     }
 
     @Transactional(readOnly = true)
     public void requireCanOpenNewCase(long studentId) {
         StudentRestriction active = activeForStudent(studentId);
         if (active != null) {
-            throw new IllegalArgumentException("Tài khoản đang tạm ngừng tạo yêu cầu mới đến "
-                    + active.getExpiresAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-                    + ". Bạn vẫn có thể theo dõi và trả lời các yêu cầu đang mở.");
+            throw new IllegalArgumentException(
+                    "Tài khoản đang tạm ngừng tạo yêu cầu mới đến "
+                            + active.getExpiresAt()
+                                    .format(
+                                            java.time.format.DateTimeFormatter.ofPattern(
+                                                    "dd/MM/yyyy HH:mm"))
+                            + ". Bạn vẫn có thể theo dõi và trả lời các yêu cầu đang mở.");
         }
     }
 
     @Transactional
-    public StudentRestriction restrictForCase(long caseId, int durationDays, String reason, SessionUser actor) {
+    public StudentRestriction restrictForCase(
+            long caseId, int durationDays, String reason, SessionUser actor) {
         requireManager(actor);
-        if (!DURATIONS.contains(durationDays)) throw new IllegalArgumentException("Chọn thời hạn 1, 3, 7 hoặc 30 ngày.");
+        if (!DURATIONS.contains(durationDays))
+            throw new IllegalArgumentException("Chọn thời hạn 1, 3, 7 hoặc 30 ngày.");
         String note = reason == null ? "" : reason.trim();
         if (note.length() < 12 || note.length() > 500) {
             throw new IllegalArgumentException("Lý do cần từ 12 đến 500 ký tự để lưu nhật ký.");
         }
-        var supportCase = cases.findByCaseId(caseId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu hỗ trợ."));
+        var supportCase =
+                cases.findByCaseId(caseId)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Không tìm thấy yêu cầu hỗ trợ."));
         requireScope(supportCase, actor);
         var student = supportCase.getStudent();
-        if (!"STUDENT".equalsIgnoreCase(student.getRole())) throw new IllegalArgumentException("Chỉ áp dụng hạn chế cho tài khoản sinh viên.");
+        if (!"STUDENT".equalsIgnoreCase(student.getRole()))
+            throw new IllegalArgumentException("Chỉ áp dụng hạn chế cho tài khoản sinh viên.");
         LocalDateTime now = LocalDateTime.now();
-        if (restrictions.findFirstByStudent_AccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
-                student.getAccountId(), now).isPresent()) {
+        if (restrictions
+                .findFirstByStudent_AccountIdAndRevokedAtIsNullAndExpiresAtAfterOrderByCreatedAtDesc(
+                        student.getAccountId(), now)
+                .isPresent()) {
             throw new IllegalArgumentException("Sinh viên đã có hạn chế còn hiệu lực.");
         }
         StudentRestriction item = new StudentRestriction();
         item.setStudent(student);
-        item.setCreatedBy(accounts.findById(actor.accountId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản quản lý.")));
+        item.setCreatedBy(
+                accounts.findById(actor.accountId())
+                        .orElseThrow(
+                                () ->
+                                        new IllegalStateException(
+                                                "Không tìm thấy tài khoản quản lý.")));
         item.setReason(note);
         item.setCreatedAt(now);
         item.setExpiresAt(now.plusDays(durationDays));
@@ -87,9 +112,15 @@ public class StudentRestrictionService {
         Notification notification = new Notification();
         notification.setAccount(student);
         notification.setTitle("Tạm hạn chế tạo yêu cầu hỗ trợ");
-        notification.setBody("Bạn vẫn có thể đăng nhập, xem và trả lời yêu cầu đang mở. Hạn chế tạo yêu cầu mới đến "
-                + item.getExpiresAt().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-                + ". Lý do: " + note);
+        notification.setBody(
+                "Bạn vẫn có thể đăng nhập, xem và trả lời yêu cầu đang mở. Hạn chế tạo yêu cầu mới"
+                        + " đến "
+                        + item.getExpiresAt()
+                                .format(
+                                        java.time.format.DateTimeFormatter.ofPattern(
+                                                "dd/MM/yyyy HH:mm"))
+                        + ". Lý do: "
+                        + note);
         notification.setCreatedAt(now);
         notification.setActionUrl("/student/enquiries");
         notifications.save(notification);
@@ -99,11 +130,20 @@ public class StudentRestrictionService {
     @Transactional
     public void revokeForCase(long caseId, long restrictionId, SessionUser actor) {
         requireManager(actor);
-        var supportCase = cases.findByCaseId(caseId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu hỗ trợ."));
+        var supportCase =
+                cases.findByCaseId(caseId)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Không tìm thấy yêu cầu hỗ trợ."));
         requireScope(supportCase, actor);
-        StudentRestriction item = restrictions.findByRestrictionId(restrictionId)
-                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy quyết định hạn chế."));
+        StudentRestriction item =
+                restrictions
+                        .findByRestrictionId(restrictionId)
+                        .orElseThrow(
+                                () ->
+                                        new IllegalArgumentException(
+                                                "Không tìm thấy quyết định hạn chế."));
         if (!item.getStudent().getAccountId().equals(supportCase.getStudent().getAccountId())) {
             throw new IllegalArgumentException("Quyết định không thuộc sinh viên của hồ sơ này.");
         }
@@ -111,8 +151,12 @@ public class StudentRestrictionService {
             throw new IllegalArgumentException("Hạn chế này đã kết thúc.");
         }
         item.setRevokedAt(LocalDateTime.now());
-        item.setRevokedBy(accounts.findById(actor.accountId())
-                .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản quản lý.")));
+        item.setRevokedBy(
+                accounts.findById(actor.accountId())
+                        .orElseThrow(
+                                () ->
+                                        new IllegalStateException(
+                                                "Không tìm thấy tài khoản quản lý.")));
         restrictions.save(item);
         Notification notification = new Notification();
         notification.setAccount(item.getStudent());
@@ -124,14 +168,19 @@ public class StudentRestrictionService {
     }
 
     private void requireManager(SessionUser actor) {
-        if (actor == null || actor.accountId() == null || actor.role() == null
+        if (actor == null
+                || actor.accountId() == null
+                || actor.role() == null
                 || !MANAGERS.contains(actor.role().toUpperCase(java.util.Locale.ROOT))) {
-            throw new IllegalArgumentException("Chỉ quản trị viên, giám sát hoặc quản lý phòng ban được phép hạn chế tài khoản sinh viên.");
+            throw new IllegalArgumentException(
+                    "Chỉ quản trị viên, giám sát hoặc quản lý phòng ban được phép hạn chế tài khoản"
+                            + " sinh viên.");
         }
     }
 
     private void requireCampus(String caseCampus, SessionUser actor) {
-        if (!actor.hasRole("ADMIN") && (actor.campusId() == null || !caseCampus.equals(actor.campusId()))) {
+        if (!actor.hasRole("ADMIN")
+                && (actor.campusId() == null || !caseCampus.equals(actor.campusId()))) {
             throw new IllegalArgumentException("Chỉ quản lý tại cùng cơ sở được phép thao tác.");
         }
     }
@@ -139,13 +188,17 @@ public class StudentRestrictionService {
     private void requireScope(edu.myhug.domain.SupportCase supportCase, SessionUser actor) {
         requireCampus(supportCase.getCampus().getCampusId(), actor);
         if (actor.hasRole("DEPARTMENT_MANAGER")
-                && !normalize(actor.department()).equals(normalize(supportCase.getService().getDepartment()))) {
-            throw new IllegalArgumentException("Quản lý chỉ được áp dụng hạn chế cho yêu cầu thuộc phòng ban của mình.");
+                && !normalize(actor.department())
+                        .equals(normalize(supportCase.getService().getDepartment()))) {
+            throw new IllegalArgumentException(
+                    "Quản lý chỉ được áp dụng hạn chế cho yêu cầu thuộc phòng ban của mình.");
         }
     }
 
     private String normalize(String value) {
         return Normalizer.normalize(value == null ? "" : value, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT).trim();
+                .replaceAll("\\p{M}+", "")
+                .toLowerCase(java.util.Locale.ROOT)
+                .trim();
     }
 }

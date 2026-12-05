@@ -1,34 +1,77 @@
 package edu.myhug.domain;
 
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "StudentApplications")
 @Getter
 @Setter
 public class StudentApplication {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ApplicationId") private Long applicationId;
-    @Column(name = "Reference", length = 40) private String reference;
-    @Column(name = "StudentId") private Long studentId;
-    @Column(name = "CampusId", length = 20) private String campusId;
-    @Column(name = "ProcedureId", length = 40) private String procedureId;
-    @Column(name = "Purpose", length = 2000) private String purpose;
-    @Column(name = "Details", length = 2000) private String details;
-    @Column(name = "Delivery", length = 20) private String delivery;
-    @Column(name = "Status", length = 24) private String status;
-    @Column(name = "AssigneeId") private Long assigneeId;
-    @Column(name = "AssignedAt") private LocalDateTime assignedAt;
-    @Column(name = "DecisionById") private Long decisionById;
-    @Column(name = "DecisionAt") private LocalDateTime decisionAt;
-    @Column(name = "ResultNote", length = 2000) private String resultNote;
-    @Column(name = "CreatedAt") private LocalDateTime createdAt;
-    @Column(name = "UpdatedAt") private LocalDateTime updatedAt;
-    @Column(name = "SubmittedAt") private LocalDateTime submittedAt;
-    @Column(name = "DueAt") private LocalDateTime dueAt;
-    @Version @Column(name = "Version") private Long version;
-    @Column(name = "FormData", length = 4000) private String formData;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ApplicationId")
+    private Long applicationId;
+
+    @Column(name = "Reference", length = 40)
+    private String reference;
+
+    @Column(name = "StudentId")
+    private Long studentId;
+
+    @Column(name = "CampusId", length = 20)
+    private String campusId;
+
+    @Column(name = "ProcedureId", length = 40)
+    private String procedureId;
+
+    @Column(name = "Purpose", length = 2000)
+    private String purpose;
+
+    @Column(name = "Details", length = 2000)
+    private String details;
+
+    @Column(name = "Delivery", length = 20)
+    private String delivery;
+
+    @Column(name = "Status", length = 24)
+    private String status;
+
+    @Column(name = "AssigneeId")
+    private Long assigneeId;
+
+    @Column(name = "AssignedAt")
+    private LocalDateTime assignedAt;
+
+    @Column(name = "DecisionById")
+    private Long decisionById;
+
+    @Column(name = "DecisionAt")
+    private LocalDateTime decisionAt;
+
+    @Column(name = "ResultNote", length = 2000)
+    private String resultNote;
+
+    @Column(name = "CreatedAt")
+    private LocalDateTime createdAt;
+
+    @Column(name = "UpdatedAt")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "SubmittedAt")
+    private LocalDateTime submittedAt;
+
+    @Column(name = "DueAt")
+    private LocalDateTime dueAt;
+
+    @Version
+    @Column(name = "Version")
+    private Long version;
+
+    @Column(name = "FormData", length = 4000)
+    private String formData;
 }

@@ -1,62 +1,202 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('Trao đổi riêng · MyHug')}"></head>
-<body class="portal-page support-chat-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="container-wide">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="page-head support-chat-titlebar">
-    <div><a class="back-link" th:href="${chatBasePath + '/cases/' + supportCase.caseId}" th:text="${@portalText.t('← Quay lại yêu cầu','← Back to request')}"></a><p class="eyebrow" th:text="${supportCase.caseNumber}"></p><h1 th:text="${supportCase.subject}"></h1></div>
-    <span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"></span>
-  </div>
-
-  <section class="card support-chat-card" aria-label="Trao đổi riêng về yêu cầu hỗ trợ">
-    <header class="support-chat-header">
-      <div class="support-chat-avatar" aria-hidden="true" th:text="${studentView ? 'MH' : #strings.substring(participantName,0,1)}">MH</div>
-      <div><strong th:text="${participantName}">Nhân viên phụ trách</strong><small th:text="${studentView ? (supportCase.assignee == null ? 'Yêu cầu đang chờ nhân viên nhận' : 'Nhân viên phụ trách yêu cầu của bạn') : 'Trao đổi riêng với sinh viên về yêu cầu này'}"></small></div>
-      <div class="support-chat-header-meta"><span th:text="${supportCase.service.name}"></span><span>·</span><span th:text="${supportCase.campus.name}"></span><span id="support-chat-live" class="support-chat-live" role="status" aria-live="polite" th:text="${@portalText.t('Đang kết nối','Connecting')}"></span></div>
-    </header>
-
-    <div id="support-chat-history" class="support-chat-history" aria-live="polite" aria-relevant="additions text" th:attr="data-student-view=${studentView},data-updates-url=${chatBasePath + '/cases/' + supportCase.caseId + '/chat/updates'},data-attachment-base=${chatBasePath + '/messages/attachments/'}">
-      <div class="support-chat-empty" th:if="${#lists.isEmpty(messages)}"><strong>Chưa có tin nhắn</strong><p>Gửi nội dung đầu tiên để bắt đầu trao đổi trực tiếp về yêu cầu này.</p></div>
-      <article th:each="message : ${messages}" class="support-chat-message" th:attr="data-message-id=${message.messageId}" th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole) + (message.senderRole == 'SYSTEM' ? '' : ((studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF') ? ' chat-mine' : ' chat-theirs'))}">
-        <small th:text="${message.senderRole == 'STUDENT' ? (studentView ? 'Bạn' : supportCase.student.fullName) : message.senderRole == 'STAFF' ? (supportCase.assignee != null ? supportCase.assignee.fullName : 'Nhân viên MyHug') : 'Cập nhật hệ thống'}">Người gửi</small>
-        <p th:if="${!#strings.isEmpty(message.body)}" th:text="${message.body}">Nội dung tin nhắn</p>
-        <div class="support-chat-files" th:if="${attachmentMap[message.messageId] != null}">
-          <a th:each="file : ${attachmentMap[message.messageId]}" class="support-chat-file"
-             th:href="${chatBasePath + '/messages/attachments/' + file.attachmentId}">
-            <span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span>
-          </a>
-        </div>
-        <div class="support-chat-message-meta"><time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}">10:00</time>
-          <span class="support-chat-receipt" th:if="${(studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF')}"
-                th:attr="data-receipt=${message.messageId}"
-                th:text="${message.readAt == null ? @portalText.t('Đã gửi ✓','Sent ✓') : @portalText.t('Đã xem · ','Seen · ') + #temporals.format(message.readAt,'HH:mm') + ' ✓✓'}">Đã gửi ✓</span>
-        </div>
-      </article>
-    </div>
-
-    <form th:if="${canReply}" th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat'}" method="post" enctype="multipart/form-data" class="support-chat-composer" id="support-chat-form">
-      <label class="sr-only" for="chat-message">Tin nhắn</label>
-      <textarea id="chat-message" name="body" rows="2" maxlength="1200" placeholder="Nhập tin nhắn của bạn…"></textarea>
-      <div class="support-chat-files-selected" id="support-chat-files-selected" aria-live="polite"></div>
-      <div class="support-chat-compose-row">
-        <div class="support-chat-compose-tools">
-          <label for="support-chat-attachments" class="button button-secondary support-chat-attach">
-            <span aria-hidden="true">＋</span><span>Đính kèm tệp</span>
-          </label>
-          <input id="support-chat-attachments" name="attachments" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx" hidden>
-          <small>Tối đa 5 tệp · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT · 4 MB/tệp</small>
-        </div>
-        <button class="button" type="submit">Gửi tin nhắn</button>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Trao đổi riêng · MyHug')}"></head>
+  <body class="portal-page support-chat-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container-wide">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="support-chat-topline">
+        <a
+          class="back-link"
+          th:href="${chatBasePath + '/cases/' + supportCase.caseId}"
+          th:text="${@portalText.t('← Quay lại yêu cầu','← Back to request')}"
+        ></a>
+        <span
+          class="status"
+          th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
+          th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
+        ></span>
       </div>
-    </form>
-    <div class="support-chat-closed notice" th:if="${!canReply and !replyBlockedByOwner and !departmentReviewer}">Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.</div>
-    <div class="support-chat-closed notice" th:if="${replyBlockedByOwner}">Yêu cầu đang được một nhân viên khác phụ trách. Giám sát cần chuyển giao trước khi bạn trả lời.</div>
-    <div class="support-chat-closed notice" th:if="${departmentReviewer}">Quản lý đang xem cuộc trao đổi ở chế độ rà soát. Hãy gửi quyết định tại phần duyệt kết quả của hồ sơ.</div>
-  </section>
-</main>
-<footer th:replace="~{fragments/common :: footer}"></footer>
-<script th:src="@{/js/support-chat.js}" defer></script>
-</body>
+
+      <section
+        class="card support-chat-card"
+        aria-label="Trao đổi riêng về yêu cầu hỗ trợ"
+      >
+        <header class="support-chat-header">
+          <div
+            class="support-chat-avatar"
+            aria-hidden="true"
+            th:text="${studentView ? 'MH' : #strings.substring(participantName,0,1)}"
+          >
+            MH
+          </div>
+          <div class="support-chat-participant">
+            <div class="support-chat-participant-title">
+              <strong th:text="${participantName}">Nhân viên phụ trách</strong
+              ><span
+                class="support-chat-ticket"
+                th:text="${'Ticket: ' + supportCase.subject}"
+                >Ticket: HELP</span
+              >
+            </div>
+            <small
+              th:text="${studentView ? (supportCase.assignee == null ? 'Yêu cầu đang chờ nhân viên nhận' : 'Nhân viên phụ trách yêu cầu của bạn') : 'Trao đổi riêng với sinh viên về yêu cầu này'}"
+            ></small>
+          </div>
+          <div class="support-chat-header-meta">
+            <span th:text="${supportCase.service.name}"></span><span>·</span
+            ><span th:text="${supportCase.campus.name}"></span
+            ><span
+              id="support-chat-live"
+              class="support-chat-live"
+              role="status"
+              aria-live="polite"
+              th:text="${@portalText.t('Đang kết nối','Connecting')}"
+            ></span>
+          </div>
+        </header>
+
+        <div
+          id="support-chat-history"
+          class="support-chat-history"
+          aria-live="polite"
+          aria-relevant="additions text"
+          th:attr="data-student-view=${studentView},data-updates-url=${chatBasePath + '/cases/' + supportCase.caseId + '/chat/updates'},data-attachment-base=${chatBasePath + '/messages/attachments/'}"
+        >
+          <div
+            class="support-chat-empty"
+            th:if="${#lists.isEmpty(messages)}"
+          >
+            <strong>Chưa có tin nhắn</strong>
+            <p>Gửi nội dung đầu tiên để bắt đầu trao đổi trực tiếp về yêu cầu này.</p>
+          </div>
+          <article
+            th:each="message : ${messages}"
+            class="support-chat-message"
+            th:attr="data-message-id=${message.messageId}"
+            th:classappend="${' chat-' + #strings.toLowerCase(message.senderRole) + (message.senderRole == 'SYSTEM' ? '' : ((studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF') ? ' chat-mine' : ' chat-theirs'))}"
+          >
+            <small
+              th:text="${message.senderRole == 'STUDENT' ? (studentView ? 'Bạn' : supportCase.student.fullName) : message.senderRole == 'STAFF' ? (supportCase.assignee != null ? supportCase.assignee.fullName : 'Nhân viên MyHug') : 'Cập nhật hệ thống'}"
+              >Người gửi</small
+            >
+            <p
+              th:if="${!#strings.isEmpty(message.body)}"
+              th:text="${message.body}"
+            >
+              Nội dung tin nhắn
+            </p>
+            <div
+              class="support-chat-files"
+              th:if="${attachmentMap[message.messageId] != null}"
+            >
+              <a
+                th:each="file : ${attachmentMap[message.messageId]}"
+                class="support-chat-file"
+                th:href="${chatBasePath + '/messages/attachments/' + file.attachmentId}"
+              >
+                <span aria-hidden="true">↧</span><span th:text="${file.fileName}"></span>
+              </a>
+            </div>
+            <div class="support-chat-message-meta">
+              <time th:text="${#temporals.format(message.createdAt,'dd/MM/yyyy · HH:mm')}"
+                >10:00</time
+              >
+              <span
+                class="support-chat-receipt"
+                th:if="${(studentView and message.senderRole == 'STUDENT') or (!studentView and message.senderRole == 'STAFF')}"
+                th:attr="data-receipt=${message.messageId}"
+                th:text="${message.readAt == null ? @portalText.t('Đã gửi ✓','Sent ✓') : @portalText.t('Đã xem · ','Seen · ') + #temporals.format(message.readAt,'HH:mm') + ' ✓✓'}"
+                >Đã gửi ✓</span
+              >
+            </div>
+          </article>
+        </div>
+
+        <form
+          th:if="${canReply}"
+          th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat'}"
+          method="post"
+          enctype="multipart/form-data"
+          class="support-chat-composer"
+          id="support-chat-form"
+        >
+          <label
+            class="sr-only"
+            for="chat-message"
+            >Tin nhắn</label
+          >
+          <textarea
+            id="chat-message"
+            name="body"
+            rows="2"
+            maxlength="1200"
+            placeholder="Nhập tin nhắn của bạn…"
+          ></textarea>
+          <div
+            class="support-chat-files-selected"
+            id="support-chat-files-selected"
+            aria-live="polite"
+          ></div>
+          <div class="support-chat-compose-row">
+            <div class="support-chat-compose-tools">
+              <label
+                for="support-chat-attachments"
+                class="button button-secondary support-chat-attach"
+              >
+                <span aria-hidden="true">＋</span><span>Đính kèm tệp</span>
+              </label>
+              <input
+                id="support-chat-attachments"
+                name="attachments"
+                type="file"
+                multiple
+                accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx"
+                hidden
+              />
+              <small
+                >Tối đa 5 tệp · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT ·
+                4 MB/tệp</small
+              >
+            </div>
+            <button
+              class="button"
+              type="submit"
+            >
+              Gửi tin nhắn
+            </button>
+          </div>
+        </form>
+        <div
+          class="support-chat-closed notice"
+          th:if="${!canReply and !replyBlockedByOwner and !departmentReviewer}"
+        >
+          Yêu cầu đã kết thúc. Nếu cần hỗ trợ tiếp, hãy tạo yêu cầu mới.
+        </div>
+        <div
+          class="support-chat-closed notice"
+          th:if="${replyBlockedByOwner}"
+        >
+          Yêu cầu đang được một nhân viên khác phụ trách. Giám sát cần chuyển giao trước khi bạn trả
+          lời.
+        </div>
+        <div
+          class="support-chat-closed notice"
+          th:if="${departmentReviewer}"
+        >
+          Quản lý đang xem cuộc trao đổi ở chế độ rà soát. Hãy gửi quyết định tại phần duyệt kết quả
+          của hồ sơ.
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      th:src="@{/js/support-chat.js}"
+      defer
+    ></script>
+  </body>
 </html>

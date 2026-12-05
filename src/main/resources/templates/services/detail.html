@@ -1,17 +1,106 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head(#{catalog.detail})}"></head><body>
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="container">
-  <a class="back-link" th:href="@{/services}" th:text="#{catalog.back}">Quay lại danh sách</a>
-  <section class="card card-pad service-detail">
-    <div class="service-meta"><span class="role-pill" th:text="${service.category}">Nhóm dịch vụ</span><span class="small" th:text="#{catalog.minutes(${service.averageMinutes})}">Thời lượng</span></div>
-    <h1 th:text="${service.name}">Tên dịch vụ</h1><p class="lead" th:text="${service.description}">Thông tin dịch vụ</p>
-    <div class="service-tags"><span th:if="${service.onlineAvailable}" class="status-pill" th:text="#{catalog.online}">Hỗ trợ trực tuyến</span><span th:if="${service.queueAvailable}" class="status-pill" th:text="#{catalog.queue}">Hàng chờ tại cơ sở</span></div>
-    <div class="button-row">
-      <a th:if="${service.onlineAvailable and currentUser != null and currentUser.hasRole('STUDENT')}" class="button" th:href="@{/student/cases/new(serviceId=${service.serviceId})}" th:text="#{catalog.startOnline}">Gửi yêu cầu trực tuyến</a>
-      <a th:if="${service.onlineAvailable and (currentUser == null or !currentUser.hasRole('STUDENT'))}" class="button" th:href="@{/login}" th:text="#{catalog.startOnline}">Gửi yêu cầu trực tuyến</a>
-      <a th:if="${service.queueAvailable}" class="button button-secondary" th:href="@{/queue/kiosk(serviceId=${service.serviceId})}" th:text="#{catalog.startQueue}">Lấy số</a>
-    </div>
-  </section>
-  <section class="related-services" th:if="${!related.empty}"><h2 class="section-title" th:text="#{catalog.related}">Dịch vụ cùng nhóm</h2><div class="grid grid-3"><a th:each="item : ${related}" class="card card-pad service-card-link" th:href="@{/services/{id}(id=${item.serviceId})}"><span class="role-pill" th:text="${item.category}">Nhóm</span><h3 th:text="${item.name}">Dịch vụ</h3><p class="muted" th:text="${item.description}">Mô tả</p></a></div></section>
-</main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{catalog.detail})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container">
+      <a
+        class="back-link"
+        th:href="@{/services}"
+        th:text="#{catalog.back}"
+        >Quay lại danh sách</a
+      >
+      <section class="card card-pad service-detail">
+        <div class="service-meta">
+          <span
+            class="role-pill"
+            th:text="${service.category}"
+            >Nhóm dịch vụ</span
+          ><span
+            class="small"
+            th:text="#{catalog.minutes(${service.averageMinutes})}"
+            >Thời lượng</span
+          >
+        </div>
+        <h1 th:text="${service.name}">Tên dịch vụ</h1>
+        <p
+          class="lead"
+          th:text="${service.description}"
+        >
+          Thông tin dịch vụ
+        </p>
+        <div class="service-tags">
+          <span
+            th:if="${service.onlineAvailable}"
+            class="status-pill"
+            th:text="#{catalog.online}"
+            >Hỗ trợ trực tuyến</span
+          ><span
+            th:if="${service.queueAvailable}"
+            class="status-pill"
+            th:text="#{catalog.queue}"
+            >Hàng chờ tại cơ sở</span
+          >
+        </div>
+        <div class="button-row">
+          <a
+            th:if="${service.onlineAvailable and currentUser != null and currentUser.hasRole('STUDENT')}"
+            class="button"
+            th:href="@{/student/cases/new(serviceId=${service.serviceId})}"
+            th:text="#{catalog.startOnline}"
+            >Gửi yêu cầu trực tuyến</a
+          >
+          <a
+            th:if="${service.onlineAvailable and (currentUser == null or !currentUser.hasRole('STUDENT'))}"
+            class="button"
+            th:href="@{/login}"
+            th:text="#{catalog.startOnline}"
+            >Gửi yêu cầu trực tuyến</a
+          >
+          <a
+            th:if="${service.queueAvailable}"
+            class="button button-secondary"
+            th:href="@{/queue/kiosk(serviceId=${service.serviceId})}"
+            th:text="#{catalog.startQueue}"
+            >Lấy số</a
+          >
+        </div>
+      </section>
+      <section
+        class="related-services"
+        th:if="${!related.empty}"
+      >
+        <h2
+          class="section-title"
+          th:text="#{catalog.related}"
+        >
+          Dịch vụ cùng nhóm
+        </h2>
+        <div class="grid grid-3">
+          <a
+            th:each="item : ${related}"
+            class="card card-pad service-card-link"
+            th:href="@{/services/{id}(id=${item.serviceId})}"
+            ><span
+              class="role-pill"
+              th:text="${item.category}"
+              >Nhóm</span
+            >
+            <h3 th:text="${item.name}">Dịch vụ</h3>
+            <p
+              class="muted"
+              th:text="${item.description}"
+            >
+              Mô tả
+            </p></a
+          >
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

@@ -1,14 +1,15 @@
 package edu.myhug.web;
 
-import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.web.servlet.support.RequestDataValueProcessor;
 
-import jakarta.servlet.http.HttpServletRequest;
+import java.util.Map;
 
 /** Adds the session-bound CSRF token to rendered non-GET HTML forms. */
 public class CsrfFormDataProcessor implements RequestDataValueProcessor {
-    private static final String FORM_METHOD_ATTRIBUTE = CsrfFormDataProcessor.class.getName() + ".formMethod";
+    private static final String FORM_METHOD_ATTRIBUTE =
+            CsrfFormDataProcessor.class.getName() + ".formMethod";
 
     @Override
     public String processAction(HttpServletRequest request, String action, String method) {
@@ -17,7 +18,8 @@ public class CsrfFormDataProcessor implements RequestDataValueProcessor {
     }
 
     @Override
-    public String processFormFieldValue(HttpServletRequest request, String name, String value, String type) {
+    public String processFormFieldValue(
+            HttpServletRequest request, String name, String value, String type) {
         return value;
     }
 

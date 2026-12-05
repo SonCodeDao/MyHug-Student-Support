@@ -4,20 +4,20 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-
-import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.http.HttpStatus;
-
 import edu.myhug.domain.Account;
 import edu.myhug.domain.Message;
 import edu.myhug.domain.SupportCase;
 import edu.myhug.service.MessageAttachmentService;
 import edu.myhug.service.SupportCaseService;
 import edu.myhug.web.SessionUser;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockHttpServletRequest;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 
 class SupportChatControllerTest {
     @Test
@@ -37,8 +37,12 @@ class SupportChatControllerTest {
         var oldMessage = message(20L, "STAFF", "Cũ");
         var newMessage = message(21L, "STAFF", "Mình đã nhận được hồ sơ.");
         when(supportCases.threadForStudent(5L, student))
-                .thenReturn(new SupportCaseService.CaseThread(supportCase, List.of(oldMessage, newMessage)));
-        var file = new MessageAttachmentService.AttachmentView(33L, "xac-nhan.pdf", "application/pdf", 1024L);
+                .thenReturn(
+                        new SupportCaseService.CaseThread(
+                                supportCase, List.of(oldMessage, newMessage)));
+        var file =
+                new MessageAttachmentService.AttachmentView(
+                        33L, "xac-nhan.pdf", "application/pdf", 1024L);
         when(attachments.summaries(List.of(newMessage))).thenReturn(Map.of(21L, List.of(file)));
 
         MockHttpServletRequest request = new MockHttpServletRequest();

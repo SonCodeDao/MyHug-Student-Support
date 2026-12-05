@@ -1,15 +1,169 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head(#{sim.title})}"></head>
-<body>
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="container">
-  <div class="page-head"><div><p class="eyebrow" th:text="#{sim.eyebrow}">Mô phỏng điều hành</p><h1 th:text="#{sim.title}">What-if Simulator</h1><p th:text="#{sim.description}">Ước tính năng lực.</p></div><a class="button button-secondary" th:href="@{/ops}" th:text="#{sim.back}">Về điều hành</a></div>
-  <section class="grid grid-2">
-    <form class="card card-pad" method="get" th:action="@{/ops/simulator}"><h2 class="section-title" th:text="#{sim.parameters}">Tham số kịch bản</h2><div class="grid" style="gap:16px"><div class="field"><label for="waiting" th:text="#{sim.waiting}">Số lượt đang chờ</label><input id="waiting" type="number" min="0" max="500" name="waiting" th:value="${waiting}"></div><div class="field"><label for="averageMinutes" th:text="#{sim.averageMinutes}">Thời gian trung bình mỗi lượt (phút)</label><input id="averageMinutes" type="number" min="1" max="240" name="averageMinutes" th:value="${averageMinutes}"></div><div class="field"><label for="counters" th:text="#{sim.counters}">Số quầy hoạt động</label><input id="counters" type="number" min="1" max="100" name="counters" th:value="${counters}"></div><div class="field"><label for="horizonMinutes" th:text="#{sim.horizon}">Khoảng dự báo (phút)</label><input id="horizonMinutes" type="number" min="1" max="720" name="horizonMinutes" th:value="${horizonMinutes}"></div><button class="button" type="submit" th:text="#{sim.calculate}">Tính kịch bản</button></div></form>
-    <article class="card card-pad"><p class="eyebrow" th:text="#{sim.results}">Kết quả mô phỏng</p><h2 class="section-title" th:text="#{sim.capacityDuring(${horizonMinutes})}">Năng lực trong 60 phút</h2><div class="metric-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="metric"><span th:text="#{sim.lastWait}">Chờ ước tính lượt cuối</span><strong><span th:text="${projectedWait}">0</span> <span th:text="#{sim.minuteUnit}">phút</span></strong></div><div class="metric"><span th:text="#{sim.capacity}">Khả năng xử lý</span><strong th:text="${capacity}">0</strong></div></div><div class="field"><label th:text="#{sim.compare}">So với hàng chờ hiện tại</label><div style="height:16px;background:#e8edf4;border-radius:999px;overflow:hidden"><div th:style="${'width:' + capacityPercent + '%;height:100%;background:#285bd4'}"></div></div><small class="muted" th:text="${remaining == 0 ? #messages.msg('sim.canClear') : #messages.msg('sim.remaining', remaining)}">Kết quả</small></div><div class="notice" style="margin-top:18px;background:#f6f8fb;border-color:var(--line);color:var(--muted)" th:text="#{sim.formula}">Công thức năng lực.</div></article>
-  </section>
-</main>
-<footer th:replace="~{fragments/common :: footer}"></footer>
-</body>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{sim.title})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container">
+      <div class="page-head">
+        <div>
+          <p
+            class="eyebrow"
+            th:text="#{sim.eyebrow}"
+          >
+            Mô phỏng điều hành
+          </p>
+          <h1 th:text="#{sim.title}">What-if Simulator</h1>
+          <p th:text="#{sim.description}">Ước tính năng lực.</p>
+        </div>
+        <a
+          class="button button-secondary"
+          th:href="@{/ops}"
+          th:text="#{sim.back}"
+          >Về điều hành</a
+        >
+      </div>
+      <section class="grid grid-2">
+        <form
+          class="card card-pad"
+          method="get"
+          th:action="@{/ops/simulator}"
+        >
+          <h2
+            class="section-title"
+            th:text="#{sim.parameters}"
+          >
+            Tham số kịch bản
+          </h2>
+          <div
+            class="grid"
+            style="gap: 16px"
+          >
+            <div class="field">
+              <label
+                for="waiting"
+                th:text="#{sim.waiting}"
+                >Số lượt đang chờ</label
+              ><input
+                id="waiting"
+                type="number"
+                min="0"
+                max="500"
+                name="waiting"
+                th:value="${waiting}"
+              />
+            </div>
+            <div class="field">
+              <label
+                for="averageMinutes"
+                th:text="#{sim.averageMinutes}"
+                >Thời gian trung bình mỗi lượt (phút)</label
+              ><input
+                id="averageMinutes"
+                type="number"
+                min="1"
+                max="240"
+                name="averageMinutes"
+                th:value="${averageMinutes}"
+              />
+            </div>
+            <div class="field">
+              <label
+                for="counters"
+                th:text="#{sim.counters}"
+                >Số quầy hoạt động</label
+              ><input
+                id="counters"
+                type="number"
+                min="1"
+                max="100"
+                name="counters"
+                th:value="${counters}"
+              />
+            </div>
+            <div class="field">
+              <label
+                for="horizonMinutes"
+                th:text="#{sim.horizon}"
+                >Khoảng dự báo (phút)</label
+              ><input
+                id="horizonMinutes"
+                type="number"
+                min="1"
+                max="720"
+                name="horizonMinutes"
+                th:value="${horizonMinutes}"
+              />
+            </div>
+            <button
+              class="button"
+              type="submit"
+              th:text="#{sim.calculate}"
+            >
+              Tính kịch bản
+            </button>
+          </div>
+        </form>
+        <article class="card card-pad">
+          <p
+            class="eyebrow"
+            th:text="#{sim.results}"
+          >
+            Kết quả mô phỏng
+          </p>
+          <h2
+            class="section-title"
+            th:text="#{sim.capacityDuring(${horizonMinutes})}"
+          >
+            Năng lực trong 60 phút
+          </h2>
+          <div
+            class="metric-grid"
+            style="grid-template-columns: repeat(2, minmax(0, 1fr))"
+          >
+            <div class="metric">
+              <span th:text="#{sim.lastWait}">Chờ ước tính lượt cuối</span
+              ><strong
+                ><span th:text="${projectedWait}">0</span>
+                <span th:text="#{sim.minuteUnit}">phút</span></strong
+              >
+            </div>
+            <div class="metric">
+              <span th:text="#{sim.capacity}">Khả năng xử lý</span
+              ><strong th:text="${capacity}">0</strong>
+            </div>
+          </div>
+          <div class="field">
+            <label th:text="#{sim.compare}">So với hàng chờ hiện tại</label>
+            <div style="height: 16px; background: #e8edf4; border-radius: 999px; overflow: hidden">
+              <div
+                th:style="${'width:' + capacityPercent + '%;height:100%;background:#285bd4'}"
+              ></div>
+            </div>
+            <small
+              class="muted"
+              th:text="${remaining == 0 ? #messages.msg('sim.canClear') : #messages.msg('sim.remaining', remaining)}"
+              >Kết quả</small
+            >
+          </div>
+          <div
+            class="notice"
+            style="
+              margin-top: 18px;
+              background: #f6f8fb;
+              border-color: var(--line);
+              color: var(--muted);
+            "
+            th:text="#{sim.formula}"
+          >
+            Công thức năng lực.
+          </div>
+        </article>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
 </html>

@@ -45,7 +45,8 @@ class CsrfInterceptorTest {
 
         processor.processAction(request, "/save", "post");
         String hiddenToken = processor.getExtraHiddenFields(request).get("_csrf");
-        assertEquals(hiddenToken, request.getSession(false).getAttribute(CsrfTokenSupport.SESSION_KEY));
+        assertEquals(
+                hiddenToken, request.getSession(false).getAttribute(CsrfTokenSupport.SESSION_KEY));
 
         processor.processAction(request, "/filter", "get");
         assertTrue(processor.getExtraHiddenFields(request).isEmpty());

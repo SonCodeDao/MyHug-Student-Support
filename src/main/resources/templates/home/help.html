@@ -1,2 +1,37 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head(#{home.help})}"></head><body>
-<header th:replace="~{fragments/common :: navigation}"></header><main class="container"><section class="card card-pad"><p class="eyebrow">MyHug</p><h1 th:text="#{home.help}">Trợ giúp</h1><p class="lead" th:text="#{home.helpCopy}">Chọn dịch vụ và kênh hỗ trợ phù hợp.</p><div class="button-row"><a class="button" th:href="@{/services}" th:text="#{nav.services}">Dịch vụ sinh viên</a><a class="button button-secondary" th:href="@{/queue/kiosk}" th:text="#{nav.kiosk}">Lấy số</a></div></section></main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{home.help})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container">
+      <section class="card card-pad">
+        <p class="eyebrow">MyHug</p>
+        <h1 th:text="#{home.help}">Trợ giúp</h1>
+        <p
+          class="lead"
+          th:text="#{home.helpCopy}"
+        >
+          Chọn dịch vụ và kênh hỗ trợ phù hợp.
+        </p>
+        <div class="button-row">
+          <a
+            class="button"
+            th:href="@{/services}"
+            th:text="#{nav.services}"
+            >Dịch vụ sinh viên</a
+          ><a
+            class="button button-secondary"
+            th:href="@{/queue/kiosk}"
+            th:text="#{nav.kiosk}"
+            >Lấy số</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

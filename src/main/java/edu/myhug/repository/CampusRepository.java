@@ -1,10 +1,10 @@
 package edu.myhug.repository;
 
-import java.util.List;
+import edu.myhug.domain.Campus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import edu.myhug.domain.Campus;
+import java.util.List;
 
 public interface CampusRepository extends JpaRepository<Campus, String> {
     List<Campus> findByActiveTrueOrderByNameAsc();

@@ -1,3 +1,112 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head(#{portal.profileTitle})}"></head><body class="portal-page"><header th:replace="~{fragments/common :: navigation}"></header><main class="portal-container"><div th:replace="~{fragments/common :: flash}"></div>
-<div class="portal-heading"><div><p class="eyebrow">MY PROFILE</p><h1 th:text="${@portalText.t('Thông tin sinh viên','Student profile')}"></h1><p th:text="${@portalText.t('Kiểm tra thông tin định danh và cập nhật cách nhà trường liên hệ với bạn.','Review your student details and keep your contact information up to date.')}"></p></div></div><div class="portal-detail-layout"><section class="card card-pad"><h2 class="section-title" th:text="${@portalText.t('Thông tin định danh','Student identity')}"></h2><div class="profile-summary"><div><small th:text="${@portalText.t('Họ và tên','Full name')}"></small><strong th:text="${profile.fullName}"></strong></div><div><small th:text="${@portalText.t('MSSV','Student ID')}"></small><strong th:text="${profile.studentId}"></strong></div><div><small th:text="${@portalText.t('Năm sinh','Birth year')}"></small><strong th:text="${profile.birthYear}"></strong></div><div><small th:text="${@portalText.t('Cơ sở','Campus')}"></small><strong th:text="${campusName}"></strong></div></div><h2 class="section-title" th:text="${@portalText.t('Thông tin liên hệ','Contact information')}"></h2><form th:action="@{/student/profile}" method="post" class="portal-stack"><div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="160" required th:value="${profile.email}"></div><div class="field"><label for="phone" th:text="${@portalText.t('Số điện thoại','Phone number')}"></label><input id="phone" name="phone" type="tel" pattern="0[0-9]{9}" maxlength="10" required th:value="${profile.phone}"><small class="muted" th:text="${@portalText.t('Số điện thoại Việt Nam gồm 10 chữ số, bắt đầu bằng 0.','Ten-digit Vietnamese phone number beginning with 0.')}"></small></div><button class="button" th:text="${@portalText.t('Lưu thông tin liên hệ','Save contact details')}"></button></form></section><aside class="card card-pad"><h2 class="section-title" th:text="${@portalText.t('Thông tin chưa chính xác?','Incorrect student details?')}"></h2><p class="muted" th:text="${@portalText.t('Họ tên, mã sinh viên và cơ sở cần được nhân viên xác minh trước khi thay đổi.','Changes to your name, student ID or campus require staff verification.')}"></p><a class="button button-secondary" th:href="@{/student/cases/new}" th:text="${@portalText.t('Yêu cầu điều chỉnh','Request a correction')}"></a></aside></div>
-</main><footer th:replace="~{fragments/common :: footer}"></footer><script th:src="@{/js/portal.js}" defer></script></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{portal.profileTitle})}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <p class="eyebrow">MY PROFILE</p>
+          <h1 th:text="${@portalText.t('Thông tin sinh viên','Student profile')}"></h1>
+          <p
+            th:text="${@portalText.t('Kiểm tra thông tin định danh và cập nhật cách nhà trường liên hệ với bạn.','Review your student details and keep your contact information up to date.')}"
+          ></p>
+        </div>
+      </div>
+      <div class="portal-detail-layout">
+        <section class="card card-pad">
+          <h2
+            class="section-title"
+            th:text="${@portalText.t('Thông tin định danh','Student identity')}"
+          ></h2>
+          <div class="profile-summary">
+            <div>
+              <small th:text="${@portalText.t('Họ và tên','Full name')}"></small
+              ><strong th:text="${profile.fullName}"></strong>
+            </div>
+            <div>
+              <small th:text="${@portalText.t('MSSV','Student ID')}"></small
+              ><strong th:text="${profile.studentId}"></strong>
+            </div>
+            <div>
+              <small th:text="${@portalText.t('Năm sinh','Birth year')}"></small
+              ><strong th:text="${profile.birthYear}"></strong>
+            </div>
+            <div>
+              <small th:text="${@portalText.t('Cơ sở','Campus')}"></small
+              ><strong th:text="${campusName}"></strong>
+            </div>
+          </div>
+          <h2
+            class="section-title"
+            th:text="${@portalText.t('Thông tin liên hệ','Contact information')}"
+          ></h2>
+          <form
+            th:action="@{/student/profile}"
+            method="post"
+            class="portal-stack"
+          >
+            <div class="field">
+              <label for="email">Email</label
+              ><input
+                id="email"
+                name="email"
+                type="email"
+                maxlength="160"
+                required
+                th:value="${profile.email}"
+              />
+            </div>
+            <div class="field">
+              <label
+                for="phone"
+                th:text="${@portalText.t('Số điện thoại','Phone number')}"
+              ></label
+              ><input
+                id="phone"
+                name="phone"
+                type="tel"
+                pattern="0[0-9]{9}"
+                maxlength="10"
+                required
+                th:value="${profile.phone}"
+              /><small
+                class="muted"
+                th:text="${@portalText.t('Số điện thoại Việt Nam gồm 10 chữ số, bắt đầu bằng 0.','Ten-digit Vietnamese phone number beginning with 0.')}"
+              ></small>
+            </div>
+            <button
+              class="button"
+              th:text="${@portalText.t('Lưu thông tin liên hệ','Save contact details')}"
+            ></button>
+          </form>
+        </section>
+        <aside class="card card-pad">
+          <h2
+            class="section-title"
+            th:text="${@portalText.t('Thông tin chưa chính xác?','Incorrect student details?')}"
+          ></h2>
+          <p
+            class="muted"
+            th:text="${@portalText.t('Họ tên, mã sinh viên và cơ sở cần được nhân viên xác minh trước khi thay đổi.','Changes to your name, student ID or campus require staff verification.')}"
+          ></p>
+          <a
+            class="button button-secondary"
+            th:href="@{/student/cases/new}"
+            th:text="${@portalText.t('Yêu cầu điều chỉnh','Request a correction')}"
+          ></a>
+        </aside>
+      </div>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      th:src="@{/js/portal.js}"
+      defer
+    ></script>
+  </body>
+</html>

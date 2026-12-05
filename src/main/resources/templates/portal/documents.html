@@ -1,3 +1,77 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head(#{portal.documentsTitle})}"></head><body class="portal-page"><header th:replace="~{fragments/common :: navigation}"></header><main class="portal-container"><div th:replace="~{fragments/common :: flash}"></div>
-<div class="portal-heading"><div><p class="eyebrow">MY DOCUMENTS</p><h1 th:text="${@portalText.t('Kết quả và tài liệu','Results and documents')}"></h1><p th:text="${@portalText.t('Kết quả được phát hành sau khi hồ sơ đã được duyệt.','Results are issued after your application is approved.')}"></p></div><a class="button button-secondary" th:href="@{/student/applications}" th:text="${@portalText.t('Theo dõi hồ sơ','Track applications')}"></a></div><div class="portal-card-grid"><article class="card procedure-card" th:each="a : ${items}"><span class="status application-approved" th:text="${@portalText.t('Đã phát hành','Issued')}"></span><h2 th:text="${definitions[a.procedureId].title}"></h2><p class="muted" th:text="${a.reference}"></p><p th:text="${a.resultNote}"></p><a class="button" th:href="@{/student/applications/{id}/result(id=${a.applicationId})}" th:text="${@portalText.t('Xem và tải kết quả','View and download result')}"></a><a th:if="${a.delivery == 'CAMPUS'}" class="button button-secondary" th:href="@{/student/appointments}" th:text="${@portalText.t('Đặt lịch nhận tại cơ sở','Book campus collection')}"></a></article></div><div class="empty-state card" th:if="${#lists.isEmpty(items)}"><h2 th:text="${@portalText.t('Chưa có kết quả được phát hành','No results issued yet')}"></h2><p th:text="${@portalText.t('Bạn sẽ nhận thông báo khi hồ sơ được duyệt.','You will be notified when your application is approved.')}"></p><a class="button" th:href="@{/student/procedures}" th:text="${@portalText.t('Tạo hồ sơ mới','New application')}"></a></div>
-</main><footer th:replace="~{fragments/common :: footer}"></footer><script th:src="@{/js/portal.js}" defer></script></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{portal.documentsTitle})}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <p class="eyebrow">MY DOCUMENTS</p>
+          <h1 th:text="${@portalText.t('Kết quả và tài liệu','Results and documents')}"></h1>
+          <p
+            th:text="${@portalText.t('Kết quả được phát hành sau khi hồ sơ đã được duyệt.','Results are issued after your application is approved.')}"
+          ></p>
+        </div>
+        <a
+          class="button button-secondary"
+          th:href="@{/student/applications}"
+          th:text="${@portalText.t('Theo dõi hồ sơ','Track applications')}"
+        ></a>
+      </div>
+      <div class="portal-card-grid">
+        <article
+          class="card procedure-card"
+          th:each="a : ${items}"
+        >
+          <span
+            class="status application-approved"
+            th:text="${@portalText.t('Đã phát hành','Issued')}"
+          ></span>
+          <h2 th:text="${definitions[a.procedureId].title}"></h2>
+          <p
+            class="muted"
+            th:text="${a.reference}"
+          ></p>
+          <p th:text="${a.resultNote}"></p>
+          <a
+            class="button"
+            th:href="@{/student/applications/{id}/result(id=${a.applicationId})}"
+            th:text="${@portalText.t('Xem và tải kết quả','View and download result')}"
+          ></a
+          ><a
+            th:if="${a.delivery == 'CAMPUS'}"
+            class="button button-secondary"
+            th:href="@{/student/appointments}"
+            th:text="${@portalText.t('Đặt lịch nhận tại cơ sở','Book campus collection')}"
+          ></a>
+        </article>
+      </div>
+      <div
+        class="empty-state card"
+        th:if="${#lists.isEmpty(items)}"
+      >
+        <h2
+          th:text="${@portalText.t('Chưa có kết quả được phát hành','No results issued yet')}"
+        ></h2>
+        <p
+          th:text="${@portalText.t('Bạn sẽ nhận thông báo khi hồ sơ được duyệt.','You will be notified when your application is approved.')}"
+        ></p>
+        <a
+          class="button"
+          th:href="@{/student/procedures}"
+          th:text="${@portalText.t('Tạo hồ sơ mới','New application')}"
+        ></a>
+      </div>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      th:src="@{/js/portal.js}"
+      defer
+    ></script>
+  </body>
+</html>

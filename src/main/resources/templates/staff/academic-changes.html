@@ -1,23 +1,116 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('Duyệt yêu cầu đổi lớp học phần')}"></head>
-<body class="portal-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="portal-container">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="portal-heading"><div><p class="eyebrow">PHÒNG ĐÀO TẠO</p><h1>Duyệt yêu cầu đổi lớp học phần</h1><p>Kiểm tra lý do, chỗ trống và lịch trước khi quyết định. Chỉ yêu cầu thuộc cơ sở của bạn được hiển thị.</p></div><span class="status" th:text="${requests.size() + ' yêu cầu chờ'}">0 yêu cầu</span></div>
-  <section class="portal-stack">
-    <article class="card card-pad" th:each="item : ${requests}">
-      <div class="case-status-heading"><div><p class="eyebrow" th:text="${item.request.requestId}">Mã</p><h2 class="section-title" th:text="${item.student.fullName + ' · ' + item.student.studentCode}">Sinh viên</h2></div><span class="status">Đang chờ duyệt</span></div>
-      <div class="form-grid academic-review-summary"><div><small class="muted">Học phần</small><strong th:text="${item.course.courseCode + ' · ' + item.course.name}"></strong></div><div><small class="muted">Đổi lớp</small><strong th:text="${item.from.sectionCode + ' → ' + item.to.sectionCode}"></strong></div><div><small class="muted">Lịch mới</small><strong th:text="${T(java.time.DayOfWeek).of(item.to.dayOfWeek).getDisplayName(T(java.time.format.TextStyle).FULL, #locale) + ' · ' + #temporals.format(item.to.startsAt,'HH:mm') + '–' + #temporals.format(item.to.endsAt,'HH:mm') + ' · ' + item.to.room}"></strong></div><div><small class="muted">Lý do sinh viên</small><strong th:text="${item.request.reason}"></strong></div></div>
-      <form th:action="@{/staff/academic-changes/{id}/decision(id=${item.request.requestId})}" method="post" class="academic-review-form">
-        <div class="field"><label th:for="${'decision-note-' + item.request.requestId}">Ghi chú quyết định (sinh viên sẽ nhận được)</label><input th:id="${'decision-note-' + item.request.requestId}" name="note" required minlength="4" maxlength="500" placeholder="Ví dụ: Còn chỗ, không trùng lịch; đã cập nhật lớp mới."></div>
-        <div class="button-row"><button class="button" type="submit" name="approve" value="true">Duyệt và đổi lớp</button><button class="button button-danger" type="submit" name="approve" value="false">Từ chối</button></div>
-      </form>
-    </article>
-    <div class="empty-state card" th:if="${#lists.isEmpty(requests)}"><strong>Chưa có yêu cầu đổi lớp chờ duyệt</strong><p>Yêu cầu mới sẽ xuất hiện sau khi sinh viên gửi từ trang Đăng ký tín chỉ.</p></div>
-  </section>
-</main>
-<footer th:replace="~{fragments/common :: footer}"></footer>
-</body>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Duyệt yêu cầu đổi lớp học phần')}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <p class="eyebrow">PHÒNG ĐÀO TẠO</p>
+          <h1>Duyệt yêu cầu đổi lớp học phần</h1>
+          <p>
+            Kiểm tra lý do, chỗ trống và lịch trước khi quyết định. Chỉ yêu cầu thuộc cơ sở của bạn
+            được hiển thị.
+          </p>
+        </div>
+        <span
+          class="status"
+          th:text="${requests.size() + ' yêu cầu chờ'}"
+          >0 yêu cầu</span
+        >
+      </div>
+      <section class="portal-stack">
+        <article
+          class="card card-pad"
+          th:each="item : ${requests}"
+        >
+          <div class="case-status-heading">
+            <div>
+              <p
+                class="eyebrow"
+                th:text="${item.request.requestId}"
+              >
+                Mã
+              </p>
+              <h2
+                class="section-title"
+                th:text="${item.student.fullName + ' · ' + item.student.studentCode}"
+              >
+                Sinh viên
+              </h2>
+            </div>
+            <span class="status">Đang chờ duyệt</span>
+          </div>
+          <div class="form-grid academic-review-summary">
+            <div>
+              <small class="muted">Học phần</small
+              ><strong th:text="${item.course.courseCode + ' · ' + item.course.name}"></strong>
+            </div>
+            <div>
+              <small class="muted">Đổi lớp</small
+              ><strong th:text="${item.from.sectionCode + ' → ' + item.to.sectionCode}"></strong>
+            </div>
+            <div>
+              <small class="muted">Lịch mới</small
+              ><strong
+                th:text="${T(java.time.DayOfWeek).of(item.to.dayOfWeek).getDisplayName(T(java.time.format.TextStyle).FULL, #locale) + ' · ' + #temporals.format(item.to.startsAt,'HH:mm') + '–' + #temporals.format(item.to.endsAt,'HH:mm') + ' · ' + item.to.room}"
+              ></strong>
+            </div>
+            <div>
+              <small class="muted">Lý do sinh viên</small
+              ><strong th:text="${item.request.reason}"></strong>
+            </div>
+          </div>
+          <form
+            th:action="@{/staff/academic-changes/{id}/decision(id=${item.request.requestId})}"
+            method="post"
+            class="academic-review-form"
+          >
+            <div class="field">
+              <label th:for="${'decision-note-' + item.request.requestId}"
+                >Ghi chú quyết định (sinh viên sẽ nhận được)</label
+              ><input
+                th:id="${'decision-note-' + item.request.requestId}"
+                name="note"
+                required
+                minlength="4"
+                maxlength="500"
+                placeholder="Ví dụ: Còn chỗ, không trùng lịch; đã cập nhật lớp mới."
+              />
+            </div>
+            <div class="button-row">
+              <button
+                class="button"
+                type="submit"
+                name="approve"
+                value="true"
+              >
+                Duyệt và đổi lớp</button
+              ><button
+                class="button button-danger"
+                type="submit"
+                name="approve"
+                value="false"
+              >
+                Từ chối
+              </button>
+            </div>
+          </form>
+        </article>
+        <div
+          class="empty-state card"
+          th:if="${#lists.isEmpty(requests)}"
+        >
+          <strong>Chưa có yêu cầu đổi lớp chờ duyệt</strong>
+          <p>Yêu cầu mới sẽ xuất hiện sau khi sinh viên gửi từ trang Đăng ký tín chỉ.</p>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
 </html>

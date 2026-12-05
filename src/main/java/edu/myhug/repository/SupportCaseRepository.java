@@ -1,7 +1,6 @@
 package edu.myhug.repository;
 
-import java.util.List;
-import java.util.Optional;
+import edu.myhug.domain.SupportCase;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,67 +9,89 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import edu.myhug.domain.SupportCase;
+import java.util.List;
+import java.util.Optional;
 
 public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> {
-    @EntityGraph(attributePaths = { "campus", "service" })
-    Page<SupportCase> findByStudent_AccountIdOrderByUpdatedAtDesc(Long studentId, Pageable pageable);
+    @EntityGraph(attributePaths = {"campus", "service"})
+    Page<SupportCase> findByStudent_AccountIdOrderByUpdatedAtDesc(
+            Long studentId, Pageable pageable);
 
-    @EntityGraph(attributePaths = { "campus", "service", "assignee" })
-    Page<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(Long studentId, List<String> statuses, Pageable pageable);
+    @EntityGraph(attributePaths = {"campus", "service", "assignee"})
+    Page<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
+            Long studentId, List<String> statuses, Pageable pageable);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
     Page<SupportCase> findByCampus_CampusIdOrderByUpdatedAtDesc(String campusId, Pageable pageable);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
-    Page<SupportCase> findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(String campusId, List<String> statuses, Pageable pageable);
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+    Page<SupportCase> findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(
+            String campusId, List<String> statuses, Pageable pageable);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
-    Page<SupportCase> findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
-            String campusId, String department, List<String> statuses, Pageable pageable);
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+    Page<SupportCase>
+            findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
+                    String campusId, String department, List<String> statuses, Pageable pageable);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
-    List<SupportCase> findByCampus_CampusIdAndStatusOrderByUpdatedAtDesc(String campusId, String status);
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+    List<SupportCase> findByCampus_CampusIdAndStatusOrderByUpdatedAtDesc(
+            String campusId, String status);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
     List<SupportCase> findByStatusOrderByUpdatedAtDesc(String status);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
-    List<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(Long studentId, List<String> statuses);
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+    List<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
+            Long studentId, List<String> statuses);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
     Optional<SupportCase> findByCaseIdAndStudent_AccountId(Long caseId, Long studentId);
 
-    @EntityGraph(attributePaths = { "assignee" })
-    Optional<SupportCase> findByCaseNumberIgnoreCaseAndStudent_AccountId(String caseNumber, Long studentId);
+    @EntityGraph(attributePaths = {"assignee"})
+    Optional<SupportCase> findByCaseNumberIgnoreCaseAndStudent_AccountId(
+            String caseNumber, Long studentId);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
     Optional<SupportCase> findByCaseId(Long caseId);
 
-    @EntityGraph(attributePaths = { "student", "campus", "service", "assignee" })
-    List<SupportCase> findTop12ByCampus_CampusIdAndStatusInOrderByCreatedAtAsc(String campusId, List<String> statuses);
+    @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+    List<SupportCase> findTop12ByCampus_CampusIdAndStatusInOrderByCreatedAtAsc(
+            String campusId, List<String> statuses);
+
     long countByCampus_CampusIdAndStatusIn(String campusId, List<String> statuses);
+
     long countByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusIn(
             String campusId, String department, List<String> statuses);
+
     long countByStatus(String status);
+
     long countByChannel(String channel);
+
     long countByStatusIn(List<String> statuses);
+
     long countByStatusInAndSlaDueAtBefore(List<String> statuses, java.time.LocalDateTime dateTime);
 
     @Query("select c.status as status, count(c) as total from SupportCase c group by c.status")
     List<CaseStatusCount> countCasesByStatus();
 
-    @Query("select c.status as status, count(c) as total from SupportCase c where c.campus.campusId = :campusId group by c.status")
+    @Query(
+            "select c.status as status, count(c) as total from SupportCase c where"
+                    + " c.campus.campusId = :campusId group by c.status")
     List<CaseStatusCount> countCasesByStatusAndCampus(@Param("campusId") String campusId);
 
     interface CaseStatusCount {
         String getStatus();
+
         long getTotal();
     }
 
-    @Query("select c from SupportCase c where c.campus.campusId = :campusId and "
-            + "(:status is null or c.status = :status) and "
-            + "(:serviceId is null or c.service.serviceId = :serviceId) order by c.updatedAt desc")
-    Page<SupportCase> searchStaffQueue(@Param("campusId") String campusId,
-            @Param("status") String status, @Param("serviceId") String serviceId, Pageable pageable);
+    @Query(
+            "select c from SupportCase c where c.campus.campusId = :campusId and (:status is null"
+                    + " or c.status = :status) and (:serviceId is null or c.service.serviceId ="
+                    + " :serviceId) order by c.updatedAt desc")
+    Page<SupportCase> searchStaffQueue(
+            @Param("campusId") String campusId,
+            @Param("status") String status,
+            @Param("serviceId") String serviceId,
+            Pageable pageable);
 }

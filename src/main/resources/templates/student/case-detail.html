@@ -1,68 +1,277 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head(#{case.detailTitle})}"></head>
-<body>
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="container-wide">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="page-head">
-    <div><p class="eyebrow" th:text="${supportCase.caseNumber}">MH-CASE</p><h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1><p><span th:text="${supportCase.service.name}">Dịch vụ</span> · <span th:text="${supportCase.campus.name}">Cơ sở</span></p></div>
-    <a class="button button-secondary" th:href="@{/student}" th:text="#{case.back}">Quay lại</a>
-  </div>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{case.detailTitle})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container-wide">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="page-head">
+        <div>
+          <p
+            class="eyebrow"
+            th:text="${supportCase.caseNumber}"
+          >
+            MH-CASE
+          </p>
+          <h1 th:text="${supportCase.subject}">Yêu cầu hỗ trợ</h1>
+          <p>
+            <span th:text="${supportCase.service.name}">Dịch vụ</span> ·
+            <span th:text="${supportCase.campus.name}">Cơ sở</span>
+          </p>
+        </div>
+        <a
+          class="button button-secondary"
+          th:href="@{/student}"
+          th:text="#{case.back}"
+          >Quay lại</a
+        >
+      </div>
 
-  <div th:if="${feedback != null and feedback.rating <= 2 and supportCase.status == 'IN_PROGRESS'}" class="notice workflow-callout" th:text="${@portalText.t('Yêu cầu đã được mở lại theo đánh giá của bạn; nhân viên đang tiếp tục theo dõi.','Your rating reopened the request; the assigned staff member is following up.')}"></div>
-  <div class="grid grid-2">
-    <section class="card card-pad">
-      <div class="case-status-heading"><h2 class="section-title" th:text="#{case.status}">Tình trạng yêu cầu</h2><span class="status" th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}">OPEN</span></div>
-      <p class="muted" th:text="${supportCase.summary}">Nội dung yêu cầu</p>
-      <dl class="detail-grid">
-        <dt th:text="#{case.caseNumber}">Mã yêu cầu</dt><dd th:text="${supportCase.caseNumber}">MH-CASE</dd>
-        <dt th:text="#{case.createdAt}">Ngày gửi</dt><dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
-        <dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt><dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
-        <dt th:text="#{case.assignee}">Nhân viên phụ trách</dt><dd th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : @portalText.t('Đang chờ phân công','Awaiting assignment')}">Chưa được phân công</dd>
-      </dl>
-    </section>
+      <div
+        th:if="${feedback != null and feedback.rating <= 2 and supportCase.status == 'IN_PROGRESS'}"
+        class="notice workflow-callout"
+        th:text="${@portalText.t('Yêu cầu đã được mở lại theo đánh giá của bạn; nhân viên đang tiếp tục theo dõi.','Your rating reopened the request; the assigned staff member is following up.')}"
+      ></div>
+      <div class="grid grid-2">
+        <section class="card card-pad">
+          <div class="case-status-heading">
+            <h2
+              class="section-title"
+              th:text="#{case.status}"
+            >
+              Tình trạng yêu cầu
+            </h2>
+            <span
+              class="status"
+              th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
+              th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
+              >OPEN</span
+            >
+          </div>
+          <p
+            class="muted"
+            th:text="${supportCase.summary}"
+          >
+            Nội dung yêu cầu
+          </p>
+          <dl class="detail-grid">
+            <dt th:text="#{case.caseNumber}">Mã yêu cầu</dt>
+            <dd th:text="${supportCase.caseNumber}">MH-CASE</dd>
+            <dt th:text="#{case.createdAt}">Ngày gửi</dt>
+            <dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
+            <dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt>
+            <dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
+            <dt th:text="#{case.assignee}">Nhân viên phụ trách</dt>
+            <dd
+              th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : @portalText.t('Đang chờ phân công','Awaiting assignment')}"
+            >
+              Chưa được phân công
+            </dd>
+          </dl>
+        </section>
 
-    <section class="card card-pad">
-      <h2 class="section-title">Trao đổi riêng với nhân viên</h2>
-      <p class="muted">Tin nhắn của bạn được lưu cùng yêu cầu này. Người phụ trách và nhóm hỗ trợ có thể đọc để tiếp tục xử lý.</p>
-      <p class="small muted" th:if="${#lists.isEmpty(messages)}">Chưa có tin nhắn. Mở cuộc trò chuyện để gửi nội dung đầu tiên.</p>
-      <p class="small muted" th:unless="${#lists.isEmpty(messages)}" th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}">0 tin nhắn</p>
-      <a class="button" th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}">Mở chat 1:1</a>
-    </section>
-  </div>
+        <section class="card card-pad">
+          <h2 class="section-title">Trao đổi riêng với nhân viên</h2>
+          <p class="muted">
+            Tin nhắn của bạn được lưu cùng yêu cầu này. Người phụ trách và nhóm hỗ trợ có thể đọc để
+            tiếp tục xử lý.
+          </p>
+          <p
+            class="small muted"
+            th:if="${#lists.isEmpty(messages)}"
+          >
+            Chưa có tin nhắn. Mở cuộc trò chuyện để gửi nội dung đầu tiên.
+          </p>
+          <p
+            class="small muted"
+            th:unless="${#lists.isEmpty(messages)}"
+            th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}"
+          >
+            0 tin nhắn
+          </p>
+          <a
+            class="button"
+            th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}"
+            >Mở chat 1:1</a
+          >
+        </section>
+      </div>
 
-  <section class="card card-pad case-next-step">
-    <div class="case-next-step-icon" aria-hidden="true" th:text="${supportCase.status == 'WAITING_STUDENT' ? '!' : (supportCase.status == 'RESOLVED' ? '✓' : '↗')}"></div>
-    <div class="case-next-step-copy">
-      <strong th:switch="${supportCase.status}">
-        <span th:case="'OPEN'" th:text="${@portalText.t('Bước tiếp theo: bộ phận tiếp nhận sẽ phân công nhân viên.','Next: the department will assign a staff member.')}"></span>
-        <span th:case="'IN_PROGRESS'" th:text="${@portalText.t('Bước tiếp theo: nhân viên phụ trách tiếp tục xử lý.','Next: your assigned staff member continues processing.')}"></span>
-        <span th:case="'WAITING_STUDENT'" th:text="${@portalText.t('Bước tiếp theo: bạn cần trả lời hoặc gửi thông tin bổ sung trong chat.','Next: reply or add information in the chat.')}"></span>
-        <span th:case="'APPROVAL_PENDING'" th:text="${@portalText.t('Bước tiếp theo: quản lý đúng phòng ban duyệt kết quả nhân viên đã gửi.','Next: the responsible department manager reviews the staff outcome.')}"></span>
-        <span th:case="'RESOLVED'" th:text="${@portalText.t('Kết quả đã được quản lý duyệt. Bạn có thể xem và đánh giá dịch vụ.','The manager approved the outcome. You can review it and rate the service.')}"></span>
-        <span th:case="*" th:text="${@portalText.t('Yêu cầu đã hoàn tất.','This request is complete.')}"></span>
-      </strong>
-      <p th:if="${supportCase.slaDueAt != null}" th:text="${@portalText.t('Hạn phản hồi dự kiến: ','Expected response by: ') + #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy · HH:mm')}"></p>
-      <a class="text-link" th:if="${supportCase.status == 'WAITING_STUDENT'}" th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}" th:text="${@portalText.t('Mở chat và phản hồi →','Open chat and reply →')}"></a>
-    </div>
-  </section>
-  <div class="case-timeline-wrap" th:replace="~{support/case-timeline :: timeline(${timeline})}"></div>
+      <section class="card card-pad case-next-step">
+        <div
+          class="case-next-step-icon"
+          aria-hidden="true"
+          th:text="${supportCase.status == 'WAITING_STUDENT' ? '!' : (supportCase.status == 'RESOLVED' ? '✓' : '↗')}"
+        ></div>
+        <div class="case-next-step-copy">
+          <strong th:switch="${supportCase.status}">
+            <span
+              th:case="'OPEN'"
+              th:text="${@portalText.t('Bước tiếp theo: bộ phận tiếp nhận sẽ phân công nhân viên.','Next: the department will assign a staff member.')}"
+            ></span>
+            <span
+              th:case="'IN_PROGRESS'"
+              th:text="${@portalText.t('Bước tiếp theo: nhân viên phụ trách tiếp tục xử lý.','Next: your assigned staff member continues processing.')}"
+            ></span>
+            <span
+              th:case="'WAITING_STUDENT'"
+              th:text="${@portalText.t('Bước tiếp theo: bạn cần trả lời hoặc gửi thông tin bổ sung trong chat.','Next: reply or add information in the chat.')}"
+            ></span>
+            <span
+              th:case="'APPROVAL_PENDING'"
+              th:text="${@portalText.t('Bước tiếp theo: quản lý đúng phòng ban duyệt kết quả nhân viên đã gửi.','Next: the responsible department manager reviews the staff outcome.')}"
+            ></span>
+            <span
+              th:case="'RESOLVED'"
+              th:text="${@portalText.t('Kết quả đã được quản lý duyệt. Bạn có thể xem và đánh giá dịch vụ.','The manager approved the outcome. You can review it and rate the service.')}"
+            ></span>
+            <span
+              th:case="*"
+              th:text="${@portalText.t('Yêu cầu đã hoàn tất.','This request is complete.')}"
+            ></span>
+          </strong>
+          <p
+            th:if="${supportCase.slaDueAt != null}"
+            th:text="${@portalText.t('Hạn phản hồi dự kiến: ','Expected response by: ') + #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy · HH:mm')}"
+          ></p>
+          <a
+            class="text-link"
+            th:if="${supportCase.status == 'WAITING_STUDENT'}"
+            th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}"
+            th:text="${@portalText.t('Mở chat và phản hồi →','Open chat and reply →')}"
+          ></a>
+        </div>
+      </section>
+      <div
+        class="case-timeline-wrap"
+        th:replace="~{support/case-timeline :: timeline(${timeline})}"
+      ></div>
 
-  <section class="card card-pad" style="margin-top:18px" th:if="${feedback != null}">
-    <h2 class="section-title" th:text="#{case.feedback}">Đánh giá dịch vụ</h2>
-    <div class="notice notice-success"><strong><span th:text="#{case.thankYou}">Cảm ơn bạn đã đánh giá dịch vụ</span> <span th:text="${feedback.rating}">5</span>/5.</strong><p th:if="${feedback.comment != null}" th:text="${feedback.comment}">Góp ý</p></div>
-  </section>
-  <section class="card card-pad" style="margin-top:18px" th:if="${feedback == null and (supportCase.status == 'RESOLVED' or supportCase.status == 'CLOSED')}">
-    <h2 class="section-title" th:text="#{case.feedback}">Đánh giá dịch vụ</h2>
-    <p class="small muted" th:text="${@portalText.t('Đánh giá 1–2 sao sẽ tự mở lại yêu cầu để nhân viên tiếp tục xem xét.','A 1–2 star rating automatically reopens the request for follow-up.')}"></p>
-    <form th:action="@{/student/cases/{id}/feedback(id=${supportCase.caseId})}" th:object="${feedbackForm}" method="post" class="form-grid">
-      <div class="field"><label for="rating" th:text="#{case.rating}">Mức hài lòng</label><select id="rating" th:field="*{rating}" required><option value="0" th:text="#{case.chooseRating}">Chọn số sao</option><option value="5" th:text="#{case.verySatisfied}">5 sao · Rất hài lòng</option><option value="4" th:text="#{case.satisfied}">4 sao · Hài lòng</option><option value="3" th:text="#{case.neutral}">3 sao · Bình thường</option><option value="2" th:text="#{case.unsatisfied}">2 sao · Chưa hài lòng</option><option value="1" th:text="#{case.veryUnsatisfied}">1 sao · Không hài lòng</option></select><span class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></span></div>
-      <div class="field"><label for="feedback-comment" th:text="#{case.comment}">Góp ý (không bắt buộc)</label><input id="feedback-comment" th:field="*{comment}" maxlength="500" th:placeholder="#{case.commentPlaceholder}"></div>
-      <div class="form-actions"><button class="button" type="submit" th:text="#{case.sendFeedback}">Gửi đánh giá</button></div>
-    </form>
-  </section>
-</main>
-<footer th:replace="~{fragments/common :: footer}"></footer>
-</body>
+      <section
+        class="card card-pad"
+        style="margin-top: 18px"
+        th:if="${feedback != null}"
+      >
+        <h2
+          class="section-title"
+          th:text="#{case.feedback}"
+        >
+          Đánh giá dịch vụ
+        </h2>
+        <div class="notice notice-success">
+          <strong
+            ><span th:text="#{case.thankYou}">Cảm ơn bạn đã đánh giá dịch vụ</span>
+            <span th:text="${feedback.rating}">5</span>/5.</strong
+          >
+          <p
+            th:if="${feedback.comment != null}"
+            th:text="${feedback.comment}"
+          >
+            Góp ý
+          </p>
+        </div>
+      </section>
+      <section
+        class="card card-pad"
+        style="margin-top: 18px"
+        th:if="${feedback == null and (supportCase.status == 'RESOLVED' or supportCase.status == 'CLOSED')}"
+      >
+        <h2
+          class="section-title"
+          th:text="#{case.feedback}"
+        >
+          Đánh giá dịch vụ
+        </h2>
+        <p
+          class="small muted"
+          th:text="${@portalText.t('Đánh giá 1–2 sao sẽ tự mở lại yêu cầu để nhân viên tiếp tục xem xét.','A 1–2 star rating automatically reopens the request for follow-up.')}"
+        ></p>
+        <form
+          th:action="@{/student/cases/{id}/feedback(id=${supportCase.caseId})}"
+          th:object="${feedbackForm}"
+          method="post"
+          class="form-grid"
+        >
+          <div class="field">
+            <label
+              for="rating"
+              th:text="#{case.rating}"
+              >Mức hài lòng</label
+            ><select
+              id="rating"
+              th:field="*{rating}"
+              required
+            >
+              <option
+                value="0"
+                th:text="#{case.chooseRating}"
+              >
+                Chọn số sao
+              </option>
+              <option
+                value="5"
+                th:text="#{case.verySatisfied}"
+              >
+                5 sao · Rất hài lòng
+              </option>
+              <option
+                value="4"
+                th:text="#{case.satisfied}"
+              >
+                4 sao · Hài lòng
+              </option>
+              <option
+                value="3"
+                th:text="#{case.neutral}"
+              >
+                3 sao · Bình thường
+              </option>
+              <option
+                value="2"
+                th:text="#{case.unsatisfied}"
+              >
+                2 sao · Chưa hài lòng
+              </option>
+              <option
+                value="1"
+                th:text="#{case.veryUnsatisfied}"
+              >
+                1 sao · Không hài lòng
+              </option></select
+            ><span
+              class="field-error"
+              th:if="${#fields.hasErrors('rating')}"
+              th:errors="*{rating}"
+            ></span>
+          </div>
+          <div class="field">
+            <label
+              for="feedback-comment"
+              th:text="#{case.comment}"
+              >Góp ý (không bắt buộc)</label
+            ><input
+              id="feedback-comment"
+              th:field="*{comment}"
+              maxlength="500"
+              th:placeholder="#{case.commentPlaceholder}"
+            />
+          </div>
+          <div class="form-actions">
+            <button
+              class="button"
+              type="submit"
+              th:text="#{case.sendFeedback}"
+            >
+              Gửi đánh giá
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
 </html>

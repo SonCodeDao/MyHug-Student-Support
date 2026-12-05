@@ -1,15 +1,15 @@
 package edu.myhug.repository;
 
-import java.util.Optional;
+import edu.myhug.domain.Feedback;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import edu.myhug.domain.Feedback;
+import java.util.Optional;
 
 public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
-    @EntityGraph(attributePaths = { "account", "supportCase" })
+    @EntityGraph(attributePaths = {"account", "supportCase"})
     Optional<Feedback> findBySupportCase_CaseIdAndAccount_AccountId(Long caseId, Long accountId);
 
     boolean existsBySupportCase_CaseIdAndAccount_AccountId(Long caseId, Long accountId);

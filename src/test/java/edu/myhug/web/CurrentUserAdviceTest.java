@@ -5,9 +5,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import edu.myhug.repository.NotificationRepository;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
-import edu.myhug.repository.NotificationRepository;
 
 class CurrentUserAdviceTest {
     private final NotificationRepository notifications = mock(NotificationRepository.class);
@@ -37,8 +38,9 @@ class CurrentUserAdviceTest {
         assertEquals(0, advice.unreadNotificationCount(guest));
 
         MockHttpServletRequest signedIn = new MockHttpServletRequest();
-        signedIn.getSession().setAttribute("myhugUser",
-                new SessionUser(42L, "student", "Student", "STUDENT", "cs1"));
+        signedIn.getSession()
+                .setAttribute(
+                        "myhugUser", new SessionUser(42L, "student", "Student", "STUDENT", "cs1"));
         when(notifications.countByAccount_AccountIdAndReadAtIsNull(42L)).thenReturn(3L);
 
         assertEquals(3L, advice.unreadNotificationCount(signedIn));

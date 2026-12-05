@@ -14,9 +14,11 @@ public class PortalText {
             default -> t("Hướng dẫn MyHug", "MyHug guidance");
         };
     }
+
     public String t(String vi, String en) {
         return "en".equals(LocaleContextHolder.getLocale().getLanguage()) ? en : vi;
     }
+
     public String status(String value) {
         return switch (value == null ? "" : value) {
             case "DRAFT" -> t("Bản nháp", "Draft");

@@ -2,132 +2,280 @@ package edu.myhug.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import java.time.LocalDateTime;
-import java.util.*;
-import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockMultipartFile;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import edu.myhug.domain.*;
 import edu.myhug.repository.*;
 import edu.myhug.web.PortalText;
 import edu.myhug.web.SessionUser;
 
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
+
+import java.time.LocalDateTime;
+import java.util.*;
+
 class ApplicationServiceTest {
-    @Test void anotherStudentCannotReadTheApplication() {
+    @Test
+    void anotherStudentCannotReadTheApplication() {
         var f = new Fixture();
-        assertThrows(IllegalArgumentException.class, () -> f.service.accessible(10L, new SessionUser(2L, "other", "Other student", "STUDENT", "cs1")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.accessible(
+                                10L,
+                                new SessionUser(2L, "other", "Other student", "STUDENT", "cs1")));
     }
-    @Test void staffAtAnotherCampusCannotReadTheApplication() {
+
+    @Test
+    void staffAtAnotherCampusCannotReadTheApplication() {
         var f = new Fixture();
-        assertThrows(IllegalArgumentException.class, () -> f.service.accessible(10L, new SessionUser(3L, "staff", "Staff", "STAFF", "cs2")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.accessible(
+                                10L, new SessionUser(3L, "staff", "Staff", "STAFF", "cs2")));
     }
-    @Test void submissionRequiresProcedureSpecificFieldsEvenWithAnAttachment() {
-        var f = new Fixture(); when(f.attachments.countByApplicationIdAndAttachmentType(10L, "STUDENT")).thenReturn(1L);
-        assertThrows(IllegalArgumentException.class, () -> f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of(), f.student));
+
+    @Test
+    void submissionRequiresProcedureSpecificFieldsEvenWithAnAttachment() {
+        var f = new Fixture();
+        when(f.attachments.countByApplicationIdAndAttachmentType(10L, "STUDENT")).thenReturn(1L);
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.save(
+                                10L,
+                                "Purpose longer than ten",
+                                "Supporting information",
+                                "ONLINE",
+                                true,
+                                Map.of(),
+                                f.student));
         verify(f.applications, never()).save(any());
     }
-    @Test void canSubmitProcedureWithoutFilesWhenAllFormFieldsAreComplete() {
+
+    @Test
+    void canSubmitProcedureWithoutFilesWhenAllFormFieldsAreComplete() {
         var f = new Fixture();
         f.item.setProcedureId("phuc-khao");
         when(f.procedures.findById("phuc-khao")).thenReturn(Optional.of(f.procedure("phuc-khao")));
         when(f.applications.findByStudentIdOrderByUpdatedAtDesc(1L)).thenReturn(List.of(f.item));
 
-        f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of("field_semester", "2026-1"), f.student);
+        f.service.save(
+                10L,
+                "Purpose longer than ten",
+                "Supporting information",
+                "ONLINE",
+                true,
+                Map.of("field_semester", "2026-1"),
+                f.student);
 
         assertEquals("SUBMITTED", f.item.getStatus());
         verify(f.applications).save(f.item);
         verify(f.attachments, never()).countByApplicationIdAndAttachmentType(10L, "STUDENT");
     }
-    @Test void submittingAnApplicationNotifiesTheDepartmentIntakeTeam() {
+
+    @Test
+    void submittingAnApplicationNotifiesTheDepartmentIntakeTeam() {
         var f = new Fixture();
         f.item.setProcedureId("phuc-khao");
         when(f.procedures.findById("phuc-khao")).thenReturn(Optional.of(f.procedure("phuc-khao")));
         when(f.applications.findByStudentIdOrderByUpdatedAtDesc(1L)).thenReturn(List.of(f.item));
-        var staff = new Account(); staff.setAccountId(3L); staff.setRole("STAFF");
-        when(f.accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
-                "cs1", "Phòng đào tạo", List.of("STAFF", "DEPARTMENT_MANAGER"))).thenReturn(List.of(staff));
+        var staff = new Account();
+        staff.setAccountId(3L);
+        staff.setRole("STAFF");
+        when(f.accounts
+                        .findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                                "cs1", "Phòng đào tạo", List.of("STAFF", "DEPARTMENT_MANAGER")))
+                .thenReturn(List.of(staff));
 
-        f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE", true, Map.of("field_semester", "2026-1"), f.student);
+        f.service.save(
+                10L,
+                "Purpose longer than ten",
+                "Supporting information",
+                "ONLINE",
+                true,
+                Map.of("field_semester", "2026-1"),
+                f.student);
 
         var saved = org.mockito.ArgumentCaptor.forClass(edu.myhug.domain.Notification.class);
         verify(f.notifications, times(2)).save(saved.capture());
-        assertEquals(List.of("/student/applications/10", "/staff/workspace"),
-                saved.getAllValues().stream().map(edu.myhug.domain.Notification::getActionUrl).toList());
+        assertEquals(
+                List.of("/student/applications/10", "/staff/workspace"),
+                saved.getAllValues().stream()
+                        .map(edu.myhug.domain.Notification::getActionUrl)
+                        .toList());
     }
-    @Test void anApprovedApplicationCannotBeEdited() {
-        var f = new Fixture(); f.item.setStatus("APPROVED");
-        assertThrows(IllegalArgumentException.class, () -> f.service.save(10L, "Changed purpose", "Changed information", "ONLINE", false, Map.of(), f.student));
-    }
-    @Test void aFileWithAPdfExtensionButWrongContentsIsRejected() {
+
+    @Test
+    void anApprovedApplicationCannotBeEdited() {
         var f = new Fixture();
-        var fake = new MockMultipartFile("file", "document.pdf", "application/pdf", "not a pdf".getBytes());
+        f.item.setStatus("APPROVED");
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.save(
+                                10L,
+                                "Changed purpose",
+                                "Changed information",
+                                "ONLINE",
+                                false,
+                                Map.of(),
+                                f.student));
+    }
+
+    @Test
+    void aFileWithAPdfExtensionButWrongContentsIsRejected() {
+        var f = new Fixture();
+        var fake =
+                new MockMultipartFile(
+                        "file", "document.pdf", "application/pdf", "not a pdf".getBytes());
         assertThrows(IllegalArgumentException.class, () -> f.service.upload(10L, fake, f.student));
         verify(f.attachments, never()).save(any());
     }
-    @Test void staffCannotApproveEvenBeforeApprovalIsRequested() {
+
+    @Test
+    void staffCannotApproveEvenBeforeApprovalIsRequested() {
         var f = new Fixture();
-        assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "All supporting documents checked", f.staff));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.review(
+                                10L, "APPROVED", "All supporting documents checked", f.staff));
         f.item.setStatus("SUBMITTED");
-        assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "All supporting documents checked", f.staff));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.review(
+                                10L, "APPROVED", "All supporting documents checked", f.staff));
     }
 
-    @Test void processingAndFinalApprovalBelongToDifferentPeople() {
-        var f = new Fixture(); f.item.setStatus("SUBMITTED");
+    @Test
+    void processingAndFinalApprovalBelongToDifferentPeople() {
+        var f = new Fixture();
+        f.item.setStatus("SUBMITTED");
         f.service.review(10L, "REVIEWING", "", f.staff);
         assertEquals(f.staff.accountId(), f.item.getAssigneeId());
-        f.service.review(10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
+        f.service.review(
+                10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
         assertEquals("APPROVAL_PENDING", f.item.getStatus());
-        assertThrows(IllegalArgumentException.class, () -> f.service.review(10L, "APPROVED", "Approved after independent review", f.staff));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        f.service.review(
+                                10L, "APPROVED", "Approved after independent review", f.staff));
 
-        var manager = new SessionUser(4L, "manager", "Demo Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+        var manager =
+                new SessionUser(
+                        4L,
+                        "manager",
+                        "Demo Manager",
+                        "DEPARTMENT_MANAGER",
+                        "cs1",
+                        "Phòng đào tạo");
         f.service.review(10L, "APPROVED", "Approved after independent review", manager);
         assertEquals("APPROVED", f.item.getStatus());
         assertEquals(4L, f.item.getDecisionById());
         assertNotNull(f.item.getDecisionAt());
     }
 
-    @Test void submittingWorkForApprovalNotifiesTheDepartmentManager() {
-        var f = new Fixture(); f.item.setStatus("REVIEWING"); f.item.setAssigneeId(f.staff.accountId());
-        var manager = new Account(); manager.setAccountId(4L); manager.setRole("DEPARTMENT_MANAGER");
-        when(f.accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
-                "cs1", "Phòng đào tạo", List.of("DEPARTMENT_MANAGER"))).thenReturn(List.of(manager));
+    @Test
+    void submittingWorkForApprovalNotifiesTheDepartmentManager() {
+        var f = new Fixture();
+        f.item.setStatus("REVIEWING");
+        f.item.setAssigneeId(f.staff.accountId());
+        var manager = new Account();
+        manager.setAccountId(4L);
+        manager.setRole("DEPARTMENT_MANAGER");
+        when(f.accounts
+                        .findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+                                "cs1", "Phòng đào tạo", List.of("DEPARTMENT_MANAGER")))
+                .thenReturn(List.of(manager));
 
-        f.service.review(10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
+        f.service.review(
+                10L, "APPROVAL_PENDING", "Documents checked and recommendation prepared", f.staff);
 
         var saved = org.mockito.ArgumentCaptor.forClass(edu.myhug.domain.Notification.class);
         verify(f.notifications, times(2)).save(saved.capture());
         assertEquals("/staff/applications/10", saved.getAllValues().get(1).getActionUrl());
     }
 
-    @Test void departmentManagerAssignmentRecordsTheHandoffAndNotifiesTheNewOwner() {
-        var f = new Fixture(); f.item.setStatus("SUBMITTED");
-        var target = new Account(); target.setAccountId(5L); target.setFullName("Receiving Staff"); target.setRole("STAFF"); target.setActive(true); target.setDepartment("Phòng đào tạo");
-        var campus = new Campus(); campus.setCampusId("cs1"); target.setCampus(campus);
+    @Test
+    void departmentManagerAssignmentRecordsTheHandoffAndNotifiesTheNewOwner() {
+        var f = new Fixture();
+        f.item.setStatus("SUBMITTED");
+        var target = new Account();
+        target.setAccountId(5L);
+        target.setFullName("Receiving Staff");
+        target.setRole("STAFF");
+        target.setActive(true);
+        target.setDepartment("Phòng đào tạo");
+        var campus = new Campus();
+        campus.setCampusId("cs1");
+        target.setCampus(campus);
         when(f.accounts.findById(5L)).thenReturn(Optional.of(target));
-        var manager = new SessionUser(4L, "manager", "Demo Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+        var manager =
+                new SessionUser(
+                        4L,
+                        "manager",
+                        "Demo Manager",
+                        "DEPARTMENT_MANAGER",
+                        "cs1",
+                        "Phòng đào tạo");
 
         f.service.assign(10L, 5L, "This staff member handles records", manager);
 
-        assertEquals(5L, f.item.getAssigneeId()); assertNotNull(f.item.getAssignedAt());
+        assertEquals(5L, f.item.getAssigneeId());
+        assertNotNull(f.item.getAssignedAt());
         var event = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
-        verify(f.events).save(event.capture()); assertEquals("ASSIGNED", event.getValue().getAction());
+        verify(f.events).save(event.capture());
+        assertEquals("ASSIGNED", event.getValue().getAction());
         verify(f.notifications, times(2)).save(any());
     }
 
-    @Test void departmentManagerCannotAssignAcrossCampuses() {
+    @Test
+    void departmentManagerCannotAssignAcrossCampuses() {
         var f = new Fixture();
-        var target = new Account(); target.setAccountId(5L); target.setFullName("Other Campus Staff"); target.setRole("STAFF"); target.setActive(true); target.setDepartment("Phòng đào tạo");
-        var campus = new Campus(); campus.setCampusId("cs2"); target.setCampus(campus);
+        var target = new Account();
+        target.setAccountId(5L);
+        target.setFullName("Other Campus Staff");
+        target.setRole("STAFF");
+        target.setActive(true);
+        target.setDepartment("Phòng đào tạo");
+        var campus = new Campus();
+        campus.setCampusId("cs2");
+        target.setCampus(campus);
         when(f.accounts.findById(5L)).thenReturn(Optional.of(target));
-        var manager = new SessionUser(4L, "manager", "Demo Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
-        assertThrows(IllegalArgumentException.class, () -> f.service.assign(10L, 5L, "This staff member handles records", manager));
+        var manager =
+                new SessionUser(
+                        4L,
+                        "manager",
+                        "Demo Manager",
+                        "DEPARTMENT_MANAGER",
+                        "cs1",
+                        "Phòng đào tạo");
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> f.service.assign(10L, 5L, "This staff member handles records", manager));
         verify(f.applications, never()).save(any());
     }
 
-    @Test void assignedProcessorCanTransferToAnotherStaffMemberInTheSameDepartment() {
-        var f = new Fixture(); f.item.setStatus("REVIEWING"); f.item.setAssigneeId(f.staff.accountId());
-        var target = new Account(); target.setAccountId(5L); target.setFullName("Receiving Staff"); target.setRole("STAFF"); target.setActive(true); target.setDepartment("Phòng đào tạo");
-        var campus = new Campus(); campus.setCampusId("cs1"); target.setCampus(campus);
+    @Test
+    void assignedProcessorCanTransferToAnotherStaffMemberInTheSameDepartment() {
+        var f = new Fixture();
+        f.item.setStatus("REVIEWING");
+        f.item.setAssigneeId(f.staff.accountId());
+        var target = new Account();
+        target.setAccountId(5L);
+        target.setFullName("Receiving Staff");
+        target.setRole("STAFF");
+        target.setActive(true);
+        target.setDepartment("Phòng đào tạo");
+        var campus = new Campus();
+        campus.setCampusId("cs1");
+        target.setCampus(campus);
         when(f.accounts.findById(5L)).thenReturn(Optional.of(target));
 
         f.service.assign(10L, 5L, "Switch to the records specialist", f.staff);
@@ -136,17 +284,27 @@ class ApplicationServiceTest {
         verify(f.notifications, times(3)).save(any());
     }
 
-    @Test void studentCannotDownloadManagerResultBeforeApplicationApproval() {
-        var f = new Fixture(); f.item.setStatus("APPROVAL_PENDING");
-        var file = new ApplicationAttachment(); file.setAttachmentId(88L); file.setApplicationId(10L); file.setAttachmentType("RESULT");
+    @Test
+    void studentCannotDownloadManagerResultBeforeApplicationApproval() {
+        var f = new Fixture();
+        f.item.setStatus("APPROVAL_PENDING");
+        var file = new ApplicationAttachment();
+        file.setAttachmentId(88L);
+        file.setApplicationId(10L);
+        file.setAttachmentType("RESULT");
         when(f.attachments.findById(88L)).thenReturn(Optional.of(file));
         assertThrows(IllegalArgumentException.class, () -> f.service.attachment(88L, f.student));
     }
 
-    @Test void assignedProcessorCanAttachAValidatedResultFile() throws Exception {
-        var f = new Fixture(); f.item.setStatus("REVIEWING"); f.item.setAssigneeId(f.staff.accountId());
+    @Test
+    void assignedProcessorCanAttachAValidatedResultFile() throws Exception {
+        var f = new Fixture();
+        f.item.setStatus("REVIEWING");
+        f.item.setAssigneeId(f.staff.accountId());
         when(f.attachments.countByApplicationIdAndAttachmentType(10L, "RESULT")).thenReturn(0L);
-        var pdf = new MockMultipartFile("file", "result.pdf", "application/pdf", "%PDF-1.7 demo".getBytes());
+        var pdf =
+                new MockMultipartFile(
+                        "file", "result.pdf", "application/pdf", "%PDF-1.7 demo".getBytes());
 
         f.service.uploadResult(10L, pdf, f.staff);
 
@@ -154,33 +312,69 @@ class ApplicationServiceTest {
         verify(f.attachments).save(saved.capture());
         assertEquals("RESULT", saved.getValue().getAttachmentType());
         var event = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
-        verify(f.events).save(event.capture()); assertTrue(event.getValue().isInternal());
+        verify(f.events).save(event.capture());
+        assertTrue(event.getValue().isInternal());
     }
-    @Test void internalNoteDoesNotNotifyTheStudent() {
-        var f = new Fixture(); f.item.setStatus("REVIEWING");
+
+    @Test
+    void internalNoteDoesNotNotifyTheStudent() {
+        var f = new Fixture();
+        f.item.setStatus("REVIEWING");
         f.service.review(10L, "NOTE", "A private note for staff", f.staff);
         var captured = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
-        verify(f.events).save(captured.capture()); assertTrue(captured.getValue().isInternal());
+        verify(f.events).save(captured.capture());
+        assertTrue(captured.getValue().isInternal());
         verifyNoInteractions(f.notifications);
     }
 
     private static class Fixture {
         final StudentApplicationRepository applications = mock(StudentApplicationRepository.class);
         final ProcedureDefinitionRepository procedures = mock(ProcedureDefinitionRepository.class);
-        final ApplicationAttachmentRepository attachments = mock(ApplicationAttachmentRepository.class);
+        final ApplicationAttachmentRepository attachments =
+                mock(ApplicationAttachmentRepository.class);
         final ApplicationEventRepository events = mock(ApplicationEventRepository.class);
         final AccountRepository accounts = mock(AccountRepository.class);
         final NotificationRepository notifications = mock(NotificationRepository.class);
-        final ApplicationService service = new ApplicationService(applications, procedures, attachments, events, accounts, notifications, new PortalText(), new ObjectMapper());
-        final SessionUser student = new SessionUser(1L, "student", "Demo Student", "STUDENT", "cs1");
+        final ApplicationService service =
+                new ApplicationService(
+                        applications,
+                        procedures,
+                        attachments,
+                        events,
+                        accounts,
+                        notifications,
+                        new PortalText(),
+                        new ObjectMapper());
+        final SessionUser student =
+                new SessionUser(1L, "student", "Demo Student", "STUDENT", "cs1");
         final SessionUser staff = new SessionUser(3L, "staff", "Demo Staff", "STAFF", "cs1");
         final StudentApplication item = new StudentApplication();
+
         Fixture() {
-            item.setApplicationId(10L); item.setStudentId(1L); item.setCampusId("cs1"); item.setStatus("DRAFT"); item.setProcedureId("test"); item.setCreatedAt(LocalDateTime.now());
-            var p = new ProcedureDefinition(); p.setProcedureId("test"); p.setActive(true); p.setDepartment("Phòng đào tạo"); p.setFieldsSpec("semester|Semester|text|required");
-            when(applications.findById(10L)).thenReturn(Optional.of(item)); when(procedures.findById("test")).thenReturn(Optional.of(p));
+            item.setApplicationId(10L);
+            item.setStudentId(1L);
+            item.setCampusId("cs1");
+            item.setStatus("DRAFT");
+            item.setProcedureId("test");
+            item.setCreatedAt(LocalDateTime.now());
+            var p = new ProcedureDefinition();
+            p.setProcedureId("test");
+            p.setActive(true);
+            p.setDepartment("Phòng đào tạo");
+            p.setFieldsSpec("semester|Semester|text|required");
+            when(applications.findById(10L)).thenReturn(Optional.of(item));
+            when(procedures.findById("test")).thenReturn(Optional.of(p));
             when(accounts.lockByAccountId(1L)).thenReturn(Optional.of(new Account()));
         }
-        private ProcedureDefinition procedure(String id) { var p=new ProcedureDefinition();p.setProcedureId(id);p.setTitle("Demo procedure");p.setActive(true);p.setDepartment("Phòng đào tạo");p.setFieldsSpec("semester|Semester|text|required");return p; }
+
+        private ProcedureDefinition procedure(String id) {
+            var p = new ProcedureDefinition();
+            p.setProcedureId(id);
+            p.setTitle("Demo procedure");
+            p.setActive(true);
+            p.setDepartment("Phòng đào tạo");
+            p.setFieldsSpec("semester|Semester|text|required");
+            return p;
+        }
     }
 }

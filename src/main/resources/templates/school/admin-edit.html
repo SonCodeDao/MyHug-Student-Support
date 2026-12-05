@@ -1,9 +1,274 @@
-<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head('Biên tập nội dung')}"></head><body class="portal-page"><header th:replace="~{fragments/common :: navigation}"></header><main class="portal-container school-page"><div th:replace="~{fragments/common :: flash}"></div><div class="portal-heading"><div><h1 th:text="${id == null ? 'Tạo nội dung trường' : 'Chỉnh sửa nội dung'}"></h1><p>Nội dung trường giả định. Chỉ xuất bản sau khi kiểm tra thời gian, cơ sở và nguồn tài nguyên.</p></div><a class="text-link" th:href="@{/admin/school(kind=${form.kind})}">Quay lại danh sách</a></div>
-<form class="card card-pad portal-stack" method="post" th:action="@{/admin/school/save(id=${id})}" th:object="${form}"><input type="hidden" th:field="*{kind}"><div class="notice notice-error" th:if="${#fields.hasErrors('*')}"><ul><li th:each="e : ${#fields.allErrors()}" th:text="${e}"></li></ul></div><div class="form-grid"><div class="field"><label for="title">Tiêu đề *</label><input th:field="*{title}" maxlength="180" required></div><div class="field"><label for="slug">Đường dẫn *</label><input th:field="*{slug}" maxlength="90" required pattern="[a-z0-9][a-z0-9-]{1,89}" placeholder="ten-noi-dung"><small>Chữ thường không dấu, số và dấu gạch ngang.</small></div><div class="field"><label for="category">Chủ đề *</label><input th:field="*{category}" maxlength="80" required></div><div class="field"><label for="owner">Đơn vị phụ trách *</label><input th:field="*{owner}" maxlength="120" required></div></div><div class="field"><label for="summary">Tóm tắt *</label><textarea th:field="*{summary}" maxlength="500" required rows="2"></textarea></div><div class="field"><label for="body">Nội dung *</label><textarea th:field="*{body}" minlength="40" maxlength="16000" required rows="12"></textarea><small>Văn bản thuần, xuống dòng để chia đoạn. Không chèn mã HTML hoặc thông tin sinh viên riêng.</small></div>
-<fieldset class="choice-fieldset"><legend>Trạng thái</legend><div class="choice-grid"><label class="choice-option" th:each="s : ${ {'DRAFT','PUBLISHED','ARCHIVED'} }"><input type="radio" th:field="*{status}" th:value="${s}"><span th:text="${s == 'DRAFT' ? 'Bản nháp' : s == 'PUBLISHED' ? 'Xuất bản' : 'Rút / lưu trữ'}"></span></label></div></fieldset>
-<fieldset class="choice-fieldset"><legend>Cơ sở</legend><div class="choice-grid"><label class="choice-option"><input type="radio" th:field="*{campusId}" value=""><span>Toàn trường</span></label><label class="choice-option" th:each="c : ${campuses}"><input type="radio" th:field="*{campusId}" th:value="${c.campusId}"><span th:text="${c.name}"></span></label></div></fieldset>
-<th:block th:if="${form.kind == 'EVENT' or form.kind == 'ROADMAP'}"><div class="form-grid"><div class="field"><label for="startsAt">Bắt đầu *</label><input th:field="*{startsAt}" type="datetime-local" required></div><div class="field"><label for="endsAt">Kết thúc *</label><input th:field="*{endsAt}" type="datetime-local" required></div></div></th:block>
-<th:block th:if="${form.kind == 'EVENT'}"><div class="form-grid"><div class="field"><label for="deadline">Hạn đăng ký *</label><input type="datetime-local" th:field="*{deadline}" required></div><div class="field"><label for="capacity">Số chỗ *</label><input type="number" th:field="*{capacity}" min="1" max="10000" required></div></div><fieldset class="choice-fieldset"><legend>Địa điểm *</legend><div class="school-admin-places"><label class="choice-option" th:each="p : ${places}"><input type="radio" th:field="*{placeId}" th:value="${p.placeId}" required><span th:text="${p.campusId + ' · ' + p.name}"></span></label></div></fieldset></th:block>
-<th:block th:if="${form.kind == 'RESOURCE'}"><fieldset class="choice-fieldset"><legend>Định dạng *</legend><div class="choice-grid"><label class="choice-option" th:each="f : ${ {'PDF','WEBSITE','SOFTWARE'} }"><input type="radio" th:field="*{format}" th:value="${f}" required><span th:text="${f}"></span></label></div></fieldset><div class="form-grid"><div class="field"><label for="courseCode">Mã học phần (nếu có)</label><input th:field="*{courseCode}" maxlength="20" placeholder="JAV203"></div><div class="field"><label for="externalUrl">Liên kết nguồn</label><input th:field="*{externalUrl}" maxlength="300" placeholder="https://… hoặc /university"><small>PDF được tạo từ nội dung đã nhập. Website/phần mềm cần URL nhà phát hành chính thức đã hỗ trợ.</small></div></div></th:block>
-<th:block th:if="${form.kind == 'ROADMAP'}"><fieldset class="choice-fieldset"><legend>Giai đoạn *</legend><div class="choice-grid"><label class="choice-option" th:each="s : ${ {'PLANNED','IN_PROGRESS','DELIVERED'} }"><input type="radio" th:field="*{phase}" th:value="${s}" required><span th:text="${s == 'PLANNED' ? 'Dự kiến' : s == 'IN_PROGRESS' ? 'Đang triển khai' : 'Đã hoàn thành'}"></span></label></div></fieldset><div class="field"><label for="progress">Tiến độ (%) *</label><input th:field="*{progress}" type="number" min="0" max="100" required></div></th:block>
-<div class="form-actions"><button class="button" type="submit">Lưu nội dung</button><a class="button button-secondary" th:href="@{/admin/school(kind=${form.kind})}">Hủy thay đổi</a></div></form></main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Biên tập nội dung')}"></head>
+
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container school-page">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <h1 th:text="${id == null ? 'Tạo nội dung trường' : 'Chỉnh sửa nội dung'}"></h1>
+          <p>
+            Nội dung trường giả định. Chỉ xuất bản sau khi kiểm tra thời gian, cơ sở và nguồn tài
+            nguyên.
+          </p>
+        </div>
+        <a
+          class="text-link"
+          th:href="@{/admin/school(kind=${form.kind})}"
+          >Quay lại danh sách</a
+        >
+      </div>
+      <form
+        class="card card-pad portal-stack"
+        method="post"
+        th:action="@{/admin/school/save(id=${id})}"
+        th:object="${form}"
+      >
+        <input
+          type="hidden"
+          th:field="*{kind}"
+        />
+        <div
+          class="notice notice-error"
+          th:if="${#fields.hasErrors('*')}"
+        >
+          <ul>
+            <li
+              th:each="e : ${#fields.allErrors()}"
+              th:text="${e}"
+            ></li>
+          </ul>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="title">Tiêu đề *</label
+            ><input
+              th:field="*{title}"
+              maxlength="180"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="slug">Đường dẫn *</label
+            ><input
+              th:field="*{slug}"
+              maxlength="90"
+              required
+              pattern="[a-z0-9][a-z0-9-]{1,89}"
+              placeholder="ten-noi-dung"
+            /><small>Chữ thường không dấu, số và dấu gạch ngang.</small>
+          </div>
+          <div class="field">
+            <label for="category">Chủ đề *</label
+            ><input
+              th:field="*{category}"
+              maxlength="80"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="owner">Đơn vị phụ trách *</label
+            ><input
+              th:field="*{owner}"
+              maxlength="120"
+              required
+            />
+          </div>
+        </div>
+        <div class="field">
+          <label for="summary">Tóm tắt *</label
+          ><textarea
+            th:field="*{summary}"
+            maxlength="500"
+            required
+            rows="2"
+          ></textarea>
+        </div>
+        <div class="field">
+          <label for="body">Nội dung *</label
+          ><textarea
+            th:field="*{body}"
+            minlength="40"
+            maxlength="16000"
+            required
+            rows="12"
+          ></textarea
+          ><small
+            >Văn bản thuần, xuống dòng để chia đoạn. Không chèn mã HTML hoặc thông tin sinh viên
+            riêng.</small
+          >
+        </div>
+        <fieldset class="choice-fieldset">
+          <legend>Trạng thái</legend>
+          <div class="choice-grid">
+            <label
+              class="choice-option"
+              th:each="s : ${ {'DRAFT','PUBLISHED','ARCHIVED'} }"
+              ><input
+                type="radio"
+                th:field="*{status}"
+                th:value="${s}" /><span
+                th:text="${s == 'DRAFT' ? 'Bản nháp' : s == 'PUBLISHED' ? 'Xuất bản' : 'Rút / lưu trữ'}"
+              ></span
+            ></label>
+          </div>
+        </fieldset>
+        <fieldset class="choice-fieldset">
+          <legend>Cơ sở</legend>
+          <div class="choice-grid">
+            <label class="choice-option"
+              ><input
+                type="radio"
+                th:field="*{campusId}"
+                value=""
+              /><span>Toàn trường</span></label
+            ><label
+              class="choice-option"
+              th:each="c : ${campuses}"
+              ><input
+                type="radio"
+                th:field="*{campusId}"
+                th:value="${c.campusId}" /><span th:text="${c.name}"></span
+            ></label>
+          </div>
+        </fieldset>
+        <th:block th:if="${form.kind == 'EVENT' or form.kind == 'ROADMAP'}"
+          ><div class="form-grid">
+            <div class="field">
+              <label for="startsAt">Bắt đầu *</label
+              ><input
+                th:field="*{startsAt}"
+                type="datetime-local"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="endsAt">Kết thúc *</label
+              ><input
+                th:field="*{endsAt}"
+                type="datetime-local"
+                required
+              />
+            </div></div
+        ></th:block>
+        <th:block th:if="${form.kind == 'EVENT'}"
+          ><div class="form-grid">
+            <div class="field">
+              <label for="deadline">Hạn đăng ký *</label
+              ><input
+                type="datetime-local"
+                th:field="*{deadline}"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="capacity">Số chỗ *</label
+              ><input
+                type="number"
+                th:field="*{capacity}"
+                min="1"
+                max="10000"
+                required
+              />
+            </div>
+          </div>
+          <fieldset class="choice-fieldset">
+            <legend>Địa điểm *</legend>
+            <div class="school-admin-places">
+              <label
+                class="choice-option"
+                th:each="p : ${places}"
+                ><input
+                  type="radio"
+                  th:field="*{placeId}"
+                  th:value="${p.placeId}"
+                  required /><span th:text="${p.campusId + ' · ' + p.name}"></span
+              ></label>
+            </div></fieldset
+        ></th:block>
+        <th:block th:if="${form.kind == 'RESOURCE'}"
+          ><fieldset class="choice-fieldset">
+            <legend>Định dạng *</legend>
+            <div class="choice-grid">
+              <label
+                class="choice-option"
+                th:each="f : ${ {'PDF','WEBSITE','SOFTWARE'} }"
+                ><input
+                  type="radio"
+                  th:field="*{format}"
+                  th:value="${f}"
+                  required /><span th:text="${f}"></span
+              ></label>
+            </div>
+          </fieldset>
+          <div class="form-grid">
+            <div class="field">
+              <label for="courseCode">Mã học phần (nếu có)</label
+              ><input
+                th:field="*{courseCode}"
+                maxlength="20"
+                placeholder="JAV203"
+              />
+            </div>
+            <div class="field">
+              <label for="externalUrl">Liên kết nguồn</label
+              ><input
+                th:field="*{externalUrl}"
+                maxlength="300"
+                placeholder="https://… hoặc /university"
+              /><small
+                >PDF được tạo từ nội dung đã nhập. Website/phần mềm cần URL nhà phát hành chính thức
+                đã hỗ trợ.</small
+              >
+            </div>
+          </div></th:block
+        >
+        <th:block th:if="${form.kind == 'ROADMAP'}"
+          ><fieldset class="choice-fieldset">
+            <legend>Giai đoạn *</legend>
+            <div class="choice-grid">
+              <label
+                class="choice-option"
+                th:each="s : ${ {'PLANNED','IN_PROGRESS','DELIVERED'} }"
+                ><input
+                  type="radio"
+                  th:field="*{phase}"
+                  th:value="${s}"
+                  required /><span
+                  th:text="${s == 'PLANNED' ? 'Dự kiến' : s == 'IN_PROGRESS' ? 'Đang triển khai' : 'Đã hoàn thành'}"
+                ></span
+              ></label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="progress">Tiến độ (%) *</label
+            ><input
+              th:field="*{progress}"
+              type="number"
+              min="0"
+              max="100"
+              required
+            /></div
+        ></th:block>
+        <div class="form-actions">
+          <button
+            class="button"
+            type="submit"
+          >
+            Lưu nội dung</button
+          ><a
+            class="button button-secondary"
+            th:href="@{/admin/school(kind=${form.kind})}"
+            >Hủy thay đổi</a
+          >
+        </div>
+      </form>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

@@ -1,14 +1,14 @@
 package edu.myhug.web;
 
-import java.util.UUID;
-
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+
+import java.util.UUID;
 
 final class CsrfTokenSupport {
     static final String SESSION_KEY = "myHugCsrfToken";
 
-    private CsrfTokenSupport() { }
+    private CsrfTokenSupport() {}
 
     static String get(HttpServletRequest request) {
         HttpSession session = request.getSession(true);

@@ -1,46 +1,368 @@
 <!doctype html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('Bản đồ khuôn viên')}"></head>
-<body class="portal-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main id="main-content" class="container-wide school-page campus-page">
-  <div th:replace="~{school/fragments :: nav}"></div>
-  <div class="portal-heading"><div><h1>Bản đồ khuôn viên</h1><p>Tìm tòa nhà, phòng học và các tiện ích tại MyHug.</p></div><span class="campus-demo-label">Khuôn viên giả định</span></div>
-  <div class="campus-search-row">
-    <div class="school-filter-row"><a th:each="c : ${campuses}" th:href="@{/university/map(campus=${c.campusId})}" th:classappend="${selectedCampus.campusId == c.campusId ? 'active' : ''}" th:text="${c.name}"></a></div>
-    <form th:action="@{/university/map}" method="get" class="school-search"><input name="campus" type="hidden" th:value="${selectedCampus.campusId}"><label class="sr-only" for="map-search">Tìm phòng hoặc địa điểm</label><input id="map-search" name="q" th:value="${q}" maxlength="80" placeholder="Tìm A-201, thư viện, bãi xe…"><button class="button">Tìm vị trí</button></form>
-  </div>
-  <p class="notice notice-error" th:if="${roomMissing}" th:text="${'Không tìm thấy phòng ' + room + ' ở ' + selectedCampus.name + '. Kiểm tra mã hoặc chọn cơ sở khác.'}"></p>
-  <div class="campus-map-layout">
-    <section class="campus-map-card" aria-label="Bản đồ tương tác">
-      <div class="campus-map-heading"><div><strong th:text="${selectedCampus.name}"></strong><span th:text="${#lists.size(places) + ' địa điểm · Kéo để di chuyển'}"></span></div><button type="button" class="campus-control" id="map-fullscreen" aria-label="Mở bản đồ toàn màn hình">⛶</button></div>
-      <div id="indoor-navigation" class="indoor-navigation" hidden><div class="indoor-breadcrumb"><button type="button" id="indoor-back">← Khuôn viên</button><strong id="indoor-title"></strong></div><div id="indoor-floors" class="indoor-floors" aria-label="Chọn tầng"></div></div><div class="campus-viewport" id="campus-viewport" tabindex="0" aria-label="Bản đồ khuôn viên. Phím cộng trừ để thu phóng, phím mũi tên để di chuyển, Home để xem toàn cảnh.">
-        <svg id="campus-canvas" viewBox="0 0 1200 850" role="group" aria-label="Bản đồ khuôn viên MyHug" xmlns="http://www.w3.org/2000/svg">
-          <g id="campus-landscape" aria-hidden="true"></g>
-          <g id="campus-buildings">
-            <a th:each="p : ${places}" th:href="@{/university/map(campus=${selectedCampus.campusId},place=${p.placeId})}" class="campus-place" th:classappend="${selected != null and p.placeId == selected.placeId ? 'is-selected' : ''}" th:attr="data-place=${p.placeId},data-code=${p.code},data-kind=${p.kind},aria-label=${p.name}">
-              <title th:text="${p.name}"></title><rect class="campus-building-shadow" x="4" y="6" width="190" height="100" rx="5"/><rect class="campus-building-body" width="190" height="100" rx="5"/><path class="campus-roof-line" d="M12 17H178M12 83H178"/><text class="campus-building-code" x="95" y="45" text-anchor="middle" th:text="${p.code}"></text><text class="campus-building-name" x="95" y="68" text-anchor="middle" th:text="${p.name}"></text><circle class="campus-entry" cx="95" cy="100" r="5"/>
-            </a>
-          </g>
-          <g id="campus-amenities"></g><g id="campus-indoor" hidden></g><g id="campus-pin" aria-hidden="true"><circle r="17"/><circle r="6"/></g>
-        </svg>
-        <div class="campus-compass" aria-hidden="true">B<span>↑</span></div>
-        <div class="campus-map-tools" aria-label="Điều khiển bản đồ"><button type="button" class="campus-control" id="map-zoom-in" aria-label="Phóng to">+</button><output id="map-zoom" aria-live="polite">100%</output><button type="button" class="campus-control" id="map-zoom-out" aria-label="Thu nhỏ">−</button><button type="button" class="campus-control" id="map-reset" aria-label="Xem toàn cảnh">⌂</button></div>
-        <div class="campus-map-hint">Cuộn + Ctrl để zoom · Chạm hai ngón để thu phóng</div>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Bản đồ khuôn viên')}"></head>
+
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main
+      id="main-content"
+      class="container-wide school-page campus-page"
+    >
+      <div th:replace="~{school/fragments :: nav}"></div>
+      <div class="portal-heading">
+        <div>
+          <h1>Bản đồ khuôn viên</h1>
+          <p>Tìm tòa nhà, phòng học và các tiện ích tại MyHug.</p>
+        </div>
+        <span class="campus-demo-label">Khuôn viên giả định</span>
       </div>
-      <div class="campus-map-legend"><span><i class="legend-academic"></i>Tòa học</span><span><i class="legend-service"></i>Dịch vụ</span><span><i class="legend-green"></i>Cây xanh</span><span><i class="legend-path"></i>Lối đi</span><span class="campus-map-disclaimer">Bản đồ minh họa · không dùng định vị GPS</span></div>
-      <noscript><p class="notice">Bật JavaScript để xem bản đồ tương tác. Bạn vẫn có thể chọn địa điểm trong danh mục bên cạnh.</p></noscript>
-    </section>
-    <aside class="campus-map-sidebar"><section id="indoor-point-detail" class="card card-pad indoor-point-detail" hidden aria-live="polite"><span class="eyebrow" id="indoor-point-type"></span><h2 class="section-title" id="indoor-point-name"></h2><p id="indoor-point-description"></p><p id="indoor-point-meta" class="small muted"></p><button type="button" class="button button-full" id="indoor-route">Hiện lối đi</button><p id="indoor-route-note" class="small muted"></p></section>
-      <section class="card card-pad campus-location-detail" th:each="p : ${places}" th:attr="data-detail=${p.placeId}" th:hidden="${selected == null or p.placeId != selected.placeId}">
-        <div class="campus-detail-top"><span class="campus-location-code" th:text="${p.code}"></span><span class="small muted" th:text="${selectedCampus.name}"></span></div><h2 class="section-title" th:text="${p.name}"></h2><p th:text="${p.description}"></p>
-        <button type="button" class="button button-full campus-enter" th:attr="data-enter=${p.placeId}">Xem bên trong / chi tiết</button><button type="button" class="button button-quiet campus-focus" th:attr="data-focus=${p.placeId}">Định vị trên bản đồ</button>
-        <dl class="school-facts"><dt>Giờ hoạt động</dt><dd th:text="${p.hours}"></dd><dt>Đường đi từ cổng chính</dt><dd th:text="${p.directions}"></dd><dt>Tiếp cận</dt><dd th:text="${p.accessible ? 'Có lối tiếp cận. Liên hệ bảo vệ khi cần hỗ trợ.' : 'Liên hệ đơn vị quản lý trước khi đến.'}"></dd></dl>
-        <div th:each="r : ${rooms}" th:if="${r.placeId == p.placeId}" class="school-room" th:attr="data-room-code=${r.code},data-room-floor=${r.floor},data-room-capacity=${r.capacity},data-room-equipment=${r.equipment}" th:classappend="${r.code == room ? 'active' : ''}"><strong th:text="${'Phòng ' + r.code + ' · Tầng ' + r.floor}"></strong><p th:text="${r.equipment}"></p><small th:text="${r.capacity + ' chỗ · ' + selectedCampus.name}"></small><button type="button" class="text-link indoor-room-link" th:attr="data-open-room=${r.code},data-room-place=${p.placeId}">Xem vị trí phòng →</button></div>
-      </section>
-      <section class="card card-pad"><h2 class="section-title">Địa điểm trong khuôn viên</h2><p class="small muted" th:if="${!#strings.isEmpty(q)}" th:text="${'Kết quả cho “' + q + '”'}"></p><div class="campus-location-list"><a th:each="p : ${matches}" th:href="@{/university/map(campus=${selectedCampus.campusId},place=${p.placeId})}" th:attr="data-select=${p.placeId}" th:classappend="${selected != null and p.placeId == selected.placeId ? 'active' : ''}"><span th:text="${p.code}"></span><strong th:text="${p.name}"></strong><span aria-hidden="true">↗</span></a></div><p class="muted" th:if="${#lists.isEmpty(matches)}">Không tìm thấy. Thử mã phòng A-201 hoặc tên tòa.</p><a th:if="${!#strings.isEmpty(q)}" class="text-link" th:href="@{/university/map(campus=${selectedCampus.campusId})}">Xem tất cả địa điểm</a></section>
-    </aside>
-  </div>
-  <p id="map-status" class="sr-only" role="status" aria-live="polite"></p>
-</main><footer th:replace="~{fragments/common :: footer}"></footer><script type="module" th:src="@{/js/campus-map.js}"></script>
-</body></html>
+      <div class="campus-search-row">
+        <div class="school-filter-row">
+          <a
+            th:each="c : ${campuses}"
+            th:href="@{/university/map(campus=${c.campusId})}"
+            th:classappend="${selectedCampus.campusId == c.campusId ? 'active' : ''}"
+            th:text="${c.name}"
+          ></a>
+        </div>
+        <form
+          th:action="@{/university/map}"
+          method="get"
+          class="school-search"
+        >
+          <input
+            name="campus"
+            type="hidden"
+            th:value="${selectedCampus.campusId}"
+          /><label
+            class="sr-only"
+            for="map-search"
+            >Tìm phòng hoặc địa điểm</label
+          ><input
+            id="map-search"
+            name="q"
+            th:value="${q}"
+            maxlength="80"
+            placeholder="Tìm A-201, thư viện, bãi xe…"
+          /><button class="button">Tìm vị trí</button>
+        </form>
+      </div>
+      <p
+        class="notice notice-error"
+        th:if="${roomMissing}"
+        th:text="${'Không tìm thấy phòng ' + room + ' ở ' + selectedCampus.name + '. Kiểm tra mã hoặc chọn cơ sở khác.'}"
+      ></p>
+      <div class="campus-map-layout">
+        <section
+          class="campus-map-card"
+          aria-label="Bản đồ tương tác"
+        >
+          <div class="campus-map-heading">
+            <div>
+              <strong th:text="${selectedCampus.name}"></strong
+              ><span th:text="${#lists.size(places) + ' địa điểm · Kéo để di chuyển'}"></span>
+            </div>
+            <button
+              type="button"
+              class="campus-control"
+              id="map-fullscreen"
+              aria-label="Mở bản đồ toàn màn hình"
+            >
+              ⛶
+            </button>
+          </div>
+          <div
+            id="indoor-navigation"
+            class="indoor-navigation"
+            hidden
+          >
+            <div class="indoor-breadcrumb">
+              <button
+                type="button"
+                id="indoor-back"
+              >
+                ← Khuôn viên</button
+              ><strong id="indoor-title"></strong>
+            </div>
+            <div
+              id="indoor-floors"
+              class="indoor-floors"
+              aria-label="Chọn tầng"
+            ></div>
+          </div>
+          <div
+            class="campus-viewport"
+            id="campus-viewport"
+            tabindex="0"
+            aria-label="Bản đồ khuôn viên. Phím cộng trừ để thu phóng, phím mũi tên để di chuyển, Home để xem toàn cảnh."
+          >
+            <svg
+              id="campus-canvas"
+              viewBox="0 0 1200 850"
+              role="group"
+              aria-label="Bản đồ khuôn viên MyHug"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g
+                id="campus-landscape"
+                aria-hidden="true"
+              ></g>
+              <g id="campus-buildings">
+                <a
+                  th:each="p : ${places}"
+                  th:href="@{/university/map(campus=${selectedCampus.campusId},place=${p.placeId})}"
+                  class="campus-place"
+                  th:classappend="${selected != null and p.placeId == selected.placeId ? 'is-selected' : ''}"
+                  th:attr="data-place=${p.placeId},data-code=${p.code},data-kind=${p.kind},aria-label=${p.name}"
+                >
+                  <title th:text="${p.name}"></title>
+                  <rect
+                    class="campus-building-shadow"
+                    x="4"
+                    y="6"
+                    width="190"
+                    height="100"
+                    rx="5"
+                  />
+                  <rect
+                    class="campus-building-body"
+                    width="190"
+                    height="100"
+                    rx="5"
+                  />
+                  <path
+                    class="campus-roof-line"
+                    d="M12 17H178M12 83H178"
+                  />
+                  <text
+                    class="campus-building-code"
+                    x="95"
+                    y="45"
+                    text-anchor="middle"
+                    th:text="${p.code}"
+                  ></text>
+                  <text
+                    class="campus-building-name"
+                    x="95"
+                    y="68"
+                    text-anchor="middle"
+                    th:text="${p.name}"
+                  ></text>
+                  <circle
+                    class="campus-entry"
+                    cx="95"
+                    cy="100"
+                    r="5"
+                  />
+                </a>
+              </g>
+              <g id="campus-amenities"></g>
+              <g
+                id="campus-indoor"
+                hidden
+              ></g>
+              <g
+                id="campus-pin"
+                aria-hidden="true"
+              >
+                <circle r="17" />
+                <circle r="6" />
+              </g>
+            </svg>
+            <div
+              class="campus-compass"
+              aria-hidden="true"
+            >
+              B<span>↑</span>
+            </div>
+            <div
+              class="campus-map-tools"
+              aria-label="Điều khiển bản đồ"
+            >
+              <button
+                type="button"
+                class="campus-control"
+                id="map-zoom-in"
+                aria-label="Phóng to"
+              >
+                +</button
+              ><output
+                id="map-zoom"
+                aria-live="polite"
+                >100%</output
+              ><button
+                type="button"
+                class="campus-control"
+                id="map-zoom-out"
+                aria-label="Thu nhỏ"
+              >
+                −</button
+              ><button
+                type="button"
+                class="campus-control"
+                id="map-reset"
+                aria-label="Xem toàn cảnh"
+              >
+                ⌂
+              </button>
+            </div>
+            <div class="campus-map-hint">Cuộn + Ctrl để zoom · Chạm hai ngón để thu phóng</div>
+          </div>
+          <div class="campus-map-legend">
+            <span><i class="legend-academic"></i>Tòa học</span
+            ><span><i class="legend-service"></i>Dịch vụ</span
+            ><span><i class="legend-green"></i>Cây xanh</span
+            ><span><i class="legend-path"></i>Lối đi</span
+            ><span class="campus-map-disclaimer">Bản đồ minh họa · không dùng định vị GPS</span>
+          </div>
+          <noscript
+            ><p class="notice">
+              Bật JavaScript để xem bản đồ tương tác. Bạn vẫn có thể chọn địa điểm trong danh mục
+              bên cạnh.
+            </p></noscript
+          >
+        </section>
+        <aside class="campus-map-sidebar">
+          <section
+            id="indoor-point-detail"
+            class="card card-pad indoor-point-detail"
+            hidden
+            aria-live="polite"
+          >
+            <span
+              class="eyebrow"
+              id="indoor-point-type"
+            ></span>
+            <h2
+              class="section-title"
+              id="indoor-point-name"
+            ></h2>
+            <p id="indoor-point-description"></p>
+            <p
+              id="indoor-point-meta"
+              class="small muted"
+            ></p>
+            <button
+              type="button"
+              class="button button-full"
+              id="indoor-route"
+            >
+              Hiện lối đi
+            </button>
+            <p
+              id="indoor-route-note"
+              class="small muted"
+            ></p>
+          </section>
+          <section
+            class="card card-pad campus-location-detail"
+            th:each="p : ${places}"
+            th:attr="data-detail=${p.placeId}"
+            th:hidden="${selected == null or p.placeId != selected.placeId}"
+          >
+            <div class="campus-detail-top">
+              <span
+                class="campus-location-code"
+                th:text="${p.code}"
+              ></span
+              ><span
+                class="small muted"
+                th:text="${selectedCampus.name}"
+              ></span>
+            </div>
+            <h2
+              class="section-title"
+              th:text="${p.name}"
+            ></h2>
+            <p th:text="${p.description}"></p>
+            <button
+              type="button"
+              class="button button-full campus-enter"
+              th:attr="data-enter=${p.placeId}"
+            >
+              Xem bên trong / chi tiết</button
+            ><button
+              type="button"
+              class="button button-quiet campus-focus"
+              th:attr="data-focus=${p.placeId}"
+            >
+              Định vị trên bản đồ
+            </button>
+            <dl class="school-facts">
+              <dt>Giờ hoạt động</dt>
+              <dd th:text="${p.hours}"></dd>
+              <dt>Đường đi từ cổng chính</dt>
+              <dd th:text="${p.directions}"></dd>
+              <dt>Tiếp cận</dt>
+              <dd
+                th:text="${p.accessible ? 'Có lối tiếp cận. Liên hệ bảo vệ khi cần hỗ trợ.' : 'Liên hệ đơn vị quản lý trước khi đến.'}"
+              ></dd>
+            </dl>
+            <div
+              th:each="r : ${rooms}"
+              th:if="${r.placeId == p.placeId}"
+              class="school-room"
+              th:attr="data-room-code=${r.code},data-room-floor=${r.floor},data-room-capacity=${r.capacity},data-room-equipment=${r.equipment}"
+              th:classappend="${r.code == room ? 'active' : ''}"
+            >
+              <strong th:text="${'Phòng ' + r.code + ' · Tầng ' + r.floor}"></strong>
+              <p th:text="${r.equipment}"></p>
+              <small th:text="${r.capacity + ' chỗ · ' + selectedCampus.name}"></small
+              ><button
+                type="button"
+                class="text-link indoor-room-link"
+                th:attr="data-open-room=${r.code},data-room-place=${p.placeId}"
+              >
+                Xem vị trí phòng →
+              </button>
+            </div>
+          </section>
+          <section class="card card-pad">
+            <h2 class="section-title">Địa điểm trong khuôn viên</h2>
+            <p
+              class="small muted"
+              th:if="${!#strings.isEmpty(q)}"
+              th:text="${'Kết quả cho “' + q + '”'}"
+            ></p>
+            <div class="campus-location-list">
+              <a
+                th:each="p : ${matches}"
+                th:href="@{/university/map(campus=${selectedCampus.campusId},place=${p.placeId})}"
+                th:attr="data-select=${p.placeId}"
+                th:classappend="${selected != null and p.placeId == selected.placeId ? 'active' : ''}"
+                ><span th:text="${p.code}"></span><strong th:text="${p.name}"></strong
+                ><span aria-hidden="true">↗</span></a
+              >
+            </div>
+            <p
+              class="muted"
+              th:if="${#lists.isEmpty(matches)}"
+            >
+              Không tìm thấy. Thử mã phòng A-201 hoặc tên tòa.
+            </p>
+            <a
+              th:if="${!#strings.isEmpty(q)}"
+              class="text-link"
+              th:href="@{/university/map(campus=${selectedCampus.campusId})}"
+              >Xem tất cả địa điểm</a
+            >
+          </section>
+        </aside>
+      </div>
+      <p
+        id="map-status"
+        class="sr-only"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      type="module"
+      th:src="@{/js/campus-map.js}"
+    ></script>
+  </body>
+</html>

@@ -1,8 +1,5 @@
 package edu.myhug.domain;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,9 +10,13 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "QueueTickets")
@@ -34,8 +35,7 @@ public class QueueTicket {
     @Column(name = "AccessTokenHash", length = 64)
     private String accessTokenHash;
 
-    @Transient
-    private String accessToken;
+    @Transient private String accessToken;
 
     @Column(name = "QueueNumber", nullable = false)
     private int queueNumber;

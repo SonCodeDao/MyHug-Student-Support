@@ -18,25 +18,39 @@ import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-/** Extracts readable text from the modern Office Open XML formats before they are sent to Gemini. */
+/**
+ * Extracts readable text from the modern Office Open XML formats before they are sent to Gemini.
+ */
 final class OfficeTextExtractor {
     private static final int MAX_EXPANDED_BYTES = 12 * 1024 * 1024;
     private static final int MAX_EXTRACTED_CHARS = 100_000;
 
-    private OfficeTextExtractor() { }
+    private OfficeTextExtractor() {}
 
     static boolean isOpenXml(String filename, byte[] content) {
-        if (content == null || content.length < 4 || content[0] != 'P' || content[1] != 'K'
-                || content[2] != 3 || content[3] != 4) return false;
+        if (content == null
+                || content.length < 4
+                || content[0] != 'P'
+                || content[1] != 'K'
+                || content[2] != 3
+                || content[3] != 4) return false;
         try {
             Map<String, byte[]> entries = unzip(content);
             String extension = extension(filename);
             return switch (extension) {
                 case "docx" -> entries.containsKey("word/document.xml");
-                case "xlsx" -> entries.containsKey("xl/workbook.xml")
-                        && entries.keySet().stream().anyMatch(name -> name.matches("xl/worksheets/sheet\\d+\\.xml"));
-                case "pptx" -> entries.containsKey("ppt/presentation.xml")
-                        && entries.keySet().stream().anyMatch(name -> name.matches("ppt/slides/slide\\d+\\.xml"));
+                case "xlsx" ->
+                        entries.containsKey("xl/workbook.xml")
+                                && entries.keySet().stream()
+                                        .anyMatch(
+                                                name ->
+                                                        name.matches(
+                                                                "xl/worksheets/sheet\\d+\\.xml"));
+                case "pptx" ->
+                        entries.containsKey("ppt/presentation.xml")
+                                && entries.keySet().stream()
+                                        .anyMatch(
+                                                name -> name.matches("ppt/slides/slide\\d+\\.xml"));
                 default -> false;
             };
         } catch (IOException | IllegalArgumentException invalid) {
@@ -50,22 +64,29 @@ final class OfficeTextExtractor {
             if (extension.equals("csv")) {
                 String csv = new String(content, StandardCharsets.UTF_8).strip();
                 return csv.length() > MAX_EXTRACTED_CHARS
-                        ? csv.substring(0, MAX_EXTRACTED_CHARS) + "\n[Đã lược bớt phần nội dung còn lại.]"
+                        ? csv.substring(0, MAX_EXTRACTED_CHARS)
+                                + "\n[Đã lược bớt phần nội dung còn lại.]"
                         : csv;
             }
             Map<String, byte[]> entries = unzip(content);
-            String extracted = switch (extension) {
-                case "docx" -> paragraphs(entries.get("word/document.xml"), "t");
-                case "xlsx" -> spreadsheet(entries);
-                case "pptx" -> slides(entries);
-                default -> throw new IllegalArgumentException("Định dạng Office chưa được hỗ trợ.");
-            };
+            String extracted =
+                    switch (extension) {
+                        case "docx" -> paragraphs(entries.get("word/document.xml"), "t");
+                        case "xlsx" -> spreadsheet(entries);
+                        case "pptx" -> slides(entries);
+                        default ->
+                                throw new IllegalArgumentException(
+                                        "Định dạng Office chưa được hỗ trợ.");
+                    };
             String trimmed = extracted == null ? "" : extracted.strip();
             return trimmed.length() > MAX_EXTRACTED_CHARS
-                    ? trimmed.substring(0, MAX_EXTRACTED_CHARS) + "\n[Đã lược bớt phần nội dung còn lại.]"
+                    ? trimmed.substring(0, MAX_EXTRACTED_CHARS)
+                            + "\n[Đã lược bớt phần nội dung còn lại.]"
                     : trimmed;
         } catch (IOException | XMLStreamException invalid) {
-            throw new IllegalArgumentException("Không đọc được nội dung tệp Office. Hãy lưu lại dưới dạng .docx, .xlsx hoặc .pptx rồi thử lại.");
+            throw new IllegalArgumentException(
+                    "Không đọc được nội dung tệp Office. Hãy lưu lại dưới dạng .docx, .xlsx hoặc"
+                            + " .pptx rồi thử lại.");
         }
     }
 
@@ -78,10 +99,13 @@ final class OfficeTextExtractor {
             int event = reader.next();
             if (event == XMLStreamConstants.START_ELEMENT) {
                 if (reader.getLocalName().equals("p")) inParagraph = true;
-                else if (inParagraph && reader.getLocalName().equals(textElement)) out.append(reader.getElementText());
+                else if (inParagraph && reader.getLocalName().equals(textElement))
+                    out.append(reader.getElementText());
                 else if (inParagraph && reader.getLocalName().equals("tab")) out.append('\t');
                 else if (inParagraph && reader.getLocalName().equals("br")) out.append('\n');
-            } else if (event == XMLStreamConstants.END_ELEMENT && reader.getLocalName().equals("p") && inParagraph) {
+            } else if (event == XMLStreamConstants.END_ELEMENT
+                    && reader.getLocalName().equals("p")
+                    && inParagraph) {
                 out.append('\n');
                 inParagraph = false;
             }
@@ -93,9 +117,11 @@ final class OfficeTextExtractor {
     private static String spreadsheet(Map<String, byte[]> entries) throws XMLStreamException {
         List<String> shared = sharedStrings(entries.get("xl/sharedStrings.xml"));
         StringBuilder out = new StringBuilder();
-        List<String> sheets = entries.keySet().stream()
-                .filter(name -> name.matches("xl/worksheets/sheet\\d+\\.xml"))
-                .sorted(Comparator.comparingInt(OfficeTextExtractor::sheetNumber)).toList();
+        List<String> sheets =
+                entries.keySet().stream()
+                        .filter(name -> name.matches("xl/worksheets/sheet\\d+\\.xml"))
+                        .sorted(Comparator.comparingInt(OfficeTextExtractor::sheetNumber))
+                        .toList();
         for (String sheet : sheets) {
             if (!out.isEmpty()) out.append("\n\n");
             out.append("[ Trang tính ").append(sheetNumber(sheet)).append(" ]\n");
@@ -123,13 +149,18 @@ final class OfficeTextExtractor {
                         if ("s".equals(cellType) && !value.isBlank()) {
                             try {
                                 int index = Integer.parseInt(value);
-                                value = index >= 0 && index < shared.size() ? shared.get(index) : value;
-                            } catch (NumberFormatException ignored) { }
+                                value =
+                                        index >= 0 && index < shared.size()
+                                                ? shared.get(index)
+                                                : value;
+                            } catch (NumberFormatException ignored) {
+                            }
                         }
                         row.add(value);
                         inCell = false;
                     } else if (name.equals("row")) {
-                        if (row.stream().anyMatch(value -> !value.isBlank())) out.append(String.join("\t", row)).append('\n');
+                        if (row.stream().anyMatch(value -> !value.isBlank()))
+                            out.append(String.join("\t", row)).append('\n');
                     }
                 }
             }
@@ -147,9 +178,14 @@ final class OfficeTextExtractor {
         while (reader.hasNext()) {
             int event = reader.next();
             if (event == XMLStreamConstants.START_ELEMENT) {
-                if (reader.getLocalName().equals("si")) { inItem = true; item.setLength(0); }
-                else if (inItem && reader.getLocalName().equals("t")) item.append(reader.getElementText());
-            } else if (event == XMLStreamConstants.END_ELEMENT && reader.getLocalName().equals("si") && inItem) {
+                if (reader.getLocalName().equals("si")) {
+                    inItem = true;
+                    item.setLength(0);
+                } else if (inItem && reader.getLocalName().equals("t"))
+                    item.append(reader.getElementText());
+            } else if (event == XMLStreamConstants.END_ELEMENT
+                    && reader.getLocalName().equals("si")
+                    && inItem) {
                 values.add(item.toString());
                 inItem = false;
             }
@@ -160,8 +196,11 @@ final class OfficeTextExtractor {
 
     private static String slides(Map<String, byte[]> entries) throws XMLStreamException {
         StringBuilder out = new StringBuilder();
-        List<String> names = entries.keySet().stream().filter(name -> name.matches("ppt/slides/slide\\d+\\.xml"))
-                .sorted(Comparator.comparingInt(OfficeTextExtractor::slideNumber)).toList();
+        List<String> names =
+                entries.keySet().stream()
+                        .filter(name -> name.matches("ppt/slides/slide\\d+\\.xml"))
+                        .sorted(Comparator.comparingInt(OfficeTextExtractor::slideNumber))
+                        .toList();
         for (String name : names) {
             if (!out.isEmpty()) out.append("\n\n");
             out.append(paragraphs(entries.get(name), "t"));
@@ -181,11 +220,13 @@ final class OfficeTextExtractor {
                 int read;
                 while ((read = zip.read(buffer)) != -1) {
                     expanded += read;
-                    if (expanded > MAX_EXPANDED_BYTES) throw new IOException("Office document expands beyond the supported size.");
+                    if (expanded > MAX_EXPANDED_BYTES)
+                        throw new IOException("Office document expands beyond the supported size.");
                     data.write(buffer, 0, read);
                 }
                 String name = entry.getName().replace('\\', '/');
-                if (name.startsWith("/") || name.contains("../")) throw new IOException("Invalid Office archive entry.");
+                if (name.startsWith("/") || name.contains("../"))
+                    throw new IOException("Invalid Office archive entry.");
                 entries.put(name, data.toByteArray());
             }
         }
@@ -197,7 +238,8 @@ final class OfficeTextExtractor {
         XMLInputFactory factory = XMLInputFactory.newFactory();
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
         factory.setProperty("javax.xml.stream.isSupportingExternalEntities", false);
-        return factory.createXMLStreamReader(new ByteArrayInputStream(xml), StandardCharsets.UTF_8.name());
+        return factory.createXMLStreamReader(
+                new ByteArrayInputStream(xml), StandardCharsets.UTF_8.name());
     }
 
     private static int sheetNumber(String name) {
@@ -211,8 +253,11 @@ final class OfficeTextExtractor {
     private static int numberFrom(String name, String marker) {
         int start = name.lastIndexOf(marker) + marker.length();
         int end = name.indexOf('.', start);
-        try { return Integer.parseInt(name.substring(start, end)); }
-        catch (RuntimeException ignored) { return Integer.MAX_VALUE; }
+        try {
+            return Integer.parseInt(name.substring(start, end));
+        } catch (RuntimeException ignored) {
+            return Integer.MAX_VALUE;
+        }
     }
 
     private static String extension(String filename) {

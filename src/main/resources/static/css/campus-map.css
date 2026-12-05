@@ -1,11 +1,651 @@
-.campus-page{max-width:1600px}.campus-demo-label{font-size:12px;color:#687c70;background:#edf3ee;padding:8px 12px;border-radius:6px;white-space:nowrap}.campus-search-row{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:18px}.campus-search-row .school-search{margin:0;flex:0 1 480px}.campus-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}.campus-map-card{border:1px solid #dce3e5;border-radius:12px;overflow:hidden;background:white;min-width:0;position:sticky;top:90px}.campus-map-heading{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;border-bottom:1px solid #dce3e5}.campus-map-heading strong{display:block;font-size:17px}.campus-map-heading span{font-size:12px;color:#74817b}.campus-viewport{position:relative;aspect-ratio:1200/850;background:#eef1eb;overflow:hidden;cursor:grab;touch-action:none;isolation:isolate}.campus-viewport.is-dragging{cursor:grabbing}.campus-viewport:focus-visible{outline:3px solid #315ec4;outline-offset:-3px}.campus-viewport svg{display:block;width:100%;height:100%;user-select:none}.campus-control{width:40px;height:40px;border:1px solid #d5ddda;border-radius:7px;background:white;color:#24473c;font-size:23px;cursor:pointer;display:grid;place-items:center;line-height:1}.campus-control:hover{background:#eef3ef}.campus-control:focus-visible,.campus-place:focus-visible{outline:3px solid #285dca;outline-offset:3px}.campus-map-tools{position:absolute;right:16px;bottom:44px;display:grid;justify-items:center;gap:5px}.campus-map-tools output{font-size:11px;background:white;padding:3px 5px;border-radius:4px;color:#405d50}.campus-map-hint{position:absolute;bottom:12px;left:15px;background:#ffffffeb;color:#5e7066;font-size:11px;padding:5px 9px;border-radius:4px;pointer-events:none}.campus-compass{position:absolute;right:20px;top:18px;color:#3d594b;font-size:11px;font-weight:700;text-align:center;pointer-events:none}.campus-compass span{display:block;font-size:30px;line-height:1}.campus-map-legend{display:flex;flex-wrap:wrap;gap:14px;padding:13px 18px;font-size:11px;color:#617469;border-top:1px solid #dce3e5}.campus-map-legend>span{display:flex;align-items:center;gap:5px}.campus-map-legend i{width:11px;height:11px;display:inline-block;border-radius:2px}.legend-academic{background:#cedbe9;border:1px solid #93aac3}.legend-service{background:#f0e1c6;border:1px solid #c8b592}.legend-green{background:#b7cfaa}.legend-path{background:#e9e1cc;border:1px solid #cbbf9f}.campus-map-disclaimer{margin-left:auto}.campus-map-sidebar{display:grid;gap:16px;min-width:0}.campus-location-detail[hidden]{display:none}.campus-location-detail>p{font-size:14px;line-height:1.7;color:#647487}.campus-detail-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.campus-location-code{font-size:17px;font-weight:700;color:#315986;background:#edf2f8;padding:9px 12px;border-radius:6px}.campus-location-list{display:grid;gap:5px}.campus-location-list a{display:flex;align-items:center;gap:10px;border-radius:6px;padding:10px 7px;font-size:13px;border:1px solid transparent}.campus-location-list a>span:first-child{width:44px;flex-shrink:0;color:#617185;font-weight:650;font-size:11px}.campus-location-list a>span:last-child{margin-left:auto;color:#8c9ca0}.campus-location-list a.active{border-color:#bccbe2;background:#f1f5fb}.campus-location-list a:hover{background:#f5f7f8}.campus-location-list strong{font-weight:550}.campus-place{cursor:pointer}.campus-building-shadow{fill:#455e6025}.campus-building-body{fill:#d7e2ed;stroke:#8fa8bf;stroke-width:2}.campus-place[data-kind=LIBRARY] .campus-building-body{fill:#e8dfce;stroke:#b7a986}.campus-place[data-kind=SERVICE] .campus-building-body{fill:#d9e5df;stroke:#8daa9c}.campus-place[data-kind=DINING] .campus-building-body{fill:#f0dfcb;stroke:#bea58a}.campus-place[data-kind=SPORT] .campus-building-body{fill:#a9c6a0;stroke:#759d6e}.campus-place[data-kind=PARKING] .campus-building-body{fill:#dbe1e2;stroke:#9caeb2}.campus-place[data-kind=ENTRANCE] .campus-building-body{fill:#e6e4de;stroke:#a9aaa2}.campus-roof-line{fill:none;stroke:#ffffff99;stroke-width:2}.campus-building-code{font-size:23px;font-weight:750;fill:#385267}.campus-building-name{font-size:11px;font-weight:550;fill:#41586b}.campus-entry{fill:#fff;stroke:#829e8d;stroke-width:2}.campus-place.is-selected .campus-building-body,.campus-place:hover .campus-building-body,.campus-place:focus .campus-building-body{stroke:#255bc4;stroke-width:4}.campus-place.is-selected .campus-building-code{fill:#174eaa}#campus-pin{pointer-events:none}#campus-pin circle:first-child{fill:#3067d72a;stroke:#3067d7;stroke-width:2}#campus-pin circle:last-child{fill:#3067d7;stroke:white;stroke-width:2}.campus-map-card:fullscreen{position:fixed;inset:0;display:flex;flex-direction:column;border:0;border-radius:0;overflow:auto}.campus-map-card:fullscreen .campus-viewport{flex:1;min-height:0;aspect-ratio:auto}.campus-map-card:fullscreen svg{position:absolute;inset:0}.campus-land-label{font-size:12px;fill:#78866b;font-weight:600;letter-spacing:1px}
-@media(max-width:1150px){.campus-map-layout{grid-template-columns:minmax(0,1fr) 285px}.campus-map-heading{padding:13px}.campus-map-sidebar .card-pad{padding:18px}.campus-map-disclaimer{margin-left:0}.campus-search-row{flex-wrap:wrap;gap:8px}.campus-search-row .school-search{flex:1 1 350px}}
-@media(max-width:850px){.campus-map-layout{grid-template-columns:1fr}.campus-map-card{position:relative;top:0}.campus-map-sidebar{grid-template-columns:1fr 1fr}.campus-map-sidebar>.card:only-child{grid-column:1/-1}}
-@media(max-width:560px){.campus-map-sidebar{grid-template-columns:1fr}.campus-search-row{display:block}.campus-search-row .school-search{margin-top:14px}.campus-page .portal-heading{align-items:flex-start;gap:12px}.campus-demo-label{font-size:10px;white-space:normal;max-width:90px}.campus-viewport{aspect-ratio:1/1.1}.campus-map-tools{right:10px;bottom:38px;gap:3px}.campus-control{width:38px;height:38px}.campus-map-hint{font-size:9px;bottom:7px;left:8px;max-width:calc(100% - 60px)}.campus-map-legend{gap:10px;padding:10px;font-size:10px}.campus-map-heading strong{font-size:15px}.campus-map-heading span{font-size:11px}}
+.campus-page {
+  max-width: 1600px;
+}
+.campus-demo-label {
+  font-size: 12px;
+  color: #687c70;
+  background: #edf3ee;
+  padding: 8px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.campus-search-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+.campus-search-row .school-search {
+  margin: 0;
+  flex: 0 1 480px;
+}
+.campus-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+.campus-map-card {
+  border: 1px solid #dce3e5;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  min-width: 0;
+  position: sticky;
+  top: 90px;
+}
+.campus-map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid #dce3e5;
+}
+.campus-map-heading strong {
+  display: block;
+  font-size: 17px;
+}
+.campus-map-heading span {
+  font-size: 12px;
+  color: #74817b;
+}
+.campus-viewport {
+  position: relative;
+  aspect-ratio: 1200/850;
+  background: #eef1eb;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  isolation: isolate;
+}
+.campus-viewport.is-dragging {
+  cursor: grabbing;
+}
+.campus-viewport:focus-visible {
+  outline: 3px solid #315ec4;
+  outline-offset: -3px;
+}
+.campus-viewport svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+.campus-control {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d5ddda;
+  border-radius: 7px;
+  background: white;
+  color: #24473c;
+  font-size: 23px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.campus-control:hover {
+  background: #eef3ef;
+}
+.campus-control:focus-visible,
+.campus-place:focus-visible {
+  outline: 3px solid #285dca;
+  outline-offset: 3px;
+}
+.campus-map-tools {
+  position: absolute;
+  right: 16px;
+  bottom: 44px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+.campus-map-tools output {
+  font-size: 11px;
+  background: white;
+  padding: 3px 5px;
+  border-radius: 4px;
+  color: #405d50;
+}
+.campus-map-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 15px;
+  background: #ffffffeb;
+  color: #5e7066;
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.campus-compass {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  color: #3d594b;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+.campus-compass span {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+}
+.campus-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 13px 18px;
+  font-size: 11px;
+  color: #617469;
+  border-top: 1px solid #dce3e5;
+}
+.campus-map-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.campus-map-legend i {
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border-radius: 2px;
+}
+.legend-academic {
+  background: #cedbe9;
+  border: 1px solid #93aac3;
+}
+.legend-service {
+  background: #f0e1c6;
+  border: 1px solid #c8b592;
+}
+.legend-green {
+  background: #b7cfaa;
+}
+.legend-path {
+  background: #e9e1cc;
+  border: 1px solid #cbbf9f;
+}
+.campus-map-disclaimer {
+  margin-left: auto;
+}
+.campus-map-sidebar {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.campus-location-detail[hidden] {
+  display: none;
+}
+.campus-location-detail > p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #647487;
+}
+.campus-detail-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.campus-location-code {
+  font-size: 17px;
+  font-weight: 700;
+  color: #315986;
+  background: #edf2f8;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+.campus-location-list {
+  display: grid;
+  gap: 5px;
+}
+.campus-location-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 6px;
+  padding: 10px 7px;
+  font-size: 13px;
+  border: 1px solid transparent;
+}
+.campus-location-list a > span:first-child {
+  width: 44px;
+  flex-shrink: 0;
+  color: #617185;
+  font-weight: 650;
+  font-size: 11px;
+}
+.campus-location-list a > span:last-child {
+  margin-left: auto;
+  color: #8c9ca0;
+}
+.campus-location-list a.active {
+  border-color: #bccbe2;
+  background: #f1f5fb;
+}
+.campus-location-list a:hover {
+  background: #f5f7f8;
+}
+.campus-location-list strong {
+  font-weight: 550;
+}
+.campus-place {
+  cursor: pointer;
+}
+.campus-building-shadow {
+  fill: #455e6025;
+}
+.campus-building-body {
+  fill: #d7e2ed;
+  stroke: #8fa8bf;
+  stroke-width: 2;
+}
+.campus-place[data-kind="LIBRARY"] .campus-building-body {
+  fill: #e8dfce;
+  stroke: #b7a986;
+}
+.campus-place[data-kind="SERVICE"] .campus-building-body {
+  fill: #d9e5df;
+  stroke: #8daa9c;
+}
+.campus-place[data-kind="DINING"] .campus-building-body {
+  fill: #f0dfcb;
+  stroke: #bea58a;
+}
+.campus-place[data-kind="SPORT"] .campus-building-body {
+  fill: #a9c6a0;
+  stroke: #759d6e;
+}
+.campus-place[data-kind="PARKING"] .campus-building-body {
+  fill: #dbe1e2;
+  stroke: #9caeb2;
+}
+.campus-place[data-kind="ENTRANCE"] .campus-building-body {
+  fill: #e6e4de;
+  stroke: #a9aaa2;
+}
+.campus-roof-line {
+  fill: none;
+  stroke: #ffffff99;
+  stroke-width: 2;
+}
+.campus-building-code {
+  font-size: 23px;
+  font-weight: 750;
+  fill: #385267;
+}
+.campus-building-name {
+  font-size: 11px;
+  font-weight: 550;
+  fill: #41586b;
+}
+.campus-entry {
+  fill: #fff;
+  stroke: #829e8d;
+  stroke-width: 2;
+}
+.campus-place.is-selected .campus-building-body,
+.campus-place:hover .campus-building-body,
+.campus-place:focus .campus-building-body {
+  stroke: #255bc4;
+  stroke-width: 4;
+}
+.campus-place.is-selected .campus-building-code {
+  fill: #174eaa;
+}
+#campus-pin {
+  pointer-events: none;
+}
+#campus-pin circle:first-child {
+  fill: #3067d72a;
+  stroke: #3067d7;
+  stroke-width: 2;
+}
+#campus-pin circle:last-child {
+  fill: #3067d7;
+  stroke: white;
+  stroke-width: 2;
+}
+.campus-map-card:fullscreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  overflow: auto;
+}
+.campus-map-card:fullscreen .campus-viewport {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.campus-map-card:fullscreen svg {
+  position: absolute;
+  inset: 0;
+}
+.campus-land-label {
+  font-size: 12px;
+  fill: #78866b;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+@media (max-width: 1150px) {
+  .campus-map-layout {
+    grid-template-columns: minmax(0, 1fr) 285px;
+  }
+  .campus-map-heading {
+    padding: 13px;
+  }
+  .campus-map-sidebar .card-pad {
+    padding: 18px;
+  }
+  .campus-map-disclaimer {
+    margin-left: 0;
+  }
+  .campus-search-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .campus-search-row .school-search {
+    flex: 1 1 350px;
+  }
+}
+@media (max-width: 850px) {
+  .campus-map-layout {
+    grid-template-columns: 1fr;
+  }
+  .campus-map-card {
+    position: relative;
+    top: 0;
+  }
+  .campus-map-sidebar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .campus-map-sidebar > .card:only-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 560px) {
+  .campus-map-sidebar {
+    grid-template-columns: 1fr;
+  }
+  .campus-search-row {
+    display: block;
+  }
+  .campus-search-row .school-search {
+    margin-top: 14px;
+  }
+  .campus-page .portal-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .campus-demo-label {
+    font-size: 10px;
+    white-space: normal;
+    max-width: 90px;
+  }
+  .campus-viewport {
+    aspect-ratio: 1/1.1;
+  }
+  .campus-map-tools {
+    right: 10px;
+    bottom: 38px;
+    gap: 3px;
+  }
+  .campus-control {
+    width: 38px;
+    height: 38px;
+  }
+  .campus-map-hint {
+    font-size: 9px;
+    bottom: 7px;
+    left: 8px;
+    max-width: calc(100% - 60px);
+  }
+  .campus-map-legend {
+    gap: 10px;
+    padding: 10px;
+    font-size: 10px;
+  }
+  .campus-map-heading strong {
+    font-size: 15px;
+  }
+  .campus-map-heading span {
+    font-size: 11px;
+  }
+}
 /* Keep the full grounds visible without making the map a tall document. */
-.campus-page .school-top{margin-bottom:16px}.campus-page .school-nav{margin-bottom:16px}.campus-page .portal-heading{margin-bottom:18px}.campus-page .portal-heading h1{font-size:30px;margin:0 0 7px}.campus-viewport{height:clamp(420px,60vh,650px);aspect-ratio:auto}.campus-viewport svg{position:absolute;inset:0}
-@media(max-width:560px){.campus-viewport{height:420px}.campus-page .portal-heading h1{font-size:25px}.campus-page .portal-heading p{font-size:13px}}
-@media(max-width:560px){.campus-demo-label{max-width:none;white-space:nowrap}.campus-viewport{height:350px}}
-.indoor-navigation[hidden],#campus-indoor[hidden],.indoor-point-detail[hidden]{display:none}.indoor-navigation{padding:12px 18px;border-bottom:1px solid #dce3e5;background:#fafbfc}.indoor-breadcrumb{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px}.indoor-breadcrumb button{border:0;background:none;padding:6px 0;color:#3562a1;cursor:pointer;font:inherit}.indoor-floors{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.indoor-floors button{min-height:38px;border:1px solid #d5dee7;border-radius:6px;background:white;padding:7px 13px;color:#586d82;cursor:pointer;font:inherit;font-size:13px}.indoor-floors button[aria-pressed=true]{background:#eaf1fc;border-color:#789acb;color:#23559e;font-weight:650}.indoor-map-title{font-size:26px;font-weight:700;fill:#324c62}.indoor-map-subtitle{font-size:15px;fill:#74838c}.indoor-room .indoor-area{fill:#e9eff3;stroke:#718b9b;stroke-width:3}.indoor-room{cursor:pointer}.indoor-room:focus-visible{outline:none}.indoor-room:hover .indoor-area,.indoor-room:focus .indoor-area,.indoor-room.is-picked .indoor-area{stroke:#235ec0;stroke-width:5;fill:#e2edff}.indoor-room-label{font-size:17px;fill:#304f64;font-weight:650;pointer-events:none}.indoor-capacity{font-size:12px;fill:#688092;pointer-events:none}.indoor-corridor-label{font-size:13px;letter-spacing:2px;fill:#918770}.indoor-wc .indoor-area,.indoor-water .indoor-area{fill:#e2f0f0}.indoor-stairs .indoor-area,.indoor-lift .indoor-area{fill:#e5e9ed}.indoor-exit .indoor-area{fill:#deebe0;stroke:#709780}.indoor-counter .indoor-area{fill:#eeecdf}.indoor-shelves .indoor-area{fill:#f3edde}.indoor-dining .indoor-area,.indoor-kitchen .indoor-area{fill:#f0e7db}.indoor-field .indoor-area{fill:#b1c9a7;stroke:#799a70}.indoor-medical .indoor-area{fill:#e3eee6}.indoor-room-link{display:block;margin-top:12px;cursor:pointer;background:none;border:0;padding:4px 0;font:inherit;font-size:13px;color:#2c5db5}.campus-enter{margin-bottom:10px}.campus-focus{width:100%}.indoor-point-detail{border-color:#a4bce1;background:#fbfdff}.indoor-point-detail>p{font-size:14px;line-height:1.7}.indoor-point-detail .eyebrow{font-size:11px;letter-spacing:.04em}.indoor-route-line{pointer-events:none}.campus-amenity{cursor:pointer}.campus-amenity:hover circle,.campus-amenity:focus circle{stroke:#245fc5;stroke-width:4}.is-indoors .campus-map-legend .legend-academic{background:#e9eff3}.is-indoors .campus-map-legend .legend-green{background:#e2f0f0}
-@media(max-width:560px){.indoor-breadcrumb{gap:8px;font-size:12px}.indoor-navigation{padding:10px}.indoor-floors{gap:5px}.indoor-floors button{min-width:56px;padding:8px}.is-indoors .campus-viewport{height:380px}}
-.campus-map-layout:has(.is-indoors) .campus-enter{display:none}
+.campus-page .school-top {
+  margin-bottom: 16px;
+}
+.campus-page .school-nav {
+  margin-bottom: 16px;
+}
+.campus-page .portal-heading {
+  margin-bottom: 18px;
+}
+.campus-page .portal-heading h1 {
+  font-size: 30px;
+  margin: 0 0 7px;
+}
+.campus-viewport {
+  height: clamp(420px, 60vh, 650px);
+  aspect-ratio: auto;
+}
+.campus-viewport svg {
+  position: absolute;
+  inset: 0;
+}
+@media (max-width: 560px) {
+  .campus-viewport {
+    height: 420px;
+  }
+  .campus-page .portal-heading h1 {
+    font-size: 25px;
+  }
+  .campus-page .portal-heading p {
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px) {
+  .campus-demo-label {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .campus-viewport {
+    height: 350px;
+  }
+}
+.indoor-navigation[hidden],
+#campus-indoor[hidden],
+.indoor-point-detail[hidden] {
+  display: none;
+}
+.indoor-navigation {
+  padding: 12px 18px;
+  border-bottom: 1px solid #dce3e5;
+  background: #fafbfc;
+}
+.indoor-breadcrumb {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.indoor-breadcrumb button {
+  border: 0;
+  background: none;
+  padding: 6px 0;
+  color: #3562a1;
+  cursor: pointer;
+  font: inherit;
+}
+.indoor-floors {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.indoor-floors button {
+  min-height: 38px;
+  border: 1px solid #d5dee7;
+  border-radius: 6px;
+  background: white;
+  padding: 7px 13px;
+  color: #586d82;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.indoor-floors button[aria-pressed="true"] {
+  background: #eaf1fc;
+  border-color: #789acb;
+  color: #23559e;
+  font-weight: 650;
+}
+.indoor-map-title {
+  font-size: 26px;
+  font-weight: 700;
+  fill: #324c62;
+}
+.indoor-map-subtitle {
+  font-size: 15px;
+  fill: #74838c;
+}
+.indoor-room .indoor-area {
+  fill: #e9eff3;
+  stroke: #718b9b;
+  stroke-width: 3;
+}
+.indoor-room {
+  cursor: pointer;
+}
+.indoor-room:focus-visible {
+  outline: none;
+}
+.indoor-room:hover .indoor-area,
+.indoor-room:focus .indoor-area,
+.indoor-room.is-picked .indoor-area {
+  stroke: #235ec0;
+  stroke-width: 5;
+  fill: #e2edff;
+}
+.indoor-room-label {
+  font-size: 17px;
+  fill: #304f64;
+  font-weight: 650;
+  pointer-events: none;
+}
+.indoor-capacity {
+  font-size: 12px;
+  fill: #688092;
+  pointer-events: none;
+}
+.indoor-corridor-label {
+  font-size: 13px;
+  letter-spacing: 2px;
+  fill: #918770;
+}
+.indoor-wc .indoor-area,
+.indoor-water .indoor-area {
+  fill: #e2f0f0;
+}
+.indoor-stairs .indoor-area,
+.indoor-lift .indoor-area {
+  fill: #e5e9ed;
+}
+.indoor-exit .indoor-area {
+  fill: #deebe0;
+  stroke: #709780;
+}
+.indoor-counter .indoor-area {
+  fill: #eeecdf;
+}
+.indoor-shelves .indoor-area {
+  fill: #f3edde;
+}
+.indoor-dining .indoor-area,
+.indoor-kitchen .indoor-area {
+  fill: #f0e7db;
+}
+.indoor-field .indoor-area {
+  fill: #b1c9a7;
+  stroke: #799a70;
+}
+.indoor-medical .indoor-area {
+  fill: #e3eee6;
+}
+.indoor-room-link {
+  display: block;
+  margin-top: 12px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 13px;
+  color: #2c5db5;
+}
+.campus-enter {
+  margin-bottom: 10px;
+}
+.campus-focus {
+  width: 100%;
+}
+.indoor-point-detail {
+  border-color: #a4bce1;
+  background: #fbfdff;
+}
+.indoor-point-detail > p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.indoor-point-detail .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.indoor-route-line {
+  pointer-events: none;
+}
+.campus-amenity {
+  cursor: pointer;
+}
+.campus-amenity:hover circle,
+.campus-amenity:focus circle {
+  stroke: #245fc5;
+  stroke-width: 4;
+}
+.is-indoors .campus-map-legend .legend-academic {
+  background: #e9eff3;
+}
+.is-indoors .campus-map-legend .legend-green {
+  background: #e2f0f0;
+}
+@media (max-width: 560px) {
+  .indoor-breadcrumb {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .indoor-navigation {
+    padding: 10px;
+  }
+  .indoor-floors {
+    gap: 5px;
+  }
+  .indoor-floors button {
+    min-width: 56px;
+    padding: 8px;
+  }
+  .is-indoors .campus-viewport {
+    height: 380px;
+  }
+}
+.campus-map-layout:has(.is-indoors) .campus-enter {
+  display: none;
+}

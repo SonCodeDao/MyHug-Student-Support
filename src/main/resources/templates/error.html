@@ -1,14 +1,43 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('MyHug')}"></head>
-<body class="portal-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="portal-container">
-  <section class="card empty-state" style="padding:64px 28px">
-    <p class="muted" th:text="${status}"></p>
-    <h1 th:text="${status == 404 ? @portalText.t('Không tìm thấy trang này','Page not found') : @portalText.t('Chưa thể thực hiện yêu cầu','Unable to complete your request')}"></h1>
-    <p th:text="${status == 404 ? @portalText.t('Đường dẫn có thể đã thay đổi. Bạn có thể quay về tổng quan để tiếp tục.','This address may have changed. Return to the overview to continue.') : @portalText.t('Hãy tải lại trang và thử lại. Nếu lỗi tiếp tục, gửi yêu cầu cho nhân viên hỗ trợ.','Reload the page and retry. Contact support if the issue continues.')}"></p>
-    <div class="button-row" style="justify-content:center"><a class="button" th:href="@{/}" th:text="${@portalText.t('Về tổng quan','Return to overview')}"></a><a class="button button-secondary" th:href="${currentUser != null and currentUser.hasRole('STUDENT') ? '/student/cases/new' : '/home/help'}" th:text="${@portalText.t('Nhận trợ giúp','Get help')}"></a></div>
-  </section>
-</main>
-</body></html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('MyHug')}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container">
+      <section
+        class="card empty-state"
+        style="padding: 64px 28px"
+      >
+        <p
+          class="muted"
+          th:text="${status}"
+        ></p>
+        <h1
+          th:text="${status == 404 ? @portalText.t('Không tìm thấy trang này','Page not found') : @portalText.t('Chưa thể thực hiện yêu cầu','Unable to complete your request')}"
+        ></h1>
+        <p
+          th:text="${status == 404 ? @portalText.t('Đường dẫn có thể đã thay đổi. Bạn có thể quay về tổng quan để tiếp tục.','This address may have changed. Return to the overview to continue.') : @portalText.t('Hãy tải lại trang và thử lại. Nếu lỗi tiếp tục, gửi yêu cầu cho nhân viên hỗ trợ.','Reload the page and retry. Contact support if the issue continues.')}"
+        ></p>
+        <div
+          class="button-row"
+          style="justify-content: center"
+        >
+          <a
+            class="button"
+            th:href="@{/}"
+            th:text="${@portalText.t('Về tổng quan','Return to overview')}"
+          ></a
+          ><a
+            class="button button-secondary"
+            th:href="${currentUser != null and currentUser.hasRole('STUDENT') ? '/student/cases/new' : '/home/help'}"
+            th:text="${@portalText.t('Nhận trợ giúp','Get help')}"
+          ></a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

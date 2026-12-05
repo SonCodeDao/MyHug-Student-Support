@@ -12,11 +12,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
-import java.util.Optional;
-
-import org.junit.jupiter.api.Test;
-
 import edu.myhug.domain.Campus;
 import edu.myhug.domain.CampusService;
 import edu.myhug.domain.QueueTicket;
@@ -26,6 +21,11 @@ import edu.myhug.repository.CampusRepository;
 import edu.myhug.repository.CampusServiceRepository;
 import edu.myhug.repository.CounterRepository;
 import edu.myhug.repository.QueueTicketRepository;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.Optional;
 
 class QueueServiceTest {
     @Test
@@ -47,27 +47,37 @@ class QueueServiceTest {
         String oldToken = ticket.getAccessToken();
         when(fixture.tickets.findWithRelationsByTicketNumberIgnoreCase(anyString()))
                 .thenReturn(Optional.of(ticket));
-        when(fixture.tickets.findWithRelationsByTicketId(ticket.getTicketId())).thenReturn(Optional.of(ticket));
+        when(fixture.tickets.findWithRelationsByTicketId(ticket.getTicketId()))
+                .thenReturn(Optional.of(ticket));
 
-        var access = fixture.service.lookupTicket(ticket.getTicketNumber().toLowerCase(), fixture.form.getPhone());
+        var access =
+                fixture.service.lookupTicket(
+                        ticket.getTicketNumber().toLowerCase(), fixture.form.getPhone());
         assertNotEquals(oldToken, access.accessToken());
         assertFalse(fixture.service.canManageTicket(ticket, oldToken, null));
         assertTrue(fixture.service.canManageTicket(ticket, access.accessToken(), null));
 
-        QueueTicket cancelled = fixture.service.cancelTicket(ticket.getTicketId(), access.accessToken(), null);
+        QueueTicket cancelled =
+                fixture.service.cancelTicket(ticket.getTicketId(), access.accessToken(), null);
         assertEquals("CANCELLED", cancelled.getStatus());
-        assertThrows(IllegalArgumentException.class,
-                () -> fixture.service.cancelTicket(ticket.getTicketId(), access.accessToken(), null));
+        assertThrows(
+                IllegalArgumentException.class,
+                () ->
+                        fixture.service.cancelTicket(
+                                ticket.getTicketId(), access.accessToken(), null));
     }
 
     @Test
     void lookupDoesNotRevealWhetherTheTicketCodeOrPhoneWasWrong() {
         Fixture fixture = new Fixture();
         QueueTicket ticket = fixture.service.issue(fixture.form, null);
-        when(fixture.tickets.findWithRelationsByTicketNumberIgnoreCase(anyString())).thenReturn(Optional.of(ticket));
+        when(fixture.tickets.findWithRelationsByTicketNumberIgnoreCase(anyString()))
+                .thenReturn(Optional.of(ticket));
 
-        IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-                () -> fixture.service.lookupTicket(ticket.getTicketNumber(), "0909999999"));
+        IllegalArgumentException error =
+                assertThrows(
+                        IllegalArgumentException.class,
+                        () -> fixture.service.lookupTicket(ticket.getTicketNumber(), "0909999999"));
         assertTrue(error.getMessage().contains("mã và số điện thoại"));
     }
 
@@ -77,7 +87,8 @@ class QueueServiceTest {
         private final CampusServiceRepository services = mock(CampusServiceRepository.class);
         private final CounterRepository counters = mock(CounterRepository.class);
         private final AccountRepository accounts = mock(AccountRepository.class);
-        private final QueueService service = new QueueService(tickets, campuses, services, counters, accounts);
+        private final QueueService service =
+                new QueueService(tickets, campuses, services, counters, accounts);
         private final QueueTicketForm form = new QueueTicketForm();
 
         private Fixture() {
@@ -94,11 +105,13 @@ class QueueServiceTest {
             when(campuses.findById("cs1")).thenReturn(Optional.of(campus));
             when(services.findById("sv1")).thenReturn(Optional.of(service));
             when(tickets.lastNumberForCampusAndDate(eq("cs1"), any(LocalDate.class))).thenReturn(0);
-            when(tickets.save(any(QueueTicket.class))).thenAnswer(call -> {
-                QueueTicket saved = call.getArgument(0);
-                saved.setTicketId(42L);
-                return saved;
-            });
+            when(tickets.save(any(QueueTicket.class)))
+                    .thenAnswer(
+                            call -> {
+                                QueueTicket saved = call.getArgument(0);
+                                saved.setTicketId(42L);
+                                return saved;
+                            });
             form.setCampusId("cs1");
             form.setServiceId("sv1");
             form.setFullName("Nguyễn Minh An");

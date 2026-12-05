@@ -1,101 +1,833 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head('Học vụ MyHug')}"></head>
-<body class="portal-page academic-page">
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="portal-container">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="portal-heading">
-    <div><h1 th:text="${@portalText.t('Học vụ của tôi','My academics')}"></h1><p><span th:text="${schoolName}"></span> · <span th:text="${data.student.fullName}"></span> · <span th:text="${data.student.studentCode}"></span></p></div>
-    <a class="button button-secondary" th:href="@{/assistant}" th:text="${@portalText.t('Hỏi trợ lý học vụ','Ask the school assistant')}"></a>
-  </div>
-  <div class="academic-context"><span class="status">Dữ liệu giả định · Chỉ đọc</span><span th:text="${data.program.name + ' · ' + data.student.className + ' · ' + data.student.cohort}"></span></div>
-  <nav class="academic-tabs" aria-label="Chuyên mục học vụ">
-    <a th:href="@{/student/academics}" th:attr="aria-current=${view == 'grades' ? 'page' : null}" th:text="${@portalText.t('Bảng điểm','Grades')}"></a>
-    <a th:href="@{/student/academics(view='calculator')}" th:attr="aria-current=${view == 'calculator' ? 'page' : null}" th:text="${@portalText.t('Tính điểm giả định','Grade calculator')}"></a>
-    <a th:href="@{/student/academics(view='schedule')}" th:attr="aria-current=${view == 'schedule' ? 'page' : null}" th:text="${@portalText.t('Lịch học','Timetable')}"></a>
-    <a th:href="@{/student/academics(view='fees')}" th:attr="aria-current=${view == 'fees' ? 'page' : null}" th:text="${@portalText.t('Học phí','Tuition')}"></a>
-    <a th:href="@{/student/academics(view='program')}" th:attr="aria-current=${view == 'program' ? 'page' : null}" th:text="${@portalText.t('Chương trình','Curriculum')}"></a>
-    <a th:href="@{/student/academics(view='registration')}" th:attr="aria-current=${view == 'registration' ? 'page' : null}" th:text="${@portalText.t('Đăng ký tín chỉ','Course registration')}"></a>
-  </nav>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Học vụ MyHug')}"></head>
+  <body class="portal-page academic-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <h1 th:text="${@portalText.t('Học vụ của tôi','My academics')}"></h1>
+          <p>
+            <span th:text="${schoolName}"></span> ·
+            <span th:text="${data.student.fullName}"></span> ·
+            <span th:text="${data.student.studentCode}"></span>
+          </p>
+        </div>
+        <a
+          class="button button-secondary"
+          th:href="@{/assistant}"
+          th:text="${@portalText.t('Hỏi trợ lý học vụ','Ask the school assistant')}"
+        ></a>
+      </div>
+      <div class="academic-context">
+        <span class="status">Dữ liệu giả định · Chỉ đọc</span
+        ><span
+          th:text="${data.program.name + ' · ' + data.student.className + ' · ' + data.student.cohort}"
+        ></span>
+      </div>
+      <nav
+        class="academic-tabs"
+        aria-label="Chuyên mục học vụ"
+      >
+        <a
+          th:href="@{/student/academics}"
+          th:attr="aria-current=${view == 'grades' ? 'page' : null}"
+          th:text="${@portalText.t('Bảng điểm','Grades')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='attendance')}"
+          th:attr="aria-current=${view == 'attendance' ? 'page' : null}"
+          th:text="${@portalText.t('Điểm danh','Attendance')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='calculator')}"
+          th:attr="aria-current=${view == 'calculator' ? 'page' : null}"
+          th:text="${@portalText.t('Tính điểm giả định','Grade calculator')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='schedule')}"
+          th:attr="aria-current=${view == 'schedule' ? 'page' : null}"
+          th:text="${@portalText.t('Lịch học','Timetable')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='fees')}"
+          th:attr="aria-current=${view == 'fees' ? 'page' : null}"
+          th:text="${@portalText.t('Học phí','Tuition')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='program')}"
+          th:attr="aria-current=${view == 'program' ? 'page' : null}"
+          th:text="${@portalText.t('Chương trình','Curriculum')}"
+        ></a>
+        <a
+          th:href="@{/student/academics(view='registration')}"
+          th:attr="aria-current=${view == 'registration' ? 'page' : null}"
+          th:text="${@portalText.t('Đăng ký tín chỉ','Course registration')}"
+        ></a>
+      </nav>
 
-  <section th:if="${view == 'registration'}" class="portal-stack academic-registration">
-    <div class="card card-pad" th:if="${registrationDashboard.term == null}"><h2 class="section-title">Chưa mở đợt đăng ký học phần</h2><p class="muted">Khi Phòng Đào tạo mở đợt mới, các lớp phù hợp chương trình và cơ sở của bạn sẽ xuất hiện tại đây.</p></div>
-    <th:block th:if="${registrationDashboard.term != null}">
-      <div class="academic-context"><strong th:text="${registrationDashboard.term.name}"></strong><span th:text="${registrationDashboard.term.status == 'REGISTRATION' ? 'Đang mở đăng ký · Dữ liệu mô phỏng' : 'Ngoài đợt đăng ký · Xem lịch hiện tại'}"></span></div>
-      <section class="card card-pad" th:if="${registrationDashboard.term.status == 'REGISTRATION'}">
-        <div class="academic-section-heading"><h2 class="section-title">Lớp học phần dành cho bạn</h2><span class="small muted" th:text="${registrationDashboard.options.size() + ' lớp · ' + data.student.campusId}"></span></div>
-        <p class="small muted">Hệ thống kiểm tra tiên quyết, chỗ trống, trùng lịch và giới hạn 24 tín chỉ trước khi ghi nhận đăng ký.</p>
-        <div class="table-wrap"><table><thead><tr><th>Học phần</th><th>Lịch học</th><th>Giảng viên · phòng</th><th>Còn chỗ</th><th></th></tr></thead><tbody>
-          <tr th:each="option : ${registrationDashboard.options}"><td><strong th:text="${option.course.courseCode + ' · ' + option.course.name}"></strong><small class="block muted" th:text="${option.course.credits + ' tín chỉ · ' + (option.course.prerequisiteCode != null ? 'Tiên quyết ' + option.course.prerequisiteCode : 'Không yêu cầu tiên quyết')}"></small></td><td th:text="${option.dayName + ' · ' + #temporals.format(option.section.startsAt,'HH:mm') + '–' + #temporals.format(option.section.endsAt,'HH:mm')}"></td><td th:text="${option.section.lecturer + ' · ' + option.section.room}"></td><td><strong th:text="${(option.section.capacity - option.taken) + '/' + option.section.capacity}"></strong></td><td><form th:if="${not option.courseRegistered and option.taken < option.section.capacity}" th:action="@{/student/academics/registration}" method="post"><input type="hidden" name="sectionCode" th:value="${option.section.sectionCode}"><button class="button button-secondary" type="submit">Đăng ký</button></form><span class="status" th:if="${option.courseRegistered}">Đã có lớp</span><span class="small muted" th:if="${not option.courseRegistered and option.taken >= option.section.capacity}">Đã đủ chỗ</span></td></tr>
-          <tr th:if="${#lists.isEmpty(registrationDashboard.options)}"><td colspan="5" class="empty-state">Chưa có lớp mở tại cơ sở này.</td></tr>
-        </tbody></table></div>
+      <section
+        th:if="${view == 'registration'}"
+        class="portal-stack academic-registration"
+      >
+        <div
+          class="card card-pad"
+          th:if="${registrationDashboard.term == null}"
+        >
+          <h2 class="section-title">Chưa mở đợt đăng ký học phần</h2>
+          <p class="muted">
+            Khi Phòng Đào tạo mở đợt mới, các lớp phù hợp chương trình và cơ sở của bạn sẽ xuất hiện
+            tại đây.
+          </p>
+        </div>
+        <th:block th:if="${registrationDashboard.term != null}">
+          <div class="academic-context">
+            <strong th:text="${registrationDashboard.term.name}"></strong
+            ><span
+              th:text="${registrationDashboard.term.status == 'REGISTRATION' ? 'Đang mở đăng ký · Dữ liệu mô phỏng' : 'Ngoài đợt đăng ký · Xem lịch hiện tại'}"
+            ></span>
+          </div>
+          <section
+            class="card card-pad"
+            th:if="${registrationDashboard.term.status == 'REGISTRATION'}"
+          >
+            <div class="academic-section-heading">
+              <h2 class="section-title">Lớp học phần dành cho bạn</h2>
+              <span
+                class="small muted"
+                th:text="${registrationDashboard.options.size() + ' lớp · ' + data.student.campusId}"
+              ></span>
+            </div>
+            <p class="small muted">
+              Hệ thống kiểm tra tiên quyết, chỗ trống, trùng lịch và giới hạn 24 tín chỉ trước khi
+              ghi nhận đăng ký.
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Học phần</th>
+                    <th>Lịch học</th>
+                    <th>Giảng viên · phòng</th>
+                    <th>Còn chỗ</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="option : ${registrationDashboard.options}">
+                    <td>
+                      <strong
+                        th:text="${option.course.courseCode + ' · ' + option.course.name}"
+                      ></strong
+                      ><small
+                        class="block muted"
+                        th:text="${option.course.credits + ' tín chỉ · ' + (option.course.prerequisiteCode != null ? 'Tiên quyết ' + option.course.prerequisiteCode : 'Không yêu cầu tiên quyết')}"
+                      ></small>
+                    </td>
+                    <td
+                      th:text="${option.dayName + ' · ' + #temporals.format(option.section.startsAt,'HH:mm') + '–' + #temporals.format(option.section.endsAt,'HH:mm')}"
+                    ></td>
+                    <td th:text="${option.section.lecturer + ' · ' + option.section.room}"></td>
+                    <td>
+                      <strong
+                        th:text="${(option.section.capacity - option.taken) + '/' + option.section.capacity}"
+                      ></strong>
+                    </td>
+                    <td>
+                      <form
+                        th:if="${not option.courseRegistered and option.taken < option.section.capacity}"
+                        th:action="@{/student/academics/registration}"
+                        method="post"
+                      >
+                        <input
+                          type="hidden"
+                          name="sectionCode"
+                          th:value="${option.section.sectionCode}"
+                        /><button
+                          class="button button-secondary"
+                          type="submit"
+                        >
+                          Đăng ký
+                        </button>
+                      </form>
+                      <span
+                        class="status"
+                        th:if="${option.courseRegistered}"
+                        >Đã có lớp</span
+                      ><span
+                        class="small muted"
+                        th:if="${not option.courseRegistered and option.taken >= option.section.capacity}"
+                        >Đã đủ chỗ</span
+                      >
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(registrationDashboard.options)}">
+                    <td
+                      colspan="5"
+                      class="empty-state"
+                    >
+                      Chưa có lớp mở tại cơ sở này.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section
+            class="card card-pad"
+            th:if="${not #lists.isEmpty(registrationDashboard.registrations)}"
+          >
+            <h2 class="section-title">Lớp bạn đã đăng ký</h2>
+            <article
+              class="document-row academic-registration-row"
+              th:each="entry : ${registrationDashboard.registrations}"
+            >
+              <div>
+                <strong th:text="${entry.course.courseCode + ' · ' + entry.course.name}"></strong
+                ><small
+                  class="block muted"
+                  th:text="${entry.section.sectionCode + ' · ' + T(java.time.DayOfWeek).of(entry.section.dayOfWeek).getDisplayName(T(java.time.format.TextStyle).FULL, #locale) + ' · ' + #temporals.format(entry.section.startsAt,'HH:mm') + '–' + #temporals.format(entry.section.endsAt,'HH:mm') + ' · Phòng ' + entry.section.room}"
+                ></small>
+              </div>
+              <form
+                th:if="${registrationDashboard.term.status == 'REGISTRATION' and not #lists.isEmpty(entry.alternatives)}"
+                th:action="@{/student/academics/registration/{id}/change(id=${entry.registration.registrationId})}"
+                method="post"
+                class="academic-change-form"
+              >
+                <label
+                  class="sr-only"
+                  th:for="${'target-' + entry.registration.registrationId}"
+                  >Lớp muốn đổi sang</label
+                ><select
+                  th:id="${'target-' + entry.registration.registrationId}"
+                  name="targetSectionCode"
+                  required
+                >
+                  <option value="">Chọn lớp khác</option>
+                  <option
+                    th:each="alternative : ${entry.alternatives}"
+                    th:value="${alternative.sectionCode}"
+                    th:text="${alternative.sectionCode + ' · ' + #temporals.format(alternative.startsAt,'HH:mm') + ' · Phòng ' + alternative.room}"
+                  ></option></select
+                ><input
+                  name="reason"
+                  minlength="8"
+                  maxlength="500"
+                  required
+                  placeholder="Lý do đổi lớp"
+                /><button
+                  class="button button-secondary"
+                  type="submit"
+                >
+                  Gửi yêu cầu đổi
+                </button>
+              </form>
+            </article>
+          </section>
+          <section
+            class="card card-pad"
+            th:if="${not #lists.isEmpty(registrationDashboard.changes)}"
+          >
+            <h2 class="section-title">Lịch sử yêu cầu đổi lớp</h2>
+            <div
+              class="document-row"
+              th:each="entry : ${registrationDashboard.changes}"
+            >
+              <div>
+                <strong
+                  th:text="${entry.course.courseCode + ' · ' + entry.from.sectionCode + ' → ' + entry.to.sectionCode}"
+                ></strong
+                ><small
+                  class="block muted"
+                  th:text="${entry.request.reason + ' · ' + #temporals.format(entry.request.createdAt,'dd/MM/yyyy HH:mm')}"
+                ></small
+                ><small
+                  class="block muted"
+                  th:if="${entry.request.decisionNote != null}"
+                  th:text="${entry.request.decisionNote}"
+                ></small>
+              </div>
+              <span
+                class="status"
+                th:text="${entry.request.status == 'PENDING' ? 'Đang chờ duyệt' : (entry.request.status == 'APPROVED' ? 'Đã duyệt' : 'Chưa được duyệt')}"
+              ></span>
+            </div>
+          </section>
+        </th:block>
       </section>
-      <section class="card card-pad" th:if="${not #lists.isEmpty(registrationDashboard.registrations)}">
-        <h2 class="section-title">Lớp bạn đã đăng ký</h2>
-        <article class="document-row academic-registration-row" th:each="entry : ${registrationDashboard.registrations}"><div><strong th:text="${entry.course.courseCode + ' · ' + entry.course.name}"></strong><small class="block muted" th:text="${entry.section.sectionCode + ' · ' + T(java.time.DayOfWeek).of(entry.section.dayOfWeek).getDisplayName(T(java.time.format.TextStyle).FULL, #locale) + ' · ' + #temporals.format(entry.section.startsAt,'HH:mm') + '–' + #temporals.format(entry.section.endsAt,'HH:mm') + ' · Phòng ' + entry.section.room}"></small></div>
-          <form th:if="${registrationDashboard.term.status == 'REGISTRATION' and not #lists.isEmpty(entry.alternatives)}" th:action="@{/student/academics/registration/{id}/change(id=${entry.registration.registrationId})}" method="post" class="academic-change-form"><label class="sr-only" th:for="${'target-' + entry.registration.registrationId}">Lớp muốn đổi sang</label><select th:id="${'target-' + entry.registration.registrationId}" name="targetSectionCode" required><option value="">Chọn lớp khác</option><option th:each="alternative : ${entry.alternatives}" th:value="${alternative.sectionCode}" th:text="${alternative.sectionCode + ' · ' + #temporals.format(alternative.startsAt,'HH:mm') + ' · Phòng ' + alternative.room}"></option></select><input name="reason" minlength="8" maxlength="500" required placeholder="Lý do đổi lớp"><button class="button button-secondary" type="submit">Gửi yêu cầu đổi</button></form></article>
+
+      <th:block th:if="${view == 'attendance'}">
+        <section class="portal-stack academic-attendance-page">
+          <div class="page-head">
+            <div>
+              <h2 class="section-title">Điểm danh của tôi</h2>
+              <p class="small muted">
+                Số buổi tính trên các học phần trong kỳ đang chọn. Đây là dữ liệu mô phỏng.
+              </p>
+            </div>
+          </div>
+          <div class="dashboard-metrics academic-attendance-metrics">
+            <div class="metric">
+              <span>Môn đang học</span><strong th:text="${attendanceSummary.courseCount}">0</strong>
+            </div>
+            <div class="metric">
+              <span>Buổi đã diễn ra</span
+              ><strong th:text="${attendanceSummary.sessionsHeld}">0</strong>
+            </div>
+            <div class="metric">
+              <span>Có mặt</span><strong th:text="${attendanceSummary.sessionsAttended}">0</strong>
+            </div>
+            <div class="metric">
+              <span>Đã vắng</span><strong th:text="${attendanceSummary.sessionsAbsent}">0</strong>
+            </div>
+          </div>
+          <div class="academic-table-heading">
+            <div class="academic-term-choices">
+              <a
+                th:href="@{/student/academics(view='attendance')}"
+                th:classappend="${term == '' ? 'active' : ''}"
+                >Tất cả kỳ</a
+              ><a
+                th:each="t, stat : ${data.terms}"
+                th:href="@{/student/academics(view='attendance',term=${t.termId})}"
+                th:classappend="${term == t.termId ? 'active' : ''}"
+                th:text="${'Kỳ ' + (#lists.size(data.terms) - stat.index)}"
+              ></a>
+            </div>
+          </div>
+          <section class="card table-wrap academic-grade-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Học phần</th>
+                  <th>Kỳ</th>
+                  <th>Buổi đã diễn ra</th>
+                  <th>Có mặt</th>
+                  <th>Đã vắng</th>
+                  <th>Chuyên cần</th>
+                  <th>Cảnh báo</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  th:each="row : ${data.grades}"
+                  th:classappend="${row.attendanceAtRisk ? ' academic-row-attention' : ''}"
+                >
+                  <td>
+                    <strong th:text="${row.course.name}"></strong
+                    ><small
+                      class="block muted"
+                      th:text="${row.course.courseCode}"
+                    ></small>
+                  </td>
+                  <td th:text="${row.termName}"></td>
+                  <td th:text="${row.enrollment.sessionsHeld}"></td>
+                  <td th:text="${row.enrollment.sessionsAttended}"></td>
+                  <td th:text="${row.enrollment.sessionsAbsent}"></td>
+                  <td>
+                    <strong
+                      th:text="${#numbers.formatDecimal(row.enrollment.attendance,1,0) + '%'}"
+                    ></strong>
+                  </td>
+                  <td>
+                    <span
+                      th:if="${row.attendanceAtRisk}"
+                      class="academic-attendance-warning"
+                      >Nguy cơ cấm thi</span
+                    ><span
+                      th:unless="${row.attendanceAtRisk}"
+                      class="small muted"
+                      >Trong ngưỡng</span
+                    >
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(data.grades)}">
+                  <td
+                    colspan="7"
+                    class="empty-state"
+                  >
+                    Kỳ này chưa có dữ liệu điểm danh. Sẽ hiển thị khi có học phần và buổi học được
+                    ghi nhận.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </section>
+      </th:block>
+
+      <th:block th:if="${view == 'grades'}">
+        <div class="dashboard-metrics academic-metrics">
+          <div class="metric">
+            <span>GPA tích lũy / 4</span
+            ><strong th:text="${data.summary.gpa4 != null ? data.summary.gpa4 : '—'}"></strong
+            ><small>Chỉ học phần đã hoàn tất</small>
+          </div>
+          <div class="metric">
+            <span>Tín chỉ đã đạt</span><strong th:text="${data.summary.earnedCredits}"></strong
+            ><small
+              th:text="${'Chương trình ' + data.program.graduationCredits + ' tín chỉ'}"
+            ></small>
+          </div>
+          <div class="metric">
+            <span>Tín chỉ đang học</span><strong th:text="${data.summary.pendingCredits}"></strong
+            ><small>Chưa tính vào GPA</small>
+          </div>
+          <div class="metric">
+            <span>Học phần chưa đạt</span><strong th:text="${data.summary.failedCourses}"></strong
+            ><small>Sau khi đối chiếu lượt học lại</small>
+          </div>
+        </div>
+        <section
+          th:if="${data.summary.failedCourses > 0 or !#lists.isEmpty(attendanceAlerts)}"
+          class="notice academic-grade-alert"
+          role="status"
+        >
+          <strong>Cần chú ý kết quả học tập</strong>
+          <span
+            th:if="${data.summary.failedCourses > 0}"
+            th:text="${data.summary.failedCourses + ' học phần chưa đạt sau khi đối chiếu các lần học.'}"
+          ></span>
+          <ul th:if="${!#lists.isEmpty(attendanceAlerts)}">
+            <li
+              th:each="row : ${attendanceAlerts}"
+              th:text="${row.course.courseCode + ' · ' + row.course.name + ' — chuyên cần ' + #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%; nguy cơ cấm thi nếu không cải thiện.'}"
+            ></li>
+          </ul>
+          <a
+            class="text-link"
+            th:href="@{/student/cases/new}"
+            >Cần hỗ trợ học vụ? Gửi yêu cầu →</a
+          >
+        </section>
+        <div class="academic-table-heading">
+          <div class="academic-term-choices">
+            <a
+              th:href="@{/student/academics}"
+              th:classappend="${term == '' ? 'active' : ''}"
+              >Tất cả kỳ</a
+            ><a
+              th:each="t, stat : ${data.terms}"
+              th:href="@{/student/academics(term=${t.termId})}"
+              th:classappend="${term == t.termId ? 'active' : ''}"
+              th:text="${'Kỳ ' + (#lists.size(data.terms) - stat.index)}"
+            ></a>
+          </div>
+          <a
+            class="text-link"
+            th:href="@{/student/academics/grades.csv}"
+            >Xuất CSV ↓</a
+          >
+        </div>
+        <section class="card table-wrap academic-grade-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Học phần</th>
+                <th>Kỳ / lượt</th>
+                <th>TC</th>
+                <th>Quá trình</th>
+                <th>Thi</th>
+                <th>Chuyên cần</th>
+                <th>Tổng kết</th>
+                <th>Chữ</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                th:each="row : ${data.grades}"
+                th:classappend="${row.attendanceAtRisk ? ' academic-row-attention' : ''}"
+              >
+                <td>
+                  <strong th:text="${row.course.name}"></strong
+                  ><small
+                    class="block muted"
+                    th:text="${row.course.courseCode}"
+                  ></small>
+                </td>
+                <td>
+                  <span th:text="${row.termName}"></span
+                  ><small
+                    class="block muted"
+                    th:text="${'Lần ' + row.enrollment.attempt}"
+                  ></small>
+                </td>
+                <td th:text="${row.course.credits}"></td>
+                <td
+                  th:text="${row.enrollment.courseworkScore != null ? row.enrollment.courseworkScore : '—'}"
+                ></td>
+                <td
+                  th:text="${row.enrollment.examScore != null ? row.enrollment.examScore : '—'}"
+                ></td>
+                <td>
+                  <span
+                    class="academic-attendance-value"
+                    th:classappend="${row.attendanceAtRisk ? ' is-risk' : ''}"
+                    th:text="${row.enrollment.attendance != null ? #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%' : '—'}"
+                  ></span
+                  ><small
+                    class="block muted"
+                    th:text="${row.enrollment.sessionsAttended + ' có mặt · ' + row.enrollment.sessionsAbsent + ' vắng / ' + row.enrollment.sessionsHeld + ' buổi'}"
+                  ></small>
+                  <div
+                    th:if="${row.enrollment.attendance != null}"
+                    class="academic-attendance-meter"
+                    role="progressbar"
+                    th:attr="aria-valuenow=${row.enrollment.attendance},aria-valuemin=0,aria-valuemax=100,aria-label=${'Chuyên cần ' + #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%'}"
+                  >
+                    <span th:style="'width:' + row.enrollment.attendance + '%' "></span>
+                  </div>
+                  <small
+                    class="academic-attendance-warning"
+                    th:if="${row.attendanceAtRisk}"
+                    >Nguy cơ cấm thi</small
+                  >
+                </td>
+                <td>
+                  <strong th:text="${row.result != null ? row.result.total : '—'}"></strong>
+                </td>
+                <td th:text="${row.result != null ? row.result.letter : '—'}"></td>
+                <td>
+                  <span
+                    class="academic-grade-state"
+                    th:classappend="${' ' + row.statusClass}"
+                    th:text="${row.statusLabel}"
+                  ></span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(data.grades)}">
+                <td
+                  colspan="9"
+                  class="empty-state"
+                >
+                  Kỳ này chưa có dữ liệu học tập. Sẽ hiển thị khi nhà trường cập nhật; không tạo
+                  điểm trước khi có dữ liệu.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <p class="academic-help">
+          GPA dùng một kết quả cho mỗi mã học phần: ưu tiên lượt đạt tốt nhất; học phần đang học/đã
+          rút không tính GPA.
+          <a th:href="@{/student/guides(q='GPA')}">Xem quy tắc MH-QC-2026 →</a>
+        </p>
+      </th:block>
+
+      <th:block th:if="${view == 'calculator'}">
+        <div class="academic-calculator-layout">
+          <section class="card card-pad">
+            <h2 class="section-title">Tính điểm học phần</h2>
+            <p class="muted small">
+              Chọn học phần trong chương trình; trọng số được lấy từ danh mục của trường.
+            </p>
+            <details
+              class="academic-course-picker"
+              open
+            >
+              <summary>
+                <strong
+                  th:text="${selectedCourse.courseCode + ' · ' + selectedCourse.name}"
+                ></strong
+                ><span>Đổi học phần</span>
+              </summary>
+              <div class="academic-course-choices">
+                <a
+                  th:each="c : ${data.ownCourses}"
+                  th:href="@{/student/academics(view='calculator',course=${c.courseCode})}"
+                  th:classappend="${c.courseCode == selectedCourse.courseCode ? 'active' : ''}"
+                  th:text="${c.courseCode + ' · ' + c.name}"
+                ></a>
+              </div>
+            </details>
+            <div class="academic-weights">
+              <span
+                th:text="${'Quá trình ' + #numbers.formatDecimal(selectedCourse.courseworkWeight * 100,1,0) + '%'}"
+              ></span
+              ><span
+                th:text="${'Thi ' + #numbers.formatDecimal(selectedCourse.examWeight * 100,1,0) + '%'}"
+              ></span
+              ><span th:text="${selectedCourse.credits + ' tín chỉ'}"></span>
+            </div>
+            <form
+              th:action="@{/student/academics/calculate}"
+              method="post"
+              th:object="${simulation}"
+              class="portal-stack"
+              id="grade-calculator"
+            >
+              <input
+                type="hidden"
+                th:field="*{courseCode}"
+              />
+              <div class="form-grid">
+                <div class="field">
+                  <label for="coursework">Điểm quá trình</label
+                  ><input
+                    id="coursework"
+                    type="number"
+                    th:field="*{coursework}"
+                    required
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    inputmode="decimal"
+                    placeholder="0–10"
+                  /><span
+                    class="field-error"
+                    th:errors="*{coursework}"
+                  ></span>
+                </div>
+                <div class="field">
+                  <label for="exam">Điểm thi</label
+                  ><input
+                    id="exam"
+                    type="number"
+                    th:field="*{exam}"
+                    required
+                    min="0"
+                    max="10"
+                    step="0.01"
+                    inputmode="decimal"
+                    placeholder="0–10"
+                  /><span
+                    class="field-error"
+                    th:errors="*{exam}"
+                  ></span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="attendance">Chuyên cần (%)</label
+                ><input
+                  id="attendance"
+                  type="number"
+                  th:field="*{attendance}"
+                  required
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  inputmode="decimal"
+                /><span
+                  class="field-error"
+                  th:errors="*{attendance}"
+                ></span>
+              </div>
+              <button
+                class="button"
+                type="submit"
+              >
+                Tính thử kết quả
+              </button>
+              <p class="small muted">Phép tính không lưu vào bảng điểm hoặc thay đổi GPA.</p>
+            </form>
+          </section>
+          <section
+            class="card card-pad academic-calculation-result"
+            aria-live="polite"
+          >
+            <th:block th:if="${calculation != null}"
+              ><p class="eyebrow">KẾT QUẢ GIẢ ĐỊNH</p>
+              <strong
+                class="academic-score"
+                th:text="${calculation.total + '/10'}"
+              ></strong>
+              <p th:text="${calculation.letter + ' · Hệ 4: ' + calculation.points}"></p>
+              <span
+                class="status"
+                th:classappend="${!calculation.passed ? ' application-needs_info' : ''}"
+                th:text="${calculation.reason}"
+              ></span>
+              <p
+                class="muted small"
+                th:text="${simulation.coursework + ' × ' + selectedCourse.courseworkWeight + ' + ' + simulation.exam + ' × ' + selectedCourse.examWeight}"
+              ></p
+            ></th:block>
+            <th:block th:if="${calculation == null}"
+              ><h2 class="section-title">Kết quả sẽ hiện tại đây</h2>
+              <p class="muted">
+                Nhập điểm quá trình, điểm thi và chuyên cần để tính thử.
+              </p></th:block
+            >
+            <div class="academic-rules">
+              <strong>Điều kiện đạt</strong>
+              <ul>
+                <li>Tổng kết từ 5,0 sau làm tròn 1 chữ số.</li>
+                <li>Điểm thi gốc từ 4,0.</li>
+                <li>Chuyên cần từ 80%.</li>
+              </ul>
+              <a
+                class="text-link"
+                th:href="@{/student/guides(q='Thang điểm')}"
+                >Xem thang quy đổi →</a
+              >
+            </div>
+          </section>
+        </div>
+      </th:block>
+
+      <section
+        th:if="${view == 'schedule'}"
+        class="portal-stack"
+      >
+        <div class="academic-section-heading">
+          <h2 class="section-title">Lịch học trong 30 ngày tới</h2>
+          <span
+            class="small muted"
+            th:text="${'Lớp ' + data.student.className + ' · ' + data.student.campusId}"
+          ></span>
+        </div>
+        <article
+          class="card academic-session"
+          th:each="s : ${data.sessions}"
+          th:with="r=${roomDetails[s.room]}"
+        >
+          <div class="date-tile">
+            <strong th:text="${#temporals.format(s.startsAt,'dd')}"></strong
+            ><span th:text="${#temporals.format(s.startsAt,'MM/yyyy')}"></span>
+          </div>
+          <div>
+            <h3 th:text="${data.courseMap[s.courseCode].name}"></h3>
+            <p>
+              <strong
+                th:text="${#temporals.format(s.startsAt,'HH:mm') + '–' + #temporals.format(s.endsAt,'HH:mm')}"
+              ></strong>
+            </p>
+            <p
+              class="small muted"
+              th:text="${s.courseCode + ' · ' + s.lecturer}"
+            ></p>
+          </div>
+          <div class="school-session-room">
+            <strong th:text="${'Phòng ' + s.room}"></strong>
+            <p
+              th:if="${r != null}"
+              th:text="${r.place.name + ' · Tầng ' + r.room.floor}"
+            ></p>
+            <p th:text="${r != null ? r.campusName : data.student.campusId}"></p>
+            <a
+              class="text-link"
+              th:href="@{/university/map(campus=${s.campusId},room=${s.room})}"
+              >Xem vị trí phòng →</a
+            >
+          </div>
+        </article>
+        <div
+          class="empty-state card"
+          th:if="${#lists.isEmpty(data.sessions)}"
+        >
+          <h2>Chưa có buổi học trong khoảng này</h2>
+          <p>
+            Lịch mẫu được giới hạn theo lớp và cơ sở của bạn. Không suy ra lịch nghỉ khi chưa có dữ
+            liệu.
+          </p>
+        </div>
       </section>
-      <section class="card card-pad" th:if="${not #lists.isEmpty(registrationDashboard.changes)}"><h2 class="section-title">Lịch sử yêu cầu đổi lớp</h2><div class="document-row" th:each="entry : ${registrationDashboard.changes}"><div><strong th:text="${entry.course.courseCode + ' · ' + entry.from.sectionCode + ' → ' + entry.to.sectionCode}"></strong><small class="block muted" th:text="${entry.request.reason + ' · ' + #temporals.format(entry.request.createdAt,'dd/MM/yyyy HH:mm')}"></small><small class="block muted" th:if="${entry.request.decisionNote != null}" th:text="${entry.request.decisionNote}"></small></div><span class="status" th:text="${entry.request.status == 'PENDING' ? 'Đang chờ duyệt' : (entry.request.status == 'APPROVED' ? 'Đã duyệt' : 'Chưa được duyệt')}"></span></div></section>
-    </th:block>
-  </section>
 
-  <th:block th:if="${view == 'grades'}">
-    <div class="dashboard-metrics academic-metrics">
-      <div class="metric"><span>GPA tích lũy / 4</span><strong th:text="${data.summary.gpa4 != null ? data.summary.gpa4 : '—'}"></strong><small>Chỉ học phần đã hoàn tất</small></div>
-      <div class="metric"><span>Tín chỉ đã đạt</span><strong th:text="${data.summary.earnedCredits}"></strong><small th:text="${'Chương trình ' + data.program.graduationCredits + ' tín chỉ'}"></small></div>
-      <div class="metric"><span>Tín chỉ đang học</span><strong th:text="${data.summary.pendingCredits}"></strong><small>Chưa tính vào GPA</small></div>
-      <div class="metric"><span>Học phần chưa đạt</span><strong th:text="${data.summary.failedCourses}"></strong><small>Sau khi đối chiếu lượt học lại</small></div>
-    </div>
-    <section th:if="${data.summary.failedCourses > 0 or !#lists.isEmpty(attendanceAlerts)}" class="notice academic-grade-alert" role="status">
-      <strong>Cần chú ý kết quả học tập</strong>
-      <span th:if="${data.summary.failedCourses > 0}" th:text="${data.summary.failedCourses + ' học phần chưa đạt sau khi đối chiếu các lần học.'}"></span>
-      <ul th:if="${!#lists.isEmpty(attendanceAlerts)}"><li th:each="row : ${attendanceAlerts}" th:text="${row.course.courseCode + ' · ' + row.course.name + ' — chuyên cần ' + #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%; nguy cơ cấm thi nếu không cải thiện.'}"></li></ul>
-      <a class="text-link" th:href="@{/student/cases/new}">Cần hỗ trợ học vụ? Gửi yêu cầu →</a>
-    </section>
-    <div class="academic-table-heading"><div class="academic-term-choices"><a th:href="@{/student/academics}" th:classappend="${term == '' ? 'active' : ''}">Tất cả kỳ</a><a th:each="t, stat : ${data.terms}" th:href="@{/student/academics(term=${t.termId})}" th:classappend="${term == t.termId ? 'active' : ''}" th:text="${'Kỳ ' + (#lists.size(data.terms) - stat.index)}"></a></div><a class="text-link" th:href="@{/student/academics/grades.csv}">Xuất CSV ↓</a></div>
-    <section class="card table-wrap academic-grade-table"><table><thead><tr><th>Học phần</th><th>Kỳ / lượt</th><th>TC</th><th>Quá trình</th><th>Thi</th><th>Chuyên cần</th><th>Tổng kết</th><th>Chữ</th><th>Kết quả</th></tr></thead><tbody>
-      <tr th:each="row : ${data.grades}" th:classappend="${row.attendanceAtRisk ? ' academic-row-attention' : ''}"><td><strong th:text="${row.course.name}"></strong><small class="block muted" th:text="${row.course.courseCode}"></small></td><td><span th:text="${row.termName}"></span><small class="block muted" th:text="${'Lần ' + row.enrollment.attempt}"></small></td><td th:text="${row.course.credits}"></td><td th:text="${row.enrollment.courseworkScore != null ? row.enrollment.courseworkScore : '—'}"></td><td th:text="${row.enrollment.examScore != null ? row.enrollment.examScore : '—'}"></td><td><span class="academic-attendance-value" th:classappend="${row.attendanceAtRisk ? ' is-risk' : ''}" th:text="${row.enrollment.attendance != null ? #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%' : '—'}"></span><div th:if="${row.enrollment.attendance != null}" class="academic-attendance-meter" role="progressbar" th:attr="aria-valuenow=${row.enrollment.attendance},aria-valuemin=0,aria-valuemax=100,aria-label=${'Chuyên cần ' + #numbers.formatDecimal(row.enrollment.attendance,1,0) + '%'}"><span th:style="'width:' + row.enrollment.attendance + '%' "></span></div><small class="academic-attendance-warning" th:if="${row.attendanceAtRisk}">Nguy cơ cấm thi</small></td><td><strong th:text="${row.result != null ? row.result.total : '—'}"></strong></td><td th:text="${row.result != null ? row.result.letter : '—'}"></td><td><span class="academic-grade-state" th:classappend="${' ' + row.statusClass}" th:text="${row.statusLabel}"></span></td></tr>
-      <tr th:if="${#lists.isEmpty(data.grades)}"><td colspan="9" class="empty-state">Chưa có học phần trong kỳ này. Không có điểm tổng kết khi học phần chưa hoàn tất.</td></tr>
-    </tbody></table></section>
-    <p class="academic-help">GPA dùng một kết quả cho mỗi mã học phần: ưu tiên lượt đạt tốt nhất; học phần đang học/đã rút không tính GPA. <a th:href="@{/student/guides(q='GPA')}">Xem quy tắc MH-QC-2026 →</a></p>
-  </th:block>
+      <th:block th:if="${view == 'fees'}">
+        <div class="card card-pad academic-balance">
+          <div>
+            <p class="muted">Tổng còn phải đóng</p>
+            <strong th:text="${@academicReadService.money(data.balance)}"></strong>
+          </div>
+          <span
+            class="small muted"
+            th:text="${'Đơn giá mô phỏng: ' + @academicReadService.money(tuitionUnit) + '/tín chỉ'}"
+          ></span>
+        </div>
+        <section class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Học kỳ</th>
+                <th>Phải thu</th>
+                <th>Đã ghi nhận</th>
+                <th>Còn lại</th>
+                <th>Hạn đóng</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${data.charges}">
+                <td>
+                  <strong th:text="${c.termId}"></strong
+                  ><small
+                    class="block muted"
+                    th:text="${c.description}"
+                  ></small>
+                </td>
+                <td th:text="${@academicReadService.money(c.amount)}"></td>
+                <td th:text="${@academicReadService.money(c.paidAmount)}"></td>
+                <td>
+                  <strong th:text="${@academicReadService.money(c.amount - c.paidAmount)}"></strong>
+                </td>
+                <td th:text="${#temporals.format(c.dueOn,'dd/MM/yyyy')}"></td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(data.charges)}">
+                <td
+                  colspan="5"
+                  class="empty-state"
+                >
+                  Chưa có khoản phải thu được ghi nhận.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <p class="academic-help">
+          Đây là sổ theo dõi giả định, không kết nối ngân hàng. Nếu cần đối soát hoặc gia hạn,
+          <a th:href="@{/student/cases/new}">gửi yêu cầu cho Phòng Tài chính →</a>
+        </p>
+      </th:block>
 
-  <th:block th:if="${view == 'calculator'}">
-    <div class="academic-calculator-layout">
-      <section class="card card-pad"><h2 class="section-title">Tính điểm học phần</h2><p class="muted small">Chọn học phần trong chương trình; trọng số được lấy từ danh mục của trường.</p>
-        <details class="academic-course-picker" open><summary><strong th:text="${selectedCourse.courseCode + ' · ' + selectedCourse.name}"></strong><span>Đổi học phần</span></summary><div class="academic-course-choices"><a th:each="c : ${data.ownCourses}" th:href="@{/student/academics(view='calculator',course=${c.courseCode})}" th:classappend="${c.courseCode == selectedCourse.courseCode ? 'active' : ''}" th:text="${c.courseCode + ' · ' + c.name}"></a></div></details>
-        <div class="academic-weights"><span th:text="${'Quá trình ' + #numbers.formatDecimal(selectedCourse.courseworkWeight * 100,1,0) + '%'}"></span><span th:text="${'Thi ' + #numbers.formatDecimal(selectedCourse.examWeight * 100,1,0) + '%'}"></span><span th:text="${selectedCourse.credits + ' tín chỉ'}"></span></div>
-        <form th:action="@{/student/academics/calculate}" method="post" th:object="${simulation}" class="portal-stack" id="grade-calculator">
-          <input type="hidden" th:field="*{courseCode}">
-          <div class="form-grid"><div class="field"><label for="coursework">Điểm quá trình</label><input id="coursework" type="number" th:field="*{coursework}" required min="0" max="10" step="0.01" inputmode="decimal" placeholder="0–10"><span class="field-error" th:errors="*{coursework}"></span></div><div class="field"><label for="exam">Điểm thi</label><input id="exam" type="number" th:field="*{exam}" required min="0" max="10" step="0.01" inputmode="decimal" placeholder="0–10"><span class="field-error" th:errors="*{exam}"></span></div></div>
-          <div class="field"><label for="attendance">Chuyên cần (%)</label><input id="attendance" type="number" th:field="*{attendance}" required min="0" max="100" step="0.01" inputmode="decimal"><span class="field-error" th:errors="*{attendance}"></span></div>
-          <button class="button" type="submit">Tính thử kết quả</button><p class="small muted">Phép tính không lưu vào bảng điểm hoặc thay đổi GPA.</p>
-        </form>
-      </section>
-      <section class="card card-pad academic-calculation-result" aria-live="polite">
-        <th:block th:if="${calculation != null}"><p class="eyebrow">KẾT QUẢ GIẢ ĐỊNH</p><strong class="academic-score" th:text="${calculation.total + '/10'}"></strong><p th:text="${calculation.letter + ' · Hệ 4: ' + calculation.points}"></p><span class="status" th:classappend="${!calculation.passed ? ' application-needs_info' : ''}" th:text="${calculation.reason}"></span><p class="muted small" th:text="${simulation.coursework + ' × ' + selectedCourse.courseworkWeight + ' + ' + simulation.exam + ' × ' + selectedCourse.examWeight}"></p></th:block>
-        <th:block th:if="${calculation == null}"><h2 class="section-title">Kết quả sẽ hiện tại đây</h2><p class="muted">Nhập điểm quá trình, điểm thi và chuyên cần để tính thử.</p></th:block>
-        <div class="academic-rules"><strong>Điều kiện đạt</strong><ul><li>Tổng kết từ 5,0 sau làm tròn 1 chữ số.</li><li>Điểm thi gốc từ 4,0.</li><li>Chuyên cần từ 80%.</li></ul><a class="text-link" th:href="@{/student/guides(q='Thang điểm')}">Xem thang quy đổi →</a></div>
-      </section>
-    </div>
-  </th:block>
-
-  <section th:if="${view == 'schedule'}" class="portal-stack">
-    <div class="academic-section-heading"><h2 class="section-title">Lịch học trong 30 ngày tới</h2><span class="small muted" th:text="${'Lớp ' + data.student.className + ' · ' + data.student.campusId}"></span></div>
-    <article class="card academic-session" th:each="s : ${data.sessions}" th:with="r=${roomDetails[s.room]}"><div class="date-tile"><strong th:text="${#temporals.format(s.startsAt,'dd')}"></strong><span th:text="${#temporals.format(s.startsAt,'MM/yyyy')}"></span></div><div><h3 th:text="${data.courseMap[s.courseCode].name}"></h3><p><strong th:text="${#temporals.format(s.startsAt,'HH:mm') + '–' + #temporals.format(s.endsAt,'HH:mm')}"></strong></p><p class="small muted" th:text="${s.courseCode + ' · ' + s.lecturer}"></p></div><div class="school-session-room"><strong th:text="${'Phòng ' + s.room}"></strong><p th:if="${r != null}" th:text="${r.place.name + ' · Tầng ' + r.room.floor}"></p><p th:text="${r != null ? r.campusName : data.student.campusId}"></p><a class="text-link" th:href="@{/university/map(campus=${s.campusId},room=${s.room})}">Xem vị trí phòng →</a></div></article>
-    <div class="empty-state card" th:if="${#lists.isEmpty(data.sessions)}"><h2>Chưa có buổi học trong khoảng này</h2><p>Lịch mẫu được giới hạn theo lớp và cơ sở của bạn. Không suy ra lịch nghỉ khi chưa có dữ liệu.</p></div>
-  </section>
-
-  <th:block th:if="${view == 'fees'}">
-    <div class="card card-pad academic-balance"><div><p class="muted">Tổng còn phải đóng</p><strong th:text="${@academicReadService.money(data.balance)}"></strong></div><span class="small muted" th:text="${'Đơn giá mô phỏng: ' + @academicReadService.money(tuitionUnit) + '/tín chỉ'}"></span></div>
-    <section class="card table-wrap"><table><thead><tr><th>Học kỳ</th><th>Phải thu</th><th>Đã ghi nhận</th><th>Còn lại</th><th>Hạn đóng</th></tr></thead><tbody><tr th:each="c : ${data.charges}"><td><strong th:text="${c.termId}"></strong><small class="block muted" th:text="${c.description}"></small></td><td th:text="${@academicReadService.money(c.amount)}"></td><td th:text="${@academicReadService.money(c.paidAmount)}"></td><td><strong th:text="${@academicReadService.money(c.amount - c.paidAmount)}"></strong></td><td th:text="${#temporals.format(c.dueOn,'dd/MM/yyyy')}"></td></tr><tr th:if="${#lists.isEmpty(data.charges)}"><td colspan="5" class="empty-state">Chưa có khoản phải thu được ghi nhận.</td></tr></tbody></table></section>
-    <p class="academic-help">Đây là sổ theo dõi giả định, không kết nối ngân hàng. Nếu cần đối soát hoặc gia hạn, <a th:href="@{/student/cases/new}">gửi yêu cầu cho Phòng Tài chính →</a></p>
-  </th:block>
-
-  <th:block th:if="${view == 'program'}">
-    <section class="card card-pad"><h2 class="section-title" th:text="${data.program.name}"></h2><p th:text="${data.program.description}"></p><div class="academic-weights"><span th:text="${data.program.department}"></span><span th:text="${data.program.graduationCredits + ' tín chỉ'}"></span><span>8 học kỳ chính</span></div></section>
-    <section class="card table-wrap academic-curriculum"><table><thead><tr><th>Mã</th><th>Học phần</th><th>Tín chỉ</th><th>Tiên quyết</th><th>Quá trình / thi</th></tr></thead><tbody><tr th:each="c : ${data.ownCourses}"><td><strong th:text="${c.courseCode}"></strong></td><td th:text="${c.name}"></td><td th:text="${c.credits}"></td><td th:text="${c.prerequisiteCode != null ? c.prerequisiteCode : '—'}"></td><td th:text="${#numbers.formatDecimal(c.courseworkWeight * 100,1,0) + '% / ' + #numbers.formatDecimal(c.examWeight * 100,1,0) + '%'}"></td></tr></tbody></table></section>
-  </th:block>
-</main><footer th:replace="~{fragments/common :: footer}"></footer><script th:src="@{/js/portal.js}" defer></script>
-</body></html>
+      <th:block th:if="${view == 'program'}">
+        <section class="card card-pad">
+          <h2
+            class="section-title"
+            th:text="${data.program.name}"
+          ></h2>
+          <p th:text="${data.program.description}"></p>
+          <div class="academic-weights">
+            <span th:text="${data.program.department}"></span
+            ><span th:text="${data.program.graduationCredits + ' tín chỉ'}"></span
+            ><span>8 học kỳ chính</span>
+          </div>
+        </section>
+        <section class="card table-wrap academic-curriculum">
+          <table>
+            <thead>
+              <tr>
+                <th>Mã</th>
+                <th>Học phần</th>
+                <th>Tín chỉ</th>
+                <th>Tiên quyết</th>
+                <th>Quá trình / thi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="c : ${data.ownCourses}">
+                <td><strong th:text="${c.courseCode}"></strong></td>
+                <td th:text="${c.name}"></td>
+                <td th:text="${c.credits}"></td>
+                <td th:text="${c.prerequisiteCode != null ? c.prerequisiteCode : '—'}"></td>
+                <td
+                  th:text="${#numbers.formatDecimal(c.courseworkWeight * 100,1,0) + '% / ' + #numbers.formatDecimal(c.examWeight * 100,1,0) + '%'}"
+                ></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </th:block>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script
+      th:src="@{/js/portal.js}"
+      defer
+    ></script>
+  </body>
+</html>

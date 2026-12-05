@@ -1,11 +1,11 @@
 package edu.myhug.service;
 
+import org.springframework.stereotype.Component;
+
 import java.time.Duration;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
-import org.springframework.stereotype.Component;
 
 @Component
 public class TicketLookupRateLimiter {
@@ -17,18 +17,20 @@ public class TicketLookupRateLimiter {
         String key = remoteAddress == null || remoteAddress.isBlank() ? "unknown" : remoteAddress;
         long now = System.currentTimeMillis();
         AtomicBoolean allowed = new AtomicBoolean();
-        windows.compute(key, (ignored, current) -> {
-            if (current == null || now - current.startedAt() >= WINDOW_MILLIS) {
-                allowed.set(true);
-                return new AttemptWindow(now, 1);
-            }
-            if (current.attempts() >= MAX_ATTEMPTS) {
-                allowed.set(false);
-                return current;
-            }
-            allowed.set(true);
-            return new AttemptWindow(current.startedAt(), current.attempts() + 1);
-        });
+        windows.compute(
+                key,
+                (ignored, current) -> {
+                    if (current == null || now - current.startedAt() >= WINDOW_MILLIS) {
+                        allowed.set(true);
+                        return new AttemptWindow(now, 1);
+                    }
+                    if (current.attempts() >= MAX_ATTEMPTS) {
+                        allowed.set(false);
+                        return current;
+                    }
+                    allowed.set(true);
+                    return new AttemptWindow(current.startedAt(), current.attempts() + 1);
+                });
         discardExpiredWindows(now);
         return allowed.get();
     }
@@ -42,5 +44,5 @@ public class TicketLookupRateLimiter {
         windows.entrySet().removeIf(entry -> now - entry.getValue().startedAt() >= WINDOW_MILLIS);
     }
 
-    private record AttemptWindow(long startedAt, int attempts) { }
+    private record AttemptWindow(long startedAt, int attempts) {}
 }

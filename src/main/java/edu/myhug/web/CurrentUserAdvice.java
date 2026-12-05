@@ -1,16 +1,18 @@
 package edu.myhug.web;
 
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.List;
+import edu.myhug.repository.NotificationRepository;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-import edu.myhug.repository.NotificationRepository;
-import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 @ControllerAdvice
 @RequiredArgsConstructor
@@ -38,13 +40,16 @@ public class CurrentUserAdvice {
                 retainedParameters.add(parameter);
             }
         }
-        return retainedParameters.isEmpty() ? request.getRequestURI()
+        return retainedParameters.isEmpty()
+                ? request.getRequestURI()
                 : request.getRequestURI() + "?" + String.join("&", retainedParameters);
     }
 
     @ModelAttribute("unreadNotificationCount")
     public long unreadNotificationCount(HttpServletRequest request) {
         SessionUser user = AuthInterceptor.current(request);
-        return user == null ? 0 : notifications.countByAccount_AccountIdAndReadAtIsNull(user.accountId());
+        return user == null
+                ? 0
+                : notifications.countByAccount_AccountIdAndReadAtIsNull(user.accountId());
     }
 }

@@ -1,12 +1,202 @@
-<!doctype html><html lang="vi" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head('Thông tin trường')}"></head><body class="portal-page"><header th:replace="~{fragments/common :: navigation}"></header><main class="container-wide school-page"><div th:replace="~{school/fragments :: nav}"></div><div th:replace="~{fragments/common :: flash}"></div>
-<div class="portal-heading"><div><h1 th:text="${section == 'news' ? 'Tin tức & thông báo' : section == 'events' ? 'Sự kiện sinh viên' : section == 'resources' ? 'Tài nguyên học tập' : 'Kế hoạch phát triển'}"></h1><p th:text="${section == 'resources' ? 'Học liệu MyHug giả định và các nguồn chính thức phục vụ học tập.' : section == 'roadmap' ? 'Mốc dự kiến, tiến độ và đơn vị phụ trách. Kế hoạch có thể thay đổi.' : 'Thông tin được công bố bởi các đơn vị trong trường giả định.'}"></p></div><a th:if="${currentUser != null and currentUser.hasRole('ADMIN')}" class="button button-secondary" th:href="@{/admin/school}">Quản lý nội dung</a></div>
-<section class="card card-pad school-my-events" th:if="${section == 'events' and !#lists.isEmpty(myEvents)}"><h2 class="section-title">Sự kiện bạn đã đăng ký</h2><div class="school-registered-row" th:each="p : ${myEvents}"><a class="text-link" th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.title}"></a><span th:text="${#temporals.format(p.startsAt,'dd/MM · HH:mm')}"></span><span class="status" th:text="${p.status == 'PUBLISHED' ? 'Đã giữ chỗ' : 'Thông báo đã được rút'}"></span></div></section>
-<form class="school-search" method="get" th:action="@{/university/{section}(section=${section})}"><input type="hidden" name="category" th:value="${category}"><input type="hidden" name="campus" th:value="${campus}"><input type="hidden" name="format" th:value="${format}"><label class="sr-only" for="school-search">Tìm nội dung</label><input id="school-search" name="q" th:value="${q}" maxlength="100" th:placeholder="${section == 'resources' ? 'Tìm tài liệu, mã môn hoặc phần mềm…' : section == 'events' ? 'Tìm tên hoạt động hoặc chủ đề…' : section == 'roadmap' ? 'Tìm hạng mục hoặc kế hoạch…' : 'Tìm tin tức hoặc thông báo…'}"><button class="button" type="submit">Tìm kiếm</button><a class="text-link" th:href="@{/university/{section}(section=${section})}">Xóa lọc</a></form>
-<div class="school-filter-row"><span>Chủ đề</span><a th:href="@{/university/{s}(s=${section},q=${q},campus=${campus},format=${format})}" th:classappend="${category == '' ? 'active' : ''}">Tất cả</a><a th:each="c : ${categories}" th:href="@{/university/{s}(s=${section},q=${q},category=${c},campus=${campus},format=${format})}" th:classappend="${category == c ? 'active' : ''}" th:text="${c}"></a></div>
-<div class="school-filter-row" th:if="${section == 'events' or section == 'news'}"><span>Cơ sở</span><a th:href="@{/university/{s}(s=${section},q=${q},category=${category})}" th:classappend="${campus == '' ? 'active' : ''}">Toàn trường</a><a th:each="c : ${campuses}" th:href="@{/university/{s}(s=${section},q=${q},category=${category},campus=${c.campusId})}" th:classappend="${campus == c.campusId ? 'active' : ''}" th:text="${c.name}"></a></div>
-<div class="school-filter-row" th:if="${section == 'resources'}"><span>Định dạng</span><a th:each="f : ${ {'','PDF','WEBSITE','SOFTWARE'} }" th:href="@{/university/resources(q=${q},category=${category},format=${f})}" th:classappend="${format == f ? 'active' : ''}" th:text="${f == '' ? 'Tất cả' : f == 'SOFTWARE' ? 'Phần mềm' : f == 'WEBSITE' ? 'Website' : 'Tài liệu PDF'}"></a></div>
-<p class="small muted" th:text="${#lists.size(items) + ' kết quả'}"></p>
-<section class="school-grid" th:unless="${section == 'roadmap'}"><th:block th:each="p : ${items}"><article th:replace="~{school/fragments :: card(${p})}"></article></th:block></section>
-<section class="school-roadmap" th:if="${section == 'roadmap'}"><article class="card school-phase" th:each="p : ${items}"><div><span class="status" th:text="${p.phase == 'PLANNED' ? 'Dự kiến' : p.phase == 'IN_PROGRESS' ? 'Đang triển khai' : 'Đã hoàn thành'}"></span><p class="small muted" th:text="${#temporals.format(p.startsAt,'MM/yyyy') + ' — ' + #temporals.format(p.endsAt,'MM/yyyy')}"></p></div><div><h2><a th:href="@{/university/read/{slug}(slug=${p.slug})}" th:text="${p.title}"></a></h2><p th:text="${p.summary}"></p><p class="small muted" th:text="${'Phụ trách: ' + p.owner}"></p><label class="sr-only" th:for="${'progress-' + p.publicationId}">Tiến độ</label><progress th:id="${'progress-' + p.publicationId}" max="100" th:value="${p.progress}"></progress><span class="small" th:text="${p.progress + '%'}"></span></div></article></section>
-<div class="empty-state card" th:if="${#lists.isEmpty(items)}"><h2>Chưa tìm thấy nội dung phù hợp</h2><p>Thử tên ngắn hơn, mã môn hoặc bỏ bớt bộ lọc.</p><a class="button button-secondary" th:href="@{/university/{s}(s=${section})}">Xem tất cả</a></div>
-</main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head('Thông tin trường')}"></head>
+
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container-wide school-page">
+      <div th:replace="~{school/fragments :: nav}"></div>
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <div>
+          <h1
+            th:text="${section == 'news' ? 'Tin tức & thông báo' : section == 'events' ? 'Sự kiện sinh viên' : section == 'resources' ? 'Tài nguyên học tập' : 'Kế hoạch phát triển'}"
+          ></h1>
+          <p
+            th:text="${section == 'resources' ? 'Học liệu MyHug giả định và các nguồn chính thức phục vụ học tập.' : section == 'roadmap' ? 'Mốc dự kiến, tiến độ và đơn vị phụ trách. Kế hoạch có thể thay đổi.' : 'Thông tin được công bố bởi các đơn vị trong trường giả định.'}"
+          ></p>
+        </div>
+        <a
+          th:if="${currentUser != null and currentUser.hasRole('ADMIN')}"
+          class="button button-secondary"
+          th:href="@{/admin/school}"
+          >Quản lý nội dung</a
+        >
+      </div>
+      <section
+        class="card card-pad school-my-events"
+        th:if="${section == 'events' and !#lists.isEmpty(myEvents)}"
+      >
+        <h2 class="section-title">Sự kiện bạn đã đăng ký</h2>
+        <div
+          class="school-registered-row"
+          th:each="p : ${myEvents}"
+        >
+          <a
+            class="text-link"
+            th:href="@{/university/read/{slug}(slug=${p.slug})}"
+            th:text="${p.title}"
+          ></a
+          ><span th:text="${#temporals.format(p.startsAt,'dd/MM · HH:mm')}"></span
+          ><span
+            class="status"
+            th:text="${p.status == 'PUBLISHED' ? 'Đã giữ chỗ' : 'Thông báo đã được rút'}"
+          ></span>
+        </div>
+      </section>
+      <form
+        class="school-search"
+        method="get"
+        th:action="@{/university/{section}(section=${section})}"
+      >
+        <input
+          type="hidden"
+          name="category"
+          th:value="${category}"
+        /><input
+          type="hidden"
+          name="campus"
+          th:value="${campus}"
+        /><input
+          type="hidden"
+          name="format"
+          th:value="${format}"
+        /><label
+          class="sr-only"
+          for="school-search"
+          >Tìm nội dung</label
+        ><input
+          id="school-search"
+          name="q"
+          th:value="${q}"
+          maxlength="100"
+          th:placeholder="${section == 'resources' ? 'Tìm tài liệu, mã môn hoặc phần mềm…' : section == 'events' ? 'Tìm tên hoạt động hoặc chủ đề…' : section == 'roadmap' ? 'Tìm hạng mục hoặc kế hoạch…' : 'Tìm tin tức hoặc thông báo…'}"
+        /><button
+          class="button"
+          type="submit"
+        >
+          Tìm kiếm</button
+        ><a
+          class="text-link"
+          th:href="@{/university/{section}(section=${section})}"
+          >Xóa lọc</a
+        >
+      </form>
+      <div class="school-filter-row">
+        <span>Chủ đề</span
+        ><a
+          th:href="@{/university/{s}(s=${section},q=${q},campus=${campus},format=${format})}"
+          th:classappend="${category == '' ? 'active' : ''}"
+          >Tất cả</a
+        ><a
+          th:each="c : ${categories}"
+          th:href="@{/university/{s}(s=${section},q=${q},category=${c},campus=${campus},format=${format})}"
+          th:classappend="${category == c ? 'active' : ''}"
+          th:text="${c}"
+        ></a>
+      </div>
+      <div
+        class="school-filter-row"
+        th:if="${section == 'events' or section == 'news'}"
+      >
+        <span>Cơ sở</span
+        ><a
+          th:href="@{/university/{s}(s=${section},q=${q},category=${category})}"
+          th:classappend="${campus == '' ? 'active' : ''}"
+          >Toàn trường</a
+        ><a
+          th:each="c : ${campuses}"
+          th:href="@{/university/{s}(s=${section},q=${q},category=${category},campus=${c.campusId})}"
+          th:classappend="${campus == c.campusId ? 'active' : ''}"
+          th:text="${c.name}"
+        ></a>
+      </div>
+      <div
+        class="school-filter-row"
+        th:if="${section == 'resources'}"
+      >
+        <span>Định dạng</span
+        ><a
+          th:each="f : ${ {'','PDF','WEBSITE','SOFTWARE'} }"
+          th:href="@{/university/resources(q=${q},category=${category},format=${f})}"
+          th:classappend="${format == f ? 'active' : ''}"
+          th:text="${f == '' ? 'Tất cả' : f == 'SOFTWARE' ? 'Phần mềm' : f == 'WEBSITE' ? 'Website' : 'Tài liệu PDF'}"
+        ></a>
+      </div>
+      <p
+        class="small muted"
+        th:text="${#lists.size(items) + ' kết quả'}"
+      ></p>
+      <section
+        class="school-grid"
+        th:unless="${section == 'roadmap'}"
+      >
+        <th:block th:each="p : ${items}"
+          ><article th:replace="~{school/fragments :: card(${p})}"></article
+        ></th:block>
+      </section>
+      <section
+        class="school-roadmap"
+        th:if="${section == 'roadmap'}"
+      >
+        <article
+          class="card school-phase"
+          th:each="p : ${items}"
+        >
+          <div>
+            <span
+              class="status"
+              th:text="${p.phase == 'PLANNED' ? 'Dự kiến' : p.phase == 'IN_PROGRESS' ? 'Đang triển khai' : 'Đã hoàn thành'}"
+            ></span>
+            <p
+              class="small muted"
+              th:text="${#temporals.format(p.startsAt,'MM/yyyy') + ' — ' + #temporals.format(p.endsAt,'MM/yyyy')}"
+            ></p>
+          </div>
+          <div>
+            <h2>
+              <a
+                th:href="@{/university/read/{slug}(slug=${p.slug})}"
+                th:text="${p.title}"
+              ></a>
+            </h2>
+            <p th:text="${p.summary}"></p>
+            <p
+              class="small muted"
+              th:text="${'Phụ trách: ' + p.owner}"
+            ></p>
+            <label
+              class="sr-only"
+              th:for="${'progress-' + p.publicationId}"
+              >Tiến độ</label
+            ><progress
+              th:id="${'progress-' + p.publicationId}"
+              max="100"
+              th:value="${p.progress}"
+            ></progress
+            ><span
+              class="small"
+              th:text="${p.progress + '%'}"
+            ></span>
+          </div>
+        </article>
+      </section>
+      <div
+        class="empty-state card"
+        th:if="${#lists.isEmpty(items)}"
+      >
+        <h2>Chưa tìm thấy nội dung phù hợp</h2>
+        <p>Thử tên ngắn hơn, mã môn hoặc bỏ bớt bộ lọc.</p>
+        <a
+          class="button button-secondary"
+          th:href="@{/university/{s}(s=${section})}"
+          >Xem tất cả</a
+        >
+      </div>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

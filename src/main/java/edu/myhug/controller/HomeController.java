@@ -1,20 +1,21 @@
 package edu.myhug.controller;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
-
 import edu.myhug.repository.CampusRepository;
 import edu.myhug.repository.CampusServiceRepository;
 import edu.myhug.repository.CounterRepository;
 import edu.myhug.repository.KnowledgeArticleRepository;
 import edu.myhug.repository.QueueTicketRepository;
 import edu.myhug.repository.SupportCaseRepository;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 @RequiredArgsConstructor
@@ -37,12 +38,21 @@ public class HomeController {
         String campusId = "cs1";
         model.addAttribute("campus", campuses.findById(campusId).orElse(null));
         model.addAttribute("services", services.findByActiveTrueOrderByCategoryAscNameAsc());
-        model.addAttribute("openCounters", counters.findByCampus_CampusIdAndOpenTrueOrderByNameAsc(campusId).stream()
-                .filter(counter -> !counter.isPaused()).count());
-        model.addAttribute("waiting", tickets.countByCampus_CampusIdAndQueueDateAndStatus(campusId, LocalDate.now(), "WAITING"));
-        model.addAttribute("openCases", cases.countByCampus_CampusIdAndStatusIn(campusId,
-                List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT")));
-        model.addAttribute("articleCount", articles.findByStatusOrderByTopicAscTitleAsc("PUBLISHED").size());
+        model.addAttribute(
+                "openCounters",
+                counters.findByCampus_CampusIdAndOpenTrueOrderByNameAsc(campusId).stream()
+                        .filter(counter -> !counter.isPaused())
+                        .count());
+        model.addAttribute(
+                "waiting",
+                tickets.countByCampus_CampusIdAndQueueDateAndStatus(
+                        campusId, LocalDate.now(), "WAITING"));
+        model.addAttribute(
+                "openCases",
+                cases.countByCampus_CampusIdAndStatusIn(
+                        campusId, List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT")));
+        model.addAttribute(
+                "articleCount", articles.findByStatusOrderByTopicAscTitleAsc("PUBLISHED").size());
         return "home";
     }
 

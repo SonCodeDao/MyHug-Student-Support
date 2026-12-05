@@ -1,16 +1,17 @@
 package edu.myhug.repository;
 
-import java.time.LocalDateTime;
-import java.util.List;
+import edu.myhug.domain.WorkShift;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import edu.myhug.domain.WorkShift;
+import java.time.LocalDateTime;
+import java.util.List;
 
 public interface WorkShiftRepository extends JpaRepository<WorkShift, Long> {
-    @EntityGraph(attributePaths = { "staff", "campus", "counter" })
-    List<WorkShift> findTop50ByStatusAndStartsAtGreaterThanEqualOrderByStartsAtAsc(String status, LocalDateTime from);
+    @EntityGraph(attributePaths = {"staff", "campus", "counter"})
+    List<WorkShift> findTop50ByStatusAndStartsAtGreaterThanEqualOrderByStartsAtAsc(
+            String status, LocalDateTime from);
 
     boolean existsByStaff_AccountIdAndStatusAndStartsAtLessThanAndEndsAtGreaterThan(
             Long staffId, String status, LocalDateTime endsBefore, LocalDateTime startsAfter);

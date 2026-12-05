@@ -1,42 +1,261 @@
 <!doctype html>
-<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/common :: head(#{shift.title})}"></head>
-<body>
-<header th:replace="~{fragments/common :: navigation}"></header>
-<main class="container-wide">
-  <div th:replace="~{fragments/common :: flash}"></div>
-  <div class="page-head">
-    <div><p class="eyebrow" th:text="#{shift.eyebrow}">Điều hành nhân sự</p><h1 th:text="#{shift.title}">Lịch ca nhân viên</h1><p class="muted" th:text="#{shift.description}">Phân ca theo cơ sở và quầy; hệ thống chặn trùng lịch.</p></div>
-    <a class="button button-secondary" th:href="@{/admin}" th:text="#{shift.back}">Quay lại quản trị</a>
-  </div>
-  <section class="card card-pad">
-    <h2 class="section-title" th:text="#{shift.create}">Xếp ca mới</h2>
-    <form th:action="@{/admin/shifts}" method="post" class="form-grid">
-      <div class="field"><label for="staffId" th:text="#{shift.staff}">Nhân viên</label><select id="staffId" name="staffId" required><option value="" th:text="#{shift.chooseStaff}">Chọn nhân viên</option><option th:each="staff : ${shiftStaff}" th:value="${staff.accountId}" th:text="${staff.fullName + ' · ' + #messages.msg(staff.role == 'SUPERVISOR' ? 'admin.supervisor' : 'admin.staff') + (staff.campus != null ? ' · ' + staff.campus.name : '')}"></option></select></div>
-      <div class="field"><label for="campusId" th:text="#{shift.campus}">Cơ sở</label><select id="campusId" name="campusId" required><option value="" th:text="#{shift.chooseCampus}">Chọn cơ sở</option><option th:each="campus : ${campuses}" th:value="${campus.campusId}" th:text="${campus.name}"></option></select></div>
-      <div class="field"><label for="counterId" th:text="#{shift.counter}">Quầy (không bắt buộc)</label><select id="counterId" name="counterId"><option value="" th:text="#{shift.noCounter}">Chưa gắn quầy</option><option th:each="counter : ${counters}" th:if="${counter.open and !counter.paused}" th:value="${counter.counterId}" th:text="${counter.name + ' · ' + counter.campus.name}"></option></select></div>
-      <div class="field"><label for="startsAt" th:text="#{shift.starts}">Bắt đầu</label><input id="startsAt" type="datetime-local" name="startsAt" th:attr="min=${minimumShiftTime}" required></div>
-      <div class="field"><label for="endsAt" th:text="#{shift.ends}">Kết thúc</label><input id="endsAt" type="datetime-local" name="endsAt" th:attr="min=${minimumShiftTime}" required></div>
-      <div class="field"><label for="notes" th:text="#{shift.notes}">Ghi chú</label><input id="notes" name="notes" maxlength="255" th:placeholder="#{shift.notesPlaceholder}"></div>
-      <div class="form-actions" style="grid-column:1/-1"><button class="button" type="submit" th:text="#{shift.save}">Lưu lịch ca</button></div>
-    </form>
-  </section>
-  <section class="card card-pad" style="margin-top:18px">
-    <div class="page-head"><div><h2 class="section-title" th:text="#{shift.upcoming}">Ca sắp tới</h2><p class="small muted" th:text="#{shift.limit}">Hiển thị tối đa 50 ca đã lên lịch.</p></div></div>
-    <div th:if="${#lists.isEmpty(staffShifts)}" class="empty-state"><strong th:text="#{shift.empty}">Chưa có ca sắp tới</strong><p th:text="#{shift.emptyHelp}">Thêm lịch ở biểu mẫu phía trên.</p></div>
-    <div class="table-wrap" th:if="${!#lists.isEmpty(staffShifts)}"><table>
-      <thead><tr><th th:text="#{shift.time}">Thời gian</th><th th:text="#{shift.staffColumn}">Nhân viên</th><th th:text="#{shift.campusColumn}">Cơ sở</th><th th:text="#{shift.counterColumn}">Quầy</th><th th:text="#{shift.notesColumn}">Ghi chú</th><th></th></tr></thead>
-      <tbody><tr th:each="shift : ${staffShifts}">
-        <td><strong th:text="${#temporals.format(shift.startsAt,'dd/MM/yyyy HH:mm')}">14/11/2026 08:00</strong><div class="case-meta" th:text="#{shift.until(${#temporals.format(shift.endsAt,'HH:mm')})}">đến 16:00</div></td>
-        <td><span th:text="${shift.staff.fullName}">Nhân viên</span><div class="case-meta" th:text="${#messages.msg(shift.staff.role == 'SUPERVISOR' ? 'admin.supervisor' : 'admin.staff')}">STAFF</div></td>
-        <td th:text="${shift.campus.name}">Cơ sở</td>
-        <td th:text="${shift.counter != null ? shift.counter.name : #messages.msg('shift.notAssigned')}">Quầy</td>
-        <td th:text="${shift.notes != null ? shift.notes : '—'}">Ghi chú</td>
-        <td><form th:action="@{/admin/shifts/{id}/cancel(id=${shift.shiftId})}" method="post"><button class="button button-danger" type="submit" th:text="#{shift.cancel}">Hủy ca</button></form></td>
-      </tr></tbody>
-    </table></div>
-  </section>
-</main>
-<footer th:replace="~{fragments/common :: footer}"></footer>
-</body>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{shift.title})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="container-wide">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="page-head">
+        <div>
+          <p
+            class="eyebrow"
+            th:text="#{shift.eyebrow}"
+          >
+            Điều hành nhân sự
+          </p>
+          <h1 th:text="#{shift.title}">Lịch ca nhân viên</h1>
+          <p
+            class="muted"
+            th:text="#{shift.description}"
+          >
+            Phân ca theo cơ sở và quầy; hệ thống chặn trùng lịch.
+          </p>
+        </div>
+        <a
+          class="button button-secondary"
+          th:href="@{/admin}"
+          th:text="#{shift.back}"
+          >Quay lại quản trị</a
+        >
+      </div>
+      <section class="card card-pad">
+        <h2
+          class="section-title"
+          th:text="#{shift.create}"
+        >
+          Xếp ca mới
+        </h2>
+        <form
+          th:action="@{/admin/shifts}"
+          method="post"
+          class="form-grid"
+        >
+          <div class="field">
+            <label
+              for="staffId"
+              th:text="#{shift.staff}"
+              >Nhân viên</label
+            ><select
+              id="staffId"
+              name="staffId"
+              required
+            >
+              <option
+                value=""
+                th:text="#{shift.chooseStaff}"
+              >
+                Chọn nhân viên
+              </option>
+              <option
+                th:each="staff : ${shiftStaff}"
+                th:value="${staff.accountId}"
+                th:text="${staff.fullName + ' · ' + #messages.msg(staff.role == 'SUPERVISOR' ? 'admin.supervisor' : 'admin.staff') + (staff.campus != null ? ' · ' + staff.campus.name : '')}"
+              ></option>
+            </select>
+          </div>
+          <div class="field">
+            <label
+              for="campusId"
+              th:text="#{shift.campus}"
+              >Cơ sở</label
+            ><select
+              id="campusId"
+              name="campusId"
+              required
+            >
+              <option
+                value=""
+                th:text="#{shift.chooseCampus}"
+              >
+                Chọn cơ sở
+              </option>
+              <option
+                th:each="campus : ${campuses}"
+                th:value="${campus.campusId}"
+                th:text="${campus.name}"
+              ></option>
+            </select>
+          </div>
+          <div class="field">
+            <label
+              for="counterId"
+              th:text="#{shift.counter}"
+              >Quầy (không bắt buộc)</label
+            ><select
+              id="counterId"
+              name="counterId"
+            >
+              <option
+                value=""
+                th:text="#{shift.noCounter}"
+              >
+                Chưa gắn quầy
+              </option>
+              <option
+                th:each="counter : ${counters}"
+                th:if="${counter.open and !counter.paused}"
+                th:value="${counter.counterId}"
+                th:text="${counter.name + ' · ' + counter.campus.name}"
+              ></option>
+            </select>
+          </div>
+          <div class="field">
+            <label
+              for="startsAt"
+              th:text="#{shift.starts}"
+              >Bắt đầu</label
+            ><input
+              id="startsAt"
+              type="datetime-local"
+              name="startsAt"
+              th:attr="min=${minimumShiftTime}"
+              required
+            />
+          </div>
+          <div class="field">
+            <label
+              for="endsAt"
+              th:text="#{shift.ends}"
+              >Kết thúc</label
+            ><input
+              id="endsAt"
+              type="datetime-local"
+              name="endsAt"
+              th:attr="min=${minimumShiftTime}"
+              required
+            />
+          </div>
+          <div class="field">
+            <label
+              for="notes"
+              th:text="#{shift.notes}"
+              >Ghi chú</label
+            ><input
+              id="notes"
+              name="notes"
+              maxlength="255"
+              th:placeholder="#{shift.notesPlaceholder}"
+            />
+          </div>
+          <div
+            class="form-actions"
+            style="grid-column: 1/-1"
+          >
+            <button
+              class="button"
+              type="submit"
+              th:text="#{shift.save}"
+            >
+              Lưu lịch ca
+            </button>
+          </div>
+        </form>
+      </section>
+      <section
+        class="card card-pad"
+        style="margin-top: 18px"
+      >
+        <div class="page-head">
+          <div>
+            <h2
+              class="section-title"
+              th:text="#{shift.upcoming}"
+            >
+              Ca sắp tới
+            </h2>
+            <p
+              class="small muted"
+              th:text="#{shift.limit}"
+            >
+              Hiển thị tối đa 50 ca đã lên lịch.
+            </p>
+          </div>
+        </div>
+        <div
+          th:if="${#lists.isEmpty(staffShifts)}"
+          class="empty-state"
+        >
+          <strong th:text="#{shift.empty}">Chưa có ca sắp tới</strong>
+          <p th:text="#{shift.emptyHelp}">Thêm lịch ở biểu mẫu phía trên.</p>
+        </div>
+        <div
+          class="table-wrap"
+          th:if="${!#lists.isEmpty(staffShifts)}"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th th:text="#{shift.time}">Thời gian</th>
+                <th th:text="#{shift.staffColumn}">Nhân viên</th>
+                <th th:text="#{shift.campusColumn}">Cơ sở</th>
+                <th th:text="#{shift.counterColumn}">Quầy</th>
+                <th th:text="#{shift.notesColumn}">Ghi chú</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="shift : ${staffShifts}">
+                <td>
+                  <strong th:text="${#temporals.format(shift.startsAt,'dd/MM/yyyy HH:mm')}"
+                    >14/11/2026 08:00</strong
+                  >
+                  <div
+                    class="case-meta"
+                    th:text="#{shift.until(${#temporals.format(shift.endsAt,'HH:mm')})}"
+                  >
+                    đến 16:00
+                  </div>
+                </td>
+                <td>
+                  <span th:text="${shift.staff.fullName}">Nhân viên</span>
+                  <div
+                    class="case-meta"
+                    th:text="${#messages.msg(shift.staff.role == 'SUPERVISOR' ? 'admin.supervisor' : 'admin.staff')}"
+                  >
+                    STAFF
+                  </div>
+                </td>
+                <td th:text="${shift.campus.name}">Cơ sở</td>
+                <td
+                  th:text="${shift.counter != null ? shift.counter.name : #messages.msg('shift.notAssigned')}"
+                >
+                  Quầy
+                </td>
+                <td th:text="${shift.notes != null ? shift.notes : '—'}">Ghi chú</td>
+                <td>
+                  <form
+                    th:action="@{/admin/shifts/{id}/cancel(id=${shift.shiftId})}"
+                    method="post"
+                  >
+                    <button
+                      class="button button-danger"
+                      type="submit"
+                      th:text="#{shift.cancel}"
+                    >
+                      Hủy ca
+                    </button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
 </html>

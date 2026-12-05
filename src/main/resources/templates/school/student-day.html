@@ -1,82 +1,297 @@
 <!doctype html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<body>
-<section th:fragment="day" th:if="${day != null}">
-  <article class="card card-pad student-support-overview">
-    <div class="section-heading">
-      <div>
-        <h2 class="section-title" th:text="${@portalText.t('Yêu cầu hỗ trợ đang theo dõi','Support requests you are tracking')}"></h2>
-        <p class="small muted" th:text="${@portalText.t('Xem người phụ trách, bước tiếp theo và thời hạn của từng yêu cầu.','See the owner, next step and deadline for each request.')}"></p>
-      </div>
-      <a class="text-link" th:href="@{/student/enquiries}" th:text="${@portalText.t('Tất cả yêu cầu →','All requests →')}"></a>
-    </div>
-    <div class="student-case-list" th:if="${!#lists.isEmpty(day.supportCases)}">
-      <article class="student-case-row" th:each="item : ${day.supportCases}">
-        <div class="student-case-main">
-          <div class="student-case-kicker"><span th:text="${item.caseNumber}"></span><span class="status" th:classappend="${' status-' + #strings.toLowerCase(item.status)}" th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"></span></div>
-          <h3 th:text="${item.subject}"></h3>
-          <p class="student-case-next" th:switch="${item.status}">
-            <span th:case="'OPEN'" th:text="${@portalText.t('Đang chờ bộ phận tiếp nhận và phân công nhân viên.','Waiting for the department to assign a processor.')}"></span>
-            <span th:case="'IN_PROGRESS'" th:text="${@portalText.t('Nhân viên đang xử lý yêu cầu của bạn.','A staff member is working on your request.')}"></span>
-            <span th:case="'WAITING_STUDENT'" th:text="${@portalText.t('Đến lượt bạn phản hồi hoặc bổ sung thông tin trong chat.','Your reply or additional information is needed in the chat.')}"></span>
-            <span th:case="'APPROVAL_PENDING'" th:text="${@portalText.t('Nhân viên đã gửi kết quả, đang chờ quản lý phòng ban duyệt.','Staff submitted an outcome; the department manager is reviewing it.')}"></span>
-            <span th:case="'RESOLVED'" th:text="${@portalText.t('Kết quả đã được duyệt. Mở yêu cầu để xem và đánh giá.','The outcome was approved. Open the request to review and rate it.')}"></span>
-          </p>
-          <div class="student-case-meta">
-            <span th:text="${item.service.name}"></span>
-            <span th:if="${item.assignee != null}" th:text="${@portalText.t('Phụ trách: ','Owner: ') + item.assignee.fullName}"></span>
-            <span th:if="${item.slaDueAt != null}" th:text="${@portalText.t('Hạn dự kiến: ','Expected by: ') + #temporals.format(item.slaDueAt,'dd/MM · HH:mm')}"></span>
+<html
+  lang="vi"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <body>
+    <section
+      th:fragment="day"
+      th:if="${day != null}"
+    >
+      <article class="card card-pad student-support-overview">
+        <div class="section-heading">
+          <div>
+            <h2
+              class="section-title"
+              th:text="${@portalText.t('Yêu cầu hỗ trợ đang theo dõi','Support requests you are tracking')}"
+            ></h2>
+            <p
+              class="small muted"
+              th:text="${@portalText.t('Xem người phụ trách, bước tiếp theo và thời hạn của từng yêu cầu.','See the owner, next step and deadline for each request.')}"
+            ></p>
           </div>
+          <a
+            class="text-link"
+            th:href="@{/student/enquiries}"
+            th:text="${@portalText.t('Tất cả yêu cầu →','All requests →')}"
+          ></a>
         </div>
-        <a class="button button-secondary" th:href="@{/student/cases/{id}(id=${item.caseId})}" th:text="${item.status == 'WAITING_STUDENT' ? @portalText.t('Trả lời ngay','Reply now') : @portalText.t('Theo dõi yêu cầu','Track request')}"></a>
+        <div
+          class="student-case-list"
+          th:if="${!#lists.isEmpty(day.supportCases)}"
+        >
+          <article
+            class="student-case-row"
+            th:each="item : ${day.supportCases}"
+          >
+            <div class="student-case-main">
+              <div class="student-case-kicker">
+                <span th:text="${item.caseNumber}"></span
+                ><span
+                  class="status"
+                  th:classappend="${' status-' + #strings.toLowerCase(item.status)}"
+                  th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"
+                ></span>
+              </div>
+              <h3 th:text="${item.subject}"></h3>
+              <p
+                class="student-case-next"
+                th:switch="${item.status}"
+              >
+                <span
+                  th:case="'OPEN'"
+                  th:text="${@portalText.t('Đang chờ bộ phận tiếp nhận và phân công nhân viên.','Waiting for the department to assign a processor.')}"
+                ></span>
+                <span
+                  th:case="'IN_PROGRESS'"
+                  th:text="${@portalText.t('Nhân viên đang xử lý yêu cầu của bạn.','A staff member is working on your request.')}"
+                ></span>
+                <span
+                  th:case="'WAITING_STUDENT'"
+                  th:text="${@portalText.t('Đến lượt bạn phản hồi hoặc bổ sung thông tin trong chat.','Your reply or additional information is needed in the chat.')}"
+                ></span>
+                <span
+                  th:case="'APPROVAL_PENDING'"
+                  th:text="${@portalText.t('Nhân viên đã gửi kết quả, đang chờ quản lý phòng ban duyệt.','Staff submitted an outcome; the department manager is reviewing it.')}"
+                ></span>
+                <span
+                  th:case="'RESOLVED'"
+                  th:text="${@portalText.t('Kết quả đã được duyệt. Mở yêu cầu để xem và đánh giá.','The outcome was approved. Open the request to review and rate it.')}"
+                ></span>
+              </p>
+              <div class="student-case-meta">
+                <span th:text="${item.service.name}"></span>
+                <span
+                  th:if="${item.assignee != null}"
+                  th:text="${@portalText.t('Phụ trách: ','Owner: ') + item.assignee.fullName}"
+                ></span>
+                <span
+                  th:if="${item.slaDueAt != null}"
+                  th:text="${@portalText.t('Hạn dự kiến: ','Expected by: ') + #temporals.format(item.slaDueAt,'dd/MM · HH:mm')}"
+                ></span>
+              </div>
+            </div>
+            <a
+              class="button button-secondary"
+              th:href="@{/student/cases/{id}(id=${item.caseId})}"
+              th:text="${item.status == 'WAITING_STUDENT' ? @portalText.t('Trả lời ngay','Reply now') : @portalText.t('Theo dõi yêu cầu','Track request')}"
+            ></a>
+          </article>
+        </div>
+        <div
+          class="student-case-empty"
+          th:if="${#lists.isEmpty(day.supportCases)}"
+        >
+          <span
+            class="empty-state-icon"
+            aria-hidden="true"
+            >✓</span
+          >
+          <div>
+            <strong
+              th:text="${@portalText.t('Chưa có yêu cầu đang theo dõi','No active requests')}"
+            ></strong>
+            <p
+              th:text="${@portalText.t('Khi bạn liên hệ MyHug, tiến độ và người phụ trách sẽ hiện tại đây.','When you contact MyHug, progress and ownership will appear here.')}"
+            ></p>
+          </div>
+          <a
+            class="button button-secondary"
+            th:href="@{/student/cases/new}"
+            th:text="${@portalText.t('Gửi yêu cầu','Contact support')}"
+          ></a>
+        </div>
       </article>
-    </div>
-    <div class="student-case-empty" th:if="${#lists.isEmpty(day.supportCases)}">
-      <span class="empty-state-icon" aria-hidden="true">✓</span>
-      <div><strong th:text="${@portalText.t('Chưa có yêu cầu đang theo dõi','No active requests')}"></strong><p th:text="${@portalText.t('Khi bạn liên hệ MyHug, tiến độ và người phụ trách sẽ hiện tại đây.','When you contact MyHug, progress and ownership will appear here.')}"></p></div>
-      <a class="button button-secondary" th:href="@{/student/cases/new}" th:text="${@portalText.t('Gửi yêu cầu','Contact support')}"></a>
-    </div>
-  </article>
 
-  <div class="school-day-grid">
-    <div class="school-day-column">
-      <article class="card school-next-class">
-        <span class="eyebrow" th:text="${@portalText.t('BUỔI HỌC TIẾP THEO','NEXT CLASS')}"></span>
-        <th:block th:if="${!#lists.isEmpty(day.lessons)}" th:with="s=${day.lessons[0]},r=${day.rooms[s.room]}">
-          <h2 th:text="${day.academic.courseMap[s.courseCode].name}"></h2>
-          <p th:text="${#temporals.format(s.startsAt,'dd/MM/yyyy · HH:mm') + '–' + #temporals.format(s.endsAt,'HH:mm')}"></p>
-          <span class="school-location-label" th:text="${'Phòng ' + s.room}"></span>
-          <p class="school-room-meta" th:text="${r != null ? r.place.name + ' · Tầng ' + r.room.floor + ' · ' + r.campusName : s.campusId}"></p>
-          <p class="small muted" th:text="${s.lecturer}"></p>
-          <div class="button-row"><a class="button button-secondary" th:href="@{/university/map(campus=${s.campusId},room=${s.room})}" th:text="${@portalText.t('Chỉ đường đến phòng','Directions to room')}"></a><a class="text-link" th:href="@{/student/academics(view='schedule')}" th:text="${@portalText.t('Toàn bộ lịch học →','Full schedule →')}"></a></div>
-        </th:block>
-        <div th:if="${#lists.isEmpty(day.lessons)}"><h2 th:text="${@portalText.t('Chưa có buổi học sắp tới','No upcoming classes')}"></h2><p class="muted" th:text="${@portalText.t('Kiểm tra lịch và thông báo học vụ khi có cập nhật.','Check your timetable and academic updates for changes.')}"></p><a class="text-link" th:href="@{/student/academics(view='schedule')}" th:text="${@portalText.t('Mở lịch học →','Open timetable →')}"></a></div>
-      </article>
+      <div class="school-day-grid">
+        <div class="school-day-column">
+          <article class="card school-next-class">
+            <span
+              class="eyebrow"
+              th:text="${@portalText.t('BUỔI HỌC TIẾP THEO','NEXT CLASS')}"
+            ></span>
+            <th:block
+              th:if="${!#lists.isEmpty(day.lessons)}"
+              th:with="s=${day.lessons[0]},r=${day.rooms[s.room]}"
+            >
+              <h2 th:text="${day.academic.courseMap[s.courseCode].name}"></h2>
+              <p
+                th:text="${#temporals.format(s.startsAt,'dd/MM/yyyy · HH:mm') + '–' + #temporals.format(s.endsAt,'HH:mm')}"
+              ></p>
+              <span
+                class="school-location-label"
+                th:text="${'Phòng ' + s.room}"
+              ></span>
+              <p
+                class="school-room-meta"
+                th:text="${r != null ? r.place.name + ' · Tầng ' + r.room.floor + ' · ' + r.campusName : s.campusId}"
+              ></p>
+              <p
+                class="small muted"
+                th:text="${s.lecturer}"
+              ></p>
+              <div class="button-row">
+                <a
+                  class="button button-secondary"
+                  th:href="@{/university/map(campus=${s.campusId},room=${s.room})}"
+                  th:text="${@portalText.t('Chỉ đường đến phòng','Directions to room')}"
+                ></a
+                ><a
+                  class="text-link"
+                  th:href="@{/student/academics(view='schedule')}"
+                  th:text="${@portalText.t('Toàn bộ lịch học →','Full schedule →')}"
+                ></a>
+              </div>
+            </th:block>
+            <div th:if="${#lists.isEmpty(day.lessons)}">
+              <h2 th:text="${@portalText.t('Chưa có buổi học sắp tới','No upcoming classes')}"></h2>
+              <p
+                class="muted"
+                th:text="${@portalText.t('Kiểm tra lịch và thông báo học vụ khi có cập nhật.','Check your timetable and academic updates for changes.')}"
+              ></p>
+              <a
+                class="text-link"
+                th:href="@{/student/academics(view='schedule')}"
+                th:text="${@portalText.t('Mở lịch học →','Open timetable →')}"
+              ></a>
+            </div>
+          </article>
+          <article class="card card-pad">
+            <div class="section-heading">
+              <h2
+                class="section-title"
+                th:text="${@portalText.t('Việc cần chú ý','Needs your attention')}"
+              ></h2>
+              <span
+                class="status"
+                th:text="${#lists.size(day.tasks)}"
+              ></span>
+            </div>
+            <a
+              class="school-task"
+              th:each="task,iter : ${day.tasks}"
+              th:if="${iter.index < 4}"
+              th:href="${task.url}"
+              ><div>
+                <strong th:text="${task.title}"></strong>
+                <p th:text="${task.description}"></p>
+              </div>
+              <span aria-hidden="true">→</span></a
+            >
+            <p
+              class="muted"
+              th:if="${#lists.isEmpty(day.tasks)}"
+              th:text="${@portalText.t('Bạn chưa có việc cần xử lý trong hồ sơ, yêu cầu hỗ trợ và công nợ.','No application, support or fee actions need your attention right now.')}"
+            ></p>
+            <a
+              class="text-link"
+              th:if="${#lists.size(day.tasks) > 4}"
+              th:href="@{/student/applications}"
+              th:text="${@portalText.t('Kiểm tra các hồ sơ còn lại →','Review remaining applications →')}"
+            ></a>
+          </article>
+        </div>
+        <div class="school-day-column">
+          <article class="card card-pad">
+            <div class="section-heading">
+              <h2
+                class="section-title"
+                th:text="${@portalText.t('Học liệu cho chương trình của bạn','Resources for your program')}"
+              ></h2>
+              <a
+                class="text-link"
+                th:href="@{/university/resources}"
+                th:text="${@portalText.t('Tất cả →','All →')}"
+              ></a>
+            </div>
+            <div class="school-day-resources">
+              <a
+                th:each="item : ${day.resources}"
+                th:href="@{/university/read/{slug}(slug=${item.slug})}"
+                ><strong th:text="${item.title}"></strong
+                ><small
+                  class="block muted"
+                  th:text="${item.format + (item.courseCode != null ? ' · ' + item.courseCode : '')}"
+                ></small
+              ></a>
+            </div>
+            <p
+              class="muted"
+              th:if="${#lists.isEmpty(day.resources)}"
+              th:text="${@portalText.t('Tài liệu theo môn học sẽ xuất hiện tại đây.','Course materials will appear here.')}"
+            ></p>
+          </article>
+          <article class="card card-pad">
+            <div class="section-heading">
+              <h2
+                class="section-title"
+                th:text="${@portalText.t('Hoạt động đã đăng ký','Your registered events')}"
+              ></h2>
+              <a
+                class="text-link"
+                th:href="@{/university/events}"
+                th:text="${@portalText.t('Khám phá sự kiện →','Explore events →')}"
+              ></a>
+            </div>
+            <a
+              class="school-task"
+              th:each="item : ${day.events}"
+              th:href="@{/university/read/{slug}(slug=${item.slug})}"
+              ><div>
+                <strong th:text="${item.title}"></strong>
+                <p
+                  th:text="${#temporals.format(item.startsAt,'dd/MM · HH:mm') + ' · ' + item.campusId}"
+                ></p>
+              </div>
+              <span>→</span></a
+            >
+            <p
+              class="muted"
+              th:if="${#lists.isEmpty(day.events)}"
+              th:text="${@portalText.t('Sự kiện bạn đăng ký sẽ xuất hiện tại đây.','Events you register for will appear here.')}"
+            ></p>
+          </article>
+        </div>
+      </div>
       <article class="card card-pad">
-        <div class="section-heading"><h2 class="section-title" th:text="${@portalText.t('Việc cần chú ý','Needs your attention')}"></h2><span class="status" th:text="${#lists.size(day.tasks)}"></span></div>
-        <a class="school-task" th:each="task,iter : ${day.tasks}" th:if="${iter.index < 4}" th:href="${task.url}"><div><strong th:text="${task.title}"></strong><p th:text="${task.description}"></p></div><span aria-hidden="true">→</span></a>
-        <p class="muted" th:if="${#lists.isEmpty(day.tasks)}" th:text="${@portalText.t('Bạn chưa có việc cần xử lý trong hồ sơ, yêu cầu hỗ trợ và công nợ.','No application, support or fee actions need your attention right now.')}"></p>
-        <a class="text-link" th:if="${#lists.size(day.tasks) > 4}" th:href="@{/student/applications}" th:text="${@portalText.t('Kiểm tra các hồ sơ còn lại →','Review remaining applications →')}"></a>
+        <div class="section-heading">
+          <h2
+            class="section-title"
+            th:text="${@portalText.t('Tin từ cơ sở của bạn','News from your campus')}"
+          ></h2>
+          <a
+            class="text-link"
+            th:href="@{/university/news(campus=${currentUser.campusId})}"
+            th:text="${@portalText.t('Tất cả tin tức →','All news →')}"
+          ></a>
+        </div>
+        <div class="school-day-resources">
+          <a
+            th:each="item : ${day.news}"
+            th:href="@{/university/read/{slug}(slug=${item.slug})}"
+            ><strong th:text="${item.title}"></strong
+            ><small
+              class="block muted"
+              th:text="${item.summary}"
+            ></small
+          ></a>
+        </div>
+        <p
+          class="muted"
+          th:if="${#lists.isEmpty(day.news)}"
+          th:text="${@portalText.t('Thông báo mới từ trường sẽ xuất hiện tại đây.','New campus announcements will appear here.')}"
+        ></p>
       </article>
-    </div>
-    <div class="school-day-column">
-      <article class="card card-pad">
-        <div class="section-heading"><h2 class="section-title" th:text="${@portalText.t('Học liệu cho chương trình của bạn','Resources for your program')}"></h2><a class="text-link" th:href="@{/university/resources}" th:text="${@portalText.t('Tất cả →','All →')}"></a></div>
-        <div class="school-day-resources"><a th:each="item : ${day.resources}" th:href="@{/university/read/{slug}(slug=${item.slug})}"><strong th:text="${item.title}"></strong><small class="block muted" th:text="${item.format + (item.courseCode != null ? ' · ' + item.courseCode : '')}"></small></a></div>
-        <p class="muted" th:if="${#lists.isEmpty(day.resources)}" th:text="${@portalText.t('Tài liệu theo môn học sẽ xuất hiện tại đây.','Course materials will appear here.')}"></p>
-      </article>
-      <article class="card card-pad">
-        <div class="section-heading"><h2 class="section-title" th:text="${@portalText.t('Hoạt động đã đăng ký','Your registered events')}"></h2><a class="text-link" th:href="@{/university/events}" th:text="${@portalText.t('Khám phá sự kiện →','Explore events →')}"></a></div>
-        <a class="school-task" th:each="item : ${day.events}" th:href="@{/university/read/{slug}(slug=${item.slug})}"><div><strong th:text="${item.title}"></strong><p th:text="${#temporals.format(item.startsAt,'dd/MM · HH:mm') + ' · ' + item.campusId}"></p></div><span>→</span></a>
-        <p class="muted" th:if="${#lists.isEmpty(day.events)}" th:text="${@portalText.t('Sự kiện bạn đăng ký sẽ xuất hiện tại đây.','Events you register for will appear here.')}"></p>
-      </article>
-    </div>
-  </div>
-  <article class="card card-pad">
-    <div class="section-heading"><h2 class="section-title" th:text="${@portalText.t('Tin từ cơ sở của bạn','News from your campus')}"></h2><a class="text-link" th:href="@{/university/news(campus=${currentUser.campusId})}" th:text="${@portalText.t('Tất cả tin tức →','All news →')}"></a></div>
-    <div class="school-day-resources"><a th:each="item : ${day.news}" th:href="@{/university/read/{slug}(slug=${item.slug})}"><strong th:text="${item.title}"></strong><small class="block muted" th:text="${item.summary}"></small></a></div>
-    <p class="muted" th:if="${#lists.isEmpty(day.news)}" th:text="${@portalText.t('Thông báo mới từ trường sẽ xuất hiện tại đây.','New campus announcements will appear here.')}"></p>
-  </article>
-</section>
-</body>
+    </section>
+  </body>
 </html>

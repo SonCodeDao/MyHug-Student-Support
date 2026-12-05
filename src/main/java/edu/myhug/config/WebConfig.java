@@ -1,19 +1,20 @@
 package edu.myhug.config;
 
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Bean;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import org.springframework.web.servlet.support.RequestDataValueProcessor;
-import org.springframework.web.servlet.LocaleResolver;
-import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
-
 import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.CsrfFormDataProcessor;
 import edu.myhug.web.CsrfInterceptor;
 import edu.myhug.web.RequestLogInterceptor;
+
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.support.RequestDataValueProcessor;
 
 @Configuration
 @RequiredArgsConstructor
@@ -27,11 +28,14 @@ public class WebConfig implements WebMvcConfigurer {
         LocaleChangeInterceptor localeChangeInterceptor = new LocaleChangeInterceptor();
         localeChangeInterceptor.setParamName("lang");
         registry.addInterceptor(localeChangeInterceptor);
-        registry.addInterceptor(requestLogInterceptor).addPathPatterns("/**")
+        registry.addInterceptor(requestLogInterceptor)
+                .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/favicon.ico");
-        registry.addInterceptor(authInterceptor).addPathPatterns("/**")
+        registry.addInterceptor(authInterceptor)
+                .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/favicon.ico");
-        registry.addInterceptor(csrfInterceptor).addPathPatterns("/**")
+        registry.addInterceptor(csrfInterceptor)
+                .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/favicon.ico");
     }
 

@@ -1,6 +1,207 @@
-<!doctype html><html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/common :: head(#{queue.kioskTitle})}"></head><body>
-<header th:replace="~{fragments/common :: navigation}"></header><main class="queue-kiosk"><section class="card kiosk-card"><div class="page-head"><div><p class="eyebrow" th:text="#{queue.selfService}">Kiosk tự phục vụ</p><h1 th:text="#{queue.takeNumber}">Lấy số tại quầy</h1><p th:text="#{queue.kioskHelp}">Nhập thông tin và chọn dịch vụ.</p></div><div class="button-row"><a class="button button-secondary" th:href="@{/queue/board}" th:text="#{queue.viewBoard}">Xem bảng gọi</a><a class="button button-secondary" th:href="@{/queue/lookup}" th:text="#{queue.lookupCancel}">Tra cứu / hủy vé</a></div></div><div th:replace="~{fragments/common :: flash}"></div>
-<form th:action="@{/queue/kiosk}" th:object="${form}" method="post"><div class="grid" style="gap:20px"><div class="form-grid"><div class="field"><label for="campusId" th:text="#{queue.campus}">Cơ sở</label><select id="campusId" th:field="*{campusId}" required><option value="" th:text="#{queue.chooseCampus}">Chọn cơ sở</option><option th:each="campus : ${campuses}" th:value="${campus.campusId}" th:text="${campus.name + ' · ' + campus.address}">Cơ sở</option></select><span class="field-error" th:if="${#fields.hasErrors('campusId')}" th:errors="*{campusId}"></span></div><div class="field"><label for="serviceId" th:text="#{queue.service}">Dịch vụ</label><select id="serviceId" th:field="*{serviceId}" required><option value="" th:text="#{queue.chooseService}">Chọn dịch vụ</option><option th:each="service : ${services}" th:value="${service.serviceId}" th:text="${service.name + ' · ' + #messages.msg('queue.approxMinutes', service.averageMinutes)}">Dịch vụ</option></select><span class="field-error" th:if="${#fields.hasErrors('serviceId')}" th:errors="*{serviceId}"></span></div></div>
-<div class="form-grid"><div class="field"><label for="fullName" th:text="#{queue.fullName}">Họ và tên</label><input id="fullName" th:field="*{fullName}" autocomplete="name" maxlength="120" required placeholder="Nguyễn Văn An"><span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span></div><div class="field"><label for="studentId" th:text="#{queue.studentId}">Mã số sinh viên</label><input id="studentId" th:field="*{studentId}" autocomplete="off" maxlength="30" required placeholder="SV20260001"><span class="field-error" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}"></span></div><div class="field"><label for="birthYear" th:text="#{queue.birthYear}">Năm sinh</label><input id="birthYear" type="number" th:field="*{birthYear}" min="1900" max="2100" required placeholder="2004"><span class="field-error" th:if="${#fields.hasErrors('birthYear')}" th:errors="*{birthYear}"></span></div><div class="field"><label for="phone" th:text="#{queue.phone}">Số điện thoại</label><input id="phone" type="tel" th:field="*{phone}" autocomplete="tel" inputmode="tel" pattern="0[0-9]{9,10}" maxlength="11" required placeholder="0901234567"><span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span></div></div>
-<div class="notice" style="background:#f6f8fb;color:#53657d;border-color:var(--line)" th:text="#{queue.publicDisplay}">Bảng gọi công khai chỉ hiển thị thông tin cần thiết.</div><div class="form-actions"><button class="button" type="submit" th:text="#{queue.confirm}">Xác nhận lấy số</button></div></div></form>
-</section></main><footer th:replace="~{fragments/common :: footer}"></footer></body></html>
+<!doctype html>
+<html
+  lang="vi"
+  th:lang="${#locale.language}"
+  xmlns:th="http://www.thymeleaf.org"
+>
+  <head th:replace="~{fragments/common :: head(#{queue.kioskTitle})}"></head>
+  <body>
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="queue-kiosk">
+      <section class="card kiosk-card">
+        <div class="page-head">
+          <div>
+            <p
+              class="eyebrow"
+              th:text="#{queue.selfService}"
+            >
+              Kiosk tự phục vụ
+            </p>
+            <h1 th:text="#{queue.takeNumber}">Lấy số tại quầy</h1>
+            <p th:text="#{queue.kioskHelp}">Nhập thông tin và chọn dịch vụ.</p>
+          </div>
+          <div class="button-row">
+            <a
+              class="button button-secondary"
+              th:href="@{/queue/board}"
+              th:text="#{queue.viewBoard}"
+              >Xem bảng gọi</a
+            ><a
+              class="button button-secondary"
+              th:href="@{/queue/lookup}"
+              th:text="#{queue.lookupCancel}"
+              >Tra cứu / hủy vé</a
+            >
+          </div>
+        </div>
+        <div th:replace="~{fragments/common :: flash}"></div>
+        <form
+          th:action="@{/queue/kiosk}"
+          th:object="${form}"
+          method="post"
+        >
+          <div
+            class="grid"
+            style="gap: 20px"
+          >
+            <div class="form-grid">
+              <div class="field">
+                <label
+                  for="campusId"
+                  th:text="#{queue.campus}"
+                  >Cơ sở</label
+                ><select
+                  id="campusId"
+                  th:field="*{campusId}"
+                  required
+                >
+                  <option
+                    value=""
+                    th:text="#{queue.chooseCampus}"
+                  >
+                    Chọn cơ sở
+                  </option>
+                  <option
+                    th:each="campus : ${campuses}"
+                    th:value="${campus.campusId}"
+                    th:text="${campus.name + ' · ' + campus.address}"
+                  >
+                    Cơ sở
+                  </option></select
+                ><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('campusId')}"
+                  th:errors="*{campusId}"
+                ></span>
+              </div>
+              <div class="field">
+                <label
+                  for="serviceId"
+                  th:text="#{queue.service}"
+                  >Dịch vụ</label
+                ><select
+                  id="serviceId"
+                  th:field="*{serviceId}"
+                  required
+                >
+                  <option
+                    value=""
+                    th:text="#{queue.chooseService}"
+                  >
+                    Chọn dịch vụ
+                  </option>
+                  <option
+                    th:each="service : ${services}"
+                    th:value="${service.serviceId}"
+                    th:text="${service.name + ' · ' + #messages.msg('queue.approxMinutes', service.averageMinutes)}"
+                  >
+                    Dịch vụ
+                  </option></select
+                ><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('serviceId')}"
+                  th:errors="*{serviceId}"
+                ></span>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label
+                  for="fullName"
+                  th:text="#{queue.fullName}"
+                  >Họ và tên</label
+                ><input
+                  id="fullName"
+                  th:field="*{fullName}"
+                  autocomplete="name"
+                  maxlength="120"
+                  required
+                  placeholder="Nguyễn Văn An"
+                /><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('fullName')}"
+                  th:errors="*{fullName}"
+                ></span>
+              </div>
+              <div class="field">
+                <label
+                  for="studentId"
+                  th:text="#{queue.studentId}"
+                  >Mã số sinh viên</label
+                ><input
+                  id="studentId"
+                  th:field="*{studentId}"
+                  autocomplete="off"
+                  maxlength="30"
+                  required
+                  placeholder="SV20260001"
+                /><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('studentId')}"
+                  th:errors="*{studentId}"
+                ></span>
+              </div>
+              <div class="field">
+                <label
+                  for="birthYear"
+                  th:text="#{queue.birthYear}"
+                  >Năm sinh</label
+                ><input
+                  id="birthYear"
+                  type="number"
+                  th:field="*{birthYear}"
+                  min="1900"
+                  max="2100"
+                  required
+                  placeholder="2004"
+                /><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('birthYear')}"
+                  th:errors="*{birthYear}"
+                ></span>
+              </div>
+              <div class="field">
+                <label
+                  for="phone"
+                  th:text="#{queue.phone}"
+                  >Số điện thoại</label
+                ><input
+                  id="phone"
+                  type="tel"
+                  th:field="*{phone}"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  pattern="0[0-9]{9,10}"
+                  maxlength="11"
+                  required
+                  placeholder="0901234567"
+                /><span
+                  class="field-error"
+                  th:if="${#fields.hasErrors('phone')}"
+                  th:errors="*{phone}"
+                ></span>
+              </div>
+            </div>
+            <div
+              class="notice"
+              style="background: #f6f8fb; color: #53657d; border-color: var(--line)"
+              th:text="#{queue.publicDisplay}"
+            >
+              Bảng gọi công khai chỉ hiển thị thông tin cần thiết.
+            </div>
+            <div class="form-actions">
+              <button
+                class="button"
+                type="submit"
+                th:text="#{queue.confirm}"
+              >
+                Xác nhận lấy số
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>
