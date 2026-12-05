@@ -261,12 +261,17 @@
           <a
             th:href="@{/staff(view='enquiries',archive=false)}"
             th:classappend="${!archive ? ' active' : ''}"
-            >Đang xử lý</a
-          ><a
+            th:aria-current="${!archive ? 'page' : null}"
+          >
+            Đang xử lý
+          </a>
+          <a
             th:href="@{/staff(view='enquiries',archive=true)}"
             th:classappend="${archive ? ' active' : ''}"
-            >Đã đóng</a
+            th:aria-current="${archive ? 'page' : null}"
           >
+            Đã đóng
+          </a>
         </nav>
         <div
           th:if="${cases.empty}"
