@@ -42,7 +42,11 @@
             th:action="@{/assistant/conversations/delete}"
             method="post"
             class="assistant-history-tools"
-            onsubmit="return confirm('Xóa toàn bộ hội thoại trợ lý? Các yêu cầu hỗ trợ sẽ được giữ nguyên.')"
+            onsubmit="
+              return confirm(
+                'Xóa toàn bộ hội thoại trợ lý? Các yêu cầu hỗ trợ sẽ được giữ nguyên.',
+              );
+            "
           >
             <button
               type="submit"
@@ -62,7 +66,7 @@
               <form
                 th:action="@{/assistant/conversation/{id}/delete(id=${c.conversationId})}"
                 method="post"
-                onsubmit="return confirm('Xóa hội thoại này?')"
+                onsubmit="return confirm('Xóa hội thoại này?');"
               >
                 <button
                   type="submit"
@@ -308,7 +312,7 @@
             </form>
             <p
               class="assistant-disclosure"
-              th:text="${@portalText.t('Tệp được lưu cùng hội thoại. Word DOCX, Excel XLSX, PowerPoint PPTX và CSV được trích nội dung chữ để Gemini đọc; PDF và ảnh được gửi trực tiếp cho Gemini. Không đính kèm mật khẩu hoặc dữ liệu nhạy cảm của người khác.','Files are stored with the conversation. Text is extracted from Word DOCX, Excel XLSX, PowerPoint PPTX and CSV files for Gemini; PDFs and images are sent directly. Do not attach passwords or another person’s sensitive data.')}"
+              th:text="${@portalText.t('Gemini nhận câu hỏi và phần dữ liệu mô phỏng liên quan được tra theo tài khoản để trả lời. Tệp lưu trong hội thoại; Word, Excel, PowerPoint và CSV được trích chữ, PDF và ảnh gửi trực tiếp cho Gemini. Không gửi mật khẩu hoặc dữ liệu nhạy cảm của người khác.','Gemini receives your question and the relevant simulated records retrieved for this account. Files are saved with the conversation; Word, Excel, PowerPoint and CSV text is extracted, while PDFs and images are sent directly to Gemini. Do not send passwords or another person’s sensitive data.')}"
             ></p>
           </div>
         </section>

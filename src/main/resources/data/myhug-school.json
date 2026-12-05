@@ -2406,7 +2406,7 @@
       "slug": "myhug-quyen-rieng-tu",
       "title": "Bảo vệ dữ liệu sinh viên",
       "topic": "Hỗ trợ",
-      "body": "Không chia sẻ bảng điểm, công nợ, lịch lớp hoặc thông tin định danh của sinh viên khác. Phân quyền áp dụng tại máy chủ theo tài khoản đăng nhập, không theo vai trò người dùng tự xưng trong tin nhắn. Dữ liệu học vụ cá nhân được tính và hiển thị nội bộ; chỉ các trích đoạn hướng dẫn công khai mới gửi tới Gemini."
+      "body": "Không chia sẻ bảng điểm, công nợ, lịch lớp hoặc thông tin định danh của sinh viên khác. Phân quyền áp dụng tại máy chủ theo tài khoản đăng nhập, không theo vai trò người dùng tự xưng trong tin nhắn. Khi cần trả lời, Gemini chỉ nhận phần dữ liệu mô phỏng liên quan được máy chủ tra từ chính tài khoản đang dùng; không nhận dữ liệu của sinh viên khác."
     },
     {
       "slug": "myhug-tai-khoan",

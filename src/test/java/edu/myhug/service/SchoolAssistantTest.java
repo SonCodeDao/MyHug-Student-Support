@@ -164,6 +164,55 @@ class SchoolAssistantTest {
     }
 
     @Test
+    void letsGeminiWriteTheAnswerFromTheAuthenticatedStudentsReadResult() throws Exception {
+        upstream(
+                plan(
+                        "ACADEMIC",
+                        "",
+                        List.of(read("GRADES", "Môn có điểm tổng kết cao nhất của mình")),
+                        List.of()));
+        when(academic.answer(
+                        SchoolQuestionPolicy.Intent.GRADES,
+                        user,
+                        "Môn có điểm tổng kết cao nhất của mình · điểm cao nhất"))
+                .thenReturn("JAV203 · Lập trình Java nâng cao · 8.0/10 · B+ · Đạt học phần.");
+        when(gemini.streamSynthesis(anyString(), anyList(), anyString(), any()))
+                .thenReturn("Điểm cao nhất của bạn là **JAV203** với **8.0/10**.");
+
+        var answer = service.respond("Môn nào t cao điểm nhất", List.of(), user, ignored -> {});
+
+        assertEquals("Điểm cao nhất của bạn là **JAV203** với **8.0/10**.", answer.text());
+        assertEquals("GEMINI_ACADEMIC", answer.provider());
+        verify(gemini)
+                .streamSynthesis(
+                        eq("Môn nào t cao điểm nhất"),
+                        anyList(),
+                        argThat(data -> data.contains("JAV203") && data.contains("8.0/10")),
+                        any());
+    }
+
+    @Test
+    void doesNotTreatTheNearestClassAsProofThatACourseIsAlmostFinished() throws Exception {
+        upstream(
+                plan(
+                        "ACADEMIC",
+                        "",
+                        List.of(read("SCHEDULE", "Lịch học các môn của mình")),
+                        List.of()));
+        when(academic.answer(any(), eq(user), anyString()))
+                .thenReturn("07/12 · JAV203 · Phòng A-201.\n09/12 · PRO301 · Phòng A-201.");
+        when(gemini.streamSynthesis(anyString(), anyList(), anyString(), any()))
+                .thenReturn(
+                        "Lịch hiện có buổi JAV203 vào **07/12**, nhưng chưa có dữ liệu tiến độ để"
+                                + " kết luận môn nào sắp hoàn thành.");
+
+        var answer = service.respond("Môn nào gần xong?", List.of(), user, ignored -> {});
+
+        assertTrue(answer.text().contains("chưa có dữ liệu tiến độ"));
+        verify(gemini).streamSynthesis(anyString(), anyList(), contains("07/12"), any());
+    }
+
+    @Test
     void recognizesCasualVietnameseQuestionsAboutTheAssistantWithoutCallingGemini() {
         for (String question : List.of("B là AI?", "b la ai z", "b là ai vậy?")) {
             var answer = service.respond(question, List.of(), user, ignored -> {});

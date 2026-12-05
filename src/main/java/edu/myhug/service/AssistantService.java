@@ -110,19 +110,6 @@ public class AssistantService {
                                     "POLICY"),
                             delta);
         }
-        // A direct personal attendance query is resolved from the signed-in student's own records.
-        // Gemini still interprets open-ended questions; it must not guess a personal academic
-        // result.
-        if (policy.evaluate(question, history).intent() == SchoolQuestionPolicy.Intent.ATTENDANCE) {
-            return send(
-                    new Answer(
-                            academics.answer(
-                                    SchoolQuestionPolicy.Intent.ATTENDANCE, user, question),
-                            List.of(),
-                            false,
-                            "ACADEMIC"),
-                    delta);
-        }
         var published =
                 articles.findByStatusOrderByTopicAscTitleAsc("PUBLISHED").stream()
                         .filter(a -> a.getSlug() != null && a.getSlug().startsWith("myhug-"))
@@ -243,11 +230,29 @@ public class AssistantService {
                     privateData = true;
                 }
             }
-            if (plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty())
+            if ((plan.mode().equals("KNOWLEDGE") && plan.supported() && !plan.sources().isEmpty())
+                    || (attachments != null && !attachments.isEmpty() && !plan.answer().isBlank()))
                 sections.add(plan.answer());
+            String retrievedData = String.join("\n\n", sections);
+            try {
+                String composed =
+                        gemini.streamSynthesis(
+                                publicText(question, user), context, retrievedData, ignored -> {});
+                if (composed != null && !composed.isBlank() && !policy.unsafeOutput(composed))
+                    return send(
+                            new Answer(
+                                    composed,
+                                    List.copyOf(actualSources.values()),
+                                    false,
+                                    privateData ? "GEMINI_ACADEMIC" : "GEMINI",
+                                    List.copyOf(links)),
+                            delta);
+            } catch (AssistantUnavailableException unavailable) {
+                // Keep useful, account-scoped server results available when the writing pass fails.
+            }
             return send(
                     new Answer(
-                            String.join("\n\n", sections),
+                            retrievedData,
                             List.copyOf(actualSources.values()),
                             false,
                             privateData ? "GEMINI_ACADEMIC" : "GEMINI",

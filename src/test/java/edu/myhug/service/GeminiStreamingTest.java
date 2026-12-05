@@ -15,6 +15,49 @@ import java.util.concurrent.atomic.*;
 
 class GeminiStreamingTest {
     @Test
+    void synthesisUsesPlainLanguageAndOnlyTheSuppliedAccountReadResult() throws Exception {
+        var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        var request = new AtomicReference<String>();
+        server.createContext(
+                "/stream",
+                exchange -> {
+                    request.set(
+                            new String(
+                                    exchange.getRequestBody().readAllBytes(),
+                                    StandardCharsets.UTF_8));
+                    exchange.getResponseHeaders().set("Content-Type", "text/event-stream");
+                    exchange.sendResponseHeaders(200, 0);
+                    exchange.getResponseBody()
+                            .write(
+                                    ("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
+                                                    + "\"Điểm cao nhất là JAV203.\"}]},"
+                                                    + "\"finishReason\":\"STOP\"}]}\n\n")
+                                            .getBytes(StandardCharsets.UTF_8));
+                    exchange.close();
+                });
+        server.start();
+        try {
+            var client = client(server, 2000);
+            String answer =
+                    client.streamSynthesis(
+                            "Môn nào t cao điểm nhất?",
+                            List.of(new GeminiAssistantClient.Turn("user", "xem bảng điểm")),
+                            "JAV203 · 8.0/10",
+                            ignored -> {});
+
+            assertEquals("Điểm cao nhất là JAV203.", answer);
+            var body = new ObjectMapper().readTree(request.get());
+            assertFalse(body.toString().contains("responseSchema"));
+            assertFalse(body.toString().contains("responseMimeType"));
+            assertTrue(body.toString().contains("Môn nào t cao điểm nhất?"));
+            assertTrue(body.toString().contains("JAV203 · 8.0/10"));
+            assertTrue(body.toString().contains("tiến độ hoàn thành môn"));
+        } finally {
+            server.stop(0);
+        }
+    }
+
+    @Test
     void deliversFirstChunkBeforeTheUpstreamResponseEndsAndSendsConversationRoles()
             throws Exception {
         var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
