@@ -180,7 +180,8 @@ class SupportCaseServiceTest {
                         notifications,
                         mock(MessageAttachmentService.class),
                         caseEvents,
-                        mock(StudentRestrictionService.class));
+                        mock(StudentRestrictionService.class),
+                        mock(StudentEmailNotificationService.class));
         final Account student = account(1L, "Demo Student", "STUDENT", "cs1");
         final SupportCase supportCase = new SupportCase();
         final Conversation conversation = new Conversation();

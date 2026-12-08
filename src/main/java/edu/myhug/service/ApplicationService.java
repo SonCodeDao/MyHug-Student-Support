@@ -33,6 +33,7 @@ public class ApplicationService {
     private final NotificationRepository notifications;
     private final PortalText text;
     private final ObjectMapper objectMapper;
+    private final StudentEmailNotificationService studentEmails;
     private static final Set<String> EDITABLE = Set.of("DRAFT", "NEEDS_INFO");
 
     @Transactional
@@ -777,6 +778,7 @@ public class ApplicationService {
         n.setActionUrl(actionUrl);
         n.setCreatedAt(LocalDateTime.now());
         notifications.save(n);
+        studentEmails.queueStudentUpdate(accountId, title, body, actionUrl);
     }
 
     private String clean(String value, int max) {

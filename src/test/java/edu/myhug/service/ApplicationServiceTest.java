@@ -344,7 +344,8 @@ class ApplicationServiceTest {
                         accounts,
                         notifications,
                         new PortalText(),
-                        new ObjectMapper());
+                        new ObjectMapper(),
+                        mock(StudentEmailNotificationService.class));
         final SessionUser student =
                 new SessionUser(1L, "student", "Demo Student", "STUDENT", "cs1");
         final SessionUser staff = new SessionUser(3L, "staff", "Demo Staff", "STAFF", "cs1");

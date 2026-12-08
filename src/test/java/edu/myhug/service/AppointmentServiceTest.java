@@ -100,9 +100,11 @@ class AppointmentServiceTest {
         final StudentAppointmentRepository appointments = mock(StudentAppointmentRepository.class);
         final AccountRepository accounts = mock(AccountRepository.class);
         final NotificationRepository notifications = mock(NotificationRepository.class);
+        final StudentEmailNotificationService studentEmails =
+                mock(StudentEmailNotificationService.class);
         final AppointmentService service =
                 new AppointmentService(
-                        slots, appointments, accounts, notifications, new PortalText());
+                        slots, appointments, accounts, notifications, new PortalText(), studentEmails);
         final SessionUser student = new SessionUser(1L, "student", "Demo", "STUDENT", "cs1");
         final AppointmentSlot slot = new AppointmentSlot();
 

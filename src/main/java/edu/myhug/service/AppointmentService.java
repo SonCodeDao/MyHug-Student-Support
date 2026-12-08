@@ -22,6 +22,7 @@ public class AppointmentService {
     private final AccountRepository accounts;
     private final NotificationRepository notifications;
     private final PortalText text;
+    private final StudentEmailNotificationService studentEmails;
 
     @Transactional
     public void book(
@@ -274,6 +275,7 @@ public class AppointmentService {
         n.setActionUrl(actionUrl);
         n.setCreatedAt(LocalDateTime.now());
         notifications.save(n);
+        studentEmails.queueStudentUpdate(accountId, title, body, actionUrl);
     }
 
     private void require(boolean condition, String vi, String en) {

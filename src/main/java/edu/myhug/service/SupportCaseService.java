@@ -52,6 +52,7 @@ public class SupportCaseService {
     private final MessageAttachmentService messageAttachments;
     private final SupportCaseEventRepository caseEvents;
     private final StudentRestrictionService studentRestrictions;
+    private final StudentEmailNotificationService studentEmails;
 
     @Transactional
     public SupportCase create(SupportCaseForm form, SessionUser user, boolean fromAi) {
@@ -957,6 +958,13 @@ public class SupportCaseService {
         notification.setActionUrl(
                 rolePath + "/cases/" + supportCase.getCaseId() + (openChat ? "/chat" : ""));
         notifications.save(notification);
+        if (!openChat) {
+            studentEmails.queueStudentUpdate(
+                    account.getAccountId(),
+                    title,
+                    body,
+                    notification.getActionUrl());
+        }
     }
 
     private String statusLabel(String status) {
