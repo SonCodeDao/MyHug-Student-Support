@@ -275,27 +275,61 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Nhân viên đã đối chiếu thông tin và đề xuất chấp thuận. Chờ quản lý phòng đào tạo"
             + " rà soát quyết định cuối cùng.");
     String note = "Lịch mẫu MyHug: trao đổi về thủ tục và kế hoạch học tập.";
-    if (appointments.findByStudentIdOrderByCreatedAtDesc(student.getAccountId()).stream()
-        .noneMatch(a -> note.equals(a.getNote()))) {
-      slots
-          .findByCampusIdAndActiveTrueAndStartsAtAfterOrderByStartsAtAsc(
-              student.getCampus().getCampusId(), LocalDateTime.now())
-          .stream()
-          .filter(s -> !appointments.existsBySlotIdAndStatus(s.getSlotId(), "BOOKED"))
-          .findFirst()
-          .ifPresent(
-              slot -> {
-                var a = new StudentAppointment();
-                a.setStudentId(student.getAccountId());
-                a.setSlotId(slot.getSlotId());
-                a.setTopic("Tư vấn thủ tục và kế hoạch học tập");
-                a.setNote(note);
-                a.setMode("CAMPUS");
-                a.setStatus("BOOKED");
-                a.setCreatedAt(LocalDateTime.now());
-                appointments.save(a);
-              });
+    ensureUpcomingSampleAppointment(student, note);
+  }
+
+  void ensureUpcomingSampleAppointment(Account student, String note) {
+    LocalDateTime now = LocalDateTime.now();
+    List<StudentAppointment> sampleAppointments =
+        appointments.findByStudentIdOrderByCreatedAtDesc(student.getAccountId()).stream()
+            .filter(appointment -> note.equals(appointment.getNote()))
+            .toList();
+    boolean hasUpcomingSample =
+        sampleAppointments.stream()
+            .filter(appointment -> "BOOKED".equals(appointment.getStatus()))
+            .map(
+                appointment ->
+                    appointment.getSlotId() == null
+                        ? null
+                        : slots.findById(appointment.getSlotId()).orElse(null))
+            .anyMatch(
+                slot ->
+                    slot != null
+                        && slot.isActive()
+                        && slot.getStartsAt() != null
+                        && slot.getStartsAt().isAfter(now));
+    if (hasUpcomingSample) return;
+
+    var nextSlot =
+        slots
+            .findByCampusIdAndActiveTrueAndStartsAtAfterOrderByStartsAtAsc(
+                student.getCampus().getCampusId(), now)
+            .stream()
+            .filter(slot -> !appointments.existsBySlotIdAndStatus(slot.getSlotId(), "BOOKED"))
+            .findFirst()
+            .orElse(null);
+    if (nextSlot == null) return;
+
+    var existingBooking =
+        sampleAppointments.stream()
+            .filter(appointment -> "BOOKED".equals(appointment.getStatus()))
+            .findFirst();
+    if (existingBooking.isPresent()) {
+      StudentAppointment appointment = existingBooking.get();
+      appointment.setSlotId(nextSlot.getSlotId());
+      appointments.save(appointment);
+      return;
     }
+
+    var appointment = new StudentAppointment();
+    appointment.setStudentId(student.getAccountId());
+    appointment.setSlotId(nextSlot.getSlotId());
+    appointment.setTopic("Tư vấn thủ tục và kế hoạch học tập");
+    appointment.setNote(note);
+    appointment.setMode("CAMPUS");
+    appointment.setStatus("BOOKED");
+    appointment.setCreatedAt(now);
+    appointments.save(appointment);
   }
 
   private void sample(
