@@ -10,12 +10,10 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "Messages")
@@ -23,35 +21,35 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class Message {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "MessageId")
-    private Long messageId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "MessageId")
+  private Long messageId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ConversationId", nullable = false)
-    private Conversation conversation;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "ConversationId", nullable = false)
+  private Conversation conversation;
 
-    @Column(name = "SenderRole", nullable = false, length = 16)
-    private String senderRole;
+  @Column(name = "SenderRole", nullable = false, length = 16)
+  private String senderRole;
 
-    @Lob
-    @Column(name = "Body", nullable = false, columnDefinition = "nvarchar(max)")
-    private String body;
+  @Lob
+  @Column(name = "Body", nullable = false, columnDefinition = "nvarchar(max)")
+  private String body;
 
-    @Column(name = "Provider", length = 24)
-    private String provider;
+  @Column(name = "Provider", length = 24)
+  private String provider;
 
-    @Column(name = "SourceArticleIds", length = 500)
-    private String sourceArticleIds;
+  @Column(name = "SourceArticleIds", length = 500)
+  private String sourceArticleIds;
 
-    @Lob
-    @Column(name = "SourceLinks", columnDefinition = "nvarchar(max)")
-    private String sourceLinks;
+  @Lob
+  @Column(name = "SourceLinks", columnDefinition = "nvarchar(max)")
+  private String sourceLinks;
 
-    @Column(name = "CreatedAt", nullable = false)
-    private LocalDateTime createdAt;
+  @Column(name = "CreatedAt", nullable = false)
+  private LocalDateTime createdAt;
 
-    @Column(name = "ReadAt")
-    private LocalDateTime readAt;
+  @Column(name = "ReadAt")
+  private LocalDateTime readAt;
 }

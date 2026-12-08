@@ -9,12 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "AuditLogs")
@@ -22,27 +20,27 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class AuditLog {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "AuditLogId")
-    private Long auditLogId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "AuditLogId")
+  private Long auditLogId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "AccountId")
-    private Account account;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "AccountId")
+  private Account account;
 
-    @Column(name = "Path", nullable = false, length = 300)
-    private String path;
+  @Column(name = "Path", nullable = false, length = 300)
+  private String path;
 
-    @Column(name = "HttpMethod", nullable = false, length = 10)
-    private String httpMethod;
+  @Column(name = "HttpMethod", nullable = false, length = 10)
+  private String httpMethod;
 
-    @Column(name = "Action", nullable = false, length = 100)
-    private String action;
+  @Column(name = "Action", nullable = false, length = 100)
+  private String action;
 
-    @Column(name = "Result", nullable = false, length = 16)
-    private String result;
+  @Column(name = "Result", nullable = false, length = 16)
+  private String result;
 
-    @Column(name = "CreatedAt", nullable = false)
-    private LocalDateTime createdAt;
+  @Column(name = "CreatedAt", nullable = false)
+  private LocalDateTime createdAt;
 }

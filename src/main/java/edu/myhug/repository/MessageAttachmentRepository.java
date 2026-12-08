@@ -1,34 +1,32 @@
 package edu.myhug.repository;
 
 import edu.myhug.domain.MessageAttachment;
-
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.util.Collection;
-import java.util.List;
-
 public interface MessageAttachmentRepository extends JpaRepository<MessageAttachment, Long> {
-    @Query(
-            "select a.attachmentId as attachmentId, a.fileName as fileName, a.contentType as"
-                + " contentType, a.sizeBytes as sizeBytes, a.message.messageId as messageId from"
-                + " MessageAttachment a where a.message.messageId in :messageIds order by"
-                + " a.attachmentId")
-    List<AttachmentSummary> findSummariesByMessageIds(
-            @Param("messageIds") Collection<Long> messageIds);
+  @Query(
+      "select a.attachmentId as attachmentId, a.fileName as fileName, a.contentType as"
+          + " contentType, a.sizeBytes as sizeBytes, a.message.messageId as messageId from"
+          + " MessageAttachment a where a.message.messageId in :messageIds order by"
+          + " a.attachmentId")
+  List<AttachmentSummary> findSummariesByMessageIds(
+      @Param("messageIds") Collection<Long> messageIds);
 
-    List<MessageAttachment> findByMessage_MessageIdOrderByAttachmentIdAsc(Long messageId);
+  List<MessageAttachment> findByMessage_MessageIdOrderByAttachmentIdAsc(Long messageId);
 
-    interface AttachmentSummary {
-        Long getAttachmentId();
+  interface AttachmentSummary {
+    Long getAttachmentId();
 
-        String getFileName();
+    String getFileName();
 
-        String getContentType();
+    String getContentType();
 
-        Long getSizeBytes();
+    Long getSizeBytes();
 
-        Long getMessageId();
-    }
+    Long getMessageId();
+  }
 }

@@ -9,12 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "Conversations")
@@ -22,28 +20,28 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class Conversation {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ConversationId")
-    private Long conversationId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "ConversationId")
+  private Long conversationId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "StudentAccountId", nullable = false)
-    private Account student;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "StudentAccountId", nullable = false)
+  private Account student;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CaseId")
-    private SupportCase supportCase;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "CaseId")
+  private SupportCase supportCase;
 
-    @Column(name = "Title", nullable = false, length = 180)
-    private String title;
+  @Column(name = "Title", nullable = false, length = 180)
+  private String title;
 
-    @Column(name = "Status", nullable = false, length = 20)
-    private String status = "ACTIVE";
+  @Column(name = "Status", nullable = false, length = 20)
+  private String status = "ACTIVE";
 
-    @Column(name = "CreatedAt", nullable = false)
-    private LocalDateTime createdAt;
+  @Column(name = "CreatedAt", nullable = false)
+  private LocalDateTime createdAt;
 
-    @Column(name = "UpdatedAt", nullable = false)
-    private LocalDateTime updatedAt;
+  @Column(name = "UpdatedAt", nullable = false)
+  private LocalDateTime updatedAt;
 }

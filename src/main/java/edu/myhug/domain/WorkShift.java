@@ -9,12 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "WorkShifts")
@@ -22,35 +20,35 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class WorkShift {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ShiftId")
-    private Long shiftId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "ShiftId")
+  private Long shiftId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "StaffAccountId", nullable = false)
-    private Account staff;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "StaffAccountId", nullable = false)
+  private Account staff;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "CampusId", nullable = false)
-    private Campus campus;
+  @ManyToOne(fetch = FetchType.LAZY, optional = false)
+  @JoinColumn(name = "CampusId", nullable = false)
+  private Campus campus;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "CounterId")
-    private Counter counter;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "CounterId")
+  private Counter counter;
 
-    @Column(name = "StartsAt", nullable = false)
-    private LocalDateTime startsAt;
+  @Column(name = "StartsAt", nullable = false)
+  private LocalDateTime startsAt;
 
-    @Column(name = "EndsAt", nullable = false)
-    private LocalDateTime endsAt;
+  @Column(name = "EndsAt", nullable = false)
+  private LocalDateTime endsAt;
 
-    @Column(name = "Status", nullable = false, length = 20)
-    private String status = "SCHEDULED";
+  @Column(name = "Status", nullable = false, length = 20)
+  private String status = "SCHEDULED";
 
-    @Column(name = "Notes", length = 255)
-    private String notes;
+  @Column(name = "Notes", length = 255)
+  private String notes;
 
-    @Column(name = "CreatedAt", nullable = false)
-    private LocalDateTime createdAt;
+  @Column(name = "CreatedAt", nullable = false)
+  private LocalDateTime createdAt;
 }

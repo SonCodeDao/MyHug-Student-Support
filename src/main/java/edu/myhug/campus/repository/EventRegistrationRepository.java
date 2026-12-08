@@ -1,16 +1,14 @@
 package edu.myhug.campus.repository;
 
 import edu.myhug.campus.domain.EventRegistration;
-
+import java.util.*;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.*;
-
 public interface EventRegistrationRepository extends JpaRepository<EventRegistration, Long> {
-    Optional<EventRegistration> findByEventIdAndAccountId(Long eventId, Long accountId);
+  Optional<EventRegistration> findByEventIdAndAccountId(Long eventId, Long accountId);
 
-    long countByEventIdAndStatus(Long eventId, String status);
+  long countByEventIdAndStatus(Long eventId, String status);
 
-    List<EventRegistration> findByAccountIdAndStatusOrderByCreatedAtDesc(
-            Long accountId, String status);
+  List<EventRegistration> findByAccountIdAndStatusOrderByCreatedAtDesc(
+      Long accountId, String status);
 }

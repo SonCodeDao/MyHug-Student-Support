@@ -1,13 +1,12 @@
 package edu.myhug.repository;
 
 import edu.myhug.domain.StudentAppointment;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface StudentAppointmentRepository extends JpaRepository<StudentAppointment, Long> {
-    java.util.List<StudentAppointment> findByStudentIdOrderByCreatedAtDesc(Long studentId);
+  java.util.List<StudentAppointment> findByStudentIdOrderByCreatedAtDesc(Long studentId);
 
-    java.util.List<StudentAppointment> findByStatus(String status);
+  java.util.List<StudentAppointment> findByStatus(String status);
 
-    boolean existsBySlotIdAndStatus(Long slotId, String status);
+  boolean existsBySlotIdAndStatus(Long slotId, String status);
 }

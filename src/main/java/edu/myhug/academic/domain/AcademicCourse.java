@@ -1,12 +1,10 @@
 package edu.myhug.academic.domain;
 
 import jakarta.persistence.*;
-
+import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.math.BigDecimal;
 
 @Entity
 @Table(name = "AcademicCourses")
@@ -14,28 +12,28 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 public class AcademicCourse {
-    @Id
-    @Column(name = "CourseCode", nullable = true, length = 20)
-    private String courseCode;
+  @Id
+  @Column(name = "CourseCode", nullable = true, length = 20)
+  private String courseCode;
 
-    @Column(name = "ProgramId", nullable = false, length = 20)
-    private String programId;
+  @Column(name = "ProgramId", nullable = false, length = 20)
+  private String programId;
 
-    @Column(name = "Name", nullable = true, length = 160)
-    private String name;
+  @Column(name = "Name", nullable = true, length = 160)
+  private String name;
 
-    @Column(name = "Credits", nullable = true)
-    private int credits;
+  @Column(name = "Credits", nullable = true)
+  private int credits;
 
-    @Column(name = "CourseworkWeight", nullable = true, precision = 4, scale = 2)
-    private BigDecimal courseworkWeight;
+  @Column(name = "CourseworkWeight", nullable = true, precision = 4, scale = 2)
+  private BigDecimal courseworkWeight;
 
-    @Column(name = "ExamWeight", nullable = true, precision = 4, scale = 2)
-    private BigDecimal examWeight;
+  @Column(name = "ExamWeight", nullable = true, precision = 4, scale = 2)
+  private BigDecimal examWeight;
 
-    @Column(name = "PrerequisiteCode", nullable = false, length = 20)
-    private String prerequisiteCode;
+  @Column(name = "PrerequisiteCode", nullable = false, length = 20)
+  private String prerequisiteCode;
 
-    @Column(name = "Description", nullable = true, length = 1200)
-    private String description;
+  @Column(name = "Description", nullable = true, length = 1200)
+  private String description;
 }

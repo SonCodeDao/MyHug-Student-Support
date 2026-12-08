@@ -6,13 +6,13 @@
   <head th:replace="~{fragments/common :: head('Lịch giảng dạy')}"></head>
   <body class="portal-page academic-page">
     <header th:replace="~{fragments/common :: navigation}"></header>
-    <main class="portal-container coordination-page">
+    <main class="portal-container coordination-page lecturer-schedule-page">
       <div th:replace="~{fragments/common :: flash}"></div>
       <div class="portal-heading">
         <div>
           <p class="eyebrow">KHÔNG GIAN GIẢNG VIÊN</p>
           <h1>Lịch giảng dạy</h1>
-          <p>Chỉ hiển thị những buổi được phân công cho tài khoản của bạn.</p>
+          <p>Buổi hôm nay, lịch sắp tới và các buổi cần hoàn tất điểm danh.</p>
         </div>
         <span
           class="status"
@@ -20,53 +20,91 @@
           >0 buổi học</span
         >
       </div>
-      <section
-        class="lecturer-session-list"
-        th:if="${!#lists.isEmpty(sessions)}"
+
+      <div
+        class="lecturer-schedule-groups"
+        th:if="${!#lists.isEmpty(scheduleGroups)}"
       >
-        <article
-          class="card lecturer-session-card"
-          th:each="item : ${sessions}"
+        <section
+          class="lecturer-schedule-group"
+          th:each="group : ${scheduleGroups}"
         >
-          <div class="lecturer-session-date">
-            <strong th:text="${#temporals.format(item.session.startsAt, 'dd')}">05</strong
-            ><span th:text="${#temporals.format(item.session.startsAt, 'MM/yyyy')}">12/2026</span>
-          </div>
-          <div class="lecturer-session-main">
-            <div class="academic-section-heading">
-              <div>
-                <p
-                  class="eyebrow"
-                  th:text="${item.session.className + ' · ' + item.session.termId}"
-                >
-                  WEB26-CS1
-                </p>
-                <h2 th:text="${item.course != null ? item.course.name : item.session.courseCode}">
-                  Lập trình Java
-                </h2>
-              </div>
-              <span class="status coordination-status-active">Đã xếp</span>
+          <div class="lecturer-schedule-heading">
+            <div>
+              <h2 th:text="${group.title}">Hôm nay</h2>
+              <p th:text="${group.description}">Mô tả nhóm lịch</p>
             </div>
-            <p class="lecturer-session-meta">
-              <span
-                th:text="${#temporals.format(item.session.startsAt, 'EEEE', #locale) + ' · ' + #temporals.format(item.session.startsAt, 'HH:mm') + '–' + #temporals.format(item.session.endsAt, 'HH:mm')}"
-                >Thứ Hai · 08:00–10:00</span
-              ><span th:text="${'Phòng ' + item.session.room}">Phòng A-201</span
-              ><span th:text="${item.attendanceCount + '/' + item.rosterSize + ' đã điểm danh'}"
-                >0/16 đã điểm danh</span
-              >
-            </p>
+            <span
+              class="status"
+              th:text="${group.items.size() + ' buổi'}"
+              >0 buổi</span
+            >
           </div>
-          <a
-            class="button"
-            th:href="@{/lecturer/sessions/{id}/attendance(id=${item.session.sessionId})}"
-            >Mở điểm danh</a
-          >
-        </article>
-      </section>
+
+          <div class="lecturer-session-list">
+            <article
+              class="card lecturer-session-card"
+              th:each="item : ${group.items}"
+            >
+              <div class="lecturer-session-date">
+                <strong th:text="${#temporals.format(item.session.startsAt, 'dd')}">05</strong>
+                <span th:text="${#temporals.format(item.session.startsAt, 'MM/yyyy')}"
+                  >12/2026</span
+                >
+              </div>
+              <div class="lecturer-session-main">
+                <div class="academic-section-heading">
+                  <div>
+                    <p
+                      class="eyebrow"
+                      th:text="${item.session.className + ' · ' + item.session.termId}"
+                    >
+                      WEB26-CS1
+                    </p>
+                    <h3
+                      th:text="${item.course != null ? item.course.name : item.session.courseCode}"
+                    >
+                      Lập trình Java
+                    </h3>
+                  </div>
+                  <span
+                    class="status lecturer-session-state"
+                    th:classappend="${' lecturer-session-state-' + group.style}"
+                    th:text="${group.statusText}"
+                  >
+                    Hôm nay
+                  </span>
+                </div>
+                <p class="lecturer-session-meta">
+                  <span
+                    th:text="${#temporals.format(item.session.startsAt, 'EEEE', #locale) + ' · ' + #temporals.format(item.session.startsAt, 'HH:mm') + '–' + #temporals.format(item.session.endsAt, 'HH:mm')}"
+                  >
+                    Thứ Hai · 08:00–10:00
+                  </span>
+                  <span th:text="${'Phòng ' + item.session.room}">Phòng A-201</span>
+                  <span
+                    th:text="${item.attendanceCount + '/' + item.rosterSize + ' sinh viên đã ghi nhận'}"
+                  >
+                    0/16 sinh viên đã ghi nhận
+                  </span>
+                </p>
+              </div>
+              <a
+                class="button button-secondary"
+                th:if="${item.rosterSize > 0}"
+                th:href="@{/lecturer/sessions/{id}/attendance(id=${item.session.sessionId})}"
+                th:text="${group.actionText}"
+              >
+                Mở danh sách
+              </a>
+            </article>
+          </div>
+        </section>
+      </div>
+
       <section
         class="card card-pad"
-        th:if="${#lists.isEmpty(sessions)}"
+        th:if="${#lists.isEmpty(scheduleGroups)}"
       >
         <div class="empty-state">
           <h2>Chưa có buổi học được phân công</h2>

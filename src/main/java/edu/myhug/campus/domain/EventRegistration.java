@@ -1,10 +1,8 @@
 package edu.myhug.campus.domain;
 
 import jakarta.persistence.*;
-
-import lombok.*;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
 @Entity
 @Table(name = "EventRegistrations")
@@ -12,20 +10,20 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 public class EventRegistration {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "RegistrationId")
-    private Long registrationId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "RegistrationId")
+  private Long registrationId;
 
-    @Column(name = "EventId")
-    private Long eventId;
+  @Column(name = "EventId")
+  private Long eventId;
 
-    @Column(name = "AccountId")
-    private Long accountId;
+  @Column(name = "AccountId")
+  private Long accountId;
 
-    @Column(name = "Status", length = 20)
-    private String status;
+  @Column(name = "Status", length = 20)
+  private String status;
 
-    @Column(name = "CreatedAt")
-    private LocalDateTime createdAt;
+  @Column(name = "CreatedAt")
+  private LocalDateTime createdAt;
 }

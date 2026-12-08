@@ -1,7 +1,6 @@
 package edu.myhug.campus.domain;
 
 import jakarta.persistence.*;
-
 import lombok.*;
 
 @Entity
@@ -10,25 +9,25 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 public class CampusRoom {
-    @Id
-    @Column(name = "RoomId", length = 40)
-    private String roomId;
+  @Id
+  @Column(name = "RoomId", length = 40)
+  private String roomId;
 
-    @Column(name = "CampusId", length = 20)
-    private String campusId;
+  @Column(name = "CampusId", length = 20)
+  private String campusId;
 
-    @Column(name = "PlaceId", length = 40)
-    private String placeId;
+  @Column(name = "PlaceId", length = 40)
+  private String placeId;
 
-    @Column(name = "Code", length = 30)
-    private String code;
+  @Column(name = "Code", length = 30)
+  private String code;
 
-    @Column(name = "Floor")
-    private int floor;
+  @Column(name = "Floor")
+  private int floor;
 
-    @Column(name = "Capacity")
-    private int capacity;
+  @Column(name = "Capacity")
+  private int capacity;
 
-    @Column(name = "Equipment", length = 500)
-    private String equipment;
+  @Column(name = "Equipment", length = 500)
+  private String equipment;
 }
