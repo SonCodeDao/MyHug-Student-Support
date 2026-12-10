@@ -364,6 +364,7 @@ textarea {
 .dashboard-lower-stack {
   display: grid;
   gap: 24px;
+  padding-top: 24px;
 }
 .student-support-lower {
   margin-top: 24px;
