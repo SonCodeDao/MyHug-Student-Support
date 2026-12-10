@@ -531,14 +531,14 @@
 }
 
 .school-day-grid {
-  align-items: start;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .school-day-column {
-  display: grid;
-  min-width: 0;
-  gap: 20px;
-  align-content: start;
+  display: contents;
+}
+.school-next-class {
+  grid-column: 1 / -1;
 }
 .school-next-class .button-row {
   align-items: center;
