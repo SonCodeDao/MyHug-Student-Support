@@ -154,10 +154,9 @@
         ></p>
       </article>
     </section>
-    <section
+    <th:block
       th:fragment="support"
       th:if="${day != null}"
-      class="student-follow-up-grid"
     >
       <article class="card card-pad student-support-overview">
         <div class="section-heading">
@@ -297,6 +296,6 @@
           th:text="${@portalText.t('Xem các hồ sơ còn lại →','View remaining applications →')}"
         ></a>
       </article>
-    </section>
+    </th:block>
   </body>
 </html>

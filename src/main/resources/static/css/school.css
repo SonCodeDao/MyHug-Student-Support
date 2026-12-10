@@ -549,16 +549,8 @@
 .school-card-content h2 a:hover {
   color: var(--blue);
 }
-.student-follow-up-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
-  align-items: start;
-  gap: 20px;
-  margin: 24px 0;
-}
 .student-support-overview {
   min-width: 0;
-  margin: 0;
 }
 .student-support-overview .section-heading {
   align-items: flex-start;
@@ -637,8 +629,7 @@
   font-size: 13px;
 }
 @media (max-width: 850px) {
-  .school-day-grid,
-  .student-follow-up-grid {
+  .school-day-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
