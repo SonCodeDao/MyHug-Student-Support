@@ -321,7 +321,7 @@ textarea {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  margin-bottom: 28px;
+  margin: 0;
 }
 .quick-action {
   display: grid;
@@ -364,6 +364,9 @@ textarea {
 .dashboard-lower-stack {
   display: grid;
   gap: 24px;
+}
+.student-support-lower {
+  margin-top: 24px;
 }
 .section-heading {
   display: flex;

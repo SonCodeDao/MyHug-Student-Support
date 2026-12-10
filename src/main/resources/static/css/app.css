@@ -333,6 +333,52 @@ button {
 .flash-stack:empty {
   display: none;
 }
+.flash-stack.is-toast {
+  position: fixed;
+  top: 84px;
+  right: 24px;
+  z-index: 2000;
+  display: grid;
+  width: min(420px, calc(100vw - 32px));
+  gap: 8px;
+  pointer-events: none;
+}
+.flash-stack.is-toast .notice {
+  margin: 0;
+  box-shadow: 0 12px 32px rgb(18 30 48 / 18%);
+  pointer-events: auto;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+  animation: flash-toast-in 180ms ease-out both;
+}
+.flash-stack.is-toast .notice.is-dismissing {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+@keyframes flash-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 560px) {
+  .flash-stack.is-toast {
+    top: 72px;
+    right: 16px;
+    width: calc(100vw - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-stack.is-toast .notice {
+    animation: none;
+    transition: none;
+  }
+}
 .status {
   display: inline-flex;
   align-items: center;

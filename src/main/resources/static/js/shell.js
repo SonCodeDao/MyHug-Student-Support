@@ -6,6 +6,25 @@
     main.id = "main-content";
     main.tabIndex = -1;
   }
+  const flashStack = document.querySelector(".flash-stack");
+  const flashNotices = [...(flashStack?.querySelectorAll(".notice") ?? [])];
+  const successNotices = flashNotices.filter((notice) =>
+    notice.classList.contains("notice-success"),
+  );
+  const hasErrors = flashNotices.some((notice) => notice.classList.contains("notice-error"));
+  if (successNotices.length && !hasErrors) {
+    flashStack.classList.add("is-toast");
+    successNotices.forEach((notice) => {
+      notice.setAttribute("role", "status");
+      window.setTimeout(() => {
+        notice.classList.add("is-dismissing");
+        window.setTimeout(() => {
+          notice.remove();
+          if (!flashStack.querySelector(".notice")) flashStack.remove();
+        }, 180);
+      }, 1700);
+    });
+  }
   const sidebar = document.getElementById("app-navigation");
   const toggle = document.getElementById("navigation-toggle");
   const backdrop = document.getElementById("navigation-backdrop");

@@ -61,6 +61,40 @@
               ></a>
             </div>
           </article>
+          <article class="card card-pad">
+            <div class="section-heading">
+              <h2
+                class="section-title"
+                th:text="${@portalText.t('Việc cần chú ý','Needs your attention')}"
+              ></h2>
+              <span
+                class="status"
+                th:text="${#lists.size(day.tasks)}"
+              ></span>
+            </div>
+            <a
+              class="school-task"
+              th:each="task,iter : ${day.tasks}"
+              th:if="${iter.index < 4}"
+              th:href="${task.url}"
+              ><div>
+                <strong th:text="${task.title}"></strong>
+                <p th:text="${task.description}"></p>
+              </div>
+              <span aria-hidden="true">→</span></a
+            >
+            <p
+              class="muted"
+              th:if="${#lists.isEmpty(day.tasks)}"
+              th:text="${@portalText.t('Bạn chưa có việc cần xử lý trong hồ sơ, yêu cầu hỗ trợ và công nợ.','No application, support or fee actions need your attention right now.')}"
+            ></p>
+            <a
+              class="text-link"
+              th:if="${#lists.size(day.tasks) > 4}"
+              th:href="@{/student/applications}"
+              th:text="${@portalText.t('Kiểm tra các hồ sơ còn lại →','Review remaining applications →')}"
+            ></a>
+          </article>
         </div>
         <div class="school-day-column">
           <article class="card card-pad">
@@ -261,40 +295,6 @@
             th:text="${@portalText.t('Gửi yêu cầu','Contact support')}"
           ></a>
         </div>
-      </article>
-      <article class="card card-pad">
-        <div class="section-heading">
-          <h2
-            class="section-title"
-            th:text="${@portalText.t('Việc cần xử lý','To do')}"
-          ></h2>
-          <span
-            class="status"
-            th:text="${#lists.size(day.tasks)}"
-          ></span>
-        </div>
-        <a
-          class="school-task"
-          th:each="task,iter : ${day.tasks}"
-          th:if="${iter.index < 4}"
-          th:href="${task.url}"
-          ><div>
-            <strong th:text="${task.title}"></strong>
-            <p th:text="${task.description}"></p>
-          </div>
-          <span aria-hidden="true">→</span></a
-        >
-        <p
-          class="muted"
-          th:if="${#lists.isEmpty(day.tasks)}"
-          th:text="${@portalText.t('Bạn chưa có hồ sơ, phản hồi hoặc khoản phí cần xử lý.','No applications, replies or fees need your attention.')}"
-        ></p>
-        <a
-          class="text-link"
-          th:if="${#lists.size(day.tasks) > 4}"
-          th:href="@{/student/applications}"
-          th:text="${@portalText.t('Xem các hồ sơ còn lại →','View remaining applications →')}"
-        ></a>
       </article>
     </th:block>
   </body>
