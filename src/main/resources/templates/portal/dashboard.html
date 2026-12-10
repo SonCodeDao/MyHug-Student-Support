@@ -17,7 +17,7 @@
           ></p>
           <h1 th:text="${@portalText.t('Hôm nay của tôi','My day')}"></h1>
           <p
-            th:text="${@portalText.t('Lịch học, việc cần làm, yêu cầu hỗ trợ và hoạt động liên quan đến bạn.','Your classes, next actions, support requests and campus updates.')}"
+            th:text="${@portalText.t('Lịch học, học liệu và hoạt động tại trường của bạn.','Your timetable, learning resources and campus activities.')}"
           ></p>
         </div>
         <a
@@ -26,6 +26,7 @@
           th:text="${@portalText.t('Tìm dịch vụ','Find a service')}"
         ></a>
       </div>
+      <section th:replace="~{school/student-day :: academic}"></section>
       <div class="dashboard-metrics">
         <a
           class="metric"
@@ -61,54 +62,7 @@
           ></small
         ></a>
       </div>
-      <section th:replace="~{school/student-day :: day}"></section>
-      <section class="dashboard-actions">
-        <a
-          class="quick-action card"
-          th:href="@{/student/procedures}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >▤</span
-          ><strong th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></strong
-          ><small
-            th:text="${@portalText.t('Nộp hồ sơ và giấy tờ','Apply and attach documents')}"
-          ></small></a
-        ><a
-          class="quick-action card"
-          th:href="@{/student/appointments}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >▦</span
-          ><strong th:text="${@portalText.t('Đặt lịch tư vấn','Book an advisor')}"></strong
-          ><small
-            th:text="${@portalText.t('Học vụ, tài chính, lộ trình','Study, finance and planning')}"
-          ></small></a
-        ><a
-          class="quick-action card"
-          th:href="@{/assistant}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >?</span
-          ><strong th:text="${@portalText.t('Trợ lý AI','AI assistant')}"></strong
-          ><small
-            th:text="${@portalText.t('Tra cứu và trao đổi với Gemini','Ask and explore with Gemini')}"
-          ></small></a
-        ><a
-          class="quick-action card"
-          th:href="@{/student/cases/new}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >↗</span
-          ><strong th:text="${@portalText.t('Liên hệ nhân viên','Contact support')}"></strong
-          ><small
-            th:text="${@portalText.t('Gửi câu hỏi hoặc phản ánh','Ask a question or share feedback')}"
-          ></small
-        ></a>
-      </section>
+      <section th:replace="~{school/student-day :: support}"></section>
       <div class="dashboard-columns">
         <section class="portal-stack">
           <article class="card card-pad">
@@ -259,6 +213,56 @@
           </article>
         </aside>
       </div>
+      <section class="dashboard-actions">
+        <a
+          class="quick-action card"
+          th:href="@{/student/procedures}"
+          ><span
+            class="quick-icon"
+            aria-hidden="true"
+            >▤</span
+          ><strong th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></strong
+          ><small
+            th:text="${@portalText.t('Nộp hồ sơ và giấy tờ','Apply and attach documents')}"
+          ></small
+        ></a>
+        <a
+          class="quick-action card"
+          th:href="@{/student/appointments}"
+          ><span
+            class="quick-icon"
+            aria-hidden="true"
+            >▦</span
+          ><strong th:text="${@portalText.t('Đặt lịch tư vấn','Book an advisor')}"></strong
+          ><small
+            th:text="${@portalText.t('Học vụ, tài chính, lộ trình','Study, finance and planning')}"
+          ></small
+        ></a>
+        <a
+          class="quick-action card"
+          th:href="@{/assistant}"
+          ><span
+            class="quick-icon"
+            aria-hidden="true"
+            >?</span
+          ><strong th:text="${@portalText.t('Trợ lý AI','AI assistant')}"></strong
+          ><small
+            th:text="${@portalText.t('Tra cứu và trao đổi với Gemini','Ask and explore with Gemini')}"
+          ></small
+        ></a>
+        <a
+          class="quick-action card"
+          th:href="@{/student/cases/new}"
+          ><span
+            class="quick-icon"
+            aria-hidden="true"
+            >↗</span
+          ><strong th:text="${@portalText.t('Liên hệ nhân viên','Contact support')}"></strong
+          ><small
+            th:text="${@portalText.t('Gửi câu hỏi hoặc phản ánh','Ask a question or share feedback')}"
+          ></small
+        ></a>
+      </section>
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
