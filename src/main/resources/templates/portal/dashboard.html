@@ -62,207 +62,209 @@
           ></small
         ></a>
       </div>
-      <div class="dashboard-columns">
-        <section class="portal-stack">
-          <th:block th:replace="~{school/student-day :: support}"></th:block>
-          <article class="card card-pad">
-            <div class="section-heading">
-              <h2
-                class="section-title"
-                th:text="${@portalText.t('Hồ sơ gần đây','Recent applications')}"
-              ></h2>
-              <a
-                th:href="@{/student/applications}"
-                class="text-link"
-                th:text="${@portalText.t('Xem tất cả →','View all →')}"
-              ></a>
-            </div>
-            <a
-              class="compact-application"
-              th:each="a : ${applications}"
-              th:href="@{/student/applications/{id}(id=${a.applicationId})}"
-              ><span
-                class="application-symbol"
-                aria-hidden="true"
-                >▤</span
-              >
-              <div>
-                <strong th:text="${definitions[a.procedureId].title}"></strong
-                ><small
-                  class="block muted"
-                  th:text="${a.reference}"
-                ></small>
-                <p
-                  th:if="${a.status == 'NEEDS_INFO'}"
-                  class="action-required"
-                  th:text="${a.resultNote}"
-                ></p>
+      <div class="dashboard-lower-stack">
+        <div class="dashboard-columns">
+          <section class="portal-stack">
+            <th:block th:replace="~{school/student-day :: support}"></th:block>
+            <article class="card card-pad">
+              <div class="section-heading">
+                <h2
+                  class="section-title"
+                  th:text="${@portalText.t('Hồ sơ gần đây','Recent applications')}"
+                ></h2>
+                <a
+                  th:href="@{/student/applications}"
+                  class="text-link"
+                  th:text="${@portalText.t('Xem tất cả →','View all →')}"
+                ></a>
               </div>
-              <span
-                class="status"
-                th:classappend="${' application-' + a.status.toLowerCase()}"
-                th:text="${@portalText.status(a.status)}"
-              ></span
-            ></a>
-            <div
-              class="empty-state"
-              th:if="${#lists.isEmpty(applications)}"
-            >
-              <h3
-                th:text="${@portalText.t('Bắt đầu hồ sơ đầu tiên','Start your first application')}"
-              ></h3>
-              <p
-                th:text="${@portalText.t('Xin xác nhận sinh viên, cấp lại thẻ, hỗ trợ học phí hoặc thủ tục khác.','Request student confirmation, a replacement card, fee support or other services.')}"
-              ></p>
               <a
-                class="button button-secondary"
-                th:href="@{/student/procedures}"
-                th:text="${@portalText.t('Khám phá dịch vụ','Explore services')}"
+                class="compact-application"
+                th:each="a : ${applications}"
+                th:href="@{/student/applications/{id}(id=${a.applicationId})}"
+                ><span
+                  class="application-symbol"
+                  aria-hidden="true"
+                  >▤</span
+                >
+                <div>
+                  <strong th:text="${definitions[a.procedureId].title}"></strong
+                  ><small
+                    class="block muted"
+                    th:text="${a.reference}"
+                  ></small>
+                  <p
+                    th:if="${a.status == 'NEEDS_INFO'}"
+                    class="action-required"
+                    th:text="${a.resultNote}"
+                  ></p>
+                </div>
+                <span
+                  class="status"
+                  th:classappend="${' application-' + a.status.toLowerCase()}"
+                  th:text="${@portalText.status(a.status)}"
+                ></span
               ></a>
-            </div>
-          </article>
+              <div
+                class="empty-state"
+                th:if="${#lists.isEmpty(applications)}"
+              >
+                <h3
+                  th:text="${@portalText.t('Bắt đầu hồ sơ đầu tiên','Start your first application')}"
+                ></h3>
+                <p
+                  th:text="${@portalText.t('Xin xác nhận sinh viên, cấp lại thẻ, hỗ trợ học phí hoặc thủ tục khác.','Request student confirmation, a replacement card, fee support or other services.')}"
+                ></p>
+                <a
+                  class="button button-secondary"
+                  th:href="@{/student/procedures}"
+                  th:text="${@portalText.t('Khám phá dịch vụ','Explore services')}"
+                ></a>
+              </div>
+            </article>
+          </section>
+          <aside class="portal-stack">
+            <article class="card card-pad">
+              <div class="section-heading">
+                <h2
+                  class="section-title"
+                  th:text="${@portalText.t('Lịch sắp tới','Coming up')}"
+                ></h2>
+                <a
+                  th:href="@{/student/appointments}"
+                  class="text-link"
+                  th:text="${@portalText.t('Xem lịch','View calendar')}"
+                ></a>
+              </div>
+              <article
+                class="upcoming-card"
+                th:each="b,bStat : ${upcoming}"
+                th:if="${bStat.index < 2}"
+                th:with="s=${slotMap[b.slotId]}"
+              >
+                <strong th:text="${#temporals.format(s.startsAt,'dd/MM · HH:mm')}"></strong>
+                <p th:text="${b.topic}"></p>
+                <small
+                  class="muted"
+                  th:text="${s.advisorName}"
+                ></small>
+              </article>
+              <div th:if="${#lists.isEmpty(upcoming)}">
+                <p
+                  class="muted"
+                  th:text="${@portalText.t('Chưa có lịch tư vấn sắp tới.','No upcoming appointments.')}"
+                ></p>
+                <a
+                  class="button button-secondary"
+                  th:href="@{/student/appointments}"
+                  th:text="${@portalText.t('Chọn giờ tư vấn','Find a time')}"
+                ></a>
+              </div>
+            </article>
+            <article class="card card-pad">
+              <div class="section-heading">
+                <h2
+                  class="section-title"
+                  th:text="${@portalText.t('Cập nhật mới','Latest updates')}"
+                ></h2>
+                <a
+                  th:href="@{/student/notifications}"
+                  class="text-link"
+                  ><span th:text="${unreadCount}"></span>
+                  <span th:text="${@portalText.t('chưa đọc','unread')}"></span
+                ></a>
+              </div>
+              <article
+                class="compact-notification"
+                th:each="n : ${notifications}"
+              >
+                <strong th:text="${n.title}"></strong>
+                <p
+                  class="small muted"
+                  th:text="${n.body}"
+                ></p>
+              </article>
+              <p
+                class="muted"
+                th:if="${#lists.isEmpty(notifications)}"
+                th:text="${@portalText.t('Thông báo mới sẽ xuất hiện tại đây.','New updates will appear here.')}"
+              ></p>
+            </article>
+            <article class="campus-visit card card-pad">
+              <h2
+                class="section-title"
+                th:text="${@portalText.t('Cần đến cơ sở?','Visiting campus?')}"
+              ></h2>
+              <p
+                class="muted"
+                th:text="${@portalText.t('Lấy số khi cần làm việc tại quầy và theo dõi lượt của bạn.','Join the queue when you need counter service and follow your turn.')}"
+              ></p>
+              <div class="button-row">
+                <a
+                  th:href="@{/queue/kiosk}"
+                  class="button button-secondary"
+                  th:text="${@portalText.t('Lấy số','Take a number')}"
+                ></a
+                ><a
+                  th:href="@{/queue/lookup}"
+                  class="text-link"
+                  th:text="${@portalText.t('Tra cứu vé','Find my ticket')}"
+                ></a>
+              </div>
+            </article>
+          </aside>
+        </div>
+        <section class="dashboard-actions">
+          <a
+            class="quick-action card"
+            th:href="@{/student/procedures}"
+            ><span
+              class="quick-icon"
+              aria-hidden="true"
+              >▤</span
+            ><strong th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></strong
+            ><small
+              th:text="${@portalText.t('Nộp hồ sơ và giấy tờ','Apply and attach documents')}"
+            ></small
+          ></a>
+          <a
+            class="quick-action card"
+            th:href="@{/student/appointments}"
+            ><span
+              class="quick-icon"
+              aria-hidden="true"
+              >▦</span
+            ><strong th:text="${@portalText.t('Đặt lịch tư vấn','Book an advisor')}"></strong
+            ><small
+              th:text="${@portalText.t('Học vụ, tài chính, lộ trình','Study, finance and planning')}"
+            ></small
+          ></a>
+          <a
+            class="quick-action card"
+            th:href="@{/assistant}"
+            ><span
+              class="quick-icon"
+              aria-hidden="true"
+              >?</span
+            ><strong th:text="${@portalText.t('Trợ lý AI','AI assistant')}"></strong
+            ><small
+              th:text="${@portalText.t('Tra cứu và trao đổi với Gemini','Ask and explore with Gemini')}"
+            ></small
+          ></a>
+          <a
+            class="quick-action card"
+            th:href="@{/student/cases/new}"
+            ><span
+              class="quick-icon"
+              aria-hidden="true"
+              >↗</span
+            ><strong th:text="${@portalText.t('Liên hệ nhân viên','Contact support')}"></strong
+            ><small
+              th:text="${@portalText.t('Gửi câu hỏi hoặc phản ánh','Ask a question or share feedback')}"
+            ></small
+          ></a>
         </section>
-        <aside class="portal-stack">
-          <article class="card card-pad">
-            <div class="section-heading">
-              <h2
-                class="section-title"
-                th:text="${@portalText.t('Lịch sắp tới','Coming up')}"
-              ></h2>
-              <a
-                th:href="@{/student/appointments}"
-                class="text-link"
-                th:text="${@portalText.t('Xem lịch','View calendar')}"
-              ></a>
-            </div>
-            <article
-              class="upcoming-card"
-              th:each="b,bStat : ${upcoming}"
-              th:if="${bStat.index < 2}"
-              th:with="s=${slotMap[b.slotId]}"
-            >
-              <strong th:text="${#temporals.format(s.startsAt,'dd/MM · HH:mm')}"></strong>
-              <p th:text="${b.topic}"></p>
-              <small
-                class="muted"
-                th:text="${s.advisorName}"
-              ></small>
-            </article>
-            <div th:if="${#lists.isEmpty(upcoming)}">
-              <p
-                class="muted"
-                th:text="${@portalText.t('Chưa có lịch tư vấn sắp tới.','No upcoming appointments.')}"
-              ></p>
-              <a
-                class="button button-secondary"
-                th:href="@{/student/appointments}"
-                th:text="${@portalText.t('Chọn giờ tư vấn','Find a time')}"
-              ></a>
-            </div>
-          </article>
-          <article class="card card-pad">
-            <div class="section-heading">
-              <h2
-                class="section-title"
-                th:text="${@portalText.t('Cập nhật mới','Latest updates')}"
-              ></h2>
-              <a
-                th:href="@{/student/notifications}"
-                class="text-link"
-                ><span th:text="${unreadCount}"></span>
-                <span th:text="${@portalText.t('chưa đọc','unread')}"></span
-              ></a>
-            </div>
-            <article
-              class="compact-notification"
-              th:each="n : ${notifications}"
-            >
-              <strong th:text="${n.title}"></strong>
-              <p
-                class="small muted"
-                th:text="${n.body}"
-              ></p>
-            </article>
-            <p
-              class="muted"
-              th:if="${#lists.isEmpty(notifications)}"
-              th:text="${@portalText.t('Thông báo mới sẽ xuất hiện tại đây.','New updates will appear here.')}"
-            ></p>
-          </article>
-          <article class="campus-visit card card-pad">
-            <h2
-              class="section-title"
-              th:text="${@portalText.t('Cần đến cơ sở?','Visiting campus?')}"
-            ></h2>
-            <p
-              class="muted"
-              th:text="${@portalText.t('Lấy số khi cần làm việc tại quầy và theo dõi lượt của bạn.','Join the queue when you need counter service and follow your turn.')}"
-            ></p>
-            <div class="button-row">
-              <a
-                th:href="@{/queue/kiosk}"
-                class="button button-secondary"
-                th:text="${@portalText.t('Lấy số','Take a number')}"
-              ></a
-              ><a
-                th:href="@{/queue/lookup}"
-                class="text-link"
-                th:text="${@portalText.t('Tra cứu vé','Find my ticket')}"
-              ></a>
-            </div>
-          </article>
-        </aside>
       </div>
-      <section class="dashboard-actions">
-        <a
-          class="quick-action card"
-          th:href="@{/student/procedures}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >▤</span
-          ><strong th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></strong
-          ><small
-            th:text="${@portalText.t('Nộp hồ sơ và giấy tờ','Apply and attach documents')}"
-          ></small
-        ></a>
-        <a
-          class="quick-action card"
-          th:href="@{/student/appointments}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >▦</span
-          ><strong th:text="${@portalText.t('Đặt lịch tư vấn','Book an advisor')}"></strong
-          ><small
-            th:text="${@portalText.t('Học vụ, tài chính, lộ trình','Study, finance and planning')}"
-          ></small
-        ></a>
-        <a
-          class="quick-action card"
-          th:href="@{/assistant}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >?</span
-          ><strong th:text="${@portalText.t('Trợ lý AI','AI assistant')}"></strong
-          ><small
-            th:text="${@portalText.t('Tra cứu và trao đổi với Gemini','Ask and explore with Gemini')}"
-          ></small
-        ></a>
-        <a
-          class="quick-action card"
-          th:href="@{/student/cases/new}"
-          ><span
-            class="quick-icon"
-            aria-hidden="true"
-            >↗</span
-          ><strong th:text="${@portalText.t('Liên hệ nhân viên','Contact support')}"></strong
-          ><small
-            th:text="${@portalText.t('Gửi câu hỏi hoặc phản ánh','Ask a question or share feedback')}"
-          ></small
-        ></a>
-      </section>
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
