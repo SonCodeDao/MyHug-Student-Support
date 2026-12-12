@@ -64,11 +64,6 @@
           th:attr="aria-current=${view == 'program' ? 'page' : null}"
           th:text="${@portalText.t('Chương trình','Curriculum')}"
         ></a>
-        <a
-          th:href="@{/student/academics(view='registration')}"
-          th:attr="aria-current=${view == 'registration' ? 'page' : null}"
-          th:text="${@portalText.t('Đăng ký tín chỉ','Course registration')}"
-        ></a>
       </nav>
 
       <section

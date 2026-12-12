@@ -317,6 +317,12 @@
                     th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"
                     >OPEN</span
                   >
+                  <div
+                    class="case-meta"
+                    th:if="${#lists.contains(timedCaseStatuses, item.status) and item.slaDueAt != null and item.slaDueAt.isBefore(caseListTime)}"
+                  >
+                    <strong th:text="${@portalText.t('Quá hạn','Overdue')}"></strong>
+                  </div>
                 </td>
                 <td>
                   <span
@@ -332,8 +338,8 @@
                 <td>
                   <a
                     class="button button-secondary"
-                    th:href="@{/staff/cases/{id}/chat(id=${item.caseId})}"
-                    th:text="${@portalText.t('Mở chat →','Open chat →')}"
+                    th:href="@{/staff/cases/{id}(id=${item.caseId})}"
+                    th:text="${@portalText.t('Mở yêu cầu →','Open request →')}"
                   ></a>
                 </td>
               </tr>

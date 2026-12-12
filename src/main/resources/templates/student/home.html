@@ -11,7 +11,7 @@
       <div th:replace="~{fragments/common :: flash}"></div>
       <div class="portal-heading case-list-heading">
         <div>
-          <h1 th:text="${@portalText.t('Yêu cầu hỗ trợ','Support requests')}"></h1>
+          <h1 th:text="${@portalText.t('Yêu cầu của tôi','My support requests')}"></h1>
           <p
             th:text="${@portalText.t('Theo dõi tiến độ và trao đổi với nhân viên.','Track progress and message staff.')}"
           ></p>
@@ -65,8 +65,8 @@
           ></span>
           <a
             class="button button-secondary"
-            th:href="@{/student/cases/{id}/chat(id=${item.caseId})}"
-            th:text="${@portalText.t('Mở chat →','Open chat →')}"
+            th:href="@{/student/cases/{id}(id=${item.caseId})}"
+            th:text="${@portalText.t('Xem yêu cầu →','View request →')}"
           ></a>
         </article>
         <div

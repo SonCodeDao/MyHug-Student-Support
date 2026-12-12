@@ -25,7 +25,7 @@
         </div>
         <a
           class="button button-secondary"
-          th:href="@{/student}"
+          th:href="@{/student/enquiries}"
           th:text="#{case.back}"
           >Quay lại</a
         >
@@ -36,71 +36,6 @@
         class="notice workflow-callout"
         th:text="${@portalText.t('Yêu cầu đã được mở lại theo đánh giá của bạn; nhân viên đang tiếp tục theo dõi.','Your rating reopened the request; the assigned staff member is following up.')}"
       ></div>
-      <div class="grid grid-2">
-        <section class="card card-pad">
-          <div class="case-status-heading">
-            <h2
-              class="section-title"
-              th:text="#{case.status}"
-            >
-              Tình trạng yêu cầu
-            </h2>
-            <span
-              class="status"
-              th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
-              th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
-              >OPEN</span
-            >
-          </div>
-          <p
-            class="muted"
-            th:text="${supportCase.summary}"
-          >
-            Nội dung yêu cầu
-          </p>
-          <dl class="detail-grid">
-            <dt th:text="#{case.caseNumber}">Mã yêu cầu</dt>
-            <dd th:text="${supportCase.caseNumber}">MH-CASE</dd>
-            <dt th:text="#{case.createdAt}">Ngày gửi</dt>
-            <dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
-            <dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt>
-            <dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
-            <dt th:text="#{case.assignee}">Nhân viên phụ trách</dt>
-            <dd
-              th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : @portalText.t('Đang chờ phân công','Awaiting assignment')}"
-            >
-              Chưa được phân công
-            </dd>
-          </dl>
-        </section>
-
-        <section class="card card-pad">
-          <h2 class="section-title">Trao đổi riêng với nhân viên</h2>
-          <p class="muted">
-            Tin nhắn của bạn được lưu cùng yêu cầu này. Người phụ trách và nhóm hỗ trợ có thể đọc để
-            tiếp tục xử lý.
-          </p>
-          <p
-            class="small muted"
-            th:if="${#lists.isEmpty(messages)}"
-          >
-            Chưa có tin nhắn. Mở cuộc trò chuyện để gửi nội dung đầu tiên.
-          </p>
-          <p
-            class="small muted"
-            th:unless="${#lists.isEmpty(messages)}"
-            th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}"
-          >
-            0 tin nhắn
-          </p>
-          <a
-            class="button"
-            th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}"
-            >Mở chat 1:1</a
-          >
-        </section>
-      </div>
-
       <section class="card card-pad case-next-step">
         <div
           class="case-next-step-icon"
@@ -111,11 +46,15 @@
           <strong th:switch="${supportCase.status}">
             <span
               th:case="'OPEN'"
-              th:text="${@portalText.t('Bước tiếp theo: bộ phận tiếp nhận sẽ phân công nhân viên.','Next: the department will assign a staff member.')}"
+              th:text="${supportCase.assignee != null
+                ? @portalText.t('Chờ tiếp nhận từ ','Waiting for acceptance from ') + supportCase.assignee.fullName
+                : @portalText.t('Đang chờ bộ phận hỗ trợ tiếp nhận.','Waiting for the support team to accept this request.')}"
             ></span>
             <span
               th:case="'IN_PROGRESS'"
-              th:text="${@portalText.t('Bước tiếp theo: nhân viên phụ trách tiếp tục xử lý.','Next: your assigned staff member continues processing.')}"
+              th:text="${supportCase.assignee != null
+                ? supportCase.assignee.fullName + @portalText.t(' đang xử lý yêu cầu.',' is handling this request.')
+                : @portalText.t('Bộ phận hỗ trợ đang xử lý yêu cầu.','The support team is handling this request.')}"
             ></span>
             <span
               th:case="'WAITING_STUDENT'"
@@ -140,12 +79,49 @@
           ></p>
           <a
             class="text-link"
-            th:if="${supportCase.status == 'WAITING_STUDENT'}"
             th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}"
-            th:text="${@portalText.t('Mở chat và phản hồi →','Open chat and reply →')}"
+            th:text="${supportCase.status == 'WAITING_STUDENT' ? @portalText.t('Gửi bổ sung →','Send a reply →') : @portalText.t('Mở trao đổi →','Open conversation →')}"
           ></a>
         </div>
       </section>
+
+      <section class="card card-pad case-timeline-wrap">
+        <div class="case-status-heading">
+          <h2
+            class="section-title"
+            th:text="#{case.status}"
+          >
+            Tình trạng yêu cầu
+          </h2>
+          <span
+            class="status"
+            th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
+            th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
+            >OPEN</span
+          >
+        </div>
+        <p
+          class="muted"
+          th:text="${supportCase.summary}"
+        >
+          Nội dung yêu cầu
+        </p>
+        <dl class="detail-grid">
+          <dt th:text="#{case.caseNumber}">Mã yêu cầu</dt>
+          <dd th:text="${supportCase.caseNumber}">MH-CASE</dd>
+          <dt th:text="#{case.createdAt}">Ngày gửi</dt>
+          <dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
+          <dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt>
+          <dd th:text="${#temporals.format(supportCase.updatedAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
+          <dt th:text="#{case.assignee}">Nhân viên phụ trách</dt>
+          <dd
+            th:text="${supportCase.assignee != null ? supportCase.assignee.fullName : @portalText.t('Đang chờ phân công','Awaiting assignment')}"
+          >
+            Chưa được phân công
+          </dd>
+        </dl>
+      </section>
+
       <div
         class="case-timeline-wrap"
         th:replace="~{support/case-timeline :: timeline(${timeline})}"

@@ -338,7 +338,7 @@ public class SupportCaseService {
           supportCase,
           previous,
           "Đã chuyển yêu cầu " + supportCase.getCaseNumber(),
-          "Giám sát đã bàn giao yêu cầu cho " + target.getFullName() + ".",
+          actorName + " đã bàn giao yêu cầu cho " + target.getFullName() + ".",
           now);
     notify(
         supportCase,

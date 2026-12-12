@@ -318,6 +318,17 @@
                 <path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" /></svg></span
             ><span th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></span
           ></a>
+          <a
+            th:href="@{/student/enquiries}"
+            data-nav-prefix="/student/cases"
+            ><span class="nav-mark"
+              ><svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h7" /></svg></span
+            ><span th:text="${@portalText.t('Yêu cầu của tôi','My support requests')}"></span
+          ></a>
           <a th:href="@{/student/applications}"
             ><span class="nav-mark"
               ><svg
@@ -345,18 +356,6 @@
                 <path d="m5 12 4 4L19 6" /></svg></span
             ><span th:text="${@portalText.t('Kết quả & giấy tờ','Results & documents')}"></span
           ></a>
-          <p class="navigation-group">TRƯỜNG MYHUG</p>
-          <a
-            th:href="@{/university}"
-            data-nav-prefix="/university/news|/university/events|/university/roadmap|/university/read"
-            ><span class="nav-mark">▤</span><span>Tin tức & hoạt động</span></a
-          ><a
-            th:href="@{/university/resources}"
-            th:attr="data-nav-prefix=${section == 'resources' ? '/university/resources|/university/read' : '/university/resources'}"
-            ><span class="nav-mark">▥</span><span>Tài nguyên học tập</span></a
-          ><a th:href="@{/university/map}"
-            ><span class="nav-mark">⌖</span><span>Bản đồ cơ sở</span></a
-          >
           <p
             class="navigation-group"
             th:text="${@portalText.t('HỖ TRỢ','SUPPORT')}"
@@ -371,17 +370,6 @@
             ><span th:text="${@portalText.t('Trợ lý AI','AI assistant')}"></span
             ><span class="navigation-tag">Gemini</span></a
           >
-          <a
-            th:href="@{/student/enquiries}"
-            data-nav-prefix="/student/cases"
-            ><span class="nav-mark"
-              ><svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h7" /></svg></span
-            ><span th:text="${@portalText.t('Yêu cầu hỗ trợ','Support enquiries')}"></span
-          ></a>
           <a th:href="@{/student/guides}"
             ><span class="nav-mark"
               ><svg
@@ -393,6 +381,18 @@
                 /></svg></span
             ><span th:text="${@portalText.t('Kho hướng dẫn','Guidance library')}"></span
           ></a>
+          <p class="navigation-group">TIỆN ÍCH</p>
+          <a
+            th:href="@{/university}"
+            data-nav-prefix="/university/news|/university/events|/university/roadmap|/university/read"
+            ><span class="nav-mark">▤</span><span>Tin tức & hoạt động</span></a
+          ><a
+            th:href="@{/university/resources}"
+            th:attr="data-nav-prefix=${section == 'resources' ? '/university/resources|/university/read' : '/university/resources'}"
+            ><span class="nav-mark">▥</span><span>Tài nguyên học tập</span></a
+          ><a th:href="@{/university/map}"
+            ><span class="nav-mark">⌖</span><span>Bản đồ cơ sở</span></a
+          >
           <p
             class="navigation-group"
             th:text="${@portalText.t('CÁ NHÂN','PERSONAL')}"
@@ -462,20 +462,6 @@
             ><span
               th:text="${@portalText.t('Duyệt kết quả hỗ trợ','Review support outcomes')}"
             ></span
-          ></a>
-          <a
-            th:if="${currentUser.canReviewAcademicChanges()}"
-            th:href="@{/staff/academic-changes}"
-            ><span class="nav-mark">↔</span
-            ><span
-              th:text="${@portalText.t('Duyệt đổi lớp học phần','Review class changes')}"
-            ></span
-          ></a>
-          <a
-            th:if="${currentUser.canReviewAcademicChanges()}"
-            th:href="@{/staff/academic-schedule}"
-            ><span class="nav-mark">▦</span
-            ><span th:text="${@portalText.t('Điều phối lịch học','Academic scheduling')}"></span
           ></a>
           <th:block th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER')}">
             <a

@@ -30,10 +30,6 @@
               >Sinh viên</span
             ><span
               class="role-pill"
-              th:text="#{auth.roleLecturer}"
-              >Giảng viên</span
-            ><span
-              class="role-pill"
               th:text="#{auth.roleStaff}"
               >Nhân viên</span
             ><span
@@ -141,16 +137,12 @@
               <code>student123</code>
             </p>
             <p>
-              <span th:text="#{auth.roleLecturer}">Giảng viên</span>: <code>demo.lecturer</code> /
-              <code>lecturer123</code>
-            </p>
-            <p>
-              <span th:text="#{auth.roleRegistrar}">Quản lý Phòng Đào tạo</span>:
-              <code>demo.manager</code> / <code>manager123</code>
-            </p>
-            <p>
               <span th:text="#{auth.roleStaff}">Nhân viên</span>: <code>demo.staff</code> /
               <code>staff123</code>
+            </p>
+            <p>
+              <span th:text="${@portalText.t('Quản lý duyệt hồ sơ','Department reviewer')}"></span>:
+              <code>demo.manager</code> / <code>manager123</code>
             </p>
             <p>
               <span th:text="#{auth.roleSupervisor}">Giám sát</span>: <code>demo.supervisor</code> /

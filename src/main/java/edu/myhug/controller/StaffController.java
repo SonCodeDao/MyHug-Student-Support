@@ -12,6 +12,7 @@ import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -30,6 +31,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/staff")
 @RequiredArgsConstructor
 public class StaffController {
+  private static final List<String> TIMED_CASE_STATUSES =
+      List.of("OPEN", "IN_PROGRESS", "APPROVAL_PENDING");
+
   private final SupportCaseRepository cases;
   private final QueueTicketRepository tickets;
   private final CounterRepository counters;
@@ -73,6 +77,8 @@ public class StaffController {
             : cases.findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(
                 campusId, statuses, PageRequest.of(0, 30)));
     model.addAttribute("archive", archive);
+    model.addAttribute("timedCaseStatuses", TIMED_CASE_STATUSES);
+    model.addAttribute("caseListTime", LocalDateTime.now());
     model.addAttribute("tickets", queueService.todayForStaff(campusId));
     model.addAttribute(
         "counters", counters.findByCampus_CampusIdAndOpenTrueOrderByNameAsc(campusId));

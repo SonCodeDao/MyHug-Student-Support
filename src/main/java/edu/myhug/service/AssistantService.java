@@ -210,7 +210,7 @@ public class AssistantService {
           sections.add(registrations.assistantAnswer(read.intent(), user));
           links.add(
               new ChatService.Source(
-                  "Mở đăng ký tín chỉ & đổi lớp", "/student/academics?view=registration"));
+                  "Hỏi bộ phận hỗ trợ về học phần", "/student/cases/new"));
           privateData = true;
         } else {
           sections.add(academics.answer(read.intent(), user, academicQuery(read, question)));
@@ -366,7 +366,7 @@ public class AssistantService {
           "ACADEMIC",
           List.of(
               new ChatService.Source(
-                  "Mở đăng ký tín chỉ & đổi lớp", "/student/academics?view=registration")));
+                  "Hỏi bộ phận hỗ trợ về học phần", "/student/cases/new")));
     if (READS.contains(decision.intent()))
       return new Answer(
           academics.answer(decision.intent(), user, question), List.of(), false, "ACADEMIC");
