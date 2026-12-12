@@ -115,7 +115,7 @@
                 id="assistant-connection"
                 class="small muted"
                 th:attr="data-configured=${geminiConfigured}"
-                th:text="${geminiConfigured ? @portalText.t('Gemini hiểu câu hỏi · dữ liệu học vụ từ MyHug','Gemini understands your question · MyHug provides your records') : @portalText.t('Hướng dẫn trường và học vụ nội bộ','School guidance and academic records')}"
+                th:text="${geminiConfigured ? @portalText.t('Gemini · hỗ trợ sinh viên','Gemini · student support') : @portalText.t('Hướng dẫn dịch vụ sinh viên','Student service guidance')}"
               ></span>
             </div>
             <span
@@ -158,7 +158,7 @@
               <h2 th:text="${@portalText.t('Mình có thể giúp gì cho bạn?','How can I help?')}"></h2>
               <p
                 class="muted"
-                th:text="${@portalText.t('Bảng điểm, GPA, lịch học, học phí và thủ tục. Mình không sửa dữ liệu.','Grades, GPA, timetable, tuition and procedures. I cannot change records.')}"
+                th:text="${@portalText.t('Hỏi về thủ tục, giấy tờ và tiến độ yêu cầu.','Ask about procedures, documents and request progress.')}"
               ></p>
               <div class="assistant-suggestions">
                 <button
@@ -173,13 +173,13 @@
                 ></button
                 ><button
                   type="button"
-                  data-prompt="Cho mình xem bảng điểm và GPA tích lũy"
-                  th:text="${@portalText.t('Bảng điểm của mình','My academic results')}"
+                  data-prompt="Mình cần cấp lại thẻ sinh viên thì làm sao?"
+                  th:text="${@portalText.t('Cấp lại thẻ sinh viên','Replace my student card')}"
                 ></button
                 ><button
                   type="button"
-                  data-prompt="Lịch học tuần tới của mình"
-                  th:text="${@portalText.t('Lịch học tuần tới','My upcoming classes')}"
+                  data-prompt="Yêu cầu hỗ trợ của mình đang đến bước nào?"
+                  th:text="${@portalText.t('Xem tiến độ yêu cầu','Check request progress')}"
                 ></button>
               </div>
             </div>

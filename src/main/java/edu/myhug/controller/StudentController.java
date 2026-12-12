@@ -51,17 +51,18 @@ public class StudentController {
   private final edu.myhug.repository.ProcedureDefinitionRepository procedures;
   private final edu.myhug.repository.StudentAppointmentRepository appointments;
   private final edu.myhug.repository.AppointmentSlotRepository slots;
-  private final edu.myhug.campus.service.StudentDayService studentDay;
 
   @GetMapping
   public String home(HttpServletRequest request, Model model) {
     SessionUser user = AuthInterceptor.current(request);
     var all = applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId());
-    try {
-      model.addAttribute("day", studentDay.load(user, all));
-    } catch (IllegalArgumentException missing) {
-      model.addAttribute("academicNotice", missing.getMessage());
-    }
+    model.addAttribute(
+        "overviewCases",
+        cases.findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
+                user.accountId(),
+                List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED"),
+                PageRequest.of(0, 4))
+            .getContent());
     model.addAttribute("applications", all.stream().limit(4).toList());
     model.addAttribute(
         "activeApplications",
