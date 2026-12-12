@@ -49,12 +49,6 @@
             decoding="async"
           />
         </div>
-        <p
-          class="small"
-          th:text="#{auth.demoNote}"
-        >
-          Mọi thông tin là dữ liệu mô phỏng.
-        </p>
       </section>
       <section class="auth-content">
         <div class="auth-card card">
@@ -130,59 +124,6 @@
               Đăng nhập
             </button>
           </form>
-          <div class="demo-credentials">
-            <b th:text="#{auth.sampleAccounts}">Tài khoản mẫu</b>
-            <p>
-              <span th:text="#{auth.roleStudent}">Sinh viên</span>: <code>demo.student</code> /
-              <code>student123</code>
-            </p>
-            <p>
-              <span th:text="#{auth.roleStaff}">Nhân viên</span>: <code>demo.staff</code> /
-              <code>staff123</code>
-            </p>
-            <p>
-              <span th:text="${@portalText.t('Quản lý duyệt hồ sơ','Department reviewer')}"></span>:
-              <code>demo.manager</code> / <code>manager123</code>
-            </p>
-            <details>
-              <summary>Tài khoản demo theo từng người</summary>
-              <p>
-                Nguyễn Minh An · Sinh viên Central · <code>demo.student</code> /
-                <code>student123</code>
-              </p>
-              <p>
-                Lê Thảo Vy · Sinh viên Riverside · <code>demo.student2</code> /
-                <code>student123</code>
-              </p>
-              <p>Trần Hoàng Nam · Đào tạo · <code>demo.staff</code> / <code>staff123</code></p>
-              <p>
-                Nguyễn Bảo Trâm · Công tác sinh viên · <code>demo.staff.affairs</code> /
-                <code>staff123</code>
-              </p>
-              <p>
-                Võ Minh Khang · Tài chính · <code>demo.staff.finance</code> / <code>staff123</code>
-              </p>
-              <p>
-                Đặng Ngọc Linh · Khảo thí · <code>demo.staff.exams</code> / <code>staff123</code>
-              </p>
-              <p>
-                Nguyễn Thu Hà · Quản lý Đào tạo · <code>demo.manager</code> /
-                <code>manager123</code>
-              </p>
-              <p>
-                Trần Minh Thư · Quản lý Công tác sinh viên · <code>demo.manager-affairs</code> /
-                <code>manager123</code>
-              </p>
-            </details>
-            <p>
-              <span th:text="#{auth.roleSupervisor}">Giám sát</span>: <code>demo.supervisor</code> /
-              <code>supervisor123</code>
-            </p>
-            <p>
-              <span th:text="#{auth.roleAdmin}">Quản trị</span>: <code>demo.admin</code> /
-              <code>admin123</code>
-            </p>
-          </div>
         </div>
       </section>
     </main>

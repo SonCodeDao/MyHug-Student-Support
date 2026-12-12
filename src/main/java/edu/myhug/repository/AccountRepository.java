@@ -12,6 +12,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
   Optional<Account> findByUsernameIgnoreCase(String username);
 
+  Optional<Account> findByStudentIdIgnoreCase(String studentId);
+
   boolean existsByEmailIgnoreCase(String email);
 
   boolean existsByEmailIgnoreCaseAndAccountIdNot(String email, Long accountId);
@@ -19,6 +21,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
   boolean existsByUsernameIgnoreCase(String username);
 
   long countByRoleAndActiveTrue(String role);
+
+  long countByRole(String role);
 
   @EntityGraph(attributePaths = {"campus"})
   java.util.List<Account> findAllByOrderByUsernameAsc();

@@ -30,7 +30,7 @@
       ></div>
       <nav
         class="case-filter-tabs"
-        th:aria-label="${@portalText.t('Lọc yêu cầu','Filter requests')}"
+        th:attr="aria-label=#{case.filterLabel}"
       >
         <a
           th:href="@{/student/enquiries(archive=false)}"

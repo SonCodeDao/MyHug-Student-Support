@@ -16,10 +16,12 @@ import edu.myhug.repository.ProcedureDefinitionRepository;
 import edu.myhug.repository.SystemSettingRepository;
 import edu.myhug.repository.WorkShiftRepository;
 import edu.myhug.service.ShiftService;
+import edu.myhug.service.RosterAccountService;
 import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,6 +29,8 @@ import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -51,6 +55,7 @@ public class AdminController {
   private final PasswordEncoder passwordEncoder;
   private final WorkShiftRepository staffShifts;
   private final ShiftService shiftService;
+  private final RosterAccountService rosterAccounts;
 
   @GetMapping
   public String dashboard(
@@ -63,6 +68,7 @@ public class AdminController {
     model.addAttribute("services", services.findAll());
     model.addAttribute("counters", counters.findAllByOrderByNameAsc());
     model.addAttribute("accounts", accounts.findAllByOrderByUsernameAsc());
+    model.addAttribute("pendingStudentAccounts", rosterAccounts.pendingCount());
     model.addAttribute(
         "departments",
         procedures.findAll().stream()
@@ -294,6 +300,22 @@ public class AdminController {
               : ex.getMessage());
     }
     return "redirect:/admin#accounts";
+  }
+
+  @PostMapping("/accounts/provision-students")
+  public ResponseEntity<byte[]> provisionStudents() {
+    try {
+      byte[] result = rosterAccounts.provision().getBytes(StandardCharsets.UTF_8);
+      return ResponseEntity.ok()
+          .header(HttpHeaders.CONTENT_TYPE, "text/csv; charset=UTF-8")
+          .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=myhug-student-accounts.csv")
+          .header(HttpHeaders.CACHE_CONTROL, "no-store")
+          .body(result);
+    } catch (IllegalArgumentException error) {
+      return ResponseEntity.badRequest()
+          .header(HttpHeaders.CONTENT_TYPE, "text/plain; charset=UTF-8")
+          .body(error.getMessage().getBytes(StandardCharsets.UTF_8));
+    }
   }
 
   @PostMapping("/accounts/{id}")
