@@ -63,7 +63,7 @@ public class StaffPortalController {
             .filter(
                 a ->
                     q.isBlank()
-                        || (a.getReference() + a.getPurpose())
+                        || (a.getDisplayReference() + " " + a.getReference() + " " + a.getPurpose())
                             .toLowerCase(Locale.ROOT)
                             .contains(q.trim().toLowerCase(Locale.ROOT)))
             .toList());

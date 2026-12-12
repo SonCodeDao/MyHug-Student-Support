@@ -28,6 +28,10 @@ public class SupportCase {
   @Column(name = "CaseNumber", nullable = false, unique = true, length = 24)
   private String caseNumber;
 
+  public String getDisplayNumber() {
+    return caseId == null ? caseNumber : "YC-" + caseId;
+  }
+
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "StudentAccountId", nullable = false)
   private Account student;

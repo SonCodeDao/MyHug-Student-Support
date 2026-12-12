@@ -34,6 +34,15 @@ public class AuthInterceptor implements HandlerInterceptor {
   public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
       throws IOException {
     String path = request.getRequestURI();
+    if (inArea(path, "/student/academics")
+        || inArea(path, "/staff/academic-changes")
+        || inArea(path, "/staff/academic-schedule")
+        || inArea(path, "/lecturer")
+        || inArea(path, "/ops/simulator")) {
+      request.setAttribute(REQUEST_ACCESS_RESULT, "BLOCKED");
+      response.sendError(HttpServletResponse.SC_NOT_FOUND);
+      return false;
+    }
     if (isPublic(path)
         || inArea(path, "/services")
         || inArea(path, "/university")
@@ -77,13 +86,10 @@ public class AuthInterceptor implements HandlerInterceptor {
   private boolean allowed(String path, SessionUser user) {
     String role = user.role();
     if (role == null) return false;
-    if (inArea(path, "/staff/academic-changes")) return user.canReviewAcademicChanges();
     String normalized = role.toUpperCase(Locale.ROOT);
     if (inArea(path, "/notifications")) return true;
     if (inArea(path, "/student") || inArea(path, "/assistant")) return normalized.equals("STUDENT");
     if (normalized.equals("ADMIN")) return true;
-    if (inArea(path, "/lecturer")) return normalized.equals("LECTURER");
-    if (inArea(path, "/staff/academic-schedule")) return user.canReviewAcademicChanges();
     if (inArea(path, "/admin")) return false;
     if (inArea(path, "/ops")) return normalized.equals("SUPERVISOR");
     if (inArea(path, "/staff")) {

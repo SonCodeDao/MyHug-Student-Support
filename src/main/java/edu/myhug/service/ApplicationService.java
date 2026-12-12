@@ -216,14 +216,14 @@ public class ApplicationService {
       notify(
           item.getStudentId(),
           text.t("Hồ sơ đang chờ tiếp nhận ", "Application awaiting intake: ")
-              + item.getReference(),
+              + item.getDisplayReference(),
           definition.getTitle(),
           item.getApplicationId());
       if (item.getAssigneeId() != null)
         notifyAccount(
             item.getAssigneeId(),
             text.t("Sinh viên đã bổ sung hồ sơ ", "Student resubmitted application ")
-                + item.getReference(),
+                + item.getDisplayReference(),
             definition.getTitle(),
             "/staff/applications/" + item.getApplicationId());
       else notifyApplicationTeam(item, definition);
@@ -375,7 +375,7 @@ public class ApplicationService {
     if (approvedFollowUp)
       notify(
           item.getStudentId(),
-          item.getReference() + " · " + text.t("Có tài liệu kết quả mới", "New result document"),
+          item.getDisplayReference() + " · " + text.t("Có tài liệu kết quả mới", "New result document"),
           filename,
           id);
   }
@@ -443,7 +443,7 @@ public class ApplicationService {
     if (item.getAssigneeId() != null)
       notifyAccount(
           item.getAssigneeId(),
-          item.getReference() + " · " + text.status("CANCELLED"),
+          item.getDisplayReference() + " · " + text.status("CANCELLED"),
           text.t("Sinh viên đã hủy hồ sơ này.", "The student cancelled this application."),
           "/staff/workspace");
   }
@@ -491,7 +491,7 @@ public class ApplicationService {
           false);
       notify(
           item.getStudentId(),
-          item.getReference() + " · " + text.t("Đã tiếp nhận", "Received"),
+          item.getDisplayReference() + " · " + text.t("Đã tiếp nhận", "Received"),
           text.t(
               "Nhân viên phụ trách đã bắt đầu kiểm tra hồ sơ.",
               "The assigned staff member has started reviewing your application."),
@@ -528,12 +528,12 @@ public class ApplicationService {
       event(item, user, action, note, false);
       notify(
           item.getStudentId(),
-          item.getReference() + " · " + text.status(action),
+          item.getDisplayReference() + " · " + text.status(action),
           note,
           item.getApplicationId());
       notifyAccount(
           item.getAssigneeId(),
-          item.getReference() + " · " + text.status(action),
+          item.getDisplayReference() + " · " + text.status(action),
           text.t(
               "Quản lý đã ghi nhận quyết định cuối cùng.",
               "The manager recorded the final decision."),
@@ -563,7 +563,7 @@ public class ApplicationService {
     event(item, user, action, note, false);
     notify(
         item.getStudentId(),
-        item.getReference() + " · " + text.status(action),
+        item.getDisplayReference() + " · " + text.status(action),
         note,
         item.getApplicationId());
     if ("APPROVAL_PENDING".equals(action)) notifyReviewTeam(item);
@@ -646,20 +646,20 @@ public class ApplicationService {
         false);
     notifyAccount(
         targetAccountId,
-        item.getReference() + " · " + text.status(action),
+        item.getDisplayReference() + " · " + text.status(action),
         text.t("Bạn được phân công xử lý hồ sơ.", "You have been assigned this application."),
         "/staff/applications/" + id);
     if (transfer)
       notifyAccount(
           previousId,
-          item.getReference() + " · " + text.t("Đã chuyển giao", "Transferred"),
+          item.getDisplayReference() + " · " + text.t("Đã chuyển giao", "Transferred"),
           text.t("Hồ sơ đã được chuyển cho ", "The application was transferred to ")
               + target.getFullName()
               + ".",
           "/staff/workspace");
     notify(
         item.getStudentId(),
-        item.getReference() + " · " + text.t("Đã phân công người phụ trách", "Processor assigned"),
+        item.getDisplayReference() + " · " + text.t("Đã phân công người phụ trách", "Processor assigned"),
         text.t("Người phụ trách: ", "Assigned processor: ") + target.getFullName() + ".",
         id);
   }
@@ -694,7 +694,7 @@ public class ApplicationService {
               item.getCampusId(), List.of("STAFF", "DEPARTMENT_MANAGER"));
     String title =
         text.t("Hồ sơ mới chờ tiếp nhận ", "New application awaiting intake: ")
-            + item.getReference();
+            + item.getDisplayReference();
     String body =
         text.t("Có hồ sơ ", "A new ")
             + definition.getTitle()
@@ -708,7 +708,7 @@ public class ApplicationService {
     String department = procedure(item.getProcedureId()).getDepartment();
     if (department == null || department.isBlank()) return;
     String title =
-        item.getReference() + " · " + text.t("Chờ quản lý duyệt", "Awaiting manager review");
+        item.getDisplayReference() + " · " + text.t("Chờ quản lý duyệt", "Awaiting manager review");
     String body =
         text.t(
             "Nhân viên đã trình hồ sơ để quản lý phòng ban xem xét.",

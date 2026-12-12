@@ -18,6 +18,10 @@ public class StudentApplication {
   @Column(name = "Reference", length = 40)
   private String reference;
 
+  public String getDisplayReference() {
+    return applicationId == null ? reference : "HS-" + applicationId;
+  }
+
   @Column(name = "StudentId")
   private Long studentId;
 

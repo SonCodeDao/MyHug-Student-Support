@@ -280,8 +280,8 @@ public class StudentController {
     try {
       var created = supportCaseService.create(form, user, form.getConversationId() != null);
       redirectAttributes.addFlashAttribute(
-          "success", "Đã gửi yêu cầu " + created.getCaseNumber() + ".");
-      return "redirect:/student";
+          "success", "Đã gửi yêu cầu " + created.getDisplayNumber() + ".");
+      return "redirect:/student/cases/" + created.getCaseId();
     } catch (IllegalArgumentException error) {
       model.addAttribute("formError", error.getMessage());
       populateCaseForm(model, user.campusId());

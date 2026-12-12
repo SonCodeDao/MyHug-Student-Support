@@ -67,7 +67,7 @@ public class ResultPdfService {
       lines.add(new Line("VĂN BẢN MÔ PHỎNG - KHÔNG CÓ GIÁ TRỊ PHÁP LÝ", 9));
       lines.add(new Line("", 12));
       lines.add(new Line(definition.getTitle(), 18));
-      lines.add(new Line("Mã kết quả: " + item.getReference(), 11));
+      lines.add(new Line("Mã kết quả: " + item.getDisplayReference(), 11));
       lines.add(
           new Line(
               "Ngày cập nhật: "

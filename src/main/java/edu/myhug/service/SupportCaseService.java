@@ -116,7 +116,7 @@ public class SupportCaseService {
     if (conversation == null) {
       conversation = new Conversation();
       conversation.setStudent(student);
-      conversation.setTitle(supportCase.getCaseNumber() + " · " + supportCase.getSubject());
+      conversation.setTitle(supportCase.getDisplayNumber() + " · " + supportCase.getSubject());
       conversation.setCreatedAt(now);
     }
     conversation.setSupportCase(supportCase);
@@ -127,7 +127,7 @@ public class SupportCaseService {
         conversation,
         "SYSTEM",
         "Yêu cầu "
-            + supportCase.getCaseNumber()
+            + supportCase.getDisplayNumber()
             + " đã được gửi tới nhân viên. Nội dung cần hỗ trợ: "
             + supportCase.getSummary(),
         now);
@@ -135,15 +135,15 @@ public class SupportCaseService {
     notify(
         supportCase,
         student,
-        "Đã tiếp nhận yêu cầu " + supportCase.getCaseNumber(),
+        "Đã tiếp nhận yêu cầu " + supportCase.getDisplayNumber(),
         "Yêu cầu "
             + service.getName()
             + " đã vào hàng xử lý. Mã yêu cầu: "
-            + supportCase.getCaseNumber(),
+            + supportCase.getDisplayNumber(),
         now);
     notifySupportTeam(
         supportCase,
-        "Có yêu cầu hỗ trợ mới " + supportCase.getCaseNumber(),
+        "Có yêu cầu hỗ trợ mới " + supportCase.getDisplayNumber(),
         student.getFullName() + " vừa gửi yêu cầu " + supportCase.getSubject() + ".",
         now);
     return supportCase;
@@ -310,11 +310,11 @@ public class SupportCaseService {
           supportCase, accountFor(supervisor), "HANDOFF_REQUESTED", supportCase.getStatus(),
           supportCase.getStatus(), previous, target, handoff, now);
       notify(
-          supportCase, target, "Yêu cầu bàn giao " + supportCase.getCaseNumber(),
+          supportCase, target, "Yêu cầu bàn giao " + supportCase.getDisplayNumber(),
           "Mở yêu cầu để xác nhận tiếp nhận.", now);
       if (!previous.getAccountId().equals(supervisor.accountId())) {
         notify(
-            supportCase, previous, "Đang chờ bàn giao " + supportCase.getCaseNumber(),
+            supportCase, previous, "Đang chờ bàn giao " + supportCase.getDisplayNumber(),
             "Bạn vẫn phụ trách yêu cầu đến khi " + target.getFullName() + " xác nhận.", now);
       }
       return supportCase;
@@ -342,13 +342,13 @@ public class SupportCaseService {
     notify(
         supportCase,
         target,
-        "Bạn được giao yêu cầu " + supportCase.getCaseNumber(),
+        "Bạn được giao yêu cầu " + supportCase.getDisplayNumber(),
         "Mở yêu cầu để tiếp nhận và tiếp tục hỗ trợ sinh viên.",
         now);
     notify(
         supportCase,
         supportCase.getStudent(),
-        "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(),
+        "Đã cập nhật người phụ trách " + supportCase.getDisplayNumber(),
         "Nhân viên phụ trách yêu cầu của bạn: " + target.getFullName() + ".",
         now);
     return supportCase;
@@ -382,10 +382,10 @@ public class SupportCaseService {
         previous, target, note, now);
     append(conversationFor(supportCase, now), "SYSTEM", note, now);
     notify(
-        supportCase, previous, "Đã nhận bàn giao " + supportCase.getCaseNumber(), note, now);
+        supportCase, previous, "Đã nhận bàn giao " + supportCase.getDisplayNumber(), note, now);
     notify(
         supportCase, supportCase.getStudent(),
-        "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(), note, now);
+        "Đã cập nhật người phụ trách " + supportCase.getDisplayNumber(), note, now);
   }
 
   @Transactional
@@ -412,7 +412,7 @@ public class SupportCaseService {
         supportCase, accountFor(actor), "HANDOFF_CANCELLED", supportCase.getStatus(),
         supportCase.getStatus(), supportCase.getAssignee(), target, note, now);
     notify(
-        supportCase, target, "Đã thu hồi bàn giao " + supportCase.getCaseNumber(), note, now);
+        supportCase, target, "Đã thu hồi bàn giao " + supportCase.getDisplayNumber(), note, now);
   }
 
   private SupportCase lockCase(long caseId) {
@@ -462,13 +462,13 @@ public class SupportCaseService {
       notifyChat(
           supportCase,
           supportCase.getAssignee(),
-          "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
+          "Sinh viên đã phản hồi " + supportCase.getDisplayNumber(),
           "Mở yêu cầu để đọc nội dung phản hồi mới.",
           now);
     } else {
       notifySupportTeam(
           supportCase,
-          "Sinh viên đã phản hồi " + supportCase.getCaseNumber(),
+          "Sinh viên đã phản hồi " + supportCase.getDisplayNumber(),
           "Mở yêu cầu để đọc nội dung phản hồi mới.",
           now,
           true);
@@ -545,7 +545,7 @@ public class SupportCaseService {
     notifyChat(
         supportCase,
         supportCase.getStudent(),
-        "Nhân viên đã phản hồi " + supportCase.getCaseNumber(),
+        "Nhân viên đã phản hồi " + supportCase.getDisplayNumber(),
         "Mở yêu cầu để đọc phản hồi và gửi thêm thông tin nếu cần.",
         now);
     return supportCase;
@@ -666,7 +666,7 @@ public class SupportCaseService {
     notify(
         supportCase,
         supportCase.getStudent(),
-        "Cập nhật yêu cầu " + supportCase.getCaseNumber(),
+        "Cập nhật yêu cầu " + supportCase.getDisplayNumber(),
         "Trạng thái mới: " + statusLabel(status) + ".",
         now);
     if (status.equals("APPROVAL_PENDING")) notifyReviewers(supportCase, now);
@@ -725,14 +725,14 @@ public class SupportCaseService {
       notify(
           supportCase,
           supportCase.getStudent(),
-          "Kết quả yêu cầu " + supportCase.getCaseNumber() + " đã được duyệt",
+          "Kết quả yêu cầu " + supportCase.getDisplayNumber() + " đã được duyệt",
           "Mở yêu cầu để xem kết quả và đánh giá dịch vụ.",
           now);
       if (supportCase.getAssignee() != null)
         notify(
             supportCase,
             supportCase.getAssignee(),
-            "Kết quả đã được duyệt " + supportCase.getCaseNumber(),
+            "Kết quả đã được duyệt " + supportCase.getDisplayNumber(),
             "Yêu cầu đã hoàn tất bước duyệt.",
             now);
     } else {
@@ -759,13 +759,13 @@ public class SupportCaseService {
         notify(
             supportCase,
             supportCase.getAssignee(),
-            "Cần xử lý thêm " + supportCase.getCaseNumber(),
+            "Cần xử lý thêm " + supportCase.getDisplayNumber(),
             reviewNote,
             now);
       notify(
           supportCase,
           supportCase.getStudent(),
-          "Yêu cầu " + supportCase.getCaseNumber() + " đang được tiếp tục xử lý",
+          "Yêu cầu " + supportCase.getDisplayNumber() + " đang được tiếp tục xử lý",
           "Quản lý đã yêu cầu kiểm tra thêm trước khi gửi kết quả cuối cùng.",
           now);
     }
@@ -785,7 +785,7 @@ public class SupportCaseService {
               notify(
                   supportCase,
                   manager,
-                  "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
+                  "Chờ duyệt kết quả " + supportCase.getDisplayNumber(),
                   "Có kết quả từ nhân viên cần quản lý phòng ban xem xét.",
                   now));
     }
@@ -797,7 +797,7 @@ public class SupportCaseService {
                 notify(
                     supportCase,
                     supervisor,
-                    "Chờ duyệt kết quả " + supportCase.getCaseNumber(),
+                    "Chờ duyệt kết quả " + supportCase.getDisplayNumber(),
                     "Yêu cầu đang chờ bước duyệt kết quả.",
                     now));
   }
@@ -854,7 +854,7 @@ public class SupportCaseService {
               Conversation created = new Conversation();
               created.setStudent(supportCase.getStudent());
               created.setSupportCase(supportCase);
-              created.setTitle(supportCase.getCaseNumber() + " · " + supportCase.getSubject());
+              created.setTitle(supportCase.getDisplayNumber() + " · " + supportCase.getSubject());
               created.setStatus("ESCALATED");
               created.setCreatedAt(now);
               created.setUpdatedAt(now);

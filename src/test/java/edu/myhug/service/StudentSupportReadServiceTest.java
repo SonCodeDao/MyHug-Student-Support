@@ -80,7 +80,7 @@ class StudentSupportReadServiceTest {
                 app(3, 1, "APPROVED"),
                 app(4, 1, "NEEDS_INFO")));
     var reply = service.answer(Intent.APPLICATIONS, user, "Có cần bổ sung gì không");
-    assertTrue(reply.text().contains("HS-DEMO-4"));
+    assertTrue(reply.text().contains("HS-4"));
     assertEquals("/student/applications/4", reply.links().get(0).url());
   }
 

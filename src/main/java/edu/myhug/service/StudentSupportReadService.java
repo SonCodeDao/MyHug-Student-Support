@@ -87,10 +87,13 @@ public class StudentSupportReadService {
         applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
             .filter(a -> a.getStudentId().equals(user.accountId()))
             .toList();
-    var reference = Pattern.compile("\\b(?:hs|mh)-[a-z0-9-]{3,}\\b").matcher(q);
+    var reference = Pattern.compile("\\b(?:hs|mh)-[a-z0-9-]+\\b").matcher(q);
     if (reference.find()) {
       String ref = reference.group();
-      mine = mine.stream().filter(a -> a.getReference().equalsIgnoreCase(ref)).toList();
+      mine = mine.stream()
+          .filter(a -> a.getReference().equalsIgnoreCase(ref)
+              || a.getDisplayReference().equalsIgnoreCase(ref))
+          .toList();
     } else {
       var matching = rank(allDefinitions, q);
       var ids = matching.stream().map(ProcedureDefinition::getProcedureId).toList();
@@ -143,7 +146,7 @@ public class StudentSupportReadService {
       var definition = byId.get(a.getProcedureId());
       String title = definition == null ? a.getProcedureId() : definition.getTitle();
       text.append("- **")
-          .append(a.getReference())
+          .append(a.getDisplayReference())
           .append(" · ")
           .append(title)
           .append("**\n  ")
@@ -181,11 +184,11 @@ public class StudentSupportReadService {
               (Set.of("DRAFT", "NEEDS_INFO").contains(a.getStatus())
                       ? "Mở / bổ sung · "
                       : "Xem tiến độ · ")
-                  + a.getReference(),
+                  + a.getDisplayReference(),
               base));
       if ("APPROVED".equals(a.getStatus()))
         links.add(
-            new ChatService.Source("Tải kết quả PDF · " + a.getReference(), base + "/result.pdf"));
+            new ChatService.Source("Tải kết quả PDF · " + a.getDisplayReference(), base + "/result.pdf"));
     }
     links.add(new ChatService.Source("Tất cả hồ sơ của tôi", "/student/applications"));
     return new Reply(text.toString().trim(), List.of(), links);

@@ -78,6 +78,33 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Ảnh hoặc tài liệu mô tả sự việc",
         "Phòng công tác sinh viên",
         3);
+    seed("xac-nhan-thuc-tap", "Xin giấy giới thiệu thực tập", "Giấy tờ",
+        "Đề nghị cấp giấy giới thiệu gửi đơn vị tiếp nhận thực tập.",
+        "Tên và địa chỉ đơn vị;Thời gian dự kiến thực tập", "Phòng đào tạo", 3);
+    seed("cap-ban-sao", "Xin bản sao giấy tờ đã cấp", "Giấy tờ",
+        "Ghi rõ giấy tờ đã cấp và mục đích xin lại bản sao.",
+        "Mã hồ sơ cũ nếu còn;Thông tin về giấy tờ cần sao", "Phòng đào tạo", 3);
+    seed("dieu-chinh-thong-tin", "Điều chỉnh thông tin sinh viên", "Hồ sơ cá nhân",
+        "Gửi thông tin đang sai và nội dung đề nghị cập nhật.",
+        "Giấy tờ chứng minh thông tin đúng;Mô tả nội dung cần điều chỉnh",
+        "Phòng công tác sinh viên", 5);
+    seed("xac-nhan-sinh-hoat", "Xin xác nhận tham gia hoạt động", "Giấy tờ",
+        "Đề nghị xác nhận cho hoạt động sinh viên đã tham gia.",
+        "Tên hoạt động và ngày tham gia;Minh chứng nếu có", "Phòng công tác sinh viên", 3);
+    seed("ho-tro-hoc-bong", "Đề nghị hỗ trợ học bổng", "Hỗ trợ sinh viên",
+        "Gửi thông tin để nhà trường xem xét và hướng dẫn chương trình hỗ trợ phù hợp.",
+        "Thông tin chương trình đề nghị;Minh chứng theo yêu cầu của chương trình",
+        "Phòng công tác sinh viên", 5);
+    seed("xac-nhan-thu-phi", "Xin xác nhận khoản đã đóng", "Tài chính",
+        "Đề nghị xác nhận khoản thanh toán để bổ sung hồ sơ.",
+        "Ngày và khoản thanh toán;Biên nhận hoặc mã giao dịch nếu có", "Phòng tài chính", 3);
+    seed("xac-nhan-du-thi", "Xin xác nhận đã dự thi", "Khảo thí",
+        "Cung cấp thông tin để bộ phận khảo thí đối chiếu ca thi.",
+        "Tên môn và ngày thi;Thông tin ca thi nếu có", "Phòng khảo thí", 3);
+    seed("ho-tro-tai-khoan", "Yêu cầu hỗ trợ tài khoản sinh viên", "Hỗ trợ sinh viên",
+        "Mô tả tình trạng đăng nhập hoặc lỗi sử dụng tài khoản trường.",
+        "Tên đăng nhập;Thông báo lỗi nếu có. Không gửi mật khẩu.",
+        "Phòng công tác sinh viên", 2);
     fields(
         "xac-nhan",
         "destination|Nơi nhận xác nhận|text|required;copies|Số bản cần" + " cấp|number|required");

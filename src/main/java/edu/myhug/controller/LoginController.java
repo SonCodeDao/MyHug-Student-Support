@@ -4,7 +4,6 @@ import edu.myhug.service.AuthenticationService;
 import edu.myhug.web.AuthInterceptor;
 import edu.myhug.web.SessionUser;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,14 +20,6 @@ public class LoginController {
   @GetMapping("/login")
   public String login(@RequestParam(required = false) String next, Model model) {
     model.addAttribute("next", safeNext(next));
-    model.addAttribute(
-        "demoAccounts",
-        Map.of(
-            "Sinh viên", "demo.student / student123",
-            "Giảng viên", "demo.lecturer / lecturer123",
-            "Nhân viên", "demo.staff / staff123",
-            "Giám sát", "demo.supervisor / supervisor123",
-            "Quản trị", "demo.admin / admin123"));
     return "login";
   }
 
@@ -63,7 +54,7 @@ public class LoginController {
   private String dashboardFor(String role) {
     return switch (role.toUpperCase()) {
       case "ADMIN" -> "/admin/workspace";
-      case "LECTURER" -> "/lecturer/schedule";
+      case "LECTURER" -> "/access-denied";
       case "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER" -> "/staff/workspace";
       default -> "/student";
     };

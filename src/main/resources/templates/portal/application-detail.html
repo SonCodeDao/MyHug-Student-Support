@@ -18,7 +18,7 @@
           ></a>
           <h1 th:text="${definition.title}"></h1>
           <p>
-            <span th:text="${item.reference}"></span> ·
+            <span th:text="${item.displayReference}"></span> ·
             <span
               class="status"
               th:classappend="${' application-' + item.status.toLowerCase()}"

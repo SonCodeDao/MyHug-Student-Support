@@ -267,28 +267,6 @@
                 maxlength="1200"
                 th:placeholder="${@portalText.t('Nhắn cho MyHug…','Message MyHug…')}"
               ></textarea>
-              <div class="assistant-file-controls">
-                <label
-                  for="assistant-files"
-                  class="button button-secondary"
-                  ><span aria-hidden="true">＋</span
-                  ><span th:text="${@portalText.t('Đính kèm tệp','Attach files')}"></span></label
-                ><input
-                  id="assistant-files"
-                  name="attachments"
-                  type="file"
-                  accept=".pdf,.png,.jpg,.jpeg,.txt,.csv,.docx,.xlsx,.pptx"
-                  multiple
-                  hidden
-                /><small
-                  th:text="${@portalText.t('Tối đa 5 tệp · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT · 4 MB/tệp','Up to 5 files · PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG or TXT · 4 MB each')}"
-                ></small>
-              </div>
-              <div
-                class="assistant-file-list"
-                id="assistant-file-list"
-                aria-live="polite"
-              ></div>
               <div class="assistant-compose-actions">
                 <span
                   id="assistant-status"
@@ -312,7 +290,7 @@
             </form>
             <p
               class="assistant-disclosure"
-              th:text="${@portalText.t('Gemini nhận câu hỏi và phần dữ liệu mô phỏng liên quan được tra theo tài khoản để trả lời. Tệp lưu trong hội thoại; Word, Excel, PowerPoint và CSV được trích chữ, PDF và ảnh gửi trực tiếp cho Gemini. Không gửi mật khẩu hoặc dữ liệu nhạy cảm của người khác.','Gemini receives your question and the relevant simulated records retrieved for this account. Files are saved with the conversation; Word, Excel, PowerPoint and CSV text is extracted, while PDFs and images are sent directly to Gemini. Do not send passwords or another person’s sensitive data.')}"
+              th:text="${@portalText.t('Gemini chỉ phân loại câu hỏi. MyHug tra cứu tiến độ theo tài khoản đang đăng nhập. Nộp giấy tờ trong hồ sơ hoặc gửi cho nhân viên qua chat 1:1.','Gemini only classifies questions. MyHug looks up progress for your signed-in account. Submit documents in your application or share them with staff in support chat.')}"
             ></p>
           </div>
         </section>

@@ -14,25 +14,27 @@ class AuthInterceptorTest {
   private final AuthInterceptor interceptor = new AuthInterceptor();
 
   @Test
-  void loginRedirectPreservesTheSelectedAcademicView() throws Exception {
-    var request = request("/student/academics");
-    request.setQueryString("view=schedule");
-    var response = new MockHttpServletResponse();
-    assertFalse(interceptor.preHandle(request, response, new Object()));
-    assertEquals(
-        "/login?next=%2Fstudent%2Facademics%3Fview%3Dschedule", response.getRedirectedUrl());
+  void legacyAcademicRoutesAreUnavailableEvenWithAStudentSession() throws Exception {
+    for (String path : new String[] {
+        "/student/academics", "/lecturer/schedule", "/staff/academic-schedule",
+        "/staff/academic-changes", "/ops/simulator"}) {
+      var request = request(path);
+      AuthInterceptor.signIn(request, new SessionUser(1L, "student", "Student", "STUDENT", "cs1"));
+      var response = new MockHttpServletResponse();
+      assertFalse(interceptor.preHandle(request, response, new Object()));
+      assertEquals(404, response.getStatus());
+    }
   }
 
   @Test
-  void adminAndStaffDoNotImpersonateStudentAcademicSessions() throws Exception {
-    for (String role : new String[] {"ADMIN", "STAFF", "SUPERVISOR"})
-      for (String path : new String[] {"/student/academics", "/assistant"}) {
-        var request = request(path);
-        AuthInterceptor.signIn(request, new SessionUser(3L, "internal", "Internal", role, "cs1"));
-        var response = new MockHttpServletResponse();
-        assertFalse(interceptor.preHandle(request, response, new Object()));
-        assertEquals("/access-denied", response.getRedirectedUrl());
-      }
+  void adminAndStaffCannotImpersonateStudentAssistantSessions() throws Exception {
+    for (String role : new String[] {"ADMIN", "STAFF", "SUPERVISOR"}) {
+      var request = request("/assistant");
+      AuthInterceptor.signIn(request, new SessionUser(3L, "internal", "Internal", role, "cs1"));
+      var response = new MockHttpServletResponse();
+      assertFalse(interceptor.preHandle(request, response, new Object()));
+      assertEquals("/access-denied", response.getRedirectedUrl());
+    }
   }
 
   @Test
@@ -100,35 +102,6 @@ class AuthInterceptorTest {
     var counterResponse = new MockHttpServletResponse();
     assertFalse(interceptor.preHandle(counterRequest, counterResponse, new Object()));
     assertEquals("/access-denied", counterResponse.getRedirectedUrl());
-  }
-
-  @Test
-  void lecturerCanSeeOnlyTheirTeachingAreaAndRegistrarOwnsSchedulePlanning() throws Exception {
-    var lecturerRequest = request("/lecturer/schedule");
-    AuthInterceptor.signIn(
-        lecturerRequest, new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
-    assertTrue(interceptor.preHandle(lecturerRequest, new MockHttpServletResponse(), new Object()));
-
-    var lecturerAttendance = request("/lecturer/sessions/3/attendance");
-    AuthInterceptor.signIn(
-        lecturerAttendance, new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
-    assertTrue(
-        interceptor.preHandle(lecturerAttendance, new MockHttpServletResponse(), new Object()));
-
-    var lecturerRegistrar = request("/staff/academic-schedule");
-    AuthInterceptor.signIn(
-        lecturerRegistrar, new SessionUser(12L, "demo.lecturer", "Giảng viên", "LECTURER", "cs1"));
-    var denied = new MockHttpServletResponse();
-    assertFalse(interceptor.preHandle(lecturerRegistrar, denied, new Object()));
-    assertEquals("/access-denied", denied.getRedirectedUrl());
-
-    var registrarRequest = request("/staff/academic-schedule");
-    AuthInterceptor.signIn(
-        registrarRequest,
-        new SessionUser(
-            4L, "demo.manager", "Quản lý đào tạo", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo"));
-    assertTrue(
-        interceptor.preHandle(registrarRequest, new MockHttpServletResponse(), new Object()));
   }
 
   @Test

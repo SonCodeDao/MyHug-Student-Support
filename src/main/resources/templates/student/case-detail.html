@@ -13,7 +13,7 @@
         <div>
           <p
             class="eyebrow"
-            th:text="${supportCase.caseNumber}"
+            th:text="${supportCase.displayNumber}"
           >
             MH-CASE
           </p>
@@ -112,7 +112,7 @@
         </p>
         <dl class="detail-grid">
           <dt th:text="#{case.caseNumber}">Mã yêu cầu</dt>
-          <dd th:text="${supportCase.caseNumber}">MH-CASE</dd>
+          <dd th:text="${supportCase.displayNumber}">MH-CASE</dd>
           <dt th:text="#{case.createdAt}">Ngày gửi</dt>
           <dd th:text="${#temporals.format(supportCase.createdAt,'dd/MM/yyyy HH:mm')}">ngày</dd>
           <dt th:text="#{case.updatedAt}">Cập nhật gần nhất</dt>

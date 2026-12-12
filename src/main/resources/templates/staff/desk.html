@@ -298,7 +298,7 @@
             </thead>
             <tbody>
               <tr th:each="item : ${cases.content}">
-                <td><strong th:text="${item.caseNumber}">MH-CASE</strong></td>
+                <td><strong th:text="${item.displayNumber}">MH-CASE</strong></td>
                 <td>
                   <span th:text="${item.student.fullName}">Tên</span>
                   <div

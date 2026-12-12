@@ -158,9 +158,13 @@ public class StudentAccountReadService {
   }
 
   private Reply enquiries(SessionUser user, String query) {
+    var shortCode = Pattern.compile("\\byc-([0-9]{1,18})\\b").matcher(query);
     var reference = Pattern.compile("\\bmh-[a-z0-9-]{3,}\\b").matcher(query);
     var mine =
-        reference.find()
+        shortCode.find()
+            ? cases.findByCaseIdAndStudent_AccountId(
+                Long.valueOf(shortCode.group(1)), user.accountId()).stream().toList()
+        : reference.find()
             ? cases
                 .findByCaseNumberIgnoreCaseAndStudent_AccountId(reference.group(), user.accountId())
                 .stream()
@@ -175,7 +179,7 @@ public class StudentAccountReadService {
       text.append("\n- **")
           .append(item.getSubject())
           .append("** · ")
-          .append(item.getCaseNumber())
+          .append(item.getDisplayNumber())
           .append(" · ")
           .append(CASE_STATES.getOrDefault(item.getStatus(), item.getStatus()));
       text.append(
@@ -184,7 +188,7 @@ public class StudentAccountReadService {
               : " · Phụ trách: " + item.getAssignee().getFullName());
       links.add(
           new ChatService.Source(
-              "Xem yêu cầu " + item.getCaseNumber(), "/student/cases/" + item.getCaseId()));
+              "Xem yêu cầu " + item.getDisplayNumber(), "/student/cases/" + item.getCaseId()));
     }
     links.add(new ChatService.Source("Tất cả yêu cầu hỗ trợ", "/student/enquiries"));
     return new Reply(text.toString(), List.of(), links);

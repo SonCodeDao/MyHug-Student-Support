@@ -6,8 +6,6 @@
   const input = document.getElementById("message");
   const conversation = document.getElementById("conversationId");
   const send = document.getElementById("assistant-send");
-  const filePicker = document.getElementById("assistant-files");
-  const fileList = document.getElementById("assistant-file-list");
   const stop = document.getElementById("assistant-stop");
   const status = document.getElementById("assistant-status");
   const connection = document.getElementById("assistant-connection");
@@ -261,16 +259,13 @@
     send.disabled = value;
     input.readOnly = value;
     stop.hidden = !value;
-    filePicker.disabled = value;
     form.setAttribute("aria-busy", String(value));
   }
   async function submit(question, retryId) {
-    const selectedFiles = retryId || !filePicker ? [] : Array.from(filePicker.files);
-    if (busy || (!question.trim() && !selectedFiles.length)) return;
+    if (busy || !question.trim()) return;
     document.getElementById("assistant-welcome")?.remove();
     document.querySelector(".assistant-pending")?.remove();
     const user = retryId ? null : message("student", question);
-    if (user && selectedFiles.length) showMessageFiles(user.article, selectedFiles, false);
     const answer = message("assistant", "");
     const showAnswerStart = () => {
       feed.scrollTop +=
@@ -416,7 +411,6 @@
       const body = new FormData(form);
       body.delete("attachments");
       body.set("message", question);
-      selectedFiles.forEach((file) => body.append("attachments", file, file.name));
       if (retryId) body.set("retryMessageId", retryId);
       const response = await fetch("/assistant/message/stream", {
         method: "POST",
@@ -466,71 +460,18 @@
       setBusy(false);
       activeRequest = null;
       if (failed && !userMessageId) input.value = question;
-      if (finished && filePicker) {
-        filePicker.value = "";
-        updateFilePicker();
-      }
       input.focus({ preventScroll: true });
     }
   }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (!input.value.trim() && !filePicker.files.length) {
-      status.textContent = t(
-        "Nhập câu hỏi hoặc chọn tệp đính kèm.",
-        "Enter a question or choose an attachment.",
-      );
+    if (!input.value.trim()) {
+      status.textContent = t("Nhập câu hỏi.", "Enter a question.");
       input.focus();
-      return;
-    }
-    if (fileList.dataset.error) {
-      fileList.setAttribute("role", "alert");
       return;
     }
     if (form.reportValidity()) submit(input.value.trim(), null);
   });
-  function updateFilePicker() {
-    if (!filePicker || !fileList) return;
-    delete fileList.dataset.error;
-    fileList.removeAttribute("role");
-    fileList.replaceChildren();
-    const files = Array.from(filePicker.files);
-    files.forEach((file, index) => {
-      const chip = document.createElement("span");
-      chip.className = "assistant-file-chip";
-      const name = document.createElement("span");
-      name.textContent = file.name + " · " + fileSize(file.size);
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "×";
-      remove.setAttribute("aria-label", t("Gỡ ", "Remove ") + file.name);
-      remove.addEventListener("click", () => {
-        const transfer = new DataTransfer();
-        files.filter((_, current) => current !== index).forEach((item) => transfer.items.add(item));
-        filePicker.files = transfer.files;
-        updateFilePicker();
-      });
-      chip.append(name, remove);
-      fileList.append(chip);
-    });
-    const total = files.reduce((sum, file) => sum + file.size, 0);
-    if (
-      files.length > 5 ||
-      files.some((file) => file.size > 4 * 1024 * 1024) ||
-      total > 6 * 1024 * 1024
-    )
-      fileList.dataset.error = t(
-        "Tối đa 5 tệp, 4 MB mỗi tệp và 6 MB tổng cộng.",
-        "Up to 5 files, 4 MB each and 6 MB total.",
-      );
-    else if (files.some((file) => !/\.(pdf|png|jpe?g|txt|csv|docx|xlsx|pptx)$/i.test(file.name)))
-      fileList.dataset.error = t(
-        "Chỉ nhận PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG hoặc TXT.",
-        "Only PDF, Word DOCX, Excel XLSX/CSV, PowerPoint PPTX, PNG, JPG or TXT files are supported.",
-      );
-    if (fileList.dataset.error) fileList.setAttribute("role", "alert");
-  }
-  filePicker?.addEventListener("change", updateFilePicker);
   input.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();

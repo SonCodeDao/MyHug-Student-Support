@@ -8,7 +8,7 @@ public class PortalText {
   public String provider(String value) {
     return switch (value == null ? "" : value) {
       case "GEMINI" -> t("Google Gemini", "Google Gemini");
-      case "GEMINI_ACADEMIC" -> t("Gemini · tra cứu học vụ", "Gemini · academic lookup");
+      case "GEMINI_ACADEMIC" -> t("Gemini · tra cứu hỗ trợ", "Gemini · support lookup");
       case "ACADEMIC" -> t("Học vụ MyHug · chỉ đọc", "MyHug academics · read only");
       case "POLICY" -> t("Phạm vi trợ lý MyHug", "MyHug assistant scope");
       default -> t("Hướng dẫn MyHug", "MyHug guidance");

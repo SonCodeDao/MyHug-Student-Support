@@ -89,7 +89,7 @@ public class StudentPortalController {
             .filter(
                 a ->
                     q.isBlank()
-                        || (a.getReference() + " " + a.getPurpose() + " " + a.getProcedureId())
+                        || (a.getDisplayReference() + " " + a.getReference() + " " + a.getPurpose() + " " + a.getProcedureId())
                             .toLowerCase(Locale.ROOT)
                             .contains(q.trim().toLowerCase(Locale.ROOT)))
             .toList());
@@ -324,7 +324,7 @@ public class StudentPortalController {
           .header(
               HttpHeaders.CONTENT_DISPOSITION,
               ContentDisposition.attachment()
-                  .filename(item.getReference() + ".pdf")
+                  .filename(item.getDisplayReference() + ".pdf")
                   .build()
                   .toString())
           .body(pdf);

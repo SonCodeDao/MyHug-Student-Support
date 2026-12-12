@@ -226,7 +226,7 @@
             style="padding: 10px 0; border-bottom: 1px solid var(--line)"
           >
             <div style="display: flex; justify-content: space-between; gap: 10px">
-              <strong th:text="${item.caseNumber + ' · ' + item.subject}">Mã</strong
+              <strong th:text="${item.displayNumber + ' · ' + item.subject}">Mã</strong
               ><span
                 class="status"
                 th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"

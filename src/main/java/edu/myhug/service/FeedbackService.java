@@ -92,7 +92,7 @@ public class FeedbackService {
                   Conversation created = new Conversation();
                   created.setStudent(supportCase.getStudent());
                   created.setSupportCase(supportCase);
-                  created.setTitle(supportCase.getCaseNumber() + " · " + supportCase.getSubject());
+                  created.setTitle(supportCase.getDisplayNumber() + " · " + supportCase.getSubject());
                   created.setStatus("ESCALATED");
                   created.setCreatedAt(now);
                   created.setUpdatedAt(now);
@@ -114,14 +114,14 @@ public class FeedbackService {
     notify(
         supportCase,
         supportCase.getStudent(),
-        "Đã mở lại yêu cầu " + supportCase.getCaseNumber(),
+        "Đã mở lại yêu cầu " + supportCase.getDisplayNumber(),
         body,
         now);
     if (supportCase.getAssignee() != null) {
       notify(
           supportCase,
           supportCase.getAssignee(),
-          "Cần theo dõi lại " + supportCase.getCaseNumber(),
+          "Cần theo dõi lại " + supportCase.getDisplayNumber(),
           "Sinh viên chưa hài lòng và yêu cầu đã được mở lại.",
           now);
     } else {
@@ -133,7 +133,7 @@ public class FeedbackService {
                   notify(
                       supportCase,
                       account,
-                      "Cần theo dõi lại " + supportCase.getCaseNumber(),
+                      "Cần theo dõi lại " + supportCase.getDisplayNumber(),
                       body,
                       now));
     }
