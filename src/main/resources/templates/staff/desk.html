@@ -323,6 +323,17 @@
                   >
                     <strong th:text="${@portalText.t('Quá hạn','Overdue')}"></strong>
                   </div>
+                  <div
+                    class="case-meta"
+                    th:if="${item.pendingAssignee != null}"
+                  >
+                    <strong
+                      th:text="${item.handoffDueAt.isBefore(caseListTime)
+                        ? @portalText.t('Quá hạn bàn giao','Handoff overdue')
+                        : @portalText.t('Chờ bàn giao','Handoff pending')}"
+                    ></strong>
+                    <span th:text="${item.pendingAssignee.fullName}"></span>
+                  </div>
                 </td>
                 <td>
                   <span

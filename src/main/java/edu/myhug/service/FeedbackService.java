@@ -42,7 +42,8 @@ public class FeedbackService {
       throw new IllegalArgumentException("Chọn mức đánh giá từ 1 đến 5 sao.");
     var supportCase =
         cases
-            .findByCaseIdAndStudent_AccountId(caseId, user.accountId())
+            .findForUpdate(caseId)
+            .filter(item -> user.accountId().equals(item.getStudent().getAccountId()))
             .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu của bạn."));
     if (!supportCase.getStatus().equals("RESOLVED") && !supportCase.getStatus().equals("CLOSED")) {
       throw new IllegalArgumentException("Bạn có thể đánh giá sau khi yêu cầu được xử lý xong.");

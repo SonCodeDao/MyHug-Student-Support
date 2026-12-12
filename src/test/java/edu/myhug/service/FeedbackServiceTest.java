@@ -75,7 +75,7 @@ class FeedbackServiceTest {
       conversation.setConversationId(20L);
       conversation.setStudent(student);
       conversation.setSupportCase(supportCase);
-      when(cases.findByCaseIdAndStudent_AccountId(10L, 1L)).thenReturn(Optional.of(supportCase));
+      when(cases.findForUpdate(10L)).thenReturn(Optional.of(supportCase));
       when(feedbacks.existsBySupportCase_CaseIdAndAccount_AccountId(10L, 1L)).thenReturn(false);
       when(feedbacks.save(any(Feedback.class))).thenAnswer(invocation -> invocation.getArgument(0));
       when(conversations.findFirstBySupportCase_CaseIdOrderByUpdatedAtDesc(10L))

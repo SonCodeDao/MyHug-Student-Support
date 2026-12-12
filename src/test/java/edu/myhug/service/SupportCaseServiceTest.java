@@ -13,16 +13,13 @@ import org.junit.jupiter.api.Test;
 
 class SupportCaseServiceTest {
   @Test
-  void supervisorTransferIsLoggedAndNotifiesStudentAndBothStaff() {
+  void supervisorCanAssignAnUnownedRequestImmediately() {
     var f = new Fixture();
     var target = f.account(3L, "Receiving Staff", "STAFF", "cs1");
     when(f.accounts.findById(3L)).thenReturn(Optional.of(target));
     when(f.accounts.findById(4L))
         .thenReturn(Optional.of(f.account(4L, "Demo Supervisor", "SUPERVISOR", "cs1")));
     var supervisor = new SessionUser(4L, "supervisor", "Demo Supervisor", "SUPERVISOR", "cs1");
-    when(f.accounts.findById(4L))
-        .thenReturn(Optional.of(f.account(4L, "Demo Supervisor", "SUPERVISOR", "cs1")));
-
     f.service.assign(10L, 3L, "Transfer to financial aid team", supervisor);
 
     assertEquals(3L, f.supportCase.getAssignee().getAccountId());
@@ -34,6 +31,67 @@ class SupportCaseServiceTest {
                         && message.getBody().contains("Demo Supervisor")
                         && message.getBody().contains("Receiving Staff")));
     verify(f.notifications, times(2)).save(any(Notification.class));
+  }
+
+  @Test
+  void handoffKeepsOwnerUntilRecipientConfirms() {
+    var f = new Fixture();
+    var owner = f.account(2L, "Owner", "STAFF", "cs1");
+    var target = f.account(3L, "Receiving Staff", "STAFF", "cs1");
+    f.supportCase.setAssignee(owner);
+    f.supportCase.setStatus("IN_PROGRESS");
+    when(f.accounts.findById(2L)).thenReturn(Optional.of(owner));
+    when(f.accounts.findById(3L)).thenReturn(Optional.of(target));
+    var sender = new SessionUser(2L, "owner", "Owner", "STAFF", "cs1");
+    var receiver = new SessionUser(3L, "receiver", "Receiving Staff", "STAFF", "cs1");
+
+    f.service.assign(10L, 3L, "Chuyển người có chuyên môn xử lý.", sender);
+
+    assertSame(owner, f.supportCase.getAssignee());
+    assertSame(target, f.supportCase.getPendingAssignee());
+    assertTrue(f.supportCase.getHandoffDueAt().isAfter(LocalDateTime.now()));
+    assertThrows(IllegalArgumentException.class, () -> f.service.acceptHandoff(10L, sender));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> f.service.updateStatus(10L, "APPROVAL_PENDING", sender));
+
+    f.service.acceptHandoff(10L, receiver);
+
+    assertSame(target, f.supportCase.getAssignee());
+    assertNull(f.supportCase.getPendingAssignee());
+    assertNull(f.supportCase.getHandoffDueAt());
+    assertThrows(IllegalArgumentException.class, () -> f.service.acceptHandoff(10L, receiver));
+    verify(f.caseEvents).save(argThat(event -> "HANDOFF_REQUESTED".equals(event.getEventType())));
+    verify(f.caseEvents).save(argThat(event -> "TRANSFERRED".equals(event.getEventType())));
+  }
+
+  @Test
+  void overdueHandoffCanBeReplacedAndRevokedWithoutChangingOwner() {
+    var f = new Fixture();
+    var owner = f.account(2L, "Owner", "STAFF", "cs1");
+    var target = f.account(3L, "Previous Recipient", "STAFF", "cs1");
+    var replacement = f.account(4L, "New Recipient", "STAFF", "cs1");
+    f.supportCase.setAssignee(owner);
+    f.supportCase.setPendingAssignee(target);
+    f.supportCase.setHandoffDueAt(LocalDateTime.now().minusHours(1));
+    when(f.accounts.findById(2L)).thenReturn(Optional.of(owner));
+    when(f.accounts.findById(4L)).thenReturn(Optional.of(replacement));
+    var sender = new SessionUser(2L, "owner", "Owner", "STAFF", "cs1");
+    var oldRecipient = new SessionUser(3L, "receiver", "Previous Recipient", "STAFF", "cs1");
+
+    f.service.assign(10L, 4L, "Người nhận trước chưa phản hồi.", sender);
+
+    assertSame(owner, f.supportCase.getAssignee());
+    assertSame(replacement, f.supportCase.getPendingAssignee());
+    assertThrows(IllegalArgumentException.class, () -> f.service.acceptHandoff(10L, oldRecipient));
+
+    f.service.cancelHandoff(10L, sender);
+
+    assertSame(owner, f.supportCase.getAssignee());
+    assertNull(f.supportCase.getPendingAssignee());
+    assertNull(f.supportCase.getHandoffDueAt());
+    verify(f.caseEvents, times(2))
+        .save(argThat(event -> "HANDOFF_CANCELLED".equals(event.getEventType())));
   }
 
   @Test
@@ -188,6 +246,7 @@ class SupportCaseServiceTest {
       conversation.setStudent(student);
       conversation.setSupportCase(supportCase);
       when(cases.findByCaseId(10L)).thenReturn(Optional.of(supportCase));
+      when(cases.findForUpdate(10L)).thenReturn(Optional.of(supportCase));
       when(cases.save(any(SupportCase.class))).thenAnswer(invocation -> invocation.getArgument(0));
       when(conversations.findFirstBySupportCase_CaseIdOrderByUpdatedAtDesc(10L))
           .thenReturn(Optional.of(conversation));

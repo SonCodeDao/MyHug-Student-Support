@@ -239,6 +239,8 @@ CREATE TABLE dbo.SupportCases (
     CaseNumber NVARCHAR(24) NOT NULL,
     StudentAccountId BIGINT NOT NULL,
     AssignedAccountId BIGINT NULL,
+    PendingAssigneeId BIGINT NULL,
+    HandoffDueAt DATETIME2(0) NULL,
     CampusId NVARCHAR(20) NOT NULL,
     ServiceId NVARCHAR(20) NOT NULL,
     Channel NVARCHAR(20) NOT NULL,
@@ -253,6 +255,13 @@ CREATE TABLE dbo.SupportCases (
     CONSTRAINT UQ_SupportCases_CaseNumber UNIQUE (CaseNumber),
     CONSTRAINT FK_SupportCases_Student FOREIGN KEY (StudentAccountId) REFERENCES dbo.Accounts (AccountId),
     CONSTRAINT FK_SupportCases_Assignee FOREIGN KEY (AssignedAccountId) REFERENCES dbo.Accounts (AccountId),
+    CONSTRAINT FK_SupportCases_PendingAssignee FOREIGN KEY (PendingAssigneeId) REFERENCES dbo.Accounts (AccountId),
+    CONSTRAINT CK_SupportCases_Handoff CHECK (
+        (PendingAssigneeId IS NULL AND HandoffDueAt IS NULL)
+        OR (PendingAssigneeId IS NOT NULL AND HandoffDueAt IS NOT NULL
+            AND AssignedAccountId IS NOT NULL AND PendingAssigneeId <> AssignedAccountId
+            AND Status IN (N'OPEN', N'IN_PROGRESS', N'WAITING_STUDENT'))
+    ),
     CONSTRAINT FK_SupportCases_Campus FOREIGN KEY (CampusId) REFERENCES dbo.Campuses (CampusId),
     CONSTRAINT FK_SupportCases_Service FOREIGN KEY (ServiceId) REFERENCES dbo.Services (ServiceId),
     CONSTRAINT CK_SupportCases_Channel CHECK (Channel IN (N'AI', N'WEB', N'COUNTER')),
@@ -298,7 +307,9 @@ CREATE TABLE dbo.SupportCaseEvents (
             N'STAFF_REPLIED',
             N'STATUS_CHANGED',
             N'REVIEW_APPROVED',
-            N'REVIEW_RETURNED'
+            N'REVIEW_RETURNED',
+            N'HANDOFF_REQUESTED',
+            N'HANDOFF_CANCELLED'
         )
     )
 );

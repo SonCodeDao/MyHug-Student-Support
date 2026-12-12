@@ -74,6 +74,10 @@
             ></span>
           </strong>
           <p
+            th:if="${supportCase.pendingAssignee != null}"
+            th:text="${@portalText.t('Chờ xác nhận bàn giao. Người đang phụ trách vẫn theo dõi yêu cầu của bạn.','A handoff is awaiting confirmation. Your current contact is still responsible for this request.')}"
+          ></p>
+          <p
             th:if="${supportCase.slaDueAt != null}"
             th:text="${@portalText.t('Hạn phản hồi dự kiến: ','Expected response by: ') + #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy · HH:mm')}"
           ></p>

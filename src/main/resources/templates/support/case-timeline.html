@@ -51,6 +51,14 @@
                 th:text="${@portalText.t('Đã chuyển giao yêu cầu','Request transferred')}"
               ></span>
               <span
+                th:case="'HANDOFF_REQUESTED'"
+                th:text="${@portalText.t('Đã gửi đề nghị bàn giao','Handoff requested')}"
+              ></span>
+              <span
+                th:case="'HANDOFF_CANCELLED'"
+                th:text="${@portalText.t('Đã thu hồi đề nghị bàn giao','Handoff cancelled')}"
+              ></span>
+              <span
                 th:case="'STUDENT_REPLIED'"
                 th:text="${@portalText.t('Sinh viên đã phản hồi','Student replied')}"
               ></span>
@@ -83,7 +91,7 @@
           ></p>
           <p
             class="case-event-assignees"
-            th:if="${event.previousAssignee != null or event.newAssignee != null}"
+            th:if="${event.eventType != 'HANDOFF_CANCELLED' and (event.previousAssignee != null or event.newAssignee != null)}"
           >
             <span
               th:if="${event.previousAssignee != null}"

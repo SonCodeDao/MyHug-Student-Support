@@ -126,8 +126,36 @@ public class StaffController {
       HttpServletRequest request,
       RedirectAttributes flash) {
     try {
-      supportCaseService.assign(id, assigneeId, reason, AuthInterceptor.current(request));
-      flash.addFlashAttribute("success", "Đã ghi nhận phân công / chuyển giao yêu cầu.");
+      var updated = supportCaseService.assign(id, assigneeId, reason, AuthInterceptor.current(request));
+      flash.addFlashAttribute(
+          "success",
+          updated.getPendingAssignee() == null
+              ? "Đã phân công yêu cầu."
+              : "Đã gửi bàn giao. Người phụ trách hiện tại vẫn xử lý trong lúc chờ.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:/staff/cases/" + id;
+  }
+
+  @PostMapping("/cases/{id}/handoff/accept")
+  public String acceptHandoff(
+      @PathVariable long id, HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      supportCaseService.acceptHandoff(id, AuthInterceptor.current(request));
+      flash.addFlashAttribute("success", "Bạn đã nhận bàn giao yêu cầu.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:/staff/cases/" + id;
+  }
+
+  @PostMapping("/cases/{id}/handoff/cancel")
+  public String cancelHandoff(
+      @PathVariable long id, HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      supportCaseService.cancelHandoff(id, AuthInterceptor.current(request));
+      flash.addFlashAttribute("success", "Đã thu hồi bàn giao.");
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
     }
@@ -214,6 +242,7 @@ public class StaffController {
   private void populateCaseDetail(long id, SessionUser user, CaseReplyForm replyForm, Model model) {
     var thread = supportCaseService.threadForStaff(id, user);
     model.addAttribute("supportCase", thread.supportCase());
+    model.addAttribute("caseTime", LocalDateTime.now());
     model.addAttribute("messages", thread.messages());
     model.addAttribute("timeline", supportCaseService.timelineForStaff(id, user));
     model.addAttribute("replyForm", replyForm);

@@ -1,12 +1,14 @@
 package edu.myhug.repository;
 
 import edu.myhug.domain.SupportCase;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -14,18 +16,18 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
   @EntityGraph(attributePaths = {"campus", "service"})
   Page<SupportCase> findByStudent_AccountIdOrderByUpdatedAtDesc(Long studentId, Pageable pageable);
 
-  @EntityGraph(attributePaths = {"campus", "service", "assignee"})
+  @EntityGraph(attributePaths = {"campus", "service", "assignee", "pendingAssignee"})
   Page<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
       Long studentId, List<String> statuses, Pageable pageable);
 
   @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
   Page<SupportCase> findByCampus_CampusIdOrderByUpdatedAtDesc(String campusId, Pageable pageable);
 
-  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee", "pendingAssignee"})
   Page<SupportCase> findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(
       String campusId, List<String> statuses, Pageable pageable);
 
-  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee", "pendingAssignee"})
   Page<SupportCase>
       findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
           String campusId, String department, List<String> statuses, Pageable pageable);
@@ -41,15 +43,19 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
   List<SupportCase> findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(
       Long studentId, List<String> statuses);
 
-  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee", "pendingAssignee"})
   Optional<SupportCase> findByCaseIdAndStudent_AccountId(Long caseId, Long studentId);
 
   @EntityGraph(attributePaths = {"assignee"})
   Optional<SupportCase> findByCaseNumberIgnoreCaseAndStudent_AccountId(
       String caseNumber, Long studentId);
 
-  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
+  @EntityGraph(attributePaths = {"student", "campus", "service", "assignee", "pendingAssignee"})
   Optional<SupportCase> findByCaseId(Long caseId);
+
+  @Lock(LockModeType.PESSIMISTIC_WRITE)
+  @Query("select c from SupportCase c where c.caseId = :caseId")
+  Optional<SupportCase> findForUpdate(@Param("caseId") Long caseId);
 
   @EntityGraph(attributePaths = {"student", "campus", "service", "assignee"})
   List<SupportCase> findTop12ByCampus_CampusIdAndStatusInOrderByCreatedAtAsc(

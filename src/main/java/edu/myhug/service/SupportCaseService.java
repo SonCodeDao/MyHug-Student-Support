@@ -31,6 +31,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 @RequiredArgsConstructor
 public class SupportCaseService {
+  private static final int HANDOFF_RESPONSE_HOURS = 4;
   private static final Set<String> VALID_STATUSES =
       Set.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED", "CLOSED");
   private final SupportCaseRepository cases;
@@ -256,10 +257,7 @@ public class SupportCaseService {
   @Transactional
   public SupportCase assign(
       long caseId, Long targetAccountId, String reason, SessionUser supervisor) {
-    SupportCase supportCase =
-        cases
-            .findByCaseId(caseId)
-            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+    SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, supervisor);
     boolean manager = supervisor.hasRole("SUPERVISOR") || supervisor.hasRole("ADMIN");
     Account currentOwner = supportCase.getAssignee();
@@ -297,30 +295,44 @@ public class SupportCaseService {
       throw new IllegalArgumentException(
           "Nhân viên chỉ có thể chuyển giao yêu cầu mình đang phụ trách.");
     LocalDateTime now = LocalDateTime.now();
+    if (previous != null) {
+      if (supportCase.getPendingAssignee() != null
+          && supportCase.getPendingAssignee().getAccountId().equals(targetAccountId)) {
+        throw new IllegalArgumentException("Đang chờ nhân viên này xác nhận bàn giao.");
+      }
+      if (supportCase.getPendingAssignee() != null) {
+        clearHandoff(supportCase, supervisor, "Đã chọn người nhận khác.", now);
+      }
+      supportCase.setPendingAssignee(target);
+      supportCase.setHandoffDueAt(now.plusHours(HANDOFF_RESPONSE_HOURS));
+      supportCase.setUpdatedAt(now);
+      recordEvent(
+          supportCase, accountFor(supervisor), "HANDOFF_REQUESTED", supportCase.getStatus(),
+          supportCase.getStatus(), previous, target, handoff, now);
+      notify(
+          supportCase, target, "Yêu cầu bàn giao " + supportCase.getCaseNumber(),
+          "Mở yêu cầu để xác nhận tiếp nhận.", now);
+      if (!previous.getAccountId().equals(supervisor.accountId())) {
+        notify(
+            supportCase, previous, "Đang chờ bàn giao " + supportCase.getCaseNumber(),
+            "Bạn vẫn phụ trách yêu cầu đến khi " + target.getFullName() + " xác nhận.", now);
+      }
+      return supportCase;
+    }
     supportCase.setAssignee(target);
     supportCase.setUpdatedAt(now);
     supportCase = cases.save(supportCase);
-    String action = previous == null ? "phân công" : "chuyển giao";
     String actorName = supervisor.fullName() == null ? "Giám sát" : supervisor.fullName();
     Conversation conversation = conversationFor(supportCase, now);
-    String previousName = previous == null ? "chưa có người phụ trách" : previous.getFullName();
     append(
         conversation,
         "SYSTEM",
-        actorName
-            + " đã "
-            + action
-            + " yêu cầu từ "
-            + previousName
-            + " cho "
-            + target.getFullName()
-            + ". Lý do: "
-            + handoff,
+        actorName + " đã phân công " + target.getFullName() + ". Lý do: " + handoff,
         now);
     recordEvent(
         supportCase,
         accountFor(supervisor),
-        previous == null ? "ASSIGNED" : "TRANSFERRED",
+        "ASSIGNED",
         supportCase.getStatus(),
         supportCase.getStatus(),
         previous,
@@ -333,13 +345,6 @@ public class SupportCaseService {
         "Bạn được giao yêu cầu " + supportCase.getCaseNumber(),
         "Mở yêu cầu để tiếp nhận và tiếp tục hỗ trợ sinh viên.",
         now);
-    if (previous != null)
-      notify(
-          supportCase,
-          previous,
-          "Đã chuyển yêu cầu " + supportCase.getCaseNumber(),
-          actorName + " đã bàn giao yêu cầu cho " + target.getFullName() + ".",
-          now);
     notify(
         supportCase,
         supportCase.getStudent(),
@@ -347,6 +352,72 @@ public class SupportCaseService {
         "Nhân viên phụ trách yêu cầu của bạn: " + target.getFullName() + ".",
         now);
     return supportCase;
+  }
+
+  @Transactional
+  public void acceptHandoff(long caseId, SessionUser receiver) {
+    SupportCase supportCase = lockCase(caseId);
+    verifyStaffCampus(supportCase, receiver);
+    Account target = supportCase.getPendingAssignee();
+    if (target == null || !target.getAccountId().equals(receiver.accountId())) {
+      throw new IllegalArgumentException("Lượt bàn giao này không còn chờ bạn tiếp nhận.");
+    }
+    if (!target.isActive() || !Set.of("STAFF", "SUPERVISOR").contains(target.getRole())) {
+      throw new IllegalArgumentException("Tài khoản hiện không thể nhận bàn giao.");
+    }
+    Account previous = supportCase.getAssignee();
+    LocalDateTime now = LocalDateTime.now();
+    String previousStatus = supportCase.getStatus();
+    supportCase.setAssignee(target);
+    supportCase.setPendingAssignee(null);
+    supportCase.setHandoffDueAt(null);
+    if ("OPEN".equals(previousStatus)) {
+      supportCase.setStatus("IN_PROGRESS");
+      if (supportCase.getSlaDueAt() == null) supportCase.setSlaDueAt(now.plusHours(8));
+    }
+    supportCase.setUpdatedAt(now);
+    String note = target.getFullName() + " đã nhận bàn giao và phụ trách yêu cầu.";
+    recordEvent(
+        supportCase, target, "TRANSFERRED", previousStatus, supportCase.getStatus(),
+        previous, target, note, now);
+    append(conversationFor(supportCase, now), "SYSTEM", note, now);
+    notify(
+        supportCase, previous, "Đã nhận bàn giao " + supportCase.getCaseNumber(), note, now);
+    notify(
+        supportCase, supportCase.getStudent(),
+        "Đã cập nhật người phụ trách " + supportCase.getCaseNumber(), note, now);
+  }
+
+  @Transactional
+  public void cancelHandoff(long caseId, SessionUser actor) {
+    SupportCase supportCase = lockCase(caseId);
+    verifyStaffCampus(supportCase, actor);
+    if (supportCase.getPendingAssignee() == null) {
+      throw new IllegalArgumentException("Yêu cầu không có bàn giao đang chờ.");
+    }
+    if (!(actor.hasRole("ADMIN") || actor.hasRole("SUPERVISOR")
+        || (actor.hasRole("STAFF") && actor.accountId().equals(supportCase.getAssignee().getAccountId())))) {
+      throw new IllegalArgumentException("Bạn không có quyền thu hồi bàn giao.");
+    }
+    clearHandoff(supportCase, actor, "Đã thu hồi bàn giao. Người phụ trách vẫn tiếp tục xử lý.", LocalDateTime.now());
+  }
+
+  private void clearHandoff(
+      SupportCase supportCase, SessionUser actor, String note, LocalDateTime now) {
+    Account target = supportCase.getPendingAssignee();
+    supportCase.setPendingAssignee(null);
+    supportCase.setHandoffDueAt(null);
+    supportCase.setUpdatedAt(now);
+    recordEvent(
+        supportCase, accountFor(actor), "HANDOFF_CANCELLED", supportCase.getStatus(),
+        supportCase.getStatus(), supportCase.getAssignee(), target, note, now);
+    notify(
+        supportCase, target, "Đã thu hồi bàn giao " + supportCase.getCaseNumber(), note, now);
+  }
+
+  private SupportCase lockCase(long caseId) {
+    return cases.findForUpdate(caseId)
+        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
   }
 
   @Transactional
@@ -358,10 +429,10 @@ public class SupportCaseService {
   public SupportCase replyAsStudent(
       long caseId, String body, List<MultipartFile> uploads, SessionUser student) {
     validateMessage(body, uploads);
-    SupportCase supportCase =
-        cases
-            .findByCaseIdAndStudent_AccountId(caseId, student.accountId())
-            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu của bạn."));
+    SupportCase supportCase = lockCase(caseId);
+    if (!student.accountId().equals(supportCase.getStudent().getAccountId())) {
+      throw new IllegalArgumentException("Không tìm thấy yêu cầu của bạn.");
+    }
     if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
           "Yêu cầu đã kết thúc. Tạo yêu cầu mới nếu bạn vẫn cần hỗ trợ.");
@@ -417,10 +488,7 @@ public class SupportCaseService {
     if (staff.hasRole("DEPARTMENT_MANAGER"))
       throw new IllegalArgumentException(
           "Quản lý duyệt kết quả, không thay nhân viên xử lý và chat với sinh viên.");
-    SupportCase supportCase =
-        cases
-            .findByCaseId(caseId)
-            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+    SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
     if (Set.of("APPROVAL_PENDING", "RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
@@ -493,11 +561,11 @@ public class SupportCaseService {
     if (status.equals("RESOLVED"))
       throw new IllegalArgumentException(
           "Nhân viên gửi kết quả để quản lý duyệt trước khi hoàn tất.");
-    SupportCase supportCase =
-        cases
-            .findByCaseId(caseId)
-            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+    SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
+    if ("APPROVAL_PENDING".equals(status) && supportCase.getPendingAssignee() != null) {
+      throw new IllegalArgumentException("Hãy hoàn tất hoặc thu hồi bàn giao trước khi gửi duyệt.");
+    }
     if (!canTransition(supportCase.getStatus(), status)) {
       throw new IllegalArgumentException(
           "Không thể chuyển từ " + supportCase.getStatus() + " sang " + status + ".");
@@ -608,10 +676,7 @@ public class SupportCaseService {
   @Transactional
   public SupportCase reviewResolution(
       long caseId, String decision, String note, SessionUser reviewer) {
-    SupportCase supportCase =
-        cases
-            .findByCaseId(caseId)
-            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
+    SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, reviewer);
     if (!isReviewer(reviewer))
       throw new IllegalArgumentException(

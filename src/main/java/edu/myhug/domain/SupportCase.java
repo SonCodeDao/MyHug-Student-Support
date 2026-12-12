@@ -36,6 +36,13 @@ public class SupportCase {
   @JoinColumn(name = "AssignedAccountId")
   private Account assignee;
 
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "PendingAssigneeId")
+  private Account pendingAssignee;
+
+  @Column(name = "HandoffDueAt")
+  private LocalDateTime handoffDueAt;
+
   @ManyToOne(fetch = FetchType.LAZY, optional = false)
   @JoinColumn(name = "CampusId", nullable = false)
   private Campus campus;

@@ -31,13 +31,64 @@
         >
       </div>
 
+      <section
+        class="card card-pad workflow-callout"
+        th:if="${supportCase.pendingAssignee != null}"
+      >
+        <h2
+          class="section-title"
+          th:text="${@portalText.t('Chờ xác nhận bàn giao','Waiting for handoff confirmation')}"
+        ></h2>
+        <p>
+          <strong th:text="${supportCase.assignee.fullName}"></strong>
+          <span
+            th:text="${@portalText.t('vẫn phụ trách trong lúc chờ','keeps responsibility while waiting for')}"
+          ></span>
+          <strong th:text="${supportCase.pendingAssignee.fullName}"></strong>.
+        </p>
+        <p class="small muted">
+          <strong
+            th:if="${supportCase.handoffDueAt.isBefore(caseTime)}"
+            th:text="${@portalText.t('Đã quá hạn xác nhận.','Confirmation is overdue.')}"
+          ></strong>
+          <span
+            th:text="${@portalText.t('Hạn xác nhận ','Confirm by ') + #temporals.format(supportCase.handoffDueAt,'dd/MM/yyyy · HH:mm')}"
+          ></span>
+        </p>
+        <div class="button-row">
+          <form
+            th:if="${supportCase.pendingAssignee.accountId == currentUser.accountId}"
+            th:action="@{/staff/cases/{id}/handoff/accept(id=${supportCase.caseId})}"
+            method="post"
+          >
+            <button
+              class="button"
+              type="submit"
+              th:text="${@portalText.t('Nhận bàn giao','Accept handoff')}"
+            ></button>
+          </form>
+          <form
+            th:if="${supportCase.assignee.accountId == currentUser.accountId or currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN')}"
+            th:action="@{/staff/cases/{id}/handoff/cancel(id=${supportCase.caseId})}"
+            method="post"
+          >
+            <button
+              class="button button-secondary"
+              type="submit"
+              th:text="${@portalText.t('Thu hồi bàn giao','Cancel handoff')}"
+            ></button>
+          </form>
+        </div>
+      </section>
+
       <div class="grid grid-2">
         <section
           class="card card-pad"
           th:with="state=${supportCase.status},
                    owner=${supportCase.assignee != null and supportCase.assignee.accountId == currentUser.accountId},
                    canAccept=${state == 'OPEN' and (owner or supportCase.assignee == null)},
-                   canSubmit=${owner and (state == 'IN_PROGRESS' or state == 'WAITING_STUDENT')},
+                   canResume=${owner and state == 'WAITING_STUDENT'},
+                   canSubmit=${owner and supportCase.pendingAssignee == null and (state == 'IN_PROGRESS' or state == 'WAITING_STUDENT')},
                    canClose=${state == 'RESOLVED' and (currentUser.hasRole('SUPERVISOR') or currentUser.hasRole('ADMIN'))}"
         >
           <div class="case-status-heading">
@@ -83,7 +134,7 @@
             ></dd>
           </dl>
           <form
-            th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER') and (canAccept or canSubmit or canClose)}"
+            th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER') and (canAccept or canResume or canSubmit or canClose)}"
             th:action="@{/staff/cases/{id}/status(id=${supportCase.caseId})}"
             method="post"
             class="form-grid case-status-form"
@@ -107,7 +158,7 @@
                 type="submit"
                 name="status"
                 value="IN_PROGRESS"
-                th:if="${(canSubmit and state == 'WAITING_STUDENT') or canClose}"
+                th:if="${canResume or canClose}"
                 th:text="${state == 'RESOLVED' ? @portalText.t('Mở lại','Reopen') : @portalText.t('Tiếp tục xử lý','Resume processing')}"
               ></button>
               <button
@@ -252,7 +303,9 @@
         ></h2>
         <p
           class="muted"
-          th:text="${@portalText.t('Chỉ nhân viên cùng cơ sở nhận được yêu cầu. Bản ghi bàn giao sẽ xuất hiện trong cuộc trao đổi và người liên quan sẽ được thông báo.','Only staff at this campus can receive the request. The handoff is recorded in the conversation and the people involved are notified.')}"
+          th:text="${supportCase.assignee == null
+            ? @portalText.t('Chọn nhân viên cùng cơ sở để phân công yêu cầu.','Assign the request to a staff member at this campus.')
+            : @portalText.t('Chọn người nhận cùng cơ sở. Người đang phụ trách tiếp tục xử lý cho tới khi bên nhận xác nhận. Chọn người mới sẽ thu hồi lượt đang chờ.','Choose a recipient at this campus. The current owner stays responsible until acceptance. Choosing another person cancels the pending handoff.')}"
         ></p>
         <form
           th:action="@{/staff/cases/{id}/assign(id=${supportCase.caseId})}"
@@ -276,7 +329,7 @@
               <option
                 th:each="person : ${assignableStaff}"
                 th:value="${person.accountId}"
-                th:if="${supportCase.assignee == null or person.accountId != supportCase.assignee.accountId}"
+                th:if="${(supportCase.assignee == null or person.accountId != supportCase.assignee.accountId) and (supportCase.pendingAssignee == null or person.accountId != supportCase.pendingAssignee.accountId)}"
                 th:text="${person.fullName + ' · ' + (person.role == 'SUPERVISOR' ? @portalText.t('Giám sát','Supervisor') : @portalText.t('Nhân viên','Staff'))}"
               ></option>
             </select>
