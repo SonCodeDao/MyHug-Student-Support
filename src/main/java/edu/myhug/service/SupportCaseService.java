@@ -875,15 +875,8 @@ public class SupportCaseService {
   }
 
   private void verifyStaffCampus(SupportCase supportCase, SessionUser user) {
-    if (user.hasRole("ADMIN")) return;
-    if (!(user.hasRole("STAFF") || user.hasRole("SUPERVISOR") || user.hasRole("DEPARTMENT_MANAGER"))
-        || user.campusId() == null
-        || !user.campusId().equals(supportCase.getCampus().getCampusId())) {
-      throw new IllegalArgumentException("Yêu cầu thuộc cơ sở khác hoặc vai trò không phù hợp.");
-    }
-    if (user.hasRole("DEPARTMENT_MANAGER") && !departmentMatches(supportCase, user)) {
-      throw new IllegalArgumentException(
-          "Yêu cầu thuộc phòng ban khác với quyền quản lý của tài khoản.");
+    if (!SupportCaseAccess.canRead(supportCase, user)) {
+      throw new IllegalArgumentException("Bạn không có quyền truy cập yêu cầu này.");
     }
   }
 

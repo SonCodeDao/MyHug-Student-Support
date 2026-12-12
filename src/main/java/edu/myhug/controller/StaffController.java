@@ -56,7 +56,9 @@ public class StaffController {
     List<String> openStatuses = List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT");
     model.addAttribute(
         "openCaseCount",
-        user.hasRole("DEPARTMENT_MANAGER")
+        user.hasRole("STAFF")
+            ? cases.findVisibleToStaff(campusId, user.accountId(), openStatuses, PageRequest.of(0, 1)).getTotalElements()
+            : user.hasRole("DEPARTMENT_MANAGER")
             ? cases.countByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusIn(
                 campusId, user.department() == null ? "" : user.department(), openStatuses)
             : cases.countByCampus_CampusIdAndStatusIn(campusId, openStatuses));
@@ -67,7 +69,9 @@ public class StaffController {
             : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED");
     model.addAttribute(
         "cases",
-        user.hasRole("DEPARTMENT_MANAGER")
+        user.hasRole("STAFF")
+            ? cases.findVisibleToStaff(campusId, user.accountId(), statuses, PageRequest.of(0, 30))
+            : user.hasRole("DEPARTMENT_MANAGER")
             ? cases
                 .findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(
                     campusId,
@@ -180,8 +184,12 @@ public class StaffController {
 
   @GetMapping("/cases/{id}")
   public String caseDetail(@PathVariable long id, HttpServletRequest request, Model model) {
-    populateCaseDetail(id, AuthInterceptor.current(request), new CaseReplyForm(), model);
-    return "staff/case-detail";
+    try {
+      populateCaseDetail(id, AuthInterceptor.current(request), new CaseReplyForm(), model);
+      return "staff/case-detail";
+    } catch (IllegalArgumentException denied) {
+      return "redirect:/access-denied";
+    }
   }
 
   @PostMapping("/cases/{id}/reply")

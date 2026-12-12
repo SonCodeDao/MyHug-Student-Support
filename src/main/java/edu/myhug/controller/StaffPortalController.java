@@ -49,6 +49,7 @@ public class StaffPortalController {
     var visible =
         all.stream()
             .filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus()))
+            .filter(a -> !user.hasRole("STAFF") || ApplicationService.visibleInStaffInbox(a, user))
             .filter(a -> !manager || belongsToDepartment(a, user.department()))
             .toList();
     model.addAttribute(

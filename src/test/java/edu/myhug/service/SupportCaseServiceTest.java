@@ -13,6 +13,27 @@ import org.junit.jupiter.api.Test;
 
 class SupportCaseServiceTest {
   @Test
+  void onlyAssignedStaffAndPendingRecipientCanReadAnAssignedCase() {
+    var f = new Fixture();
+    var owner = f.account(2L, "Owner", "STAFF", "cs1");
+    var receiver = f.account(3L, "Receiver", "STAFF", "cs1");
+    var other = new SessionUser(4L, "other", "Other staff", "STAFF", "cs1");
+    var ownerUser = new SessionUser(2L, "owner", "Owner", "STAFF", "cs1");
+    var receiverUser = new SessionUser(3L, "receiver", "Receiver", "STAFF", "cs1");
+    assertDoesNotThrow(() -> f.service.threadForStaff(10L, other));
+    f.supportCase.setAssignee(owner);
+    f.supportCase.setStatus("IN_PROGRESS");
+    assertThrows(IllegalArgumentException.class, () -> f.service.threadForStaff(10L, other));
+    assertThrows(IllegalArgumentException.class, () -> f.service.timelineForStaff(10L, other));
+    assertDoesNotThrow(() -> f.service.threadForStaff(10L, ownerUser));
+    f.supportCase.setPendingAssignee(receiver);
+    assertDoesNotThrow(() -> f.service.threadForStaff(10L, receiverUser));
+    f.service.acceptHandoff(10L, receiverUser);
+    assertThrows(IllegalArgumentException.class, () -> f.service.threadForStaff(10L, ownerUser));
+    assertDoesNotThrow(() -> f.service.threadForStaff(10L, receiverUser));
+  }
+
+  @Test
   void supervisorCanAssignAnUnownedRequestImmediately() {
     var f = new Fixture();
     var target = f.account(3L, "Receiving Staff", "STAFF", "cs1");

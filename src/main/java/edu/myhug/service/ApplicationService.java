@@ -90,7 +90,10 @@ public class ApplicationService {
                         text.t("Không tìm thấy hồ sơ.", "Application not found.")));
     boolean student = user.hasRole("STUDENT") && item.getStudentId().equals(user.accountId());
     boolean sameCampus = item.getCampusId().equals(user.campusId());
-    boolean staff = (user.hasRole("STAFF") || user.hasRole("SUPERVISOR")) && sameCampus;
+    boolean staff =
+        sameCampus
+            && (user.hasRole("SUPERVISOR")
+                || (user.hasRole("STAFF") && visibleInStaffInbox(item, user)));
     boolean departmentManager =
         user.hasRole("DEPARTMENT_MANAGER")
             && sameCampus
@@ -107,6 +110,11 @@ public class ApplicationService {
         "Bạn không có quyền xem hồ sơ này.",
         "You cannot access this application.");
     return item;
+  }
+
+  public static boolean visibleInStaffInbox(StudentApplication item, SessionUser user) {
+    return java.util.Objects.equals(item.getAssigneeId(), user.accountId())
+        || (item.getAssigneeId() == null && "SUBMITTED".equals(item.getStatus()));
   }
 
   @Transactional

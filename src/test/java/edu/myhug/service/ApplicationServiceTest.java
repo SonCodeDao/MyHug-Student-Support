@@ -289,6 +289,7 @@ class ApplicationServiceTest {
   void internalNoteDoesNotNotifyTheStudent() {
     var f = new Fixture();
     f.item.setStatus("REVIEWING");
+    f.item.setAssigneeId(f.staff.accountId());
     f.service.review(10L, "NOTE", "A private note for staff", f.staff);
     var captured = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
     verify(f.events).save(captured.capture());

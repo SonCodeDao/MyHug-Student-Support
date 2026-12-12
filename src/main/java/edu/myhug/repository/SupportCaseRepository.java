@@ -27,6 +27,20 @@ public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> 
   Page<SupportCase> findByCampus_CampusIdAndStatusInOrderByUpdatedAtDesc(
       String campusId, List<String> statuses, Pageable pageable);
 
+  @EntityGraph(attributePaths = {"student", "service", "assignee", "pendingAssignee"})
+  @Query("""
+      select c from SupportCase c
+      left join c.assignee owner
+      left join c.pendingAssignee recipient
+      where c.campus.campusId = :campus and c.status in :statuses
+      and ((owner is null and c.status = 'OPEN') or owner.accountId = :staffId
+           or recipient.accountId = :staffId)
+      order by c.updatedAt desc
+      """)
+  Page<SupportCase> findVisibleToStaff(
+      @Param("campus") String campus, @Param("staffId") Long staffId,
+      @Param("statuses") List<String> statuses, Pageable pageable);
+
   @EntityGraph(attributePaths = {"student", "campus", "service", "assignee", "pendingAssignee"})
   Page<SupportCase>
       findByCampus_CampusIdAndService_DepartmentIgnoreCaseAndStatusInOrderByUpdatedAtDesc(

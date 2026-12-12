@@ -248,7 +248,9 @@
             </h2>
             <p
               class="muted small"
-              th:text="#{staff.onlineRequestsHelp}"
+              th:text="${currentUser.hasRole('STAFF')
+                ? @portalText.t('Yêu cầu bạn phụ trách, bàn giao gửi đến bạn và yêu cầu mới chưa có người nhận.','Your assigned requests, incoming handoffs, and unassigned new requests.')
+                : #messages.msg('staff.onlineRequestsHelp')}"
             >
               Mở yêu cầu để xem trao đổi và phản hồi.
             </p>
