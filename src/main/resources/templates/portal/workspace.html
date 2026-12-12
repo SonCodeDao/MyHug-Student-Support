@@ -206,7 +206,7 @@
       >
         <h2
           class="section-title"
-          th:text="${@portalText.t('Lịch tư vấn tại cơ sở','Campus appointments')}"
+          th:text="${currentUser.hasRole('STAFF') ? @portalText.t('Lịch tư vấn của bạn','Your appointments') : @portalText.t('Lịch tư vấn tại cơ sở','Campus appointments')}"
         ></h2>
         <div class="portal-stack">
           <article
@@ -247,8 +247,8 @@
                 th:text="${@portalText.status(b.status)}"
               ></span>
               <form
-                th:if="${b.status == 'BOOKED' and !s.startsAt.isAfter(T(java.time.LocalDateTime).now())}"
-                th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/appointments/' + b.appointmentId + '/outcome'}"
+                th:if="${recordableAppointments.contains(b.appointmentId)}"
+                th:action="@{/staff/appointments/{id}/outcome(id=${b.appointmentId})}"
                 method="post"
                 class="portal-stack"
               >

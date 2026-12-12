@@ -99,15 +99,18 @@ public class StaffPortalController {
         slots.findAll().stream()
             .collect(Collectors.toMap(AppointmentSlot::getSlotId, Function.identity()));
     model.addAttribute("slotMap", slotMap);
-    model.addAttribute(
-        "bookings",
-        appointments.findAll().stream()
-            .filter(
-                a ->
-                    user.hasRole("ADMIN")
-                        || slotMap.get(a.getSlotId()).getCampusId().equals(user.campusId()))
-            .sorted(Comparator.comparing(StudentAppointment::getCreatedAt).reversed())
-            .toList());
+    var bookings = appointments.findAll().stream()
+        .filter(a -> AppointmentService.canViewBooking(slotMap.get(a.getSlotId()), user))
+        .sorted(Comparator.comparing(StudentAppointment::getCreatedAt).reversed())
+        .toList();
+    model.addAttribute("bookings", bookings);
+    var now = java.time.LocalDateTime.now();
+    model.addAttribute("recordableAppointments", bookings.stream()
+        .filter(a -> "BOOKED".equals(a.getStatus()))
+        .filter(a -> AppointmentService.canRecordOutcome(slotMap.get(a.getSlotId()), user))
+        .filter(a -> !slotMap.get(a.getSlotId()).getStartsAt().isAfter(now))
+        .map(StudentAppointment::getAppointmentId)
+        .collect(Collectors.toSet()));
     model.addAttribute("status", status);
     model.addAttribute("q", q);
     model.addAttribute("owner", owner);
@@ -182,7 +185,7 @@ public class StaffPortalController {
     return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
   }
 
-  @PostMapping({"/staff/appointments/{id}/outcome", "/admin/appointments/{id}/outcome"})
+  @PostMapping("/staff/appointments/{id}/outcome")
   public String outcome(
       @PathVariable Long id,
       @RequestParam String status,

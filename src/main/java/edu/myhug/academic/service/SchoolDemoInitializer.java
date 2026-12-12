@@ -42,19 +42,19 @@ public class SchoolDemoInitializer implements CommandLineRunner {
   public void run(String... args) {
     seedCatalog();
     seedSections();
-    var primary = accounts.findByUsernameIgnoreCase("demo.student").orElseThrow();
+    var primary = accounts.findByUsernameIgnoreCase("an.demo").orElseThrow();
     var secondary =
         accounts
-            .findByUsernameIgnoreCase("demo.student2")
+            .findByUsernameIgnoreCase("vy.demo")
             .orElseGet(
                 () -> {
                   var account = new Account();
-                  account.setUsername("demo.student2");
+                  account.setUsername("vy.demo");
                   account.setFullName("Lê Thảo Vy");
                   account.setEmail("vy.demo@myhug.example");
                   account.setStudentId("SV20260002");
                   account.setBirthYear((short) 2006);
-                  account.setPasswordHash(passwords.encode("student123"));
+                  account.setPasswordHash(passwords.encode("123"));
                   account.setRole("STUDENT");
                   account.setCampus(campuses.findById("cs2").orElseThrow());
                   account.setCreatedAt(LocalDateTime.now());

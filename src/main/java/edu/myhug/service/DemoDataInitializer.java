@@ -17,6 +17,20 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class DemoDataInitializer implements CommandLineRunner {
   private static final String PLACEHOLDER_HASH = "BOOTSTRAP_BCRYPT_HASH";
+  static final java.util.Map<String, String> DEMO_USERNAMES =
+      java.util.Map.ofEntries(
+          java.util.Map.entry("demo.student", "an.demo"),
+          java.util.Map.entry("demo.student2", "vy.demo"),
+          java.util.Map.entry("sv20260003", "minhanh.demo"),
+          java.util.Map.entry("sv20260004", "phamanh.demo"),
+          java.util.Map.entry("sv20260005", "hoanganh.demo"),
+          java.util.Map.entry("demo.staff", "nam.demo"),
+          java.util.Map.entry("demo.staff.affairs", "tram.demo"),
+          java.util.Map.entry("demo.staff.finance", "khang.demo"),
+          java.util.Map.entry("demo.staff.exams", "linh.demo"),
+          java.util.Map.entry("demo.manager-affairs", "thu.demo"),
+          java.util.Map.entry("demo.supervisor", "quynhanh.demo"),
+          java.util.Map.entry("demo.admin", "phuong.demo"));
   private final AccountRepository accounts;
   private final CampusRepository campuses;
   private final PasswordEncoder passwordEncoder;
@@ -24,9 +38,19 @@ public class DemoDataInitializer implements CommandLineRunner {
   @Override
   @Transactional
   public void run(String... args) {
+    DEMO_USERNAMES.forEach((oldName, newName) ->
+        accounts.findByUsernameIgnoreCase(oldName).filter(Account::isActive).ifPresent(account -> {
+          if (accounts.existsByUsernameIgnoreCase(newName)) {
+            throw new IllegalStateException("Tên đăng nhập demo bị trùng: " + newName);
+          }
+          account.setUsername(newName);
+          account.setPasswordHash(passwordEncoder.encode("123"));
+          accounts.save(account);
+        }));
+
     seedAccount(
-        "demo.student",
-        "student123",
+        "an.demo",
+        "123",
         "Nguyễn Minh An",
         "student@myhug.demo",
         "0900000001",
@@ -35,8 +59,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "STUDENT",
         "cs1");
     seedAccount(
-        "demo.staff",
-        "staff123",
+        "nam.demo",
+        "123",
         "Trần Hoàng Nam",
         "staff@myhug.demo",
         "0900000002",
@@ -46,8 +70,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
-        "demo.staff.affairs",
-        "staff123",
+        "tram.demo",
+        "123",
         "Nguyễn Bảo Trâm",
         "staff.affairs@myhug.demo",
         "0900000015",
@@ -57,8 +81,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
-        "demo.staff.finance",
-        "staff123",
+        "khang.demo",
+        "123",
         "Võ Minh Khang",
         "staff.finance@myhug.demo",
         "0900000016",
@@ -68,8 +92,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
-        "demo.staff.exams",
-        "staff123",
+        "linh.demo",
+        "123",
         "Đặng Ngọc Linh",
         "staff.exams@myhug.demo",
         "0900000017",
@@ -79,8 +103,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
-        "demo.supervisor",
-        "supervisor123",
+        "quynhanh.demo",
+        "123",
         "Phạm Quỳnh Anh",
         "supervisor@myhug.demo",
         "0900000004",
@@ -89,8 +113,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "SUPERVISOR",
         "cs1");
     seedAccount(
-        "demo.manager-affairs",
-        "manager123",
+        "thu.demo",
+        "123",
         "Trần Minh Thư",
         "manager.affairs@myhug.demo",
         "0900000012",
@@ -100,8 +124,8 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
-        "demo.admin",
-        "admin123",
+        "phuong.demo",
+        "123",
         "Lê Thu Phương",
         "admin@myhug.demo",
         "0900000003",

@@ -209,14 +209,14 @@ public class PortalDemoInitializer implements CommandLineRunner {
   }
 
   private void seedApplications() {
-    var student = accounts.findByUsernameIgnoreCase("demo.student").orElse(null);
-    var academicStaff = accounts.findByUsernameIgnoreCase("demo.staff").orElse(null);
+    var student = accounts.findByUsernameIgnoreCase("an.demo").orElse(null);
+    var academicStaff = accounts.findByUsernameIgnoreCase("nam.demo").orElse(null);
     var affairsStaff =
-        accounts.findByUsernameIgnoreCase("demo.staff.affairs").orElse(academicStaff);
+        accounts.findByUsernameIgnoreCase("tram.demo").orElse(academicStaff);
     var financeStaff =
-        accounts.findByUsernameIgnoreCase("demo.staff.finance").orElse(academicStaff);
-    var examStaff = accounts.findByUsernameIgnoreCase("demo.staff.exams").orElse(academicStaff);
-    var manager = accounts.findByUsernameIgnoreCase("demo.manager-affairs").orElse(null);
+        accounts.findByUsernameIgnoreCase("khang.demo").orElse(academicStaff);
+    var examStaff = accounts.findByUsernameIgnoreCase("linh.demo").orElse(academicStaff);
+    var manager = accounts.findByUsernameIgnoreCase("thu.demo").orElse(null);
     if (student == null || academicStaff == null || manager == null || student.getCampus() == null) {
       return;
     }
@@ -457,7 +457,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
   }
 
   private void seedExampleDocuments() {
-    var student = accounts.findByUsernameIgnoreCase("demo.student").orElse(null);
+    var student = accounts.findByUsernameIgnoreCase("an.demo").orElse(null);
     if (student == null) return;
     for (var item : applications.findByStudentIdOrderByUpdatedAtDesc(student.getAccountId())) {
       if (!item.getReference().startsWith("MH-DEMO-HS-") || item.getStatus().equals("DRAFT"))

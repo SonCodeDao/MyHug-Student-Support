@@ -140,10 +140,9 @@ public class AppointmentService {
             .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy lịch hẹn."));
     var slot = slots.findById(item.getSlotId()).orElseThrow();
     require(
-        !user.hasRole("STUDENT")
-            && (user.hasRole("ADMIN") || slot.getCampusId().equals(user.campusId())),
-        "Không có quyền cập nhật lịch này.",
-        "You cannot update this appointment.");
+        canRecordOutcome(slot, user),
+        "Chỉ nhân viên được ghi tên trên lịch hẹn mới có thể ghi nhận kết quả.",
+        "Only the assigned advisor can record the outcome.");
     require(
         item.getStatus().equals("BOOKED") && Set.of("COMPLETED", "NO_SHOW").contains(status),
         "Trạng thái lịch không hợp lệ.",
@@ -165,6 +164,21 @@ public class AppointmentService {
         text.t("Cập nhật kết quả tư vấn", "Appointment outcome updated"),
         outcome,
         "/student/appointments");
+  }
+
+  public static boolean canRecordOutcome(AppointmentSlot slot, SessionUser user) {
+    return slot != null
+        && (user.hasRole("STAFF") || user.hasRole("SUPERVISOR"))
+        && java.util.Objects.equals(slot.getStaffId(), user.accountId())
+        && java.util.Objects.equals(slot.getCampusId(), user.campusId());
+  }
+
+  public static boolean canViewBooking(AppointmentSlot slot, SessionUser user) {
+    return slot != null
+        && (user.hasRole("ADMIN")
+            || (user.hasRole("SUPERVISOR")
+                && java.util.Objects.equals(slot.getCampusId(), user.campusId()))
+            || canRecordOutcome(slot, user));
   }
 
   @Transactional

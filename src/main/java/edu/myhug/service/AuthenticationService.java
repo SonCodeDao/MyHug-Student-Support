@@ -3,6 +3,8 @@ package edu.myhug.service;
 import edu.myhug.repository.AccountRepository;
 import edu.myhug.web.SessionUser;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthenticationService {
   private final AccountRepository accounts;
   private final PasswordEncoder passwordEncoder;
+  private final Environment environment;
 
   @Transactional(readOnly = true)
   public SessionUser authenticate(String username, String password) {
@@ -19,7 +22,11 @@ public class AuthenticationService {
         .findByUsernameIgnoreCase(username.trim())
         .filter(
             account ->
-                account.isActive() && passwordEncoder.matches(password, account.getPasswordHash()))
+                account.isActive()
+                    && (environment.acceptsProfiles(Profiles.of("local"))
+                        || !DemoDataInitializer.DEMO_USERNAMES.containsValue(
+                            account.getUsername().toLowerCase(java.util.Locale.ROOT)))
+                    && passwordEncoder.matches(password, account.getPasswordHash()))
         .map(
             account ->
                 new SessionUser(

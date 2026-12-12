@@ -51,6 +51,7 @@ class AppointmentServiceTest {
   @Test
   void anAppointmentCannotBeMarkedCompleteBeforeItStarts() {
     var f = new Fixture();
+    f.slot.setStaffId(3L);
     var b = new StudentAppointment();
     b.setAppointmentId(20L);
     b.setSlotId(10L);
@@ -65,6 +66,28 @@ class AppointmentServiceTest {
                 "COMPLETED",
                 "Appointment completed successfully",
                 new SessionUser(3L, "staff", "Staff", "STAFF", "cs1")));
+  }
+
+  @Test
+  void onlyAssignedAdvisorCanUpdateAPastBooking() {
+    var f = new Fixture();
+    f.slot.setStaffId(3L);
+    f.slot.setStartsAt(LocalDateTime.now().minusHours(1));
+    var booking = new StudentAppointment();
+    booking.setAppointmentId(20L);
+    booking.setSlotId(10L);
+    booking.setStudentId(1L);
+    booking.setStatus("BOOKED");
+    when(f.appointments.findById(20L)).thenReturn(Optional.of(booking));
+    when(f.slots.findById(10L)).thenReturn(Optional.of(f.slot));
+    var coworker = new SessionUser(4L, "other", "Other", "STAFF", "cs1");
+    var advisor = new SessionUser(3L, "advisor", "Advisor", "STAFF", "cs1");
+    assertFalse(AppointmentService.canViewBooking(f.slot, coworker));
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.outcome(20L, "COMPLETED", "A valid consultation note", coworker));
+    assertEquals("BOOKED", booking.getStatus());
+    f.service.outcome(20L, "COMPLETED", "A valid consultation note", advisor);
+    assertEquals("COMPLETED", booking.getStatus());
   }
 
   @Test
