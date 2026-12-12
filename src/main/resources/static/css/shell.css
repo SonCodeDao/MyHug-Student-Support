@@ -292,7 +292,7 @@ body:has(.app-sidebar) .button {
   font-size: 13px;
   color: var(--muted);
 }
-.dashboard-columns .compact-notification p {
+.school-day-column .compact-notification p {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
