@@ -224,7 +224,6 @@ public class StaffPortalController {
       @RequestParam String category,
       @RequestParam String description,
       @RequestParam String requirements,
-      @RequestParam String department,
       @RequestParam int processingDays,
       @RequestParam(defaultValue = "") String fieldsSpec,
       @RequestParam(defaultValue = "false") boolean active,
@@ -239,8 +238,6 @@ public class StaffPortalController {
           || description.length() > 1200
           || requirements.isBlank()
           || requirements.length() > 1200
-          || department.isBlank()
-          || department.length() > 100
           || processingDays < 1
           || processingDays > 30)
         throw new IllegalArgumentException(
@@ -271,7 +268,7 @@ public class StaffPortalController {
       item.setCategory(category.trim());
       item.setDescription(description.trim());
       item.setRequirements(requirements.trim());
-      item.setDepartment(department.trim());
+      item.setDepartment("Phòng công tác sinh viên");
       item.setProcessingDays(processingDays);
       item.setActive(active);
       procedures.save(item);

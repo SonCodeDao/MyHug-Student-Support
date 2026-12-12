@@ -180,6 +180,7 @@ public class AdminController {
       service.setServiceId(serviceId.trim());
       service.setName(name.trim());
       service.setCategory(category.trim());
+      service.setDepartment("Phòng công tác sinh viên");
       service.setDescription(description.trim());
       service.setAverageMinutes(averageMinutes);
       service.setOnlineAvailable(onlineAvailable);

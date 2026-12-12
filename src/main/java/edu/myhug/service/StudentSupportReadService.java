@@ -53,7 +53,7 @@ public class StudentSupportReadService {
     var byId = new HashMap<String, ProcedureDefinition>();
     allDefinitions.forEach(p -> byId.put(p.getProcedureId(), p));
     if (intent == SchoolQuestionPolicy.Intent.PROCEDURES) {
-      var active = rank(allDefinitions.stream().filter(ProcedureDefinition::isActive).toList(), q);
+      var active = rank(allDefinitions, q).stream().filter(ProcedureDefinition::isActive).toList();
       text.append("**Thủ tục và nơi thực hiện**\n\n");
       for (var p : active.stream().limit(3).toList()) {
         text.append("- **")

@@ -35,16 +35,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         "STUDENT",
         "cs1");
     seedAccount(
-        "demo.lecturer",
-        "lecturer123",
-        "ThS. Vũ Minh Khoa",
-        "lecturer@myhug.demo",
-        "0900000020",
-        null,
-        null,
-        "LECTURER",
-        "cs1");
-    seedAccount(
         "demo.staff",
         "staff123",
         "Trần Hoàng Nam",
@@ -54,7 +44,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         null,
         "STAFF",
         "cs1",
-        "Phòng đào tạo");
+        "Phòng công tác sinh viên");
     seedAccount(
         "demo.staff.affairs",
         "staff123",
@@ -76,7 +66,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         null,
         "STAFF",
         "cs1",
-        "Phòng tài chính");
+        "Phòng công tác sinh viên");
     seedAccount(
         "demo.staff.exams",
         "staff123",
@@ -87,7 +77,7 @@ public class DemoDataInitializer implements CommandLineRunner {
         null,
         "STAFF",
         "cs1",
-        "Phòng khảo thí");
+        "Phòng công tác sinh viên");
     seedAccount(
         "demo.supervisor",
         "supervisor123",
@@ -99,17 +89,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         "SUPERVISOR",
         "cs1");
     seedAccount(
-        "demo.manager",
-        "manager123",
-        "Nguyễn Thu Hà",
-        "manager.academic@myhug.demo",
-        "0900000011",
-        null,
-        null,
-        "DEPARTMENT_MANAGER",
-        "cs1",
-        "Phòng đào tạo");
-    seedAccount(
         "demo.manager-affairs",
         "manager123",
         "Trần Minh Thư",
@@ -120,28 +99,6 @@ public class DemoDataInitializer implements CommandLineRunner {
         "DEPARTMENT_MANAGER",
         "cs1",
         "Phòng công tác sinh viên");
-    seedAccount(
-        "demo.manager-finance",
-        "manager123",
-        "Phạm Quốc Bảo",
-        "manager.finance@myhug.demo",
-        "0900000013",
-        null,
-        null,
-        "DEPARTMENT_MANAGER",
-        "cs1",
-        "Phòng tài chính");
-    seedAccount(
-        "demo.manager-exams",
-        "manager123",
-        "Lê Hoàng Yến",
-        "manager.exams@myhug.demo",
-        "0900000014",
-        null,
-        null,
-        "DEPARTMENT_MANAGER",
-        "cs1",
-        "Phòng khảo thí");
     seedAccount(
         "demo.admin",
         "admin123",

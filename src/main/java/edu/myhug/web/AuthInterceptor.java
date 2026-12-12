@@ -38,7 +38,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         || inArea(path, "/staff/academic-changes")
         || inArea(path, "/staff/academic-schedule")
         || inArea(path, "/lecturer")
-        || inArea(path, "/ops/simulator")) {
+        || inArea(path, "/ops/simulator")
+        || inArea(path, "/admin/school")
+        || (inArea(path, "/university") && !inArea(path, "/university/map"))) {
       request.setAttribute(REQUEST_ACCESS_RESULT, "BLOCKED");
       response.sendError(HttpServletResponse.SC_NOT_FOUND);
       return false;

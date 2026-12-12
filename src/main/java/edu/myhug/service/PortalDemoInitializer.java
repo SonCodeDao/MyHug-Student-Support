@@ -36,7 +36,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
             + " chính.",
         "Ảnh thẻ sinh viên hoặc giấy tờ định danh;Giấy tờ liên quan đến mục đích xác nhận"
             + " (nếu có)",
-        "Phòng đào tạo",
+        "Phòng công tác sinh viên",
         2);
     seed(
         "cap-lai-the",
@@ -52,7 +52,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Học vụ",
         "Gửi đề nghị bảo lưu, thời gian dự kiến và lý do để nhà trường xem xét.",
         "Đơn đề nghị có chữ ký;Giấy tờ chứng minh lý do bảo lưu",
-        "Phòng đào tạo",
+        "Phòng công tác sinh viên",
         7);
     seed(
         "gia-han",
@@ -60,7 +60,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Tài chính",
         "Đề nghị gia hạn và trình bày kế hoạch hoàn thành nghĩa vụ học phí.",
         "Đơn đề nghị gia hạn;Tài liệu liên quan đến hoàn cảnh",
-        "Phòng tài chính",
+        "Phòng công tác sinh viên",
         3);
     seed(
         "phuc-khao",
@@ -68,7 +68,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Khảo thí",
         "Ghi rõ môn học, kỳ thi và nội dung cần kiểm tra lại theo hướng dẫn mô phỏng.",
         "Thông tin kết quả môn học;Đơn đề nghị phúc khảo",
-        "Phòng khảo thí",
+        "Phòng công tác sinh viên",
         5);
     seed(
         "phan-anh",
@@ -80,10 +80,10 @@ public class PortalDemoInitializer implements CommandLineRunner {
         3);
     seed("xac-nhan-thuc-tap", "Xin giấy giới thiệu thực tập", "Giấy tờ",
         "Đề nghị cấp giấy giới thiệu gửi đơn vị tiếp nhận thực tập.",
-        "Tên và địa chỉ đơn vị;Thời gian dự kiến thực tập", "Phòng đào tạo", 3);
+        "Tên và địa chỉ đơn vị;Thời gian dự kiến thực tập", "Phòng công tác sinh viên", 3);
     seed("cap-ban-sao", "Xin bản sao giấy tờ đã cấp", "Giấy tờ",
         "Ghi rõ giấy tờ đã cấp và mục đích xin lại bản sao.",
-        "Mã hồ sơ cũ nếu còn;Thông tin về giấy tờ cần sao", "Phòng đào tạo", 3);
+        "Mã hồ sơ cũ nếu còn;Thông tin về giấy tờ cần sao", "Phòng công tác sinh viên", 3);
     seed("dieu-chinh-thong-tin", "Điều chỉnh thông tin sinh viên", "Hồ sơ cá nhân",
         "Gửi thông tin đang sai và nội dung đề nghị cập nhật.",
         "Giấy tờ chứng minh thông tin đúng;Mô tả nội dung cần điều chỉnh",
@@ -97,10 +97,10 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Phòng công tác sinh viên", 5);
     seed("xac-nhan-thu-phi", "Xin xác nhận khoản đã đóng", "Tài chính",
         "Đề nghị xác nhận khoản thanh toán để bổ sung hồ sơ.",
-        "Ngày và khoản thanh toán;Biên nhận hoặc mã giao dịch nếu có", "Phòng tài chính", 3);
+        "Ngày và khoản thanh toán;Biên nhận hoặc mã giao dịch nếu có", "Phòng công tác sinh viên", 3);
     seed("xac-nhan-du-thi", "Xin xác nhận đã dự thi", "Khảo thí",
         "Cung cấp thông tin để bộ phận khảo thí đối chiếu ca thi.",
-        "Tên môn và ngày thi;Thông tin ca thi nếu có", "Phòng khảo thí", 3);
+        "Tên môn và ngày thi;Thông tin ca thi nếu có", "Phòng công tác sinh viên", 3);
     seed("ho-tro-tai-khoan", "Yêu cầu hỗ trợ tài khoản sinh viên", "Hỗ trợ sinh viên",
         "Mô tả tình trạng đăng nhập hoặc lỗi sử dụng tài khoản trường.",
         "Tên đăng nhập;Thông báo lỗi nếu có. Không gửi mật khẩu.",
@@ -139,10 +139,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
           slot.setStaffId(staff.getAccountId());
           slot.setCampusId(staff.getCampus().getCampusId());
           slot.setAdvisorName(staff.getFullName());
-          slot.setTopic(
-              staff.getRole().equals("SUPERVISOR")
-                  ? "Lộ trình học tập và nghề nghiệp"
-                  : "Thủ tục và hỗ trợ sinh viên");
+          slot.setTopic("Thủ tục và hỗ trợ sinh viên");
           slot.setLocation("Phòng tư vấn · " + staff.getCampus().getName());
           slot.setStartsAt(start);
           slot.setEndsAt(start.plusMinutes(30));
@@ -153,6 +150,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
     seedApplications();
     seedExampleDocuments();
     for (var p : procedures.findAll()) {
+      if (!p.isActive()) continue;
       String slug = "thu-tuc-" + p.getProcedureId();
       if (articles.findFirstBySlugOrderByVersionNoDesc(slug).isPresent()) continue;
       var article = new KnowledgeArticle();
@@ -194,7 +192,8 @@ public class PortalDemoInitializer implements CommandLineRunner {
     p.setRequirements(requirements);
     p.setDepartment(department);
     p.setProcessingDays(days);
-    p.setActive(true);
+    p.setActive(!java.util.Set.of("bao-luu", "gia-han", "phuc-khao",
+        "xac-nhan-thu-phi", "xac-nhan-du-thi").contains(id));
     procedures.save(p);
   }
 
@@ -217,23 +216,16 @@ public class PortalDemoInitializer implements CommandLineRunner {
     var financeStaff =
         accounts.findByUsernameIgnoreCase("demo.staff.finance").orElse(academicStaff);
     var examStaff = accounts.findByUsernameIgnoreCase("demo.staff.exams").orElse(academicStaff);
-    var academicManager = accounts.findByUsernameIgnoreCase("demo.manager").orElse(null);
-    var affairsManager =
-        accounts.findByUsernameIgnoreCase("demo.manager-affairs").orElse(academicManager);
-    var financeManager =
-        accounts.findByUsernameIgnoreCase("demo.manager-finance").orElse(academicManager);
-    var examManager =
-        accounts.findByUsernameIgnoreCase("demo.manager-exams").orElse(academicManager);
-    if (student == null
-        || academicStaff == null
-        || academicManager == null
-        || student.getCampus() == null) return;
+    var manager = accounts.findByUsernameIgnoreCase("demo.manager-affairs").orElse(null);
+    if (student == null || academicStaff == null || manager == null || student.getCampus() == null) {
+      return;
+    }
     var existing = applications.findByStudentIdOrderByUpdatedAtDesc(student.getAccountId());
     sample(
         existing,
         student,
         affairsStaff,
-        affairsManager,
+        manager,
         "MH-DEMO-HS-001",
         "cap-lai-the",
         "DRAFT",
@@ -245,7 +237,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         existing,
         student,
         financeStaff,
-        financeManager,
+        manager,
         "MH-DEMO-HS-002",
         "gia-han",
         "NEEDS_INFO",
@@ -261,7 +253,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         existing,
         student,
         academicStaff,
-        academicManager,
+        manager,
         "MH-DEMO-HS-003",
         "xac-nhan",
         "APPROVED",
@@ -276,7 +268,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         existing,
         student,
         examStaff,
-        examManager,
+        manager,
         "MH-DEMO-HS-004",
         "phuc-khao",
         "SUBMITTED",
@@ -291,7 +283,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
         existing,
         student,
         academicStaff,
-        academicManager,
+        manager,
         "MH-DEMO-HS-005",
         "bao-luu",
         "APPROVAL_PENDING",

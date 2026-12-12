@@ -151,7 +151,6 @@
             th:href="@{/}"
             th:text="${@portalText.t('Trang chủ','Home')}"
           ></a
-          ><a th:href="@{/university}">Trường MyHug</a
           ><a
             th:href="@{/services}"
             th:text="${@portalText.t('Dịch vụ','Services')}"
@@ -486,9 +485,7 @@
               class="navigation-group"
               th:text="${@portalText.t('QUẢN TRỊ','ADMINISTRATION')}"
             ></p>
-            <a th:href="@{/admin/school}"
-              ><span class="nav-mark">▤</span><span>Cổng thông tin trường</span></a
-            ><a th:href="@{/admin/portal}"
+            <a th:href="@{/admin/portal}"
               ><span class="nav-mark"
                 ><svg
                   viewBox="0 0 24 24"
