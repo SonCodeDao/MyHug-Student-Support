@@ -251,6 +251,46 @@ textarea {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
+.case-list-page .case-list {
+  display: grid;
+  gap: 12px;
+}
+.case-list-page .case-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px 20px;
+}
+.case-list-page .case-list-main {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-main small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.case-list-page .case-list-main h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.case-list-page .case-list-actions {
+  max-width: 100%;
+}
+
 .portal-card-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1026,7 +1066,47 @@ summary:focus-visible {
     width: calc(100% - 40px);
     margin-top: 26px;
   }
-  .portal-card-grid {
+  .case-list-page .case-list {
+  display: grid;
+  gap: 12px;
+}
+.case-list-page .case-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px 20px;
+}
+.case-list-page .case-list-main {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-main small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.case-list-page .case-list-main h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.case-list-page .case-list-actions {
+  max-width: 100%;
+}
+
+.portal-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .dashboard-metrics,
@@ -1144,7 +1224,47 @@ summary:focus-visible {
   .compact-application .status {
     margin-left: 48px;
   }
-  .portal-card-grid {
+  .case-list-page .case-list {
+  display: grid;
+  gap: 12px;
+}
+.case-list-page .case-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 18px 20px;
+}
+.case-list-page .case-list-main {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.case-list-page .case-list-meta,
+.case-list-page .case-list-main small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.case-list-page .case-list-main h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.case-list-page .case-list-actions {
+  max-width: 100%;
+}
+
+.portal-card-grid {
     grid-template-columns: 1fr;
   }
   .procedure-card {

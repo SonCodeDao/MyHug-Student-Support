@@ -50,24 +50,27 @@
         >
           <div class="case-list-main">
             <div class="case-list-meta">
-              <strong th:text="${item.displayNumber}"></strong><span>·</span
-              ><span th:text="${item.service.name}"></span>
+              <strong th:text="${item.displayNumber}"></strong>
+              <span aria-hidden="true">·</span>
+              <span th:text="${item.service.name}"></span>
             </div>
             <h2 th:text="${item.subject}"></h2>
             <small
               th:text="${@portalText.t('Cập nhật ','Updated ') + #temporals.format(item.updatedAt,'dd/MM/yyyy HH:mm')}"
             ></small>
           </div>
-          <span
-            class="status"
-            th:classappend="${' status-' + #strings.toLowerCase(item.status)}"
-            th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"
-          ></span>
-          <a
-            class="button button-secondary"
-            th:href="@{/student/cases/{id}(id=${item.caseId})}"
-            th:text="${@portalText.t('Xem yêu cầu →','View request →')}"
-          ></a>
+          <div class="case-list-actions">
+            <span
+              class="status"
+              th:classappend="${' status-' + #strings.toLowerCase(item.status)}"
+              th:text="${#messages.msg('case.status.' + #strings.toLowerCase(item.status))}"
+            ></span>
+            <a
+              class="button button-secondary"
+              th:href="@{/student/cases/{id}(id=${item.caseId})}"
+              th:text="${@portalText.t('Xem yêu cầu →','View request →')}"
+            ></a>
+          </div>
         </article>
         <div
           class="empty-state card"
