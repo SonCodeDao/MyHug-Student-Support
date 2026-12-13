@@ -1,0 +1,194 @@
+package edu.myhug.selenium;
+
+import static org.testng.Assert.assertTrue;
+
+import java.time.Duration;
+import java.util.UUID;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+
+public class SupportWorkflowIT {
+  private final String baseUrl = System.getProperty("myhug.url", "http://localhost:8081")
+      .replaceAll("/+$", "");
+  private final String password = System.getenv().getOrDefault("MYHUG_SEL_PASSWORD", "123");
+  private final long pause = Long.getLong("myhug.pause.ms", 2000L);
+  private WebDriver browser;
+  private WebDriverWait wait;
+
+  @BeforeMethod
+  public void openChrome() {
+    browser = new ChromeDriver();
+    wait = new WebDriverWait(browser, Duration.ofSeconds(15));
+    browser.manage().window().maximize();
+  }
+
+  @AfterMethod(alwaysRun = true)
+  public void closeChrome() {
+    if (browser != null) {
+      browser.quit();
+    }
+  }
+
+  @Test
+  public void lowRatingDoesNotReopenUntilStudentRequestsIt() throws InterruptedException {
+    String id = createRequest();
+    String staff = "/staff/cases/" + id;
+    String student = "/student/cases/" + id;
+    signIn("nam.demo", staff);
+    transition("IN_PROGRESS");
+    sendChat(staff, "Mình đã kiểm tra và gửi hướng dẫn làm thủ tục.");
+    open(staff);
+    transition("RESOLVED");
+    status("resolved");
+
+    signIn("an.demo", student);
+    choose("rating", option -> "2".equals(option.getDomProperty("value")));
+    click("form[action$='/feedback'] button[type='submit']");
+    mainContains("2/5");
+    status("resolved");
+
+    click("details:has(form[action$='/follow-up']) summary");
+    String reason = "Em cần kiểm tra lại thời hạn nộp hồ sơ.";
+    fill("#follow-up-reason", reason);
+    click("form[action$='/follow-up'] button[type='submit']");
+    status("in_progress");
+
+    signIn("nam.demo", staff + "/chat");
+    mainContains(reason);
+    Thread.sleep(pause);
+  }
+
+  @Test
+  public void approvalWaitsForStaffToCheckNewInformation() throws InterruptedException {
+    String id = createRequest();
+    String staff = "/staff/cases/" + id;
+    String student = "/student/cases/" + id;
+    signIn("nam.demo", staff);
+    transition("IN_PROGRESS");
+    sendChat(staff, "Mình đã kiểm tra hồ sơ và gửi quản lý duyệt.");
+    open(staff);
+    transition("APPROVAL_PENDING");
+    status("approval_pending");
+
+    signIn("an.demo", student);
+    sendChat(student, "Em vừa nhận được yêu cầu bổ sung giấy tờ từ đơn vị thực tập.");
+
+    signIn("thu.demo", staff);
+    click(".case-review-approve-form button[type='submit']");
+    mainContains("Sinh viên vừa gửi thêm thông tin");
+    status("approval_pending");
+    fill("#review-return-note", "Kiểm tra lại giấy tờ sinh viên vừa đề cập.");
+    click(".case-review-return-form button[type='submit']");
+    status("in_progress");
+
+    signIn("nam.demo", staff);
+    sendChat(staff, "Mình đã kiểm tra thông tin bổ sung và cập nhật hướng dẫn.");
+    open(staff);
+    transition("APPROVAL_PENDING");
+
+    signIn("thu.demo", staff);
+    click(".case-review-approve-form button[type='submit']");
+    status("resolved");
+  }
+
+  private String createRequest() throws InterruptedException {
+    signIn("an.demo", "/student/cases/new");
+    choose("serviceId", option -> "sv1".equals(option.getDomProperty("value")));
+    if (!"cs1".equals(browser.findElement(By.id("campusId")).getDomProperty("value"))) {
+      choose("campusId", option -> "cs1".equals(option.getDomProperty("value")));
+    }
+    fill("#subject", "Selenium TestNG " + UUID.randomUUID().toString().substring(0, 8));
+    fill("#summary", "Em cần hướng dẫn xin giấy xác nhận để nộp cho đơn vị thực tập.");
+    click("form[action='/student/cases'] button[type='submit']");
+    wait.until(ExpectedConditions.urlMatches("/student/cases/\\d+$"));
+    String url = browser.getCurrentUrl();
+    String id = url.substring(url.lastIndexOf('/') + 1);
+    System.out.println("Yêu cầu kiểm thử YC-" + id);
+    return id;
+  }
+
+  private void signIn(String username, String destination) throws InterruptedException {
+    open("/login");
+    browser.manage().deleteAllCookies();
+    open("/login?next=" + destination);
+    fill("#username", username);
+    fill("#password", password);
+    click("form[action='/login'] button[type='submit']");
+    wait.until(ExpectedConditions.not(ExpectedConditions.urlMatches("/login(?:\\?.*)?$")));
+    open(destination);
+    assertTrue(browser.getCurrentUrl().endsWith(destination), "Không mở được dưới vai trò " + username);
+  }
+
+  private void sendChat(String path, String message) throws InterruptedException {
+    open(path + "/chat");
+    fill("textarea[name='body']", message);
+    click("form[action$='/chat'] button[type='submit']");
+    mainContains(message);
+  }
+
+  private void transition(String status) throws InterruptedException {
+    click("button[name='status'][value='" + status + "']");
+  }
+
+  private void status(String state) throws InterruptedException {
+    WebElement badge = wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector(".status-" + state)));
+    show(badge);
+    System.out.println("Trạng thái: " + badge.getText());
+  }
+
+  private void choose(String id, java.util.function.Predicate<WebElement> matches)
+      throws InterruptedException {
+    WebElement select = browser.findElement(By.id(id));
+    var options = new Select(select).getOptions();
+    for (int index = 0; index < options.size(); index++) {
+      if (matches.test(options.get(index))) {
+        WebElement wrapper = select.findElement(By.xpath("./../.."));
+        WebElement trigger = wrapper.findElement(By.cssSelector(".select-trigger"));
+        show(trigger);
+        trigger.click();
+        WebElement option = wait.until(ExpectedConditions.elementToBeClickable(
+            wrapper.findElements(By.cssSelector(".select-option")).get(index)));
+        option.click();
+        return;
+      }
+    }
+    throw new AssertionError("Không tìm thấy lựa chọn cho " + id);
+  }
+
+  private void click(String selector) throws InterruptedException {
+    WebElement element = wait.until(ExpectedConditions.elementToBeClickable(By.cssSelector(selector)));
+    show(element);
+    element.click();
+  }
+
+  private void fill(String selector, String value) throws InterruptedException {
+    WebElement field = wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector(selector)));
+    show(field);
+    field.clear();
+    field.sendKeys(value);
+  }
+
+  private void show(WebElement element) throws InterruptedException {
+    ((JavascriptExecutor) browser).executeScript(
+        "arguments[0].scrollIntoView({block:'center', behavior:'smooth'});", element);
+    Thread.sleep(pause);
+  }
+
+  private void mainContains(String text) {
+    wait.until(ExpectedConditions.textToBePresentInElementLocated(By.tagName("main"), text));
+  }
+
+  private void open(String path) {
+    browser.get(baseUrl + path);
+  }
+}
