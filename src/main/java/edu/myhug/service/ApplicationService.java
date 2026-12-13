@@ -81,9 +81,17 @@ public class ApplicationService {
 
   @Transactional(readOnly = true)
   public StudentApplication accessible(long id, SessionUser user) {
+    return requireAccess(applications.findById(id), user);
+  }
+
+  private StudentApplication lockAccessible(long id, SessionUser user) {
+    return requireAccess(applications.findForUpdate(id), user);
+  }
+
+  private StudentApplication requireAccess(
+      java.util.Optional<StudentApplication> found, SessionUser user) {
     var item =
-        applications
-            .findById(id)
+        found
             .orElseThrow(
                 () ->
                     new IllegalArgumentException(
@@ -114,6 +122,7 @@ public class ApplicationService {
 
   public static boolean visibleInStaffInbox(StudentApplication item, SessionUser user) {
     return java.util.Objects.equals(item.getAssigneeId(), user.accountId())
+        || Objects.equals(item.getPendingAssigneeId(), user.accountId())
         || (item.getAssigneeId() == null && "SUBMITTED".equals(item.getStatus()));
   }
 
@@ -303,7 +312,7 @@ public class ApplicationService {
 
   @Transactional
   public void uploadResult(long id, MultipartFile file, SessionUser user) throws IOException {
-    var item = accessible(id, user);
+    var item = lockAccessible(id, user);
     require(
         user.hasRole("STAFF") || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"),
         "Chỉ nhân viên phụ trách hoặc quản lý phòng ban được tải tài liệu kết quả.",
@@ -438,13 +447,14 @@ public class ApplicationService {
 
   @Transactional
   public void cancel(long id, SessionUser user) {
-    var item = accessible(id, user);
+    var item = lockAccessible(id, user);
     require(
         user.hasRole("STUDENT")
             && Set.of("DRAFT", "SUBMITTED", "NEEDS_INFO").contains(item.getStatus()),
         "Hồ sơ đang xử lý hoặc kết thúc không thể hủy.",
         "Applications under review or completed cannot be cancelled.");
     item.setStatus("CANCELLED");
+    item.setPendingAssigneeId(null);
     item.setUpdatedAt(LocalDateTime.now());
     applications.save(item);
     event(item, user, "CANCELLED", text.t("Sinh viên hủy hồ sơ.", "Cancelled by student."), false);
@@ -458,13 +468,17 @@ public class ApplicationService {
 
   @Transactional
   public void review(long id, String action, String note, SessionUser user) {
-    var item = accessible(id, user);
+    var item = lockAccessible(id, user);
     require(
         user.hasRole("STAFF") || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"),
         "Bạn không có quyền xử lý hồ sơ.",
         "You cannot review applications.");
     note = clean(note, 2000);
     if ("NOTE".equals(action)) {
+      require(
+          !user.hasRole("STAFF") || Objects.equals(item.getAssigneeId(), user.accountId()),
+          "Chỉ người phụ trách mới được ghi chú hồ sơ.",
+          "Only the assigned processor can add notes.");
       require(!note.isBlank(), "Nhập nội dung ghi chú.", "Enter an internal note.");
       event(item, user, "NOTE", note, true);
       return;
@@ -561,6 +575,10 @@ public class ApplicationService {
         "Thao tác không hợp lệ.",
         "Invalid action.");
     require(
+        !"APPROVAL_PENDING".equals(action) || item.getPendingAssigneeId() == null,
+        "Hoàn tất hoặc thu hồi bàn giao trước khi gửi duyệt.",
+        "Complete or cancel the handoff before submitting for approval.");
+    require(
         note.length() >= 10,
         "Ghi rõ nội dung yêu cầu hoặc đề xuất, tối thiểu 10 ký tự.",
         "Explain the request or recommendation in at least 10 characters.");
@@ -579,7 +597,7 @@ public class ApplicationService {
 
   @Transactional
   public void assign(long id, Long targetAccountId, String reason, SessionUser user) {
-    var item = accessible(id, user);
+    var item = lockAccessible(id, user);
     boolean manager = user.hasRole("DEPARTMENT_MANAGER");
     boolean assignedStaff =
         user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId());
@@ -589,7 +607,7 @@ public class ApplicationService {
         "Only a department manager, administrator, or assigned processor can transfer an"
             + " application.");
     require(
-        !Set.of("DRAFT", "APPROVED", "REJECTED", "CANCELLED").contains(item.getStatus()),
+        canAssign(item),
         "Hồ sơ này không thể phân công.",
         "This application cannot be assigned.");
     require(
@@ -635,7 +653,72 @@ public class ApplicationService {
         !targetAccountId.equals(previousId),
         "Hồ sơ đã thuộc về nhân viên này.",
         "This application is already assigned to that staff member.");
+    require(
+        item.getPendingAssigneeId() == null,
+        "Hồ sơ đang chờ xác nhận bàn giao.",
+        "This application already has a pending handoff.");
+    if (previousId != null) {
+      item.setPendingAssigneeId(targetAccountId);
+      item.setUpdatedAt(LocalDateTime.now());
+      applications.save(item);
+      event(item, user, "HANDOFF_REQUESTED", target.getFullName(), true);
+      if (!reason.isBlank()) event(item, user, "NOTE", reason, true);
+      notifyAccount(
+          targetAccountId,
+          item.getDisplayReference() + " · " + text.t("Mời nhận bàn giao", "Handoff invitation"),
+          text.t("Mở hồ sơ để xác nhận nhận bàn giao.", "Open the application to accept the handoff."),
+          "/staff/applications/" + id);
+      return;
+    }
+    applyAssignment(item, target, user, reason);
+  }
+
+  public static boolean canAssign(StudentApplication item) {
+    return Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO").contains(item.getStatus());
+  }
+
+  @Transactional
+  public void acceptHandoff(long id, SessionUser user) {
+    var item = lockAccessible(id, user);
+    require(
+        canAssign(item) && user.hasRole("STAFF")
+            && Objects.equals(item.getPendingAssigneeId(), user.accountId()),
+        "Bạn không có lời mời nhận bàn giao hợp lệ.",
+        "You do not have a valid handoff invitation.");
+    Account target = accounts.findById(user.accountId()).orElseThrow();
+    String department = procedure(item.getProcedureId()).getDepartment();
+    require(
+        target.isActive() && "STAFF".equals(target.getRole())
+            && target.getCampus() != null && item.getCampusId().equals(target.getCampus().getCampusId())
+            && department != null && department.equalsIgnoreCase(target.getDepartment()),
+        "Tài khoản không còn đủ điều kiện nhận hồ sơ.",
+        "Your account is no longer eligible to receive the application.");
+    applyAssignment(item, target, user, "");
+  }
+
+  @Transactional
+  public void cancelHandoff(long id, Long expectedRecipient, SessionUser user) {
+    var item = lockAccessible(id, user);
+    require(
+        expectedRecipient != null && expectedRecipient.equals(item.getPendingAssigneeId())
+            && (Objects.equals(item.getAssigneeId(), user.accountId())
+                || Objects.equals(expectedRecipient, user.accountId())
+                || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN")),
+        "Lời mời bàn giao đã thay đổi hoặc bạn không có quyền hủy.",
+        "The handoff invitation changed or you cannot cancel it.");
+    item.setPendingAssigneeId(null);
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+    event(item, user, "HANDOFF_CANCELLED", "", true);
+  }
+
+  private void applyAssignment(
+      StudentApplication item, Account target, SessionUser user, String reason) {
+    Long previousId = item.getAssigneeId();
+    Long targetAccountId = target.getAccountId();
+    long id = item.getApplicationId();
     LocalDateTime now = LocalDateTime.now();
+    item.setPendingAssigneeId(null);
     item.setAssigneeId(targetAccountId);
     item.setAssignedAt(now);
     item.setUpdatedAt(now);

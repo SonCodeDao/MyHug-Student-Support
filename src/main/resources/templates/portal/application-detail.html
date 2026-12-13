@@ -112,6 +112,7 @@
                   th:text="${@portalText.t('Nhân viên phụ trách','Assigned processor')}"
                 ></small
                 ><strong
+                  id="application-processor"
                   th:text="${assignedStaff != null ? assignedStaff.fullName : @portalText.t('Chưa phân công','Not assigned yet')}"
                 ></strong>
               </div>
@@ -356,7 +357,7 @@
           </article>
 
           <article
-            th:if="${staffView and canTransfer and item.status != 'APPROVED' and item.status != 'REJECTED' and item.status != 'CANCELLED'}"
+            th:if="${staffView and (canTransfer or invitedToHandoff)}"
             class="card card-pad workflow-panel"
             id="application-transfer"
           >
@@ -366,9 +367,26 @@
             ></h2>
             <p
               class="muted"
-              th:text="${@portalText.t('Chọn nhân viên cùng cơ sở và cùng phòng ban. Người giao, người nhận và lý do sẽ được lưu trong lịch sử; sinh viên và người nhận được thông báo.','Choose an active colleague in the same campus and department. The sender, recipient and reason are recorded; the student and recipient are notified.')}"
+              th:text="${@portalText.t('Khi bàn giao hồ sơ đã có người phụ trách, quyền xử lý chỉ chuyển sau khi người nhận xác nhận.','For an assigned application, ownership changes when the recipient accepts the handoff.')}"
             ></p>
+            <div th:if="${item.pendingAssigneeId != null}" class="portal-stack">
+              <p id="application-handoff-pending">
+                <strong th:text="${@portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
+                <span th:if="${pendingProcessor != null}" th:text="${pendingProcessor.fullName}"></span>
+              </p>
+              <form th:if="${invitedToHandoff}" method="post"
+                th:action="@{/staff/applications/{id}/handoff/accept(id=${item.applicationId})}">
+                <button class="button" th:text="${@portalText.t('Nhận bàn giao','Accept handoff')}"></button>
+              </form>
+              <form method="post"
+                th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/handoff/cancel'}">
+                <input type="hidden" name="recipient" th:value="${item.pendingAssigneeId}" />
+                <button class="button button-secondary"
+                  th:text="${invitedToHandoff ? @portalText.t('Từ chối nhận','Decline handoff') : @portalText.t('Thu hồi lời mời','Withdraw invitation')}"></button>
+              </form>
+            </div>
             <form
+              th:if="${canTransfer and item.pendingAssigneeId == null}"
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}"
               method="post"
               class="portal-stack"
@@ -390,14 +408,15 @@
                   <option
                     th:each="person : ${assignableStaff}"
                     th:value="${person.accountId}"
-                    th:selected="${item.assigneeId != null and person.accountId == item.assigneeId}"
+                    th:if="${person.accountId != item.assigneeId}"
                     th:text="${person.fullName + ' · ' + person.department}"
                   ></option>
                 </select>
               </div>
               <button
                 class="button button-secondary"
-                th:text="${@portalText.t('Chuyển hồ sơ và thông báo','Transfer and notify')}"
+                type="submit"
+                th:text="${item.assigneeId != null ? @portalText.t('Gửi lời mời bàn giao','Invite recipient') : @portalText.t('Phân công','Assign processor')}"
               ></button>
             </form>
           </article>
@@ -459,6 +478,7 @@
                   class="button"
                   name="action"
                   value="APPROVAL_PENDING"
+                  th:disabled="${item.pendingAssigneeId != null}"
                   data-confirm="Chuyển hồ sơ sang giám sát để duyệt?"
                   th:text="${@portalText.t('Trình giám sát duyệt','Submit for supervisor approval')}"
                 ></button>
@@ -538,6 +558,7 @@
             <form
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
               method="post"
+              th:if="${canAddInternalNote}"
               class="workflow-note-form"
             >
               <div class="field">

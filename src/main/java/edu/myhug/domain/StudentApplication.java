@@ -46,6 +46,9 @@ public class StudentApplication {
   @Column(name = "AssigneeId")
   private Long assigneeId;
 
+  @Column(name = "PendingAssigneeId")
+  private Long pendingAssigneeId;
+
   @Column(name = "AssignedAt")
   private LocalDateTime assignedAt;
 

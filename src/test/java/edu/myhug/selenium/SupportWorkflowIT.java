@@ -100,6 +100,79 @@ public class SupportWorkflowIT {
     status("resolved");
   }
 
+  @Test
+  public void applicationOwnershipChangesOnlyAfterInvitedStaffAccepts()
+      throws InterruptedException {
+    signIn("an.demo", "/student/procedures");
+    click("form:has(input[name='procedureId'][value='xac-nhan']) button[type='submit']");
+    wait.until(ExpectedConditions.urlMatches("/student/applications/\\d+$"));
+    String student = browser.getCurrentUrl().substring(baseUrl.length());
+    String staff = student.replace("/student/", "/staff/");
+    fill("#purpose", "Kiểm thử bàn giao hồ sơ xin giấy xác nhận.");
+    fill("#details", "Đề nghị cấp một bản xác nhận để nộp cho đơn vị thực tập.");
+    fill("#field-destination", "Đơn vị thực tập MyHug Demo");
+    fill("#field-copies", "1");
+    click("#application-form button[value='submit']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.or(
+        ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")),
+        ExpectedConditions.visibilityOfElementLocated(By.cssSelector(".notice-error"))));
+    assertTrue(browser.findElements(By.id("application-form")).isEmpty(),
+        "Nộp hồ sơ thất bại: " + browser.findElements(By.cssSelector(".notice-error")).stream()
+            .map(WebElement::getText).findFirst().orElse("Không có thông báo"));
+
+    signIn("nam.demo", staff);
+    click("button[name='action'][value='REVIEWING']");
+    expectProcessor("Trần Hoàng Nam");
+    inviteKhang();
+    wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("application-handoff-pending")));
+    expectProcessor("Trần Hoàng Nam");
+
+    signIn("an.demo", student);
+    expectProcessor("Trần Hoàng Nam");
+    assertTrue(browser.findElements(By.id("application-handoff-pending")).isEmpty());
+
+    signIn("khang.demo", staff);
+    expectProcessor("Trần Hoàng Nam");
+    assertTrue(browser.findElements(By.id("processing-note")).isEmpty(),
+        "Người được mời chưa được sửa hồ sơ");
+    click("form[action$='/handoff/accept'] button");
+    expectProcessor("Võ Minh Khang");
+    wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("processing-note")));
+    assertTrue(browser.findElements(By.id("application-handoff-pending")).isEmpty());
+
+    signIn("an.demo", student);
+    expectProcessor("Võ Minh Khang");
+
+    loginAs("nam.demo");
+    open(staff);
+    wait.until(ExpectedConditions.urlContains("/access-denied"));
+
+    signIn("khang.demo", staff);
+    fill("#processing-note", "Đã kiểm tra giấy tờ và đề nghị cấp xác nhận.");
+    click("button[name='action'][value='APPROVAL_PENDING']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    signIn("thu.demo", staff);
+    fill("#decision-note", "Đồng ý cấp giấy xác nhận cho sinh viên.");
+    click("button[name='action'][value='APPROVED']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    signIn("an.demo", student);
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector("a[href$='/result']")));
+    Thread.sleep(pause);
+  }
+
+  private void inviteKhang() throws InterruptedException {
+    choose("assigneeId", option -> option.getDomProperty("textContent").contains("Võ Minh Khang"));
+    click("form[action$='/assign'] button[type='submit']");
+  }
+
+  private void expectProcessor(String name) throws InterruptedException {
+    By processor = By.id("application-processor");
+    wait.until(ExpectedConditions.textToBePresentInElementLocated(processor, name));
+    show(browser.findElement(processor));
+  }
+
   private String createRequest() throws InterruptedException {
     signIn("an.demo", "/student/cases/new");
     choose("serviceId", option -> "sv1".equals(option.getDomProperty("value")));
@@ -117,15 +190,19 @@ public class SupportWorkflowIT {
   }
 
   private void signIn(String username, String destination) throws InterruptedException {
+    loginAs(username);
+    open(destination);
+    assertTrue(browser.getCurrentUrl().endsWith(destination), "Không mở được dưới vai trò " + username);
+  }
+
+  private void loginAs(String username) throws InterruptedException {
     open("/login");
     browser.manage().deleteAllCookies();
-    open("/login?next=" + destination);
+    open("/login");
     fill("#username", username);
     fill("#password", password);
     click("form[action='/login'] button[type='submit']");
     wait.until(ExpectedConditions.not(ExpectedConditions.urlMatches("/login(?:\\?.*)?$")));
-    open(destination);
-    assertTrue(browser.getCurrentUrl().endsWith(destination), "Không mở được dưới vai trò " + username);
   }
 
   private void sendChat(String path, String message) throws InterruptedException {

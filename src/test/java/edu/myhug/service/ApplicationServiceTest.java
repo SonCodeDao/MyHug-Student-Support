@@ -253,8 +253,20 @@ class ApplicationServiceTest {
 
     f.service.assign(10L, 5L, "Switch to the records specialist", f.staff);
 
+    assertEquals(f.staff.accountId(), f.item.getAssigneeId());
+    assertEquals(5L, f.item.getPendingAssigneeId());
+    var recipient = new SessionUser(5L, "recipient", "Records Staff", "STAFF", "cs1");
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.review(10L, "NOTE", "Attempt before acceptance", recipient));
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.review(10L, "APPROVAL_PENDING", "Cannot submit during handoff", f.staff));
+
+    f.service.acceptHandoff(10L, recipient);
+
     assertEquals(5L, f.item.getAssigneeId());
-    verify(f.notifications, times(3)).save(any());
+    assertNull(f.item.getPendingAssigneeId());
+    assertThrows(IllegalArgumentException.class, () -> f.service.accessible(10L, f.staff));
+    verify(f.notifications, times(4)).save(any());
   }
 
   @Test
@@ -334,6 +346,7 @@ class ApplicationServiceTest {
       p.setDepartment("Phòng đào tạo");
       p.setFieldsSpec("semester|Semester|text|required");
       when(applications.findById(10L)).thenReturn(Optional.of(item));
+      when(applications.findForUpdate(10L)).thenReturn(Optional.of(item));
       when(procedures.findById("test")).thenReturn(Optional.of(p));
       when(accounts.lockByAccountId(1L)).thenReturn(Optional.of(new Account()));
     }

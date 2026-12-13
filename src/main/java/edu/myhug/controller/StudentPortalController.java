@@ -139,7 +139,15 @@ public class StudentPortalController {
           canTransfer && department != null
               ? assignableStaff(item.getCampusId(), department)
               : List.of());
-      model.addAttribute("canTransfer", canTransfer);
+      boolean invited = user.hasRole("STAFF")
+          && Objects.equals(item.getPendingAssigneeId(), user.accountId());
+      model.addAttribute("canTransfer", canTransfer && ApplicationService.canAssign(item));
+      model.addAttribute("invitedToHandoff", invited);
+      model.addAttribute("pendingProcessor",
+          (canTransfer || invited) && item.getPendingAssigneeId() != null
+              ? accounts.findById(item.getPendingAssigneeId()).orElse(null)
+              : null);
+      model.addAttribute("canAddInternalNote", canTransfer);
       model.addAttribute(
           "attachments",
           attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "STUDENT"));
@@ -165,8 +173,13 @@ public class StudentPortalController {
       return "portal/application-detail";
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
-      return "redirect:/student/applications";
+      return userAccessDenied(request);
     }
+  }
+
+  private String userAccessDenied(HttpServletRequest request) {
+    return AuthInterceptor.current(request).hasRole("STUDENT")
+        ? "redirect:/student/applications" : "redirect:/access-denied";
   }
 
   @PostMapping("/student/applications/{id}/save")

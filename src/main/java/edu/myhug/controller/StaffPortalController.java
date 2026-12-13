@@ -151,12 +151,40 @@ public class StaffPortalController {
       flash.addFlashAttribute(
           "success",
           text.t(
-              "Đã ghi nhận người phụ trách và bàn giao hồ sơ.",
-              "The processor and handoff have been recorded."));
+              "Đã cập nhật phân công. Nếu là bàn giao, người nhận cần xác nhận.",
+              "Assignment updated. A handoff requires the recipient to confirm."));
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("error", e.getMessage());
     }
     return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
+  }
+
+  @PostMapping("/staff/applications/{id}/handoff/accept")
+  public String acceptApplicationHandoff(
+      @PathVariable long id, HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      applicationService.acceptHandoff(id, AuthInterceptor.current(request));
+      flash.addFlashAttribute("success", text.t("Đã nhận bàn giao hồ sơ.", "Handoff accepted."));
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:/staff/applications/" + id;
+  }
+
+  @PostMapping({"/staff/applications/{id}/handoff/cancel", "/admin/applications/{id}/handoff/cancel"})
+  public String cancelApplicationHandoff(
+      @PathVariable long id, @RequestParam Long recipient,
+      HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    String prefix = user.hasRole("ADMIN") ? "/admin" : "/staff";
+    try {
+      applicationService.cancelHandoff(id, recipient, user);
+      flash.addFlashAttribute("success", text.t("Đã hủy lời mời bàn giao.", "Handoff cancelled."));
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:" + prefix + (Objects.equals(user.accountId(), recipient)
+        ? "/workspace" : "/applications/" + id);
   }
 
   @PostMapping({"/staff/applications/{id}/result-files", "/admin/applications/{id}/result-files"})
