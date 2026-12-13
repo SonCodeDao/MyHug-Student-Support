@@ -31,11 +31,7 @@
         >
       </div>
 
-      <div
-        th:if="${feedback != null and feedback.rating <= 2 and supportCase.status == 'IN_PROGRESS'}"
-        class="notice workflow-callout"
-        th:text="${@portalText.t('Yêu cầu đã được mở lại theo đánh giá của bạn; nhân viên đang tiếp tục theo dõi.','Your rating reopened the request; the assigned staff member is following up.')}"
-      ></div>
+
       <section class="card card-pad case-next-step">
         <div
           class="case-next-step-icon"
@@ -66,7 +62,7 @@
             ></span>
             <span
               th:case="'RESOLVED'"
-              th:text="${@portalText.t('Kết quả đã được quản lý duyệt. Bạn có thể xem và đánh giá dịch vụ.','The manager approved the outcome. You can review it and rate the service.')}"
+              th:text="${@portalText.t('Đã có kết quả. Bạn có thể xem và đánh giá dịch vụ.','The outcome is available to review and rate.')}"
             ></span>
             <span
               th:case="*"
@@ -131,6 +127,21 @@
         th:replace="~{support/case-timeline :: timeline(${timeline})}"
       ></div>
 
+      <section class="card card-pad" th:if="${supportCase.status == 'RESOLVED'}">
+        <details>
+          <summary th:text="${@portalText.t('Yêu cầu xem lại', 'Request a follow-up')}"></summary>
+          <form class="form-grid" method="post"
+            th:action="@{/student/cases/{id}/follow-up(id=${supportCase.caseId})}">
+            <label for="follow-up-reason"
+              th:text="${@portalText.t('Nội dung cần xem lại', 'What needs another look?')}"></label>
+            <textarea id="follow-up-reason" name="reason" rows="3"
+              required minlength="10" maxlength="500"></textarea>
+            <button class="btn" type="submit"
+              th:text="${@portalText.t('Gửi yêu cầu xem lại', 'Send follow-up')}"></button>
+          </form>
+        </details>
+      </section>
+
       <section
         class="card card-pad"
         style="margin-top: 18px"
@@ -166,10 +177,7 @@
         >
           Đánh giá dịch vụ
         </h2>
-        <p
-          class="small muted"
-          th:text="${@portalText.t('Đánh giá 1–2 sao sẽ tự mở lại yêu cầu để nhân viên tiếp tục xem xét.','A 1–2 star rating automatically reopens the request for follow-up.')}"
-        ></p>
+
         <form
           th:action="@{/student/cases/{id}/feedback(id=${supportCase.caseId})}"
           th:object="${feedbackForm}"

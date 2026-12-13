@@ -62,15 +62,33 @@ public class FeedbackService {
     feedback.setComment(
         normalizedComment == null || normalizedComment.isBlank() ? null : normalizedComment);
     feedback.setCreatedAt(LocalDateTime.now());
-    Feedback saved = feedbacks.save(feedback);
-    if (rating <= 2) reopenForFollowUp(supportCase, rating);
-    return saved;
+    return feedbacks.save(feedback);
   }
 
-  private void reopenForFollowUp(edu.myhug.domain.SupportCase supportCase, int rating) {
+  @Transactional
+  public void requestFollowUp(long caseId, String reason, SessionUser user) {
+    String detail = reason.strip();
+    if (detail.length() < 10 || detail.length() > 500) {
+      throw new IllegalArgumentException("Nêu nội dung cần xem lại trong 10–500 ký tự.");
+    }
+    SupportCase supportCase =
+        cases.findForUpdate(caseId)
+            .filter(item -> user.accountId().equals(item.getStudent().getAccountId()))
+            .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu của bạn."));
+    if (!"RESOLVED".equals(supportCase.getStatus())) {
+      throw new IllegalArgumentException("Chỉ có thể yêu cầu xem lại khi đã có kết quả.");
+    }
+    reopenForFollowUp(supportCase, detail);
+  }
+
+  private void reopenForFollowUp(SupportCase supportCase, String detail) {
     LocalDateTime now = LocalDateTime.now();
     String previousStatus = supportCase.getStatus();
-    supportCase.setStatus("IN_PROGRESS");
+    if (supportCase.getAssignee() != null && !supportCase.getAssignee().isActive()) {
+      supportCase.setAssignee(null);
+    }
+    String nextStatus = supportCase.getAssignee() == null ? "OPEN" : "IN_PROGRESS";
+    supportCase.setStatus(nextStatus);
     supportCase.setClosedAt(null);
     supportCase.setSlaDueAt(now.plusHours(8));
     supportCase.setUpdatedAt(now);
@@ -80,8 +98,8 @@ public class FeedbackService {
     event.setActor(accounts.getReferenceById(supportCase.getStudent().getAccountId()));
     event.setEventType("STATUS_CHANGED");
     event.setFromStatus(previousStatus);
-    event.setToStatus("IN_PROGRESS");
-    event.setNote("Yêu cầu được mở lại theo đánh giá " + rating + "/5 của sinh viên.");
+    event.setToStatus(nextStatus);
+    event.setNote("Sinh viên yêu cầu xem lại kết quả.");
     event.setCreatedAt(now);
     caseEvents.save(event);
     Conversation conversation =
@@ -100,17 +118,14 @@ public class FeedbackService {
                 });
     Message message = new Message();
     message.setConversation(conversation);
-    message.setSenderRole("SYSTEM");
-    message.setBody(
-        "Sinh viên đánh giá "
-            + rating
-            + "/5. Yêu cầu được mở lại để giám sát rà soát và tiếp tục hỗ trợ.");
+    message.setSenderRole("STUDENT");
+    message.setBody(detail);
     message.setCreatedAt(now);
     messages.save(message);
     conversation.setUpdatedAt(now);
     conversations.save(conversation);
     String body =
-        "Yêu cầu được mở lại theo đánh giá của bạn. Nhân viên phụ trách sẽ tiếp tục theo" + " dõi.";
+        "Yêu cầu đã được mở lại để bộ phận hỗ trợ xem xét.";
     notify(
         supportCase,
         supportCase.getStudent(),
@@ -122,7 +137,7 @@ public class FeedbackService {
           supportCase,
           supportCase.getAssignee(),
           "Cần theo dõi lại " + supportCase.getDisplayNumber(),
-          "Sinh viên chưa hài lòng và yêu cầu đã được mở lại.",
+          "Sinh viên đã gửi nội dung cần xem lại.",
           now);
     } else {
       accounts

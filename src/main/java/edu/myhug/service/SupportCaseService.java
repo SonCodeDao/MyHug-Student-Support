@@ -570,13 +570,11 @@ public class SupportCaseService {
     if (staff.hasRole("DEPARTMENT_MANAGER"))
       throw new IllegalArgumentException(
           "Quản lý duyệt kết quả tại bước duyệt, không cập nhật trực tiếp trạng thái xử" + " lý.");
-    if (status.equals("RESOLVED"))
-      throw new IllegalArgumentException(
-          "Nhân viên gửi kết quả để quản lý duyệt trước khi hoàn tất.");
     SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
-    if ("APPROVAL_PENDING".equals(status) && supportCase.getPendingAssignee() != null) {
-      throw new IllegalArgumentException("Hãy hoàn tất hoặc thu hồi bàn giao trước khi gửi duyệt.");
+    if (Set.of("APPROVAL_PENDING", "RESOLVED").contains(status)
+        && supportCase.getPendingAssignee() != null) {
+      throw new IllegalArgumentException("Hãy hoàn tất hoặc thu hồi bàn giao trước khi chốt kết quả.");
     }
     if (!canTransition(supportCase.getStatus(), status)) {
       throw new IllegalArgumentException(
@@ -619,15 +617,8 @@ public class SupportCaseService {
                 + " nhận chuyển giao trước.");
       }
     }
-    if (status.equals("APPROVAL_PENDING") || status.equals("WAITING_STUDENT")) {
-      Conversation conversation = conversationFor(supportCase, now);
-      Message latest =
-          messages
-              .findByConversation_ConversationIdOrderByCreatedAtAsc(
-                  conversation.getConversationId())
-              .stream()
-              .reduce((first, second) -> second)
-              .orElse(null);
+    if (Set.of("APPROVAL_PENDING", "WAITING_STUDENT", "RESOLVED").contains(status)) {
+      Message latest = latestHumanMessage(conversationFor(supportCase, now));
       if (latest == null || !"STAFF".equals(latest.getSenderRole())) {
         throw new IllegalArgumentException(
             "Gửi phản hồi hoặc kết quả cho sinh viên trước khi chuyển trạng thái.");
@@ -639,7 +630,7 @@ public class SupportCaseService {
     supportCase.setStatus(status);
     supportCase.setUpdatedAt(now);
     supportCase.setClosedAt((status.equals("RESOLVED") || status.equals("CLOSED")) ? now : null);
-    if (status.equals("WAITING_STUDENT") || status.equals("CLOSED")) supportCase.setSlaDueAt(null);
+    if (Set.of("WAITING_STUDENT", "CLOSED", "RESOLVED").contains(status)) supportCase.setSlaDueAt(null);
     else if (status.equals("APPROVAL_PENDING")) supportCase.setSlaDueAt(now.plusHours(4));
     else if (status.equals("IN_PROGRESS") && supportCase.getSlaDueAt() == null)
       supportCase.setSlaDueAt(now.plusHours(8));
@@ -685,6 +676,14 @@ public class SupportCaseService {
     return supportCase;
   }
 
+  private Message latestHumanMessage(Conversation conversation) {
+    return messages.findByConversation_ConversationIdOrderByCreatedAtAsc(conversation.getConversationId())
+        .stream()
+        .filter(message -> Set.of("STAFF", "STUDENT").contains(message.getSenderRole()))
+        .reduce((first, second) -> second)
+        .orElse(null);
+  }
+
   @Transactional
   public SupportCase reviewResolution(
       long caseId, String decision, String note, SessionUser reviewer) {
@@ -715,6 +714,11 @@ public class SupportCaseService {
     Conversation conversation = conversationFor(supportCase, now);
     String previousStatus = supportCase.getStatus();
     if (normalized.equals("APPROVE")) {
+      Message latest = latestHumanMessage(conversation);
+      if (latest != null && "STUDENT".equals(latest.getSenderRole())) {
+        throw new IllegalArgumentException(
+            "Sinh viên vừa gửi thêm thông tin. Hãy trả yêu cầu về cho nhân viên kiểm tra lại.");
+      }
       supportCase.setStatus("RESOLVED");
       supportCase.setClosedAt(now);
       supportCase.setSlaDueAt(null);
@@ -896,7 +900,7 @@ public class SupportCaseService {
     if (current.equals(next)) return true;
     return switch (current) {
       case "OPEN" -> Set.of("IN_PROGRESS", "WAITING_STUDENT").contains(next);
-      case "IN_PROGRESS" -> Set.of("WAITING_STUDENT", "APPROVAL_PENDING").contains(next);
+      case "IN_PROGRESS" -> Set.of("WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED").contains(next);
       case "WAITING_STUDENT" -> Set.of("IN_PROGRESS", "APPROVAL_PENDING").contains(next);
       case "RESOLVED" -> Set.of("IN_PROGRESS", "CLOSED").contains(next);
       default -> false;

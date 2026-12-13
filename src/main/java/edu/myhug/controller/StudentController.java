@@ -193,6 +193,21 @@ public class StudentController {
     }
   }
 
+  @PostMapping("/cases/{id}/follow-up")
+  public String requestCaseFollowUp(
+      @PathVariable long id, @RequestParam String reason,
+      HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      SessionUser user = AuthInterceptor.current(request);
+      studentRestrictions.requireCanOpenNewCase(user.accountId());
+      feedbackService.requestFollowUp(id, reason, user);
+      flash.addFlashAttribute("success", "Đã gửi yêu cầu xem lại.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:/student/cases/" + id;
+  }
+
   @PostMapping("/cases/{id}/feedback")
   public String rateCase(
       @PathVariable long id,
@@ -213,11 +228,7 @@ public class StudentController {
     }
     try {
       feedbackService.submitCaseFeedback(id, form.getRating(), form.getComment(), user);
-      flash.addFlashAttribute(
-          "success",
-          form.getRating() <= 2
-              ? "Cảm ơn bạn đã phản hồi. Yêu cầu đã được mở lại để tiếp tục xem xét."
-              : "Cảm ơn bạn đã đánh giá dịch vụ.");
+      flash.addFlashAttribute("success", "Cảm ơn bạn đã đánh giá dịch vụ.");
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
     }

@@ -142,7 +142,7 @@
             <p
               class="small muted"
               th:if="${canSubmit}"
-              th:text="${@portalText.t('Gửi nội dung đã xử lý qua chat trước khi trình quản lý duyệt.','Send the outcome in chat before submitting for review.')}"
+              th:text="${@portalText.t('Gửi kết quả qua chat. Hoàn tất câu hỏi thông thường hoặc gửi duyệt nếu cần xác nhận của quản lý.','Send the outcome in chat. Complete routine questions or submit for review when approval is required.')}"
             ></p>
             <div class="button-row">
               <button
@@ -163,6 +163,14 @@
               ></button>
               <button
                 class="button"
+                type="submit"
+                name="status"
+                value="RESOLVED"
+                th:if="${canSubmit and state == 'IN_PROGRESS'}"
+                th:text="${@portalText.t('Hoàn tất yêu cầu','Resolve request')}"
+              ></button>
+              <button
+                class="button button-secondary"
                 type="submit"
                 name="status"
                 value="APPROVAL_PENDING"

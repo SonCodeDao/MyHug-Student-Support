@@ -13,16 +13,15 @@ import org.junit.jupiter.api.Test;
 
 class FeedbackServiceTest {
   @Test
-  void lowRatingReopensResolvedCaseAndNotifiesOwner() {
+  void explicitFollowUpReopensResolvedCaseAndNotifiesOwner() {
     var f = new Fixture();
-    var feedback = f.service.submitCaseFeedback(10L, 2, "Chưa giải quyết xong", f.studentUser);
+    f.service.requestFollowUp(10L, "Chưa giải quyết xong", f.studentUser);
 
-    assertNotNull(feedback);
     assertEquals("IN_PROGRESS", f.supportCase.getStatus());
     assertNull(f.supportCase.getClosedAt());
     verify(f.cases).save(f.supportCase);
     verify(f.messages)
-        .save(argThat(m -> "SYSTEM".equals(m.getSenderRole()) && m.getBody().contains("mở lại")));
+        .save(argThat(m -> "STUDENT".equals(m.getSenderRole()) && m.getBody().equals("Chưa giải quyết xong")));
     verify(f.caseEvents)
         .save(
             argThat(
@@ -34,9 +33,9 @@ class FeedbackServiceTest {
   }
 
   @Test
-  void satisfactoryRatingKeepsCaseResolved() {
+  void lowRatingKeepsCaseResolved() {
     var f = new Fixture();
-    f.service.submitCaseFeedback(10L, 5, "Đã ổn", f.studentUser);
+    f.service.submitCaseFeedback(10L, 2, "Chưa ổn", f.studentUser);
 
     assertEquals("RESOLVED", f.supportCase.getStatus());
     verify(f.cases, never()).save(any(SupportCase.class));
@@ -65,6 +64,7 @@ class FeedbackServiceTest {
       student.setAccountId(1L);
       student.setFullName("Demo Student");
       assigned.setAccountId(2L);
+      assigned.setActive(true);
       assigned.setFullName("Assigned Staff");
       supportCase.setCaseId(10L);
       supportCase.setCaseNumber("MH-CASE-001");

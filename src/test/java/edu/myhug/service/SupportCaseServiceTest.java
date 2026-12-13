@@ -221,6 +221,50 @@ class SupportCaseServiceTest {
     verify(f.caseEvents, never()).save(any(SupportCaseEvent.class));
   }
 
+  @Test
+  void ownerCanResolveAfterRespondingEvenWhenSystemMessageIsLast() {
+    var f = new Fixture();
+    var owner = f.account(2L, "Assigned Staff", "STAFF", "cs1");
+    f.supportCase.setAssignee(owner);
+    f.supportCase.setStatus("IN_PROGRESS");
+    f.supportCase.setSlaDueAt(LocalDateTime.now().plusHours(1));
+    when(f.accounts.findById(2L)).thenReturn(Optional.of(owner));
+    var response = new Message();
+    response.setSenderRole("STAFF");
+    var update = new Message();
+    update.setSenderRole("SYSTEM");
+    when(f.messages.findByConversation_ConversationIdOrderByCreatedAtAsc(20L))
+        .thenReturn(java.util.List.of(response, update));
+
+    f.service.updateStatus(
+        10L, "RESOLVED", new SessionUser(2L, "owner", "Assigned Staff", "STAFF", "cs1"));
+
+    assertEquals("RESOLVED", f.supportCase.getStatus());
+    assertNull(f.supportCase.getSlaDueAt());
+  }
+
+  @Test
+  void managerCannotApproveWhenStudentSentNewInformation() {
+    var f = new Fixture();
+    f.supportCase.setAssignee(f.account(2L, "Assigned Staff", "STAFF", "cs1"));
+    f.supportCase.setStatus("APPROVAL_PENDING");
+    when(f.accounts.findById(5L))
+        .thenReturn(Optional.of(f.account(5L, "Manager", "DEPARTMENT_MANAGER", "cs1")));
+    var update = new Message();
+    update.setSenderRole("STUDENT");
+    when(f.messages.findByConversation_ConversationIdOrderByCreatedAtAsc(20L))
+        .thenReturn(java.util.List.of(update));
+    var reviewer =
+        new SessionUser(5L, "manager", "Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+
+    var error = assertThrows(IllegalArgumentException.class,
+        () -> f.service.reviewResolution(10L, "APPROVE", "Đã kiểm tra.", reviewer));
+
+    assertTrue(error.getMessage().contains("vừa gửi thêm thông tin"));
+    assertEquals("APPROVAL_PENDING", f.supportCase.getStatus());
+    verify(f.cases, never()).save(any(SupportCase.class));
+  }
+
   private static class Fixture {
     final SupportCaseRepository cases = mock(SupportCaseRepository.class);
     final AccountRepository accounts = mock(AccountRepository.class);
