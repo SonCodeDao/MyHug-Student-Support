@@ -164,6 +164,10 @@ public class StaffPortalController {
       return "redirect:/staff/applications/" + item.getApplicationId();
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
+      if (error instanceof ApplicationService.InvalidApplicationField invalid) {
+        flash.addFlashAttribute("invalidApplicationField", invalid.field());
+        flash.addFlashAttribute("applicationFieldError", invalid.getMessage());
+      }
       flash.addFlashAttribute("oldCounterFields", fields);
       flash.addFlashAttribute("oldStudentCode", studentCode);
       flash.addFlashAttribute("oldPurpose", purpose);

@@ -148,10 +148,12 @@
                   id="purpose"
                   name="purpose"
                   maxlength="2000"
+                  th:attr="aria-invalid=${invalidApplicationField == 'purpose' ? true : null}"
                   th:text="${oldPurpose != null ? oldPurpose : item.purpose}"
                   rows="3"
                 ></textarea
-                ><small
+                ><span class="field-error" th:if="${invalidApplicationField == 'purpose'}"
+                         th:text="${applicationFieldError}"></span><small
                   class="muted"
                   th:text="${@portalText.t('Nêu rõ bạn muốn nhà trường hỗ trợ điều gì.','Explain what you need the university to help with.')}"
                 ></small>
@@ -165,10 +167,12 @@
                   id="details"
                   name="details"
                   maxlength="2000"
+                  th:attr="aria-invalid=${invalidApplicationField == 'details' ? true : null}"
                   th:text="${oldDetails != null ? oldDetails : item.details}"
                   rows="4"
                 ></textarea
-                ><small
+                ><span class="field-error" th:if="${invalidApplicationField == 'details'}"
+                         th:text="${applicationFieldError}"></span><small
                   class="muted"
                   th:text="${@portalText.t('Ví dụ: học kỳ, môn học, thời gian hoặc thông tin để xác minh.','For example: semester, course, dates or information for verification.')}"
                 ></small>
@@ -190,8 +194,10 @@
                     th:name="${'field_' + f.key}"
                     th:type="${f.type}"
                     th:value="${fieldValues[f.key]}"
+                    th:attr="aria-invalid=${invalidApplicationField == ('field_' + f.key) ? true : null}"
                     maxlength="250"
-                  /><small
+                  /><span class="field-error" th:if="${invalidApplicationField == ('field_' + f.key)}"
+                           th:text="${applicationFieldError}"></span><small
                     class="muted"
                     th:if="${f.required}"
                     th:text="${@portalText.t('Bắt buộc khi nộp hồ sơ','Required when submitting')}"
@@ -206,7 +212,7 @@
                       type="radio"
                       name="delivery"
                       value="ONLINE"
-                      th:checked="${item.delivery == 'ONLINE'}" /><span
+                      th:checked="${(oldDelivery != null ? oldDelivery : item.delivery) == 'ONLINE'}" /><span
                       th:text="${@portalText.t('Nhận trực tuyến','Online')}"
                     ></span></label
                   ><label class="choice-option"
@@ -214,7 +220,7 @@
                       type="radio"
                       name="delivery"
                       value="CAMPUS"
-                      th:checked="${item.delivery == 'CAMPUS'}" /><span
+                      th:checked="${(oldDelivery != null ? oldDelivery : item.delivery) == 'CAMPUS'}" /><span
                       th:text="${@portalText.t('Nhận tại cơ sở','Campus collection')}"
                     ></span
                   ></label>

@@ -202,25 +202,31 @@ public class ApplicationService {
     Map<String, String> data = new LinkedHashMap<>();
     for (var field : fields(procedures.findById(item.getProcedureId()).orElseThrow())) {
       String value = fields.getOrDefault("field_" + field.key(), "").trim();
-      require(
-          value.length() <= 250,
-          "Thông tin biểu mẫu tối đa 250 ký tự mỗi mục.",
-          "Each form field supports up to 250 characters.");
+      if (value.length() > 250) {
+        throw new InvalidApplicationField("field_" + field.key(), field.label() + " tối đa 250 ký tự.");
+      }
       if (submit) {
-        require(
-            !field.required() || !value.isBlank(),
-            "Vui lòng điền: " + field.label(),
-            "Please complete: " + field.label());
-        if (!value.isBlank() && field.type().equals("number"))
-          require(
-              value.matches("[1-9][0-9]{0,8}"),
-              "Số nhập vào phải lớn hơn 0 và tối đa 9 chữ số.",
-              "Enter a positive number of up to 9 digits.");
+        if (field.required() && value.isBlank()) {
+          throw new InvalidApplicationField("field_" + field.key(),
+              text.t("Vui lòng điền: ", "Please complete: ") + field.label());
+        }
+        if (!value.isBlank() && field.type().equals("number") && !value.matches("[1-9][0-9]{0,8}")) {
+          throw new InvalidApplicationField("field_" + field.key(),
+              field.label() + text.t(" phải là số nguyên dương, tối đa 9 chữ số.",
+                  " must be a positive whole number with up to 9 digits."));
+        }
         if (!value.isBlank() && field.type().equals("date")) {
           try {
-            java.time.LocalDate.parse(value);
+            var date = java.time.LocalDate.parse(value);
+            if ((Set.of("lostDate", "foundDate", "activityDate", "incidentDate").contains(field.key())
+                    && date.isAfter(java.time.LocalDate.now()))
+                || date.getYear() < 1900 || date.getYear() > 9999) {
+              throw new InvalidApplicationField("field_" + field.key(),
+                  field.label() + text.t(" không hợp lệ.", " is invalid."));
+            }
           } catch (java.time.format.DateTimeParseException e) {
-            throw new IllegalArgumentException(text.t("Ngày không hợp lệ.", "Invalid date."));
+            throw new InvalidApplicationField("field_" + field.key(),
+                field.label() + text.t(" không hợp lệ.", " is invalid."));
           }
         }
       }
@@ -235,14 +241,14 @@ public class ApplicationService {
     }
     if (submit) {
       var definition = procedure(item.getProcedureId());
-      require(
-          purpose.length() >= 10,
-          "Mục đích cần ít nhất 10 ký tự.",
-          "Enter at least 10 characters for the purpose.");
-      require(
-          details.length() >= 10,
-          "Thông tin bổ sung cần ít nhất 10 ký tự.",
-          "Enter at least 10 characters of supporting details.");
+      if (purpose.length() < 10) {
+        throw new InvalidApplicationField("purpose",
+            text.t("Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose."));
+      }
+      if (details.length() < 10) {
+        throw new InvalidApplicationField("details", text.t("Thông tin bổ sung cần ít nhất 10 ký tự.",
+            "Enter at least 10 characters of supporting details."));
+      }
       boolean duplicate =
           applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
               .anyMatch(
@@ -1222,6 +1228,19 @@ public class ApplicationService {
           new com.fasterxml.jackson.core.type.TypeReference<Map<String, String>>() {});
     } catch (java.io.IOException e) {
       return Map.of();
+    }
+  }
+
+  public static final class InvalidApplicationField extends IllegalArgumentException {
+    private final String field;
+
+    InvalidApplicationField(String field, String message) {
+      super(message);
+      this.field = field;
+    }
+
+    public String field() {
+      return field;
     }
   }
 

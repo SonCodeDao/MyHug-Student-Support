@@ -336,6 +336,44 @@ public class SupportWorkflowIT {
     }
   }
 
+  @Test
+  public void newProcedureGuideAndValidationPreserveTheApplication() throws InterruptedException {
+    signIn("an.demo", "/student/guides");
+    fill("input[name='q']", "Xác nhận sinh viên để vay vốn");
+    click("form.portal-filter button");
+    click("details.guide-item summary");
+    click(".guide-body a[href*='/student/procedures']");
+    click("form:has(input[name='procedureId'][value='xac-nhan-vay-von']) button[type='submit']");
+    wait.until(ExpectedConditions.urlMatches("/student/applications/\\d+$"));
+    String applicationUrl = browser.getCurrentUrl();
+    fill("#purpose", "Xin giấy xác nhận để bổ sung hồ sơ vay vốn.");
+    fill("#details", "Đơn vị tiếp nhận cần xác nhận đang theo học.");
+    click("label.choice-option:has(input[name='delivery'][value='CAMPUS'])");
+    click("#application-form button[value='submit']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector("#field-recipient[aria-invalid='true']")));
+    assertTrue(browser.findElement(By.cssSelector("input[name='delivery'][value='CAMPUS']")).isSelected());
+    assertTrue(browser.findElement(By.id("purpose")).getDomProperty("value").contains("vay vốn"));
+
+    fill("#field-recipient", "Đơn vị hỗ trợ vay vốn mô phỏng");
+    fill("#field-copies", "0");
+    click("#application-form button[value='submit']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector("#field-copies[aria-invalid='true']")));
+
+    fill("#field-copies", "1");
+    click("#application-form button[value='submit']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")));
+    assertTrue(browser.getCurrentUrl().equals(applicationUrl));
+    click("form[action$='/cancel'] button");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("form[action$='/cancel']")));
+    Thread.sleep(pause);
+  }
+
   private String createRequest() throws InterruptedException {
     signIn("an.demo", "/student/cases/new");
     choose("serviceId", option -> "sv1".equals(option.getDomProperty("value")));

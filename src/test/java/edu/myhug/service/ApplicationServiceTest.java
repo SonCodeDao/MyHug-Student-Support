@@ -393,6 +393,23 @@ class ApplicationServiceTest {
     assertThrows(IllegalArgumentException.class, () -> f.service.attachment(123L, f.student));
   }
 
+  @Test
+  void futureLossDateIdentifiesTheInvalidProcedureField() {
+    var f = new Fixture();
+    var definition = f.procedure("test");
+    definition.setFieldsSpec("lostDate|Ngày thất lạc|date|required");
+    when(f.procedures.findById("test")).thenReturn(Optional.of(definition));
+
+    var error = assertThrows(ApplicationService.InvalidApplicationField.class,
+        () -> f.service.save(10L, "Purpose longer than ten", "Supporting information",
+            "ONLINE", true,
+            Map.of("field_lostDate", java.time.LocalDate.now().plusDays(1).toString()), f.student));
+
+    assertEquals("field_lostDate", error.field());
+    assertEquals("DRAFT", f.item.getStatus());
+    verify(f.applications, never()).save(any());
+  }
+
   private static class Fixture {
     final StudentApplicationRepository applications = mock(StudentApplicationRepository.class);
     final ProcedureDefinitionRepository procedures = mock(ProcedureDefinitionRepository.class);

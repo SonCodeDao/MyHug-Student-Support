@@ -228,6 +228,11 @@ public class StudentPortalController {
       success(flash);
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
+      if (error instanceof ApplicationService.InvalidApplicationField invalid) {
+        flash.addFlashAttribute("invalidApplicationField", invalid.field());
+        flash.addFlashAttribute("applicationFieldError", invalid.getMessage());
+      }
+      flash.addFlashAttribute("oldDelivery", delivery);
       flash.addFlashAttribute("oldPurpose", purpose);
       flash.addFlashAttribute("oldDetails", details);
       Map<String, String> old = new LinkedHashMap<>();

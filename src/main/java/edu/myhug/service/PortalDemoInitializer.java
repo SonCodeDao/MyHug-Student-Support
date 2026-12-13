@@ -105,6 +105,8 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Mô tả tình trạng đăng nhập hoặc lỗi sử dụng tài khoản trường.",
         "Tên đăng nhập;Thông báo lỗi nếu có. Không gửi mật khẩu.",
         "Phòng công tác sinh viên", 2);
+    seedAdditionalStudentServices();
+    seedWorkflowGuides();
     fields(
         "xac-nhan",
         "destination|Nơi nhận xác nhận|text|required;copies|Số bản cần" + " cấp|number|required");
@@ -152,12 +154,7 @@ public class PortalDemoInitializer implements CommandLineRunner {
     for (var p : procedures.findAll()) {
       if (!p.isActive()) continue;
       String slug = "thu-tuc-" + p.getProcedureId();
-      if (articles.findFirstBySlugOrderByVersionNoDesc(slug).isPresent()) continue;
-      var article = new KnowledgeArticle();
-      article.setSlug(slug);
-      article.setTitle(p.getTitle());
-      article.setTopic(p.getCategory());
-      article.setBody(
+      saveGuide(slug, p.getTitle(), p.getCategory(),
           p.getDescription()
               + "\n\nGiấy tờ cần chuẩn bị:\n• "
               + p.getRequirements().replace(";", "\n• ")
@@ -168,11 +165,94 @@ public class PortalDemoInitializer implements CommandLineRunner {
               + " ngày. Mở Dịch vụ → chọn thủ tục → tạo bản nháp, điền thông tin và"
               + " đính kèm giấy tờ. Theo dõi mục Hồ sơ để bổ sung hoặc nhận kết"
               + " quả.");
-      article.setSourceLabel("Hướng dẫn thủ tục MyHug · dữ liệu mô phỏng");
-      article.setEffectiveFrom(LocalDate.now());
-      article.setUpdatedAt(LocalDateTime.now());
-      articles.save(article);
     }
+  }
+
+  private void seedAdditionalStudentServices() {
+    studentProcedure("xac-nhan-vay-von", "Xác nhận sinh viên để vay vốn", "Giấy tờ",
+        "Xin giấy xác nhận theo mục đích vay vốn học tập. Ghi tên đơn vị sẽ tiếp nhận giấy.",
+        "Mẫu xác nhận của đơn vị cho vay nếu có;Thông tin nơi nhận", 3,
+        "recipient|Đơn vị nhận giấy|text|required;copies|Số bản|number|required");
+    studentProcedure("xac-nhan-tam-hoan-nvqs", "Xác nhận đang học để bổ sung hồ sơ nghĩa vụ quân sự",
+        "Giấy tờ", "Xin giấy xác nhận tình trạng đang học để nộp cho cơ quan tiếp nhận.",
+        "Thông tin cơ quan tiếp nhận;Giấy yêu cầu xác nhận nếu có", 3,
+        "recipient|Cơ quan nhận giấy|text|required;copies|Số bản|number|required");
+    studentProcedure("xac-nhan-uu-dai-di-lai", "Xác nhận sinh viên để đăng ký ưu đãi đi lại",
+        "Giấy tờ", "Xin xác nhận để nộp cho đơn vị vận tải hoặc đơn vị phát hành thẻ.",
+        "Tên đơn vị tiếp nhận;Mẫu xác nhận của đơn vị nếu có", 2,
+        "operator|Đơn vị tiếp nhận|text|required");
+    studentProcedure("xac-nhan-hoat-dong-tinh-nguyen", "Xác nhận giờ tham gia tình nguyện",
+        "Hoạt động sinh viên", "Đề nghị đối chiếu thời lượng tham gia chương trình tình nguyện.",
+        "Tên chương trình;Minh chứng tham gia hoặc thông tin người phụ trách chương trình nếu có", 3,
+        "program|Tên chương trình|text|required;activityDate|Ngày tham gia|date|required;hours|Số giờ|number|required");
+    studentProcedure("ho-tro-kho-khan-dot-xuat", "Đề nghị hỗ trợ khó khăn đột xuất", "Hỗ trợ sinh viên",
+        "Mô tả nhu cầu hỗ trợ và hình thức liên hệ để được hướng dẫn hồ sơ phù hợp.",
+        "Mô tả ngắn tình huống;Minh chứng liên quan nếu được yêu cầu", 3,
+        "need|Nội dung cần hỗ trợ|text|required;contactMethod|Cách liên hệ thuận tiện|text|required");
+    studentProcedure("ho-tro-tiep-can-dich-vu", "Đề nghị hỗ trợ tiếp cận dịch vụ", "Hỗ trợ sinh viên",
+        "Đề nghị hình thức phục vụ phù hợp khi sử dụng quầy, lịch tư vấn hoặc biểu mẫu trực tuyến.",
+        "Tên dịch vụ và phương án hỗ trợ mong muốn", 3,
+        "service|Dịch vụ cần sử dụng|text|required;adjustment|Hỗ trợ mong muốn|text|required");
+    studentProcedure("bao-that-lac", "Báo thất lạc đồ dùng tại cơ sở", "Đời sống sinh viên",
+        "Thông báo thời gian, khu vực và đặc điểm đồ dùng để bộ phận phụ trách đối chiếu.",
+        "Mô tả đồ dùng;Ảnh nhận dạng nếu có", 2,
+        "area|Khu vực thất lạc|text|required;lostDate|Ngày thất lạc|date|required;item|Đồ dùng thất lạc|text|required");
+    studentProcedure("tra-lai-do-nhat-duoc", "Bàn giao đồ nhặt được", "Đời sống sinh viên",
+        "Ghi nhận đồ nhặt được và địa điểm bàn giao để bộ phận phụ trách liên hệ.",
+        "Mô tả đồ dùng;Thời gian và vị trí nhặt được", 2,
+        "area|Vị trí nhặt được|text|required;foundDate|Ngày nhặt được|date|required;item|Đồ dùng nhặt được|text|required");
+    studentProcedure("cap-the-lan-dau", "Đề nghị cấp thẻ sinh viên lần đầu", "Giấy tờ",
+        "Dành cho sinh viên chưa nhận thẻ lần đầu hoặc cần kiểm tra tình trạng cấp thẻ.",
+        "Mã sinh viên;Ảnh chân dung nếu bộ phận tiếp nhận yêu cầu", 5,
+        "cohort|Khóa hoặc lớp|text|required;photoIssue|Thông tin ảnh hoặc tình trạng nhận thẻ|text|optional");
+    studentProcedure("ho-tro-bao-hiem-y-te", "Hỗ trợ tra soát thông tin bảo hiểm y tế",
+        "Hỗ trợ sinh viên", "Đề nghị kiểm tra thông tin tham gia hoặc hướng dẫn đầu mối xử lý.",
+        "Nội dung cần tra soát;Minh chứng đã che thông tin không liên quan nếu có", 5,
+        "issue|Nội dung tra soát|text|required;period|Thời gian liên quan|text|optional");
+  }
+
+  private void studentProcedure(String id, String title, String category, String description,
+      String requirements, int days, String fieldSpec) {
+    seed(id, title, category, description, requirements, "Phòng công tác sinh viên", days);
+    fields(id, fieldSpec);
+  }
+
+  private void seedWorkflowGuides() {
+    guide("huong-dan-nop-va-theo-doi-ho-so", "Cách nộp và theo dõi hồ sơ",
+        "Chọn Thủ tục trực tuyến, điền thông tin, chọn cách nhận rồi bấm Nộp hồ sơ. "
+            + "Lưu bản nháp chưa gửi cho nhân viên. Mở Hồ sơ của tôi để xem người phụ trách và cập nhật.");
+    guide("huong-dan-bo-sung-ho-so", "Bổ sung giấy tờ online hoặc tại quầy",
+        "Mở hồ sơ có trạng thái Cần bổ sung để xem mục còn thiếu. Điền hoặc tải giấy tờ trên hồ sơ đó, "
+            + "rồi nộp lại. Nếu mang giấy đến quầy, đưa mã HS và mã sinh viên để nhân viên ghi nhận.");
+    guide("huong-dan-theo-doi-chuyen-phong", "Theo dõi hồ sơ khi chuyển phòng",
+        "Hồ sơ giữ nguyên mã HS. Phòng gửi vẫn phụ trách trong lúc chờ phòng nhận xác nhận. "
+            + "Xem mục lịch sử hồ sơ để biết khi nào phòng mới đã nhận.");
+    guide("huong-dan-nhan-ket-qua", "Nhận kết quả trực tuyến hoặc tại quầy",
+        "Mở Kết quả & giấy tờ để xem tài liệu đã phát hành. Nếu chọn nhận tại quầy, "
+            + "kiểm tra hồ sơ đã sẵn sàng và mang theo mã HS cùng thông tin để đối chiếu.");
+    guide("huong-dan-dinh-chinh-giay", "Đính chính giấy đã cấp",
+        "Mở đúng hồ sơ đã duyệt và chọn Gửi yêu cầu đính chính. Nêu nội dung đang sai và nội dung đúng. "
+            + "Khi bản thay thế được phát hành, tải bản mới từ hồ sơ gốc.");
+    guide("huong-dan-ho-tro-hay-thu-tuc", "Khi nào tạo yêu cầu hỗ trợ, khi nào nộp thủ tục?",
+        "Dùng Yêu cầu hỗ trợ để hỏi hoặc phản ánh. Nếu cần nhà trường cấp giấy tờ hay ghi nhận một đề nghị "
+            + "chính thức, chọn thủ tục tương ứng. Nếu đã có mã HS, ghi mã đó khi trao đổi với nhân viên.");
+  }
+
+  private void guide(String slug, String title, String body) {
+    saveGuide(slug, title, "Sử dụng dịch vụ", body);
+  }
+
+  private void saveGuide(String slug, String title, String topic, String body) {
+    if (articles.findFirstBySlugOrderByVersionNoDesc(slug).isPresent()) return;
+    var article = new KnowledgeArticle();
+    article.setSlug(slug);
+    article.setTitle(title);
+    article.setTopic(topic);
+    article.setBody(body);
+    article.setSourceLabel("Hướng dẫn MyHug · dữ liệu mô phỏng");
+    article.setEffectiveFrom(LocalDate.now());
+    article.setUpdatedAt(LocalDateTime.now());
+    articles.save(article);
   }
 
   private void seed(

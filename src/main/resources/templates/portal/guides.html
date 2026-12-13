@@ -73,7 +73,8 @@
             <div class="button-row">
               <a
                 class="button button-secondary"
-                th:href="@{/student/procedures}"
+                th:if="${a.slug.startsWith('thu-tuc-')}"
+                th:href="@{/student/procedures(q=${a.title})}"
                 th:text="${@portalText.t('Tìm thủ tục liên quan','Find a procedure')}"
               ></a
               ><a
