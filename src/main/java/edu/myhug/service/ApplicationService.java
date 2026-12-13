@@ -109,14 +109,7 @@ public class ApplicationService {
     boolean departmentManager =
         user.hasRole("DEPARTMENT_MANAGER")
             && sameCampus
-            && user.department() != null
-            && procedures
-                .findById(item.getProcedureId())
-                .map(
-                    p ->
-                        p.getDepartment() != null
-                            && p.getDepartment().equalsIgnoreCase(user.department()))
-                .orElse(false);
+            && managerCanView(item, user);
     require(
         student || staff || departmentManager || user.hasRole("ADMIN"),
         "Bạn không có quyền xem hồ sơ này.",
@@ -125,10 +118,36 @@ public class ApplicationService {
   }
 
   public boolean visibleInStaffInbox(StudentApplication item, SessionUser user) {
-    if (!sameDepartment(item.getProcedureId(), user)) return false;
+    if (!inRoutingDepartment(item, user)) return false;
     return java.util.Objects.equals(item.getAssigneeId(), user.accountId())
         || Objects.equals(item.getPendingAssigneeId(), user.accountId())
         || (item.getAssigneeId() == null && "SUBMITTED".equals(item.getStatus()));
+  }
+
+  public String routingDepartment(StudentApplication item) {
+    if (item.getRoutingDepartment() != null) return item.getRoutingDepartment();
+    return procedures.findById(item.getProcedureId()).map(ProcedureDefinition::getDepartment)
+        .orElse(null);
+  }
+
+  private boolean inRoutingDepartment(StudentApplication item, SessionUser user) {
+    return user.department() != null && user.department().equalsIgnoreCase(routingDepartment(item));
+  }
+
+  public boolean managerCanView(StudentApplication item, SessionUser user) {
+    return inRoutingDepartment(item, user) || Objects.equals(item.getReviewerOverrideId(), user.accountId())
+        || (user.department() != null && user.department().equalsIgnoreCase(item.getPendingDepartment()));
+  }
+
+  public boolean canDecide(StudentApplication item, SessionUser user) {
+    if (events.existsByApplicationIdAndActionAndActorId(item.getApplicationId(), "RECUSED", user.accountId())
+        || Objects.equals(item.getRecusedReviewerId(), user.accountId())
+        || Objects.equals(item.getAssigneeId(), user.accountId())) return false;
+    if (item.getReviewerOverrideId() != null) {
+      return Objects.equals(item.getReviewerOverrideId(), user.accountId())
+          && (user.hasRole("ADMIN") || user.hasRole("DEPARTMENT_MANAGER"));
+    }
+    return user.hasRole("ADMIN") || (user.hasRole("DEPARTMENT_MANAGER") && inRoutingDepartment(item, user));
   }
 
   private boolean sameDepartment(String procedureId, SessionUser user) {
@@ -345,7 +364,7 @@ public class ApplicationService {
     var item = applications.findForUpdate(id).orElseThrow(
         () -> new IllegalArgumentException("Không tìm thấy hồ sơ tại quầy này."));
     require(staff.hasRole("STAFF") && item.getCampusId().equals(staff.campusId())
-            && sameDepartment(item.getProcedureId(), staff)
+            && inRoutingDepartment(item, staff)
             && accounts.findByStudentIdIgnoreCase(studentCode.strip())
                 .map(account -> Objects.equals(account.getAccountId(), item.getStudentId()))
                 .orElse(false),
@@ -435,10 +454,10 @@ public class ApplicationService {
     boolean managerReview =
         (user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"))
             && "APPROVAL_PENDING".equals(item.getStatus())
-            && !Objects.equals(item.getAssigneeId(), user.accountId());
+            && canDecide(item, user);
     boolean approvedFollowUp =
-        (user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"))
-            && "APPROVED".equals(item.getStatus());
+        canDecide(item, user) && "APPROVED".equals(item.getStatus())
+            && item.getCorrectionReason() == null;
     require(
         processor || managerReview || approvedFollowUp,
         "Chỉ tải tệp khi đang xử lý, chờ quản lý duyệt hoặc bổ sung hồ sơ đã duyệt.",
@@ -448,6 +467,25 @@ public class ApplicationService {
         attachments.countByApplicationIdAndAttachmentType(id, "RESULT") < 4,
         "Mỗi hồ sơ nhận tối đa 4 tệp kết quả.",
         "Each application supports up to four result files.");
+    var attachment = buildResultAttachment(id, file);
+    attachments.save(attachment);
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+    event(
+        item,
+        user,
+        "RESULT_FILE",
+        text.t("Đã tải tài liệu kết quả: ", "Uploaded result file: ") + attachment.getFilename(),
+        true);
+    if (approvedFollowUp)
+      notify(
+          item.getStudentId(),
+          item.getDisplayReference() + " · " + text.t("Có tài liệu kết quả mới", "New result document"),
+          attachment.getFilename(),
+          id);
+  }
+
+  private ApplicationAttachment buildResultAttachment(long id, MultipartFile file) throws IOException {
     require(
         file != null && !file.isEmpty() && file.getSize() <= 5 * 1024 * 1024,
         "Chọn tệp PDF, PNG hoặc JPG tối đa 5 MB.",
@@ -493,19 +531,7 @@ public class ApplicationService {
     attachment.setContent(bytes);
     attachment.setUploadedAt(LocalDateTime.now());
     attachment.setAttachmentType("RESULT");
-    attachments.save(attachment);
-    event(
-        item,
-        user,
-        "RESULT_FILE",
-        text.t("Đã tải tài liệu kết quả: ", "Uploaded result file: ") + filename,
-        true);
-    if (approvedFollowUp)
-      notify(
-          item.getStudentId(),
-          item.getDisplayReference() + " · " + text.t("Có tài liệu kết quả mới", "New result document"),
-          filename,
-          id);
+    return attachment;
   }
 
   @Transactional(readOnly = true)
@@ -515,6 +541,9 @@ public class ApplicationService {
             .findById(attachmentId)
             .orElseThrow(() -> new IllegalArgumentException("Tài liệu không tồn tại."));
     var item = accessible(file.getApplicationId(), user);
+    if ("SUPERSEDED".equals(file.getAttachmentType())) {
+      require(canDecide(item, user), "Tài liệu đã được thay thế.", "This document has been superseded.");
+    }
     if (user.hasRole("STUDENT")) {
       require(
           "STUDENT".equals(file.getAttachmentType())
@@ -523,6 +552,69 @@ public class ApplicationService {
           "Result files are available only after approval.");
     }
     return file;
+  }
+
+  @Transactional
+  public void requestCorrection(long id, String reason, SessionUser student) {
+    var item = lockAccessible(id, student);
+    reason = clean(reason, 1000);
+    require(student.hasRole("STUDENT") && "APPROVED".equals(item.getStatus())
+            && item.getCorrectionReason() == null && reason.length() >= 10,
+        "Chỉ được gửi một yêu cầu đính chính đang mở cho hồ sơ đã có kết quả.",
+        "An approved application can have only one open correction request.");
+    item.setCorrectionReason(reason);
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+    event(item, student, "CORRECTION_REQUESTED", reason, false);
+    notifyReviewTeam(item);
+  }
+
+  @Transactional
+  public void decideCorrection(
+      long id, Long version, boolean publish, String note, Long replacesId,
+      MultipartFile file, SessionUser reviewer) throws IOException {
+    var item = lockAccessible(id, reviewer);
+    note = clean(note, 1000);
+    require(canDecide(item, reviewer) && "APPROVED".equals(item.getStatus())
+            && item.getCorrectionReason() != null && Objects.equals(item.getVersion(), version)
+            && note.length() >= 10,
+        "Hồ sơ đã thay đổi, bạn chưa có quyền hoặc nội dung chưa đủ.",
+        "The application changed, you lack permission, or the note is incomplete.");
+    if (publish) {
+      var issued = attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "RESULT");
+      require(issued.isEmpty() || replacesId != null,
+          "Chọn tài liệu đã cấp cần thay thế.", "Choose the issued document to replace.");
+      if (replacesId != null) {
+        var replaced = issued.stream()
+            .filter(attachment -> Objects.equals(attachment.getAttachmentId(), replacesId))
+            .findFirst().orElseThrow(() -> new IllegalArgumentException("Tài liệu cần thay không còn hiệu lực."));
+        var replacement = buildResultAttachment(id, file);
+        replaced.setAttachmentType("SUPERSEDED");
+        attachments.save(replaced);
+        attachments.save(replacement);
+      } else if (file != null && !file.isEmpty()) {
+        attachments.save(buildResultAttachment(id, file));
+      }
+      event(item, reviewer, "RESULT_PREVIOUS", Objects.toString(item.getResultNote(), ""), true);
+      item.setResultNote(note);
+      item.setCorrectionVersion(item.getCorrectionVersion() == null ? 1 : item.getCorrectionVersion() + 1);
+      item.setDeliveredAt(null);
+    }
+    item.setCorrectionReason(null);
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+    String action = publish ? "CORRECTION_PUBLISHED" : "CORRECTION_DECLINED";
+    event(item, reviewer, action, note, false);
+    notify(item.getStudentId(),
+        item.getDisplayReference() + (publish ? " · Đã đính chính kết quả" : " · Phản hồi đính chính"),
+        note, id);
+  }
+
+  @Transactional(readOnly = true)
+  public List<ApplicationAttachment> archivedResults(long id, SessionUser user) {
+    var item = accessible(id, user);
+    if (user.hasRole("STUDENT") || !canDecide(item, user)) return List.of();
+    return attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "SUPERSEDED");
   }
 
   @Transactional(readOnly = true)
@@ -565,6 +657,7 @@ public class ApplicationService {
         "Hồ sơ đang xử lý hoặc kết thúc không thể hủy.",
         "Applications under review or completed cannot be cancelled.");
     item.setStatus("CANCELLED");
+    item.setPendingDepartment(null);
     item.setPendingAssigneeId(null);
     item.setHandoffDueAt(null);
     item.setUpdatedAt(LocalDateTime.now());
@@ -596,7 +689,7 @@ public class ApplicationService {
     note = clean(note, 2000);
     if ("NOTE".equals(action)) {
       require(
-          !user.hasRole("STAFF") || Objects.equals(item.getAssigneeId(), user.accountId()),
+          canDecide(item, user) || Objects.equals(item.getAssigneeId(), user.accountId()),
           "Chỉ người phụ trách mới được ghi chú hồ sơ.",
           "Only the assigned processor can add notes.");
       require(!note.isBlank(), "Nhập nội dung ghi chú.", "Enter an internal note.");
@@ -641,10 +734,9 @@ public class ApplicationService {
       return;
     }
     if (Set.of("RETURN", "APPROVED", "REJECTED").contains(action)) {
-      require(
-          user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"),
-          "Chỉ quản lý phòng ban hoặc quản trị viên được duyệt kết quả.",
-          "Only a department manager or administrator can decide the outcome.");
+      require(canDecide(item, user),
+          "Hồ sơ phải do người có thẩm quyền và không có xung đột duyệt.",
+          "A qualified reviewer without a conflict must decide this application.");
       require(
           "APPROVAL_PENDING".equals(item.getStatus()),
           "Nhân viên xử lý phải trình hồ sơ chờ duyệt trước.",
@@ -709,7 +801,7 @@ public class ApplicationService {
         "Thao tác không hợp lệ.",
         "Invalid action.");
     require(
-        "NEEDS_INFO".equals(action) || item.getPendingAssigneeId() == null,
+        "NEEDS_INFO".equals(action) || (item.getPendingAssigneeId() == null && item.getPendingDepartment() == null),
         "Hoàn tất hoặc thu hồi bàn giao trước khi gửi duyệt.",
         "Complete or cancel the handoff before submitting for approval.");
     require(
@@ -731,6 +823,100 @@ public class ApplicationService {
         referral ? text.t("Đang chờ trưởng phòng cho ý kiến.", "Awaiting a manager decision.") : note,
         item.getApplicationId());
     if ("APPROVAL_PENDING".equals(nextStatus)) notifyReviewTeam(item);
+  }
+
+  public List<String> availableDestinationDepartments(StudentApplication item) {
+    String source = routingDepartment(item);
+    return accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
+        item.getCampusId(), List.of("DEPARTMENT_MANAGER")).stream()
+        .map(Account::getDepartment).filter(Objects::nonNull)
+        .filter(department -> !department.isBlank() && !department.equalsIgnoreCase(source))
+        .distinct().sorted().toList();
+  }
+
+  @Transactional
+  public void routeDepartment(
+      long id, String action, String target, String rawReason, Long version, SessionUser user) {
+    var item = lockAccessible(id, user);
+    require(Objects.equals(version, item.getVersion()) && canAssign(item),
+        "Hồ sơ vừa thay đổi hoặc không thể chuyển phòng.", "The application changed or cannot be routed.");
+    String pending = item.getPendingDepartment();
+    boolean sourceManager = user.hasRole("ADMIN")
+        || (user.hasRole("DEPARTMENT_MANAGER") && inRoutingDepartment(item, user));
+    boolean destinationManager = user.hasRole("DEPARTMENT_MANAGER")
+        && pending != null && pending.equalsIgnoreCase(user.department());
+    String reason = clean(rawReason, 300);
+    if ("REQUEST".equals(action)) {
+      require(sourceManager && pending == null && item.getPendingAssigneeId() == null
+              && availableDestinationDepartments(item).contains(target) && reason.length() >= 10,
+          "Chọn phòng nhận hợp lệ và ghi lý do chuyển.", "Choose an eligible department and give a reason.");
+      item.setPendingDepartment(target);
+      event(item, user, "DEPT_REQUESTED", target + " · " + reason, true);
+      accounts.findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
+              item.getCampusId(), target, List.of("DEPARTMENT_MANAGER"))
+          .forEach(manager -> notifyAccount(manager.getAccountId(),
+              item.getDisplayReference() + " · Mời nhận hồ sơ", reason, "/staff/applications/" + id));
+    } else if ("ACCEPT".equals(action)) {
+      require(destinationManager, "Chỉ trưởng phòng nhận được xác nhận.", "Only the receiving manager can confirm.");
+      item.setRoutingDepartment(pending);
+      item.setPendingDepartment(null);
+      item.setAssigneeId(null);
+      item.setAssignedAt(null);
+      item.setReviewerOverrideId(null);
+      if (!"NEEDS_INFO".equals(item.getStatus())) item.setStatus("SUBMITTED");
+      event(item, user, "DEPT_ACCEPTED", pending, false);
+      notifyApplicationTeam(item, procedure(item.getProcedureId()));
+      notify(item.getStudentId(), item.getDisplayReference() + " · Phòng phụ trách mới", pending, id);
+    } else {
+      require(pending != null && reason.length() >= 10
+              && (("DECLINE".equals(action) && destinationManager)
+                  || ("WITHDRAW".equals(action) && sourceManager)),
+          "Chỉ bên có trách nhiệm mới được hủy hoặc từ chối và phải nêu lý do.",
+          "Only the responsible party may withdraw or decline with a reason.");
+      item.setPendingDepartment(null);
+      event(item, user, "DEPT_RETURNED", pending + " · " + reason, true);
+      if (item.getAssigneeId() != null) {
+        notifyAccount(item.getAssigneeId(), item.getDisplayReference() + " · Chuyển phòng đã hủy",
+            reason, "/staff/applications/" + id);
+      }
+    }
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+  }
+
+  public List<Account> replacementReviewers(StudentApplication item, SessionUser user) {
+    return accounts.findByRoleInAndActiveTrueOrderByFullNameAsc(
+        List.of("ADMIN", "DEPARTMENT_MANAGER")).stream()
+        .filter(candidate -> !Objects.equals(candidate.getAccountId(), user.accountId())
+            && !Objects.equals(candidate.getAccountId(), item.getAssigneeId())
+            && !events.existsByApplicationIdAndActionAndActorId(
+                item.getApplicationId(), "RECUSED", candidate.getAccountId())
+            && ("ADMIN".equals(candidate.getRole())
+                || (candidate.getCampus() != null
+                    && item.getCampusId().equals(candidate.getCampus().getCampusId()))))
+        .toList();
+  }
+
+  @Transactional
+  public void recuseReviewer(long id, Long replacementId, String reason, Long version, SessionUser user) {
+    var item = lockAccessible(id, user);
+    reason = clean(reason, 300);
+    require(Objects.equals(version, item.getVersion()) && canDecide(item, user)
+            && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
+            && reason.length() >= 10,
+        "Không thể đổi người duyệt. Kiểm tra lại trạng thái và lý do.",
+        "Cannot change reviewers. Check the state and give a reason.");
+    Account replacement = replacementReviewers(item, user).stream()
+        .filter(candidate -> Objects.equals(candidate.getAccountId(), replacementId))
+        .findFirst().orElseThrow(() -> new IllegalArgumentException("Người duyệt thay thế không hợp lệ."));
+    item.setReviewerOverrideId(replacement.getAccountId());
+    item.setRecusedReviewerId(user.accountId());
+    item.setUpdatedAt(LocalDateTime.now());
+    applications.save(item);
+    event(item, user, "RECUSED", replacement.getFullName() + " · " + reason, true);
+    notifyAccount(replacement.getAccountId(), item.getDisplayReference() + " · Được giao duyệt thay",
+        "Mở hồ sơ để kiểm tra và quyết định.",
+        (replacement.getRole().equals("ADMIN") ? "/admin" : "/staff") + "/applications/" + id);
   }
 
   @Transactional
@@ -771,7 +957,7 @@ public class ApplicationService {
         target.getCampus() != null && item.getCampusId().equals(target.getCampus().getCampusId()),
         "Chỉ được giao cho nhân viên cùng cơ sở.",
         "Applications can only be assigned within the same campus.");
-    String department = procedure(item.getProcedureId()).getDepartment();
+    String department = routingDepartment(item);
     require(
         department != null
             && target.getDepartment() != null
@@ -792,7 +978,7 @@ public class ApplicationService {
         "Hồ sơ đã thuộc về nhân viên này.",
         "This application is already assigned to that staff member.");
     require(
-        item.getPendingAssigneeId() == null,
+        item.getPendingAssigneeId() == null && item.getPendingDepartment() == null,
         "Hồ sơ đang chờ xác nhận bàn giao.",
         "This application already has a pending handoff.");
     if (previousId != null) {
@@ -830,7 +1016,7 @@ public class ApplicationService {
         "Bạn không có lời mời nhận bàn giao hợp lệ.",
         "You do not have a valid handoff invitation.");
     Account target = accounts.findById(user.accountId()).orElseThrow();
-    String department = procedure(item.getProcedureId()).getDepartment();
+    String department = routingDepartment(item);
     require(
         target.isActive() && "STAFF".equals(target.getRole())
             && target.getCampus() != null && item.getCampusId().equals(target.getCampus().getCampusId())
@@ -843,7 +1029,7 @@ public class ApplicationService {
   @Transactional
   public void recoverUnstaffed(long id, SessionUser user) {
     var item = lockAccessible(id, user);
-    require(user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"),
+    require(user.hasRole("ADMIN") || (user.hasRole("DEPARTMENT_MANAGER") && inRoutingDepartment(item, user)),
         "Chỉ quản lý được điều phối lại hồ sơ.", "Only managers may recover unstaffed applications.");
     require(Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(item.getStatus())
             && item.getAssigneeId() != null
@@ -870,7 +1056,8 @@ public class ApplicationService {
         expectedRecipient != null && expectedRecipient.equals(item.getPendingAssigneeId())
             && (Objects.equals(item.getAssigneeId(), user.accountId())
                 || Objects.equals(expectedRecipient, user.accountId())
-                || user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN")),
+                || (user.hasRole("DEPARTMENT_MANAGER") && inRoutingDepartment(item, user))
+                || user.hasRole("ADMIN")),
         "Lời mời bàn giao đã thay đổi hoặc bạn không có quyền hủy.",
         "The handoff invitation changed or you cannot cancel it.");
     item.setPendingAssigneeId(null);
@@ -943,7 +1130,7 @@ public class ApplicationService {
         accounts
             .findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
                 item.getCampusId(),
-                definition.getDepartment(),
+                routingDepartment(item),
                 List.of("STAFF", "DEPARTMENT_MANAGER"));
     if (recipients.isEmpty()) {
       recipients = accounts.findByRoleInAndActiveTrueOrderByFullNameAsc(List.of("ADMIN"));
@@ -961,7 +1148,7 @@ public class ApplicationService {
   }
 
   private void notifyReviewTeam(StudentApplication item) {
-    String department = procedure(item.getProcedureId()).getDepartment();
+    String department = routingDepartment(item);
     if (department == null || department.isBlank()) return;
     String title =
         item.getDisplayReference() + " · " + text.t("Chờ quản lý duyệt", "Awaiting manager review");
@@ -969,6 +1156,13 @@ public class ApplicationService {
         text.t(
             "Nhân viên đã trình hồ sơ để quản lý phòng ban xem xét.",
             "The processor submitted this application for department manager review.");
+    if (item.getReviewerOverrideId() != null) {
+      accounts.findById(item.getReviewerOverrideId()).filter(Account::isActive).ifPresent(reviewer ->
+          notifyAccount(reviewer.getAccountId(), title, body,
+              (reviewer.getRole().equals("ADMIN") ? "/admin" : "/staff")
+                  + "/applications/" + item.getApplicationId()));
+      return;
+    }
     var reviewers = accounts
         .findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
             item.getCampusId(), department, List.of("DEPARTMENT_MANAGER"));

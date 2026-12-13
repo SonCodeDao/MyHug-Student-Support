@@ -88,6 +88,24 @@ public class StudentApplication {
   @Column(name = "DeliveredAt")
   private LocalDateTime deliveredAt;
 
+  @Column(name = "RoutingDepartment", length = 120)
+  private String routingDepartment;
+
+  @Column(name = "PendingDepartment", length = 120)
+  private String pendingDepartment;
+
+  @Column(name = "ReviewerOverrideId")
+  private Long reviewerOverrideId;
+
+  @Column(name = "RecusedReviewerId")
+  private Long recusedReviewerId;
+
+  @Column(name = "CorrectionReason", length = 1000)
+  private String correctionReason;
+
+  @Column(name = "CorrectionVersion")
+  private Integer correctionVersion;
+
   @Version
   @Column(name = "Version")
   private Long version;

@@ -50,7 +50,7 @@ public class StaffPortalController {
         all.stream()
             .filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus()))
             .filter(a -> !user.hasRole("STAFF") || applicationService.visibleInStaffInbox(a, user))
-            .filter(a -> !manager || belongsToDepartment(a, user.department()))
+            .filter(a -> !manager || applicationService.managerCanView(a, user))
             .toList();
     var accountDirectory = accounts.findAll().stream()
         .collect(Collectors.toMap(Account::getAccountId, Function.identity()));
@@ -237,6 +237,57 @@ public class StaffPortalController {
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("error", e.getMessage());
     }
+    return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
+  }
+
+  @PostMapping({"/staff/applications/{id}/routing", "/admin/applications/{id}/routing"})
+  public String routeApplication(@PathVariable long id, @RequestParam String action,
+      @RequestParam(defaultValue = "") String department, @RequestParam(defaultValue = "") String note,
+      @RequestParam Long expectedVersion, HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    try {
+      applicationService.routeDepartment(id, action, department, note, expectedVersion, user);
+      flash.addFlashAttribute("success", "Đã cập nhật chuyển phòng.");
+      if ("DECLINE".equals(action)) return "redirect:/staff/workspace";
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return applicationLocation(id, user);
+  }
+
+  @PostMapping({"/staff/applications/{id}/recuse", "/admin/applications/{id}/recuse"})
+  public String recuse(@PathVariable long id, @RequestParam Long reviewerId, @RequestParam String note,
+      @RequestParam Long expectedVersion, HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    try {
+      applicationService.recuseReviewer(id, reviewerId, note, expectedVersion, user);
+      flash.addFlashAttribute("success", "Đã giao cho người duyệt thay thế.");
+      return user.hasRole("ADMIN") ? "redirect:/admin/workspace" : "redirect:/staff/workspace";
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+      return applicationLocation(id, user);
+    }
+  }
+
+  @PostMapping({"/staff/applications/{id}/correction", "/admin/applications/{id}/correction"})
+  public String decideCorrection(@PathVariable long id, @RequestParam Long expectedVersion,
+      @RequestParam String action, @RequestParam String note, @RequestParam(required = false) Long replacesId,
+      @RequestParam(required = false) MultipartFile file, HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    try {
+      if (!Set.of("PUBLISH", "DECLINE").contains(action)) {
+        throw new IllegalArgumentException("Thao tác đính chính không hợp lệ.");
+      }
+      applicationService.decideCorrection(id, expectedVersion, "PUBLISH".equals(action),
+          note, replacesId, file, user);
+      flash.addFlashAttribute("success", "Đã ghi nhận quyết định đính chính.");
+    } catch (IllegalArgumentException | IOException error) {
+      flash.addFlashAttribute("error", error instanceof IOException ? "Không đọc được tệp." : error.getMessage());
+    }
+    return applicationLocation(id, user);
+  }
+
+  private String applicationLocation(long id, SessionUser user) {
     return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
   }
 
@@ -441,14 +492,4 @@ public class StaffPortalController {
     return "redirect:/admin/portal";
   }
 
-  private boolean belongsToDepartment(StudentApplication application, String department) {
-    if (department == null) return false;
-    return procedures
-        .findById(application.getProcedureId())
-        .map(
-            procedure ->
-                procedure.getDepartment() != null
-                    && procedure.getDepartment().equalsIgnoreCase(department))
-        .orElse(false);
-  }
 }

@@ -124,6 +124,12 @@ public class DemoDataInitializer implements CommandLineRunner {
         "cs1",
         "Phòng công tác sinh viên");
     seedAccount(
+        "dung.demo", "123", "Nguyễn Minh Dũng", "manager.records@myhug.demo",
+        "0900000024", null, null, "DEPARTMENT_MANAGER", "cs1", "Phòng hồ sơ sinh viên");
+    seedAccount(
+        "mai.demo", "123", "Lê Ngọc Mai", "staff.records@myhug.demo",
+        "0900000025", null, null, "STAFF", "cs1", "Phòng hồ sơ sinh viên");
+    seedAccount(
         "phuong.demo",
         "123",
         "Lê Thu Phương",

@@ -239,6 +239,103 @@ public class SupportWorkflowIT {
     Thread.sleep(pause);
   }
 
+  @Test
+  public void routesSameApplicationReplacesReviewerAndCorrectsIssuedFile() throws Exception {
+    signIn("an.demo", "/student/procedures");
+    click("form:has(input[name='procedureId'][value='xac-nhan-thuc-tap']) button[type='submit']");
+    wait.until(ExpectedConditions.urlMatches("/student/applications/\\d+$"));
+    String student = browser.getCurrentUrl().substring(baseUrl.length());
+    String staff = student.replace("/student/", "/staff/");
+    String admin = student.replace("/student/", "/admin/");
+    fill("#purpose", "Selenium: xin giấy giới thiệu thực tập.");
+    fill("#details", "Đề nghị cấp một bản giấy giới thiệu thực tập.");
+    click("#application-form button[value='submit']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")));
+
+    signIn("nam.demo", staff);
+    click("button[name='action'][value='REVIEWING']");
+    expectProcessor("Trần Hoàng Nam");
+    signIn("thu.demo", staff);
+    click("details:has(#department-routing-form) summary");
+    choose("routing-destination",
+        option -> "Phòng hồ sơ sinh viên".equals(option.getDomProperty("value")));
+    fill("#department-routing-form textarea", "Chuyển phòng chuyên trách để kiểm tra giấy giới thiệu.");
+    click("#department-routing-form button[value='REQUEST']");
+    expectProcessor("Trần Hoàng Nam");
+
+    signIn("dung.demo", staff);
+    click("#department-routing-form button[value='ACCEPT']");
+    mainContains("Phòng hồ sơ sinh viên");
+    signIn("mai.demo", staff);
+    click("button[name='action'][value='REVIEWING']");
+    expectProcessor("Lê Ngọc Mai");
+
+    var directory = java.nio.file.Files.createTempDirectory("myhug-correction-");
+    var original = directory.resolve("ban-dau.pdf");
+    var replacement = directory.resolve("dinh-chinh.pdf");
+    try {
+      try (var document = new org.apache.pdfbox.pdmodel.PDDocument()) {
+        document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+        document.save(original.toFile());
+        document.getDocumentInformation().setTitle("Selenium correction");
+        document.save(replacement.toFile());
+      }
+      browser.findElement(By.id("result-file")).sendKeys(original.toString());
+      click(".result-upload-form button[type='submit'], .result-upload-form button:not([type])");
+      mainContains("ban-dau.pdf");
+      fill("#processing-note", "Đã kiểm tra giấy tờ và tài liệu kết quả.");
+      click("button[name='action'][value='APPROVAL_PENDING']");
+      wait.until(ExpectedConditions.alertIsPresent()).accept();
+      wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
+
+      signIn("dung.demo", staff);
+      click("#reviewer-replacement summary");
+      choose("replacement-reviewer",
+          option -> "Lê Thu Phương".equals(option.getDomProperty("textContent").trim()));
+      fill("#reviewer-replacement textarea", "Tôi có liên quan trực tiếp đến đơn vị nhận thực tập.");
+      click("#reviewer-replacement button[type='submit']");
+      open(staff);
+      assertTrue(browser.findElements(By.id("decision-note")).isEmpty(),
+          "Người đã rút khỏi hồ sơ vẫn có thể duyệt");
+      signIn("phuong.demo", admin);
+      fill("#decision-note", "Đồng ý cấp giấy giới thiệu thực tập.");
+      click("button[name='action'][value='APPROVED']");
+      wait.until(ExpectedConditions.alertIsPresent()).accept();
+      wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
+
+      signIn("an.demo", student);
+      WebElement oldFileLink = wait.until(ExpectedConditions.visibilityOfElementLocated(
+          By.xpath("//div[contains(@class,'document-row')][.//strong[normalize-space()='ban-dau.pdf']]"
+              + "//a[contains(@href,'/attachments/')]")));
+      String oldFile = oldFileLink.getDomProperty("href");
+      fill("#student-correction-form textarea", "Tên đơn vị thực tập trên giấy cần được đính chính.");
+      click("#student-correction-form button[type='submit']");
+      wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("student-correction-form")));
+
+      signIn("phuong.demo", admin);
+      fill("#review-correction-form textarea", "Đã sửa tên đơn vị thực tập theo hồ sơ.");
+      choose("replace-result-file",
+          option -> "ban-dau.pdf".equals(option.getDomProperty("textContent").trim()));
+      browser.findElement(By.cssSelector("#review-correction-form input[type='file']"))
+          .sendKeys(replacement.toString());
+      click("#review-correction-form button[value='PUBLISH']");
+      mainContains("Đã đính chính lần 1");
+
+      signIn("an.demo", student);
+      mainContains("dinh-chinh.pdf");
+      assertTrue(!browser.findElement(By.tagName("main")).getText().contains("ban-dau.pdf"));
+      Object code = ((JavascriptExecutor) browser).executeAsyncScript(
+          "fetch(arguments[0]).then(r => arguments[1](r.status));", oldFile);
+      assertTrue(Long.valueOf(404L).equals(code), "Liên kết tài liệu cũ trả về " + code);
+      Thread.sleep(pause);
+    } finally {
+      java.nio.file.Files.deleteIfExists(replacement);
+      java.nio.file.Files.deleteIfExists(original);
+      java.nio.file.Files.deleteIfExists(directory);
+    }
+  }
+
   private String createRequest() throws InterruptedException {
     signIn("an.demo", "/student/cases/new");
     choose("serviceId", option -> "sv1".equals(option.getDomProperty("value")));

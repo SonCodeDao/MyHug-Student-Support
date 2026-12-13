@@ -26,6 +26,15 @@ public class PortalText {
       case "RECEIVED" -> t("Đã tiếp nhận", "Received");
       case "ASSIGNED" -> t("Đã phân công", "Assigned");
       case "TRANSFERRED" -> t("Đã chuyển giao", "Transferred");
+      case "DEPT_REQUESTED" -> t("Đề nghị chuyển phòng", "Department transfer requested");
+      case "DEPT_ACCEPTED" -> t("Phòng mới đã nhận", "Department accepted");
+      case "DEPT_RETURNED" -> t("Đã hủy chuyển phòng", "Department transfer cancelled");
+      case "RECUSED" -> t("Đã thay người duyệt", "Reviewer changed");
+      case "CORRECTION_REQUESTED" -> t("Yêu cầu đính chính", "Correction requested");
+      case "CORRECTION_PUBLISHED" -> t("Đã phát hành đính chính", "Correction published");
+      case "CORRECTION_DECLINED" -> t("Từ chối đính chính", "Correction declined");
+      case "RESULT_PREVIOUS" -> t("Nội dung trước đính chính", "Previous result");
+      case "RESULT_FILE" -> t("Tệp kết quả", "Result file");
       case "REVIEWING" -> t("Đang kiểm tra", "Under review");
       case "NEEDS_INFO" -> t("Cần bổ sung", "Action required");
       case "RESUBMITTED" -> t("Đã nộp bổ sung", "Resubmitted");

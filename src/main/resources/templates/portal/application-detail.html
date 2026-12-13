@@ -394,7 +394,7 @@
               </form>
             </div>
             <form
-              th:if="${canTransfer and item.pendingAssigneeId == null}"
+              th:if="${canTransfer and item.pendingAssigneeId == null and item.pendingDepartment == null}"
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}"
               method="post"
               class="portal-stack"
@@ -486,19 +486,19 @@
                   class="button"
                   name="action"
                   value="APPROVAL_PENDING"
-                  th:disabled="${item.pendingAssigneeId != null}"
+                  th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
                   data-confirm="Gửi hồ sơ để trưởng phòng duyệt?"
                   th:text="${@portalText.t('Gửi duyệt','Send for approval')}"
                 ></button>
                 <details>
                   <summary>Thêm</summary>
                   <button class="button button-secondary" name="action" value="REFER"
-                    th:disabled="${item.pendingAssigneeId != null}">Xin ý kiến trưởng phòng</button>
+                    th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">Xin ý kiến trưởng phòng</button>
                 </details>
               </div>
             </form>
             <form
-              th:if="${item.status == 'APPROVAL_PENDING' and (currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')) and item.assigneeId != currentUser.accountId}"
+              th:if="${item.status == 'APPROVAL_PENDING' and canDecide}"
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
               method="post"
               class="portal-stack"
@@ -640,6 +640,101 @@
         </section>
 
         <aside class="portal-stack">
+          <details class="card card-pad" th:if="${staffView and
+              (!#lists.isEmpty(routingOptions) or ((sourceManager or receivingManager) and item.pendingDepartment != null))}"
+              th:open="${item.pendingDepartment != null}">
+            <summary>Chuyển phòng</summary>
+            <p>Phòng đang phụ trách <strong id="routing-department" th:text="${routingDepartment}"></strong></p>
+            <p th:if="${item.pendingDepartment != null}">Chờ phòng nhận <strong
+                id="pending-department" th:text="${item.pendingDepartment}"></strong></p>
+            <form id="department-routing-form" class="portal-stack" method="post"
+                  th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/routing'}">
+              <input type="hidden" name="expectedVersion" th:value="${item.version}" />
+              <label class="field" th:if="${!#lists.isEmpty(routingOptions)}">Phòng nhận
+                <select id="routing-destination" name="department" required>
+                  <option value="">Chọn phòng</option>
+                  <option th:each="department : ${routingOptions}" th:value="${department}" th:text="${department}"></option>
+                </select>
+              </label>
+              <label class="field">Lý do chuyển, thu hồi hoặc từ chối
+                <textarea name="note" rows="2" minlength="10" maxlength="300"
+                          th:required="${!receivingManager}"></textarea>
+              </label>
+              <div class="button-row">
+                <button class="button" name="action" value="REQUEST" th:if="${!#lists.isEmpty(routingOptions)}">Gửi chuyển phòng</button>
+                <button class="button" name="action" value="ACCEPT" th:if="${receivingManager}">Nhận về phòng</button>
+                <button class="button button-secondary" name="action" value="DECLINE" th:if="${receivingManager}">Trả về phòng gửi</button>
+                <button class="button button-secondary" name="action" value="WITHDRAW"
+                        th:if="${sourceManager and item.pendingDepartment != null}">Thu hồi chuyển phòng</button>
+              </div>
+            </form>
+          </details>
+
+          <details id="reviewer-replacement" class="card card-pad" th:if="${!#lists.isEmpty(replacementReviewers)}">
+            <summary>Đổi người duyệt do xung đột</summary>
+            <form class="portal-stack" method="post"
+                  th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/recuse'}">
+              <input type="hidden" name="expectedVersion" th:value="${item.version}" />
+              <label class="field">Người duyệt thay
+                <select id="replacement-reviewer" name="reviewerId" required>
+                  <option value="">Chọn người duyệt</option>
+                  <option th:each="reviewer : ${replacementReviewers}" th:value="${reviewer.accountId}"
+                          th:text="${reviewer.fullName}"></option>
+                </select>
+              </label>
+              <label class="field">Lý do nội bộ<textarea name="note" rows="2" minlength="10" maxlength="300" required></textarea></label>
+              <button type="submit" class="button">Giao người khác duyệt</button>
+            </form>
+          </details>
+          <p class="notice" th:if="${staffView and reviewerOverride != null}">
+            Người duyệt thay <strong th:text="${reviewerOverride.fullName}"></strong>
+          </p>
+
+          <article class="card card-pad" th:if="${item.status == 'APPROVED'}">
+            <h2 class="section-title">Đính chính giấy đã cấp</h2>
+            <p th:if="${item.correctionVersion != null}" id="correction-version"
+               th:text="${'Đã đính chính lần ' + item.correctionVersion}"></p>
+            <p th:if="${item.correctionReason != null}" th:text="${item.correctionReason}"></p>
+            <form id="student-correction-form" class="portal-stack" method="post"
+                  th:if="${!staffView and item.correctionReason == null}"
+                  th:action="@{/student/applications/{id}/correction(id=${item.applicationId})}">
+              <label class="field">Thông tin cần sửa
+                <textarea name="reason" rows="2" minlength="10" maxlength="1000" required></textarea>
+              </label>
+              <button type="submit" class="button button-secondary">Gửi yêu cầu đính chính</button>
+            </form>
+            <form id="review-correction-form" class="portal-stack" method="post" enctype="multipart/form-data"
+                  th:if="${canDecide and item.correctionReason != null}"
+                  th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/correction'}">
+              <input type="hidden" name="expectedVersion" th:value="${item.version}" />
+              <label class="field">Nội dung kết quả mới hoặc lý do từ chối
+                <textarea name="note" rows="2" minlength="10" maxlength="1000" required></textarea>
+              </label>
+              <label class="field" th:unless="${#lists.isEmpty(resultAttachments)}">Tài liệu cần thay thế
+                <select id="replace-result-file" name="replacesId">
+                  <option value="">Chọn tài liệu</option>
+                  <option th:each="file : ${resultAttachments}" th:value="${file.attachmentId}"
+                          th:text="${file.filename}"></option>
+                </select>
+              </label>
+              <label class="field">Tệp thay thế (PDF, PNG hoặc JPG)
+                <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+              </label>
+              <div class="button-row">
+                <button class="button" name="action" value="PUBLISH">Phát hành đính chính</button>
+                <button class="button button-secondary" name="action" value="DECLINE">Từ chối đính chính</button>
+              </div>
+            </form>
+            <details th:unless="${#lists.isEmpty(archivedResults)}">
+              <summary>Bản đã thay thế</summary>
+              <ul>
+                <li th:each="file : ${archivedResults}">
+                  <a th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/attachments/' + file.attachmentId}"
+                     th:text="${file.filename}"></a>
+                </li>
+              </ul>
+            </details>
+          </article>
           <article class="card card-pad">
             <h2
               class="section-title"

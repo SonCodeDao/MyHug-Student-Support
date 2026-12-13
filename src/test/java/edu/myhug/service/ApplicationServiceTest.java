@@ -363,6 +363,36 @@ class ApplicationServiceTest {
     assertTrue(f.item.getDueAt().isBefore(now.plusHours(3).plusSeconds(5)));
   }
 
+  @Test
+  void reviewerWhoRecusedCannotSubmitAStaleDecision() {
+    var f = new Fixture();
+    f.item.setStatus("APPROVAL_PENDING");
+    f.item.setVersion(3L);
+    f.item.setAssigneeId(f.staff.accountId());
+    f.item.setRecusedReviewerId(4L);
+    f.item.setReviewerOverrideId(5L);
+    var recused =
+        new SessionUser(4L, "recused", "Original Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+    var replacement = new SessionUser(5L, "replacement", "New Reviewer", "ADMIN", "cs1");
+
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.review(10L, "APPROVED", "Đồng ý phát hành kết quả.", 3L, recused));
+    assertTrue(f.service.canDecide(f.item, replacement));
+    verify(f.applications, never()).save(any());
+  }
+
+  @Test
+  void studentCannotDownloadSupersededResultByItsOriginalId() {
+    var f = new Fixture();
+    f.item.setStatus("APPROVED");
+    var attachment = new ApplicationAttachment();
+    attachment.setApplicationId(10L);
+    attachment.setAttachmentType("SUPERSEDED");
+    when(f.attachments.findById(123L)).thenReturn(Optional.of(attachment));
+
+    assertThrows(IllegalArgumentException.class, () -> f.service.attachment(123L, f.student));
+  }
+
   private static class Fixture {
     final StudentApplicationRepository applications = mock(StudentApplicationRepository.class);
     final ProcedureDefinitionRepository procedures = mock(ProcedureDefinitionRepository.class);

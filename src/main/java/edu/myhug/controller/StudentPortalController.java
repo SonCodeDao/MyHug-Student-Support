@@ -129,10 +129,11 @@ public class StudentPortalController {
           item.getDecisionById() == null
               ? null
               : accounts.findById(item.getDecisionById()).orElse(null));
-      String department = definition.getDepartment();
+      String department = applicationService.routingDepartment(item);
       boolean canTransfer =
           user.hasRole("ADMIN")
-              || user.hasRole("DEPARTMENT_MANAGER")
+              || (user.hasRole("DEPARTMENT_MANAGER") && user.department() != null
+                  && user.department().equalsIgnoreCase(department))
               || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId()));
       model.addAttribute(
           "assignableStaff",
@@ -148,7 +149,25 @@ public class StudentPortalController {
           (canTransfer || invited) && item.getPendingAssigneeId() != null
               ? accounts.findById(item.getPendingAssigneeId()).orElse(null)
               : null);
-      model.addAttribute("canAddInternalNote", canTransfer);
+      boolean canDecide = applicationService.canDecide(item, user);
+      boolean sourceManager = canTransfer && (user.hasRole("ADMIN") || user.hasRole("DEPARTMENT_MANAGER"));
+      boolean receivingManager = user.hasRole("DEPARTMENT_MANAGER") && user.department() != null
+          && user.department().equalsIgnoreCase(item.getPendingDepartment());
+      model.addAttribute("routingDepartment", department);
+      model.addAttribute("sourceManager", sourceManager);
+      model.addAttribute("receivingManager", receivingManager);
+      model.addAttribute("routingOptions", sourceManager && ApplicationService.canAssign(item)
+          && item.getPendingDepartment() == null && item.getPendingAssigneeId() == null
+          ? applicationService.availableDestinationDepartments(item) : List.of());
+      model.addAttribute("canDecide", canDecide);
+      model.addAttribute("replacementReviewers",
+          canDecide && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
+              ? applicationService.replacementReviewers(item, user) : List.of());
+      model.addAttribute("reviewerOverride", item.getReviewerOverrideId() == null
+          ? null : accounts.findById(item.getReviewerOverrideId()).orElse(null));
+      model.addAttribute("archivedResults", applicationService.archivedResults(id, user));
+      model.addAttribute("canAddInternalNote", canDecide
+          || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId())));
       model.addAttribute(
           "attachments",
           attachments.findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(id, "STUDENT"));
@@ -158,10 +177,8 @@ public class StudentPortalController {
           (user.hasRole("STAFF")
                   && "REVIEWING".equals(item.getStatus())
                   && Objects.equals(item.getAssigneeId(), user.accountId()))
-              || ((user.hasRole("DEPARTMENT_MANAGER") || user.hasRole("ADMIN"))
-                  && ("APPROVAL_PENDING".equals(item.getStatus())
-                      || "APPROVED".equals(item.getStatus()))
-                  && !Objects.equals(item.getAssigneeId(), user.accountId())));
+              || (canDecide && ("APPROVAL_PENDING".equals(item.getStatus())
+                  || ("APPROVED".equals(item.getStatus()) && item.getCorrectionReason() == null))));
       model.addAttribute(
           "events",
           events.findByApplicationIdOrderByCreatedAtAscEventIdAsc(id).stream()
@@ -300,6 +317,18 @@ public class StudentPortalController {
             .toList());
     definitions(model);
     return "portal/documents";
+  }
+
+  @PostMapping("/student/applications/{id}/correction")
+  public String requestCorrection(@PathVariable long id, @RequestParam String reason,
+      HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      applicationService.requestCorrection(id, reason, AuthInterceptor.current(request));
+      flash.addFlashAttribute("success", "Đã gửi yêu cầu đính chính.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:/student/applications/" + id;
   }
 
   @GetMapping("/student/applications/{id}/result")
