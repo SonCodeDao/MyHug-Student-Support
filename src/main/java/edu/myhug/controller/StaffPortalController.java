@@ -49,9 +49,25 @@ public class StaffPortalController {
     var visible =
         all.stream()
             .filter(a -> !Set.of("DRAFT", "CANCELLED").contains(a.getStatus()))
-            .filter(a -> !user.hasRole("STAFF") || ApplicationService.visibleInStaffInbox(a, user))
+            .filter(a -> !user.hasRole("STAFF") || applicationService.visibleInStaffInbox(a, user))
             .filter(a -> !manager || belongsToDepartment(a, user.department()))
             .toList();
+    var accountDirectory = accounts.findAll().stream()
+        .collect(Collectors.toMap(Account::getAccountId, Function.identity()));
+    var now = LocalDateTime.now();
+    var unstaffed = visible.stream()
+        .filter(a -> Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING")
+            .contains(a.getStatus()))
+        .filter(a -> a.getAssigneeId() != null)
+        .filter(a -> !Optional.ofNullable(accountDirectory.get(a.getAssigneeId()))
+            .map(Account::isActive).orElse(false))
+        .map(StudentApplication::getApplicationId)
+        .collect(Collectors.toSet());
+    var coordination = visible.stream()
+        .filter(a -> unstaffed.contains(a.getApplicationId()) || ApplicationService.handoffExpired(a, now))
+        .toList();
+    model.addAttribute("coordination", manager || user.hasRole("ADMIN") ? coordination : List.of());
+    model.addAttribute("unstaffed", unstaffed);
     model.addAttribute(
         "items",
         visible.stream()
@@ -93,7 +109,7 @@ public class StaffPortalController {
             .collect(Collectors.toMap(ProcedureDefinition::getProcedureId, Function.identity())));
     model.addAttribute(
         "accountMap",
-        accounts.findAll().stream()
+        accountDirectory.values().stream()
             .collect(Collectors.toMap(Account::getAccountId, Account::getFullName)));
     var slotMap =
         slots.findAll().stream()
@@ -104,7 +120,6 @@ public class StaffPortalController {
         .sorted(Comparator.comparing(StudentAppointment::getCreatedAt).reversed())
         .toList();
     model.addAttribute("bookings", bookings);
-    var now = java.time.LocalDateTime.now();
     model.addAttribute("recordableAppointments", bookings.stream()
         .filter(a -> "BOOKED".equals(a.getStatus()))
         .filter(a -> AppointmentService.canRecordOutcome(slotMap.get(a.getSlotId()), user))
@@ -117,16 +132,82 @@ public class StaffPortalController {
     return "portal/workspace";
   }
 
+  @GetMapping("/staff/application-counter")
+  public String applicationCounter(
+      @RequestParam(defaultValue = "") String procedureId, HttpServletRequest request, Model model) {
+    var user = AuthInterceptor.current(request);
+    if (!user.hasRole("STAFF")) return "redirect:/access-denied";
+    var offered = procedures.findByActiveTrueOrderByCategoryAscTitleAsc().stream()
+        .filter(definition -> user.department() != null
+            && user.department().equalsIgnoreCase(definition.getDepartment()))
+        .toList();
+    var selected = offered.stream().filter(definition -> definition.getProcedureId().equals(procedureId))
+        .findFirst().orElse(null);
+    model.addAttribute("counterProcedures", offered);
+    model.addAttribute("counterProcedure", selected);
+    model.addAttribute("counterFields", selected == null ? List.of() : applicationService.fields(selected));
+    return "portal/application-counter";
+  }
+
+  @PostMapping("/staff/application-counter/intake")
+  public String counterIntake(
+      @RequestParam String studentCode, @RequestParam String procedureId,
+      @RequestParam String purpose, @RequestParam String details, @RequestParam String delivery,
+      HttpServletRequest request, RedirectAttributes flash) {
+    Map<String, String> fields = new LinkedHashMap<>();
+    request.getParameterMap().forEach((key, values) -> {
+      if (key.startsWith("field_") && values.length > 0) fields.put(key, values[0]);
+    });
+    try {
+      var item = applicationService.receiveAtCounter(
+          studentCode, procedureId, purpose, details, delivery, fields, AuthInterceptor.current(request));
+      return "redirect:/staff/applications/" + item.getApplicationId();
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+      flash.addFlashAttribute("oldCounterFields", fields);
+      flash.addFlashAttribute("oldStudentCode", studentCode);
+      flash.addFlashAttribute("oldPurpose", purpose);
+      flash.addFlashAttribute("oldDetails", details);
+      flash.addFlashAttribute("oldDelivery", delivery);
+      flash.addAttribute("procedureId", procedureId);
+      return "redirect:/staff/application-counter";
+    }
+  }
+
+  @PostMapping("/staff/application-counter/update")
+  public String counterUpdate(
+      @RequestParam long applicationId, @RequestParam String studentCode,
+      @RequestParam String action, @RequestParam(required = false) MultipartFile file,
+      HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    try {
+      switch (action) {
+        case "SUPPLEMENT" -> applicationService.supplementAtCounter(applicationId, studentCode, file, user);
+        case "DELIVER" -> applicationService.deliverAtCounter(applicationId, studentCode, user);
+        default -> throw new IllegalArgumentException("Thao tác tại quầy không hợp lệ.");
+      }
+      flash.addFlashAttribute("success", text.t("Đã ghi nhận tại quầy.", "Counter action recorded."));
+    } catch (IllegalArgumentException | IOException error) {
+      flash.addFlashAttribute("error", error instanceof IOException
+          ? text.t("Không đọc được tệp.", "Unable to read the file.") : error.getMessage());
+    }
+    return "redirect:/staff/application-counter";
+  }
+
   @PostMapping({"/staff/applications/{id}/review", "/admin/applications/{id}/review"})
   public String review(
       @PathVariable long id,
       @RequestParam String action,
       @RequestParam(defaultValue = "") String note,
+      @RequestParam(required = false) Long expectedVersion,
       HttpServletRequest request,
       RedirectAttributes flash) {
     var user = AuthInterceptor.current(request);
     try {
-      applicationService.review(id, action, note, user);
+      if (Set.of("RETURN", "APPROVED", "REJECTED").contains(action) && expectedVersion == null) {
+        throw new IllegalArgumentException("Mở lại hồ sơ để xem phiên bản hiện tại trước khi quyết định.");
+      }
+      applicationService.review(id, action, note, expectedVersion, user);
       flash.addFlashAttribute(
           "success",
           text.t(
@@ -157,6 +238,19 @@ public class StaffPortalController {
       flash.addFlashAttribute("error", e.getMessage());
     }
     return "redirect:/" + (user.hasRole("ADMIN") ? "admin" : "staff") + "/applications/" + id;
+  }
+
+  @PostMapping({"/staff/applications/{id}/recover", "/admin/applications/{id}/recover"})
+  public String recoverApplication(
+      @PathVariable long id, HttpServletRequest request, RedirectAttributes flash) {
+    var user = AuthInterceptor.current(request);
+    try {
+      applicationService.recoverUnstaffed(id, user);
+      flash.addFlashAttribute("success", "Đã đưa hồ sơ về hàng chờ của phòng.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return user.hasRole("ADMIN") ? "redirect:/admin/workspace" : "redirect:/staff/workspace";
   }
 
   @PostMapping("/staff/applications/{id}/handoff/accept")

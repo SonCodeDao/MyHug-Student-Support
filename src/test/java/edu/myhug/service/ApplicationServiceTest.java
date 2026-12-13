@@ -255,7 +255,7 @@ class ApplicationServiceTest {
 
     assertEquals(f.staff.accountId(), f.item.getAssigneeId());
     assertEquals(5L, f.item.getPendingAssigneeId());
-    var recipient = new SessionUser(5L, "recipient", "Records Staff", "STAFF", "cs1");
+    var recipient = new SessionUser(5L, "recipient", "Records Staff", "STAFF", "cs1", "Phòng đào tạo");
     assertThrows(IllegalArgumentException.class,
         () -> f.service.review(10L, "NOTE", "Attempt before acceptance", recipient));
     assertThrows(IllegalArgumentException.class,
@@ -312,6 +312,57 @@ class ApplicationServiceTest {
     verifyNoInteractions(f.notifications);
   }
 
+  @Test
+  void staffInWrongDepartmentCannotClaimUnassignedApplication() {
+    var f = new Fixture();
+    f.item.setStatus("SUBMITTED");
+    var otherDepartment =
+        new SessionUser(6L, "other", "Other Staff", "STAFF", "cs1", "Phòng tài chính");
+
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.review(10L, "REVIEWING", "", otherDepartment));
+    assertNull(f.item.getAssigneeId());
+    verify(f.applications, never()).save(any());
+  }
+
+  @Test
+  void managerCannotDecideFromAnOutdatedVersion() {
+    var f = new Fixture();
+    f.item.setStatus("APPROVAL_PENDING");
+    f.item.setVersion(3L);
+    f.item.setAssigneeId(f.staff.accountId());
+    var manager =
+        new SessionUser(4L, "manager", "Demo Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+
+    assertThrows(IllegalArgumentException.class,
+        () -> f.service.review(10L, "APPROVED", "Đồng ý cấp kết quả.", 2L, manager));
+    assertEquals("APPROVAL_PENDING", f.item.getStatus());
+    verify(f.applications, never()).save(any());
+  }
+
+  @Test
+  void resubmissionKeepsProcessorAndExtendsDeadlineOnlyByWaitingTime() {
+    var f = new Fixture();
+    var now = LocalDateTime.now();
+    var submitted = now.minusDays(2);
+    f.item.setStatus("NEEDS_INFO");
+    f.item.setAssigneeId(f.staff.accountId());
+    f.item.setSubmittedAt(submitted);
+    when(f.procedures.findById("test")).thenReturn(Optional.of(f.procedure("test")));
+    f.item.setInformationRequestedAt(now.minusHours(1));
+    f.item.setDueAt(now.plusHours(2));
+
+    f.service.save(10L, "Purpose longer than ten", "Supporting information", "ONLINE",
+        true, Map.of("field_semester", "2026-1"), f.student);
+
+    assertEquals("REVIEWING", f.item.getStatus());
+    assertEquals(f.staff.accountId(), f.item.getAssigneeId());
+    assertEquals(submitted, f.item.getSubmittedAt());
+    assertNull(f.item.getInformationRequestedAt());
+    assertTrue(f.item.getDueAt().isAfter(now.plusHours(3).minusSeconds(1)));
+    assertTrue(f.item.getDueAt().isBefore(now.plusHours(3).plusSeconds(5)));
+  }
+
   private static class Fixture {
     final StudentApplicationRepository applications = mock(StudentApplicationRepository.class);
     final ProcedureDefinitionRepository procedures = mock(ProcedureDefinitionRepository.class);
@@ -330,7 +381,7 @@ class ApplicationServiceTest {
             new PortalText(),
             new ObjectMapper());
     final SessionUser student = new SessionUser(1L, "student", "Demo Student", "STUDENT", "cs1");
-    final SessionUser staff = new SessionUser(3L, "staff", "Demo Staff", "STAFF", "cs1");
+    final SessionUser staff = new SessionUser(3L, "staff", "Demo Staff", "STAFF", "cs1", "Phòng đào tạo");
     final StudentApplication item = new StudentApplication();
 
     Fixture() {

@@ -22,6 +22,8 @@
           ></h1>
           <p th:text="${campus != null ? campus.name : #messages.msg('staff.campus')}">Campus</p>
         </div>
+        <a th:if="${view == 'counter' and currentUser.hasRole('STAFF')}" class="button"
+           th:href="@{/staff/application-counter}">Hồ sơ tại quầy</a>
         <a
           class="button button-secondary"
           th:href="@{/queue/board}"

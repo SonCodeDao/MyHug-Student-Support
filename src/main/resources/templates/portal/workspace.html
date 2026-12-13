@@ -13,13 +13,15 @@
         <div>
           <p class="eyebrow">SERVICE WORKSPACE</p>
           <h1
-            th:text="${view == 'appointments' ? @portalText.t('Lịch tư vấn','Appointments') : @portalText.t('Hồ sơ trực tuyến','Online applications')}"
+            th:text="${view == 'appointments' ? @portalText.t('Lịch tư vấn','Appointments') : @portalText.t('Hồ sơ sinh viên','Student applications')}"
           ></h1>
           <p
             th:text="${view == 'appointments' ? @portalText.t('Theo dõi lịch đã đặt và ghi nhận kết quả sau buổi tư vấn.','Review bookings and record outcomes after consultations.') : @portalText.t('Tiếp nhận, phân công, xử lý và duyệt hồ sơ theo từng bước.','Receive, assign, process and approve applications step by step.')}"
           ></p>
         </div>
         <div class="button-row">
+          <a th:if="${currentUser.hasRole('STAFF')}" class="button"
+             th:href="@{/staff/application-counter}">Tiếp nhận tại quầy</a>
           <a
             class="button button-secondary"
             th:href="@{/staff}"
@@ -35,6 +37,19 @@
       </div>
 
       <th:block th:if="${view == 'applications'}">
+        <details class="card card-pad" th:unless="${#lists.isEmpty(coordination)}" open>
+          <summary>Cần điều phối</summary>
+          <div class="document-row" th:each="item : ${coordination}">
+            <a th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId}"
+               th:text="${item.displayReference}"></a>
+            <span th:text="${unstaffed.contains(item.applicationId)
+                ? 'Người phụ trách ngừng hoạt động' : 'Lời mời bàn giao quá hạn'}"></span>
+            <form th:if="${unstaffed.contains(item.applicationId)}" method="post"
+                  th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/recover'}">
+              <button class="button button-secondary">Đưa về hàng chờ</button>
+            </form>
+          </div>
+        </details>
         <div class="metric-grid workflow-metrics">
           <div class="metric">
             <span
@@ -47,7 +62,7 @@
             ><strong th:text="${waitingInfo}"></strong>
           </div>
           <div class="metric">
-            <span th:text="${@portalText.t('Chờ giám sát duyệt','Awaiting supervisor')}"></span
+            <span th:text="${@portalText.t('Chờ trưởng phòng','Awaiting department manager')}"></span
             ><strong th:text="${approvalPending}"></strong>
           </div>
           <div class="metric">

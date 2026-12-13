@@ -143,6 +143,7 @@ public class StudentPortalController {
           && Objects.equals(item.getPendingAssigneeId(), user.accountId());
       model.addAttribute("canTransfer", canTransfer && ApplicationService.canAssign(item));
       model.addAttribute("invitedToHandoff", invited);
+      model.addAttribute("handoffExpired", ApplicationService.handoffExpired(item, java.time.LocalDateTime.now()));
       model.addAttribute("pendingProcessor",
           (canTransfer || invited) && item.getPendingAssigneeId() != null
               ? accounts.findById(item.getPendingAssigneeId()).orElse(null)

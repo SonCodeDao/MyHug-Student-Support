@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/common :: head('Hồ sơ tại quầy')}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container portal-stack">
+      <div th:replace="~{fragments/common :: flash}"></div>
+      <div class="portal-heading">
+        <h1>Hồ sơ tại quầy</h1>
+        <a class="button button-secondary" th:href="@{/staff(view='counter')}">Về quầy và hàng chờ</a>
+      </div>
+      <section class="card card-pad">
+        <h2 class="section-title">Hồ sơ đã có mã</h2>
+        <form class="portal-stack" method="post" enctype="multipart/form-data"
+              th:action="@{/staff/application-counter/update}">
+          <div class="form-grid">
+            <label class="field">Số hồ sơ (phần số sau HS-)
+              <input name="applicationId" type="number" min="1" required />
+            </label>
+            <label class="field">Mã sinh viên đã đối chiếu
+              <input name="studentCode" maxlength="40" required />
+            </label>
+          </div>
+          <label class="field">Tài liệu bổ sung (PDF, PNG hoặc JPG)
+            <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
+          </label>
+          <div class="button-row">
+            <button class="button" name="action" value="SUPPLEMENT">Ghi nhận bổ sung</button>
+            <button class="button button-secondary" name="action" value="DELIVER">Xác nhận đã giao kết quả</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card card-pad">
+        <h2 class="section-title">Tiếp nhận hồ sơ mới</h2>
+        <form th:if="${counterProcedure == null}" class="portal-stack" method="get"
+              th:action="@{/staff/application-counter}">
+          <label class="field">Thủ tục
+            <select name="procedureId" id="counter-procedure" required>
+              <option value="">Chọn thủ tục</option>
+              <option th:each="procedure : ${counterProcedures}" th:value="${procedure.procedureId}"
+                      th:text="${procedure.title}"></option>
+            </select>
+          </label>
+          <button class="button" type="submit">Mở biểu mẫu</button>
+        </form>
+        <form th:if="${counterProcedure != null}" id="counter-new" class="portal-stack" method="post"
+              th:action="@{/staff/application-counter/intake}">
+          <strong th:text="${counterProcedure.title}"></strong>
+          <input type="hidden" name="procedureId" th:value="${counterProcedure.procedureId}" />
+          <label class="field">Mã sinh viên đã đối chiếu
+            <input name="studentCode" th:value="${oldStudentCode}" maxlength="40" required />
+          </label>
+          <label class="field">Mục đích
+            <textarea name="purpose" rows="2" minlength="10" maxlength="2000" required
+                      th:text="${oldPurpose}"></textarea>
+          </label>
+          <label class="field">Thông tin bổ sung
+            <textarea name="details" rows="2" minlength="10" maxlength="2000" required
+                      th:text="${oldDetails}"></textarea>
+          </label>
+          <label class="field" th:each="field : ${counterFields}">
+            <span th:text="${field.label}"></span>
+            <input th:name="${'field_' + field.key}" th:type="${field.type}"
+                   th:required="${field.required}" maxlength="250"
+                   th:value="${oldCounterFields != null ? oldCounterFields['field_' + field.key] : null}" />
+          </label>
+          <label class="field">Cách nhận
+            <select name="delivery" id="counter-delivery">
+              <option value="CAMPUS" th:selected="${oldDelivery != 'ONLINE'}">Tại quầy</option>
+              <option value="ONLINE" th:selected="${oldDelivery == 'ONLINE'}">Trực tuyến</option>
+            </select>
+          </label>
+          <div class="button-row">
+            <button type="submit" class="button">Tiếp nhận và vào xử lý</button>
+            <a class="button button-secondary" th:href="@{/staff/application-counter}">Đổi thủ tục</a>
+          </div>
+        </form>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>

@@ -107,6 +107,14 @@
                   th:text="${item.dueAt != null ? #temporals.format(item.dueAt,'dd/MM/yyyy') : '—'}"
                 ></strong>
               </div>
+              <div th:if="${item.counterIntake == true}">
+                <small>Nguồn tiếp nhận</small>
+                <strong>Tại quầy</strong>
+              </div>
+              <div th:if="${item.status == 'APPROVED' and item.delivery == 'CAMPUS'}">
+                <small>Nhận kết quả</small>
+                <strong th:text="${item.deliveredAt != null ? 'Đã trả tại quầy' : 'Sẵn sàng nhận tại quầy'}"></strong>
+              </div>
               <div>
                 <small
                   th:text="${@portalText.t('Nhân viên phụ trách','Assigned processor')}"
@@ -371,10 +379,10 @@
             ></p>
             <div th:if="${item.pendingAssigneeId != null}" class="portal-stack">
               <p id="application-handoff-pending">
-                <strong th:text="${@portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
+                <strong th:text="${handoffExpired ? 'Lời mời đã quá hạn' : @portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
                 <span th:if="${pendingProcessor != null}" th:text="${pendingProcessor.fullName}"></span>
               </p>
-              <form th:if="${invitedToHandoff}" method="post"
+              <form th:if="${invitedToHandoff and !handoffExpired}" method="post"
                 th:action="@{/staff/applications/{id}/handoff/accept(id=${item.applicationId})}">
                 <button class="button" th:text="${@portalText.t('Nhận bàn giao','Accept handoff')}"></button>
               </form>
@@ -479,9 +487,14 @@
                   name="action"
                   value="APPROVAL_PENDING"
                   th:disabled="${item.pendingAssigneeId != null}"
-                  data-confirm="Chuyển hồ sơ sang giám sát để duyệt?"
-                  th:text="${@portalText.t('Trình giám sát duyệt','Submit for supervisor approval')}"
+                  data-confirm="Gửi hồ sơ để trưởng phòng duyệt?"
+                  th:text="${@portalText.t('Gửi duyệt','Send for approval')}"
                 ></button>
+                <details>
+                  <summary>Thêm</summary>
+                  <button class="button button-secondary" name="action" value="REFER"
+                    th:disabled="${item.pendingAssigneeId != null}">Xin ý kiến trưởng phòng</button>
+                </details>
               </div>
             </form>
             <form
@@ -490,6 +503,7 @@
               method="post"
               class="portal-stack"
             >
+              <input type="hidden" name="expectedVersion" th:value="${item.version}" />
               <div class="field">
                 <label
                   for="decision-note"
@@ -510,6 +524,7 @@
                   class="button"
                   name="action"
                   value="APPROVED"
+                  th:if="${item.decisionRequested != true}"
                   data-confirm="Duyệt và phát hành kết quả mô phỏng?"
                   th:text="${@portalText.t('Duyệt và phát hành kết quả','Approve and issue result')}"
                 ></button
@@ -517,9 +532,12 @@
                   class="button button-danger"
                   name="action"
                   value="REJECTED"
+                  th:if="${item.decisionRequested != true}"
                   data-confirm="Ghi nhận quyết định từ chối?"
                   th:text="${@portalText.t('Từ chối có lý do','Reject with reason')}"
                 ></button>
+                <button class="button button-secondary" name="action" value="RETURN"
+                  th:text="${item.decisionRequested == true ? 'Gửi ý kiến cho nhân viên' : 'Trả về xử lý'}"></button>
               </div>
             </form>
             <p

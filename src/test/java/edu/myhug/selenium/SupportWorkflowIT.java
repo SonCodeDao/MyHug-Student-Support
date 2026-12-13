@@ -173,6 +173,72 @@ public class SupportWorkflowIT {
     show(browser.findElement(processor));
   }
 
+  @Test
+  public void counterIntakeReferralSupplementAndPickup() throws Exception {
+    String counter = "/staff/application-counter";
+    signIn("nam.demo", counter + "?procedureId=xac-nhan-sinh-hoat");
+    fill("#counter-new input[name='studentCode']", "SV20260001");
+    fill("#counter-new textarea[name='purpose']", "Selenium: xác nhận tham gia hoạt động.");
+    fill("#counter-new textarea[name='details']", "Đề nghị nhận một bản giấy xác nhận tại quầy.");
+    click("#counter-new button[type='submit']");
+    wait.until(ExpectedConditions.urlMatches("/staff/applications/\\d+$"));
+    String staff = browser.getCurrentUrl().substring(baseUrl.length());
+    String student = staff.replace("/staff/", "/student/");
+    String id = staff.substring(staff.lastIndexOf('/') + 1);
+    expectProcessor("Trần Hoàng Nam");
+
+    fill("#processing-note", "Xin ý kiến về thời điểm trả giấy tại quầy.");
+    click("details:has(button[value='REFER']) summary");
+    click("button[name='action'][value='REFER']");
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
+
+    signIn("thu.demo", staff);
+    assertTrue(browser.findElements(By.cssSelector("button[value='APPROVED']")).isEmpty());
+    fill("#decision-note", "Có thể nhận tại quầy sau khi đủ minh chứng.");
+    click("button[name='action'][value='RETURN']");
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
+
+    signIn("nam.demo", staff);
+    fill("#processing-note", "Bổ sung bản xác nhận tham gia hoạt động.");
+    click("button[name='action'][value='NEEDS_INFO']");
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
+
+    signIn("khang.demo", counter);
+    var file = java.nio.file.Files.createTempFile("myhug-selenium-", ".pdf");
+    try {
+      java.nio.file.Files.writeString(file, "%PDF-1.4\n%%EOF");
+      fill("input[name='applicationId']", id);
+      fill("main section:first-of-type input[name='studentCode']", "SV20260001");
+      browser.findElement(By.cssSelector("input[type='file']")).sendKeys(file.toAbsolutePath().toString());
+      click("button[name='action'][value='SUPPLEMENT']");
+      wait.until(ExpectedConditions.urlContains("/staff/application-counter"));
+    } finally {
+      java.nio.file.Files.deleteIfExists(file);
+    }
+
+    signIn("nam.demo", staff);
+    fill("#processing-note", "Đã kiểm tra minh chứng bổ sung tại quầy.");
+    click("button[name='action'][value='APPROVAL_PENDING']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
+
+    signIn("thu.demo", staff);
+    fill("#decision-note", "Đồng ý cấp giấy xác nhận tại quầy.");
+    click("button[name='action'][value='APPROVED']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
+    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
+
+    signIn("khang.demo", counter);
+    fill("input[name='applicationId']", id);
+    fill("main section:first-of-type input[name='studentCode']", "SV20260001");
+    click("button[name='action'][value='DELIVER']");
+    wait.until(ExpectedConditions.urlContains("/staff/application-counter"));
+
+    signIn("an.demo", student);
+    mainContains("Đã trả tại quầy");
+    Thread.sleep(pause);
+  }
+
   private String createRequest() throws InterruptedException {
     signIn("an.demo", "/student/cases/new");
     choose("serviceId", option -> "sv1".equals(option.getDomProperty("value")));

@@ -49,6 +49,9 @@ public class StudentApplication {
   @Column(name = "PendingAssigneeId")
   private Long pendingAssigneeId;
 
+  @Column(name = "HandoffDueAt")
+  private LocalDateTime handoffDueAt;
+
   @Column(name = "AssignedAt")
   private LocalDateTime assignedAt;
 
@@ -72,6 +75,18 @@ public class StudentApplication {
 
   @Column(name = "DueAt")
   private LocalDateTime dueAt;
+
+  @Column(name = "InformationRequestedAt")
+  private LocalDateTime informationRequestedAt;
+
+  @Column(name = "CounterIntake")
+  private Boolean counterIntake;
+
+  @Column(name = "DecisionRequested")
+  private Boolean decisionRequested;
+
+  @Column(name = "DeliveredAt")
+  private LocalDateTime deliveredAt;
 
   @Version
   @Column(name = "Version")
