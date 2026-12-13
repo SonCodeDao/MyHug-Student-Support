@@ -395,21 +395,6 @@
                   ></option>
                 </select>
               </div>
-              <div class="field">
-                <label
-                  for="handoff-reason"
-                  th:text="${@portalText.t('Lý do hiển thị với sinh viên','Reason visible to student')}"
-                ></label
-                ><textarea
-                  id="handoff-reason"
-                  name="reason"
-                  required
-                  minlength="8"
-                  maxlength="300"
-                  rows="2"
-                  th:placeholder="${@portalText.t('Ví dụ: chuyển cho chuyên viên phụ trách học vụ.','For example: transferred to the academic records specialist.')}"
-                ></textarea>
-              </div>
               <button
                 class="button button-secondary"
                 th:text="${@portalText.t('Chuyển hồ sơ và thông báo','Transfer and notify')}"
@@ -626,7 +611,7 @@
                 <strong th:text="${@portalText.status(e.action)}"></strong>
                 <p
                   class="preserve-lines"
-                  th:text="${e.note}"
+                  th:text="${!staffView and (e.action == 'ASSIGNED' or e.action == 'TRANSFERRED') ? @portalText.t('Đã cập nhật người phụ trách.','Assigned processor updated.') : e.note}"
                 ></p>
                 <small class="muted"
                   ><span th:text="${e.actorName}"></span> ·

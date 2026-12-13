@@ -86,7 +86,7 @@
           </div>
           <p
             class="case-event-note"
-            th:if="${event.note != null}"
+            th:if="${event.note != null and (!currentUser.hasRole('STUDENT') or (event.eventType != 'HANDOFF_REQUESTED' and event.eventType != 'ASSIGNED' and event.eventType != 'TRANSFERRED'))}"
             th:text="${event.note}"
           ></p>
           <p

@@ -126,7 +126,7 @@ public class StaffController {
   public String assignCase(
       @PathVariable long id,
       @RequestParam Long assigneeId,
-      @RequestParam String reason,
+      @RequestParam(defaultValue = "") String reason,
       HttpServletRequest request,
       RedirectAttributes flash) {
     try {

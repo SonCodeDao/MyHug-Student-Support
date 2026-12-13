@@ -37,6 +37,14 @@ public class Message {
   @Column(name = "Body", nullable = false, columnDefinition = "nvarchar(max)")
   private String body;
 
+  public String getStudentVisibleBody() {
+    if (body != null && "SYSTEM".equals(senderRole) && body.contains(" đã phân công ")) {
+      int reason = body.indexOf(". Lý do: ");
+      if (reason >= 0) return body.substring(0, reason + 1);
+    }
+    return body;
+  }
+
   @Column(name = "Provider", length = 24)
   private String provider;
 

@@ -274,8 +274,8 @@ public class SupportCaseService {
     }
     if (targetAccountId == null) throw new IllegalArgumentException("Chọn nhân viên nhận yêu cầu.");
     String handoff = reason == null ? "" : reason.trim();
-    if (handoff.length() < 8 || handoff.length() > 300)
-      throw new IllegalArgumentException("Ghi lý do chuyển giao từ 8 đến 300 ký tự.");
+    if (handoff.length() > 300)
+      throw new IllegalArgumentException("Ghi chú bàn giao tối đa 300 ký tự.");
     Account target =
         accounts
             .findById(targetAccountId)
@@ -327,7 +327,7 @@ public class SupportCaseService {
     append(
         conversation,
         "SYSTEM",
-        actorName + " đã phân công " + target.getFullName() + ". Lý do: " + handoff,
+        actorName + " đã phân công " + target.getFullName() + ".",
         now);
     recordEvent(
         supportCase,
@@ -442,7 +442,7 @@ public class SupportCaseService {
     Conversation conversation = conversationFor(supportCase, now);
     Message latest = append(conversation, "STUDENT", messageBody(body, uploads), now);
     messageAttachments.save(latest, uploads);
-    if (Set.of("WAITING_STUDENT", "APPROVAL_PENDING").contains(supportCase.getStatus())) {
+    if ("WAITING_STUDENT".equals(supportCase.getStatus())) {
       supportCase.setStatus("IN_PROGRESS");
       supportCase.setSlaDueAt(now.plusHours(8));
     }
@@ -484,6 +484,13 @@ public class SupportCaseService {
   @Transactional
   public SupportCase replyAsStaff(
       long caseId, String body, List<MultipartFile> uploads, SessionUser staff) {
+    return replyAsStaff(caseId, body, uploads, staff, false);
+  }
+
+  @Transactional
+  public SupportCase replyAsStaff(
+      long caseId, String body, List<MultipartFile> uploads, SessionUser staff,
+      boolean requestMoreInfo) {
     validateMessage(body, uploads);
     if (staff.hasRole("DEPARTMENT_MANAGER"))
       throw new IllegalArgumentException(
@@ -517,8 +524,13 @@ public class SupportCaseService {
     Message latest = append(conversation, "STAFF", messageBody(body, uploads), now);
     messageAttachments.save(latest, uploads);
     supportCase.setAssignee(assignedStaff);
-    supportCase.setStatus("WAITING_STUDENT");
-    supportCase.setSlaDueAt(null);
+    if (requestMoreInfo) {
+      supportCase.setStatus("WAITING_STUDENT");
+      supportCase.setSlaDueAt(null);
+    } else if ("OPEN".equals(previousStatus)) {
+      supportCase.setStatus("IN_PROGRESS");
+      if (supportCase.getSlaDueAt() == null) supportCase.setSlaDueAt(now.plusHours(8));
+    }
     supportCase.setUpdatedAt(now);
     cases.save(supportCase);
     if (previousOwner == null)
@@ -537,7 +549,7 @@ public class SupportCaseService {
         assignedStaff,
         "STAFF_REPLIED",
         previousStatus,
-        "WAITING_STUDENT",
+        supportCase.getStatus(),
         null,
         null,
         "Nhân viên đã phản hồi qua chat 1:1.",

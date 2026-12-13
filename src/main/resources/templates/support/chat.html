@@ -86,7 +86,7 @@
             >
             <p
               th:if="${!#strings.isEmpty(message.body)}"
-              th:text="${message.body}"
+              th:text="${studentView ? message.studentVisibleBody : message.body}"
             >
               Nội dung tin nhắn
             </p>
@@ -163,6 +163,10 @@
                 4 MB/tệp</small
               >
             </div>
+            <label th:unless="${studentView}">
+              <input type="checkbox" name="requestMoreInfo" value="true" />
+              Yêu cầu sinh viên bổ sung
+            </label>
             <button
               class="button"
               type="submit"

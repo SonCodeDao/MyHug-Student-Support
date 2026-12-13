@@ -142,7 +142,7 @@ public class StaffPortalController {
   public String assign(
       @PathVariable long id,
       @RequestParam Long assigneeId,
-      @RequestParam String reason,
+      @RequestParam(defaultValue = "") String reason,
       HttpServletRequest request,
       RedirectAttributes flash) {
     var user = AuthInterceptor.current(request);

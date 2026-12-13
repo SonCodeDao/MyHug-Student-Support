@@ -205,8 +205,11 @@ class ApplicationServiceTest {
     assertEquals(5L, f.item.getAssigneeId());
     assertNotNull(f.item.getAssignedAt());
     var event = org.mockito.ArgumentCaptor.forClass(ApplicationEvent.class);
-    verify(f.events).save(event.capture());
-    assertEquals("ASSIGNED", event.getValue().getAction());
+    verify(f.events, times(2)).save(event.capture());
+    var history = event.getAllValues();
+    assertEquals("ASSIGNED", history.get(0).getAction());
+    assertFalse(history.get(0).getNote().contains("handles records"));
+    assertTrue(history.get(1).isInternal());
     verify(f.notifications, times(2)).save(any());
   }
 

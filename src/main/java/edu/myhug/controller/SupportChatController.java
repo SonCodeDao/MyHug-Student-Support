@@ -111,7 +111,8 @@ public class SupportChatController {
                           message.getMessageId(),
                           message.getSenderRole(),
                           senderName(message.getSenderRole(), thread.supportCase()),
-                          message.getBody() == null ? "" : message.getBody(),
+                          java.util.Objects.toString(
+                              student ? message.getStudentVisibleBody() : message.getBody(), ""),
                           message.getCreatedAt() == null
                               ? ""
                               : CHAT_TIME.format(message.getCreatedAt()),
@@ -160,13 +161,14 @@ public class SupportChatController {
   public String send(
       @PathVariable long id,
       @RequestParam(defaultValue = "") String body,
+      @RequestParam(defaultValue = "false") boolean requestMoreInfo,
       @RequestParam(name = "attachments", required = false) java.util.List<MultipartFile> uploads,
       HttpServletRequest request,
       RedirectAttributes flash) {
     SessionUser user = AuthInterceptor.current(request);
     try {
       if (user.hasRole("STUDENT")) supportCases.replyAsStudent(id, body, uploads, user);
-      else supportCases.replyAsStaff(id, body, uploads, user);
+      else supportCases.replyAsStaff(id, body, uploads, user, requestMoreInfo);
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
     }

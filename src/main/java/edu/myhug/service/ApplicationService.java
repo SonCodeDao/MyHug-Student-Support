@@ -597,10 +597,6 @@ public class ApplicationService {
         "Chọn nhân viên nhận hồ sơ.",
         "Choose a staff member to receive the application.");
     reason = clean(reason, 300);
-    require(
-        reason.length() >= 8,
-        "Ghi lý do chuyển giao, tối thiểu 8 ký tự.",
-        "Explain the handoff in at least 8 characters.");
     Account target =
         accounts
             .findById(targetAccountId)
@@ -650,8 +646,9 @@ public class ApplicationService {
         item,
         user,
         action,
-        text.t("Được giao cho ", "Assigned to ") + target.getFullName() + ". " + reason,
+        text.t("Được giao cho ", "Assigned to ") + target.getFullName() + ".",
         false);
+    if (!reason.isBlank()) event(item, user, "NOTE", reason, true);
     notifyAccount(
         targetAccountId,
         item.getDisplayReference() + " · " + text.status(action),

@@ -334,20 +334,6 @@
               ></option>
             </select>
           </div>
-          <div class="field">
-            <label
-              for="case-handoff-reason"
-              th:text="${@portalText.t('Lý do hiển thị với sinh viên','Reason visible to student')}"
-            ></label
-            ><input
-              id="case-handoff-reason"
-              name="reason"
-              required
-              minlength="8"
-              maxlength="300"
-              th:placeholder="${@portalText.t('Ví dụ: đúng chuyên môn hoặc đổi ca trực.','For example: specialist expertise or shift change.')}"
-            />
-          </div>
           <div class="form-actions">
             <button
               class="button button-secondary"
