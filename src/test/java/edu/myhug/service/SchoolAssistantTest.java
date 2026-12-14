@@ -85,8 +85,10 @@ class SchoolAssistantTest {
   @Test
   void geminiCanRespondToCasualConversationWithoutReceivingPrivateHistory() {
     when(gemini.isConfigured()).thenReturn(true);
-    when(gemini.streamSynthesis(eq("B LA AI Z"), eq(List.of()), contains("Trao đổi xã giao"), any()))
-        .thenReturn("Mình là trợ lý MyHug. Chào bạn!");
+    when(gemini.streamAnswer(eq("Bạn là ai vậy?"), eq(List.of()), eq(List.of()), any()))
+        .thenReturn("""
+            {"mode":"CONVERSATION","actions":[],"answer":"Mình là trợ lý MyHug. Chào bạn!"}
+            """);
     var history = List.of(new GeminiAssistantClient.Turn("user", "HS-22"));
     var answer = service.respond("B LA AI Z", history, user, ignored -> {});
     assertEquals("Mình là trợ lý MyHug. Chào bạn!", answer.text());
@@ -103,6 +105,21 @@ class SchoolAssistantTest {
     assertEquals("Đang chờ duyệt",
         service.respond("tới đâu", history, user, ignored -> {}).text());
     verifyNoInteractions(gemini);
+  }
+
+  @Test
+  void conversationalRepairRemembersPriorQuestionWithoutQueryingRecords() {
+    when(gemini.isConfigured()).thenReturn(true);
+    var earlier = new GeminiAssistantClient.Turn("user", "Mình muốn xin lại thẻ sinh viên.");
+    var privateAnswer = new GeminiAssistantClient.Turn("model", "HS-22 đã được duyệt.");
+    when(gemini.streamAnswer(eq("B hiểu tui nói gì hông?"), eq(List.of()), eq(List.of(earlier)), any()))
+        .thenReturn("""
+            {"mode":"CONVERSATION","actions":[],"answer":"Mình hiểu là bạn muốn xin lại thẻ sinh viên."}
+            """);
+
+    var reply = service.respond("B hiểu tui nói gì hông?", List.of(earlier, privateAnswer), user, ignored -> {});
+    assertEquals("Mình hiểu là bạn muốn xin lại thẻ sinh viên.", reply.text());
+    verifyNoInteractions(support, accountReads);
   }
 
   private void classifyAs(String intent) {

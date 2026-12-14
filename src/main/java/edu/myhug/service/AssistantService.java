@@ -50,15 +50,14 @@ public class AssistantService {
       return read(Intent.APPLICATIONS, question, user, "ACADEMIC");
     }
     Intent localIntent = policy.evaluate(question, List.of()).intent();
-    if (normalized.matches(".*\\b(?:hieu|nghe)\\b.*\\b(?:noi gi|noi khong|noi hong|noi ko|noi k)\\b.*")) {
-      return social(question, user, "Mình nghe bạn. Bạn muốn mình làm rõ ý nào? Nếu đang nói về một hồ sơ, "
-          + "bạn có thể gửi mã HS hoặc YC để mình xem đúng hồ sơ.");
+    if (Set.of(Intent.GRADES, Intent.GPA, Intent.ATTENDANCE, Intent.FEES,
+        Intent.REGISTRATION, Intent.COURSE_CHANGES, Intent.CALCULATOR).contains(localIntent)) {
+      return scope();
     }
-    if (localIntent == Intent.ROLE || normalized.matches(
-        "(?:(?:b|ban|may|m|cau|myhug) )?(?:la ai|la gi)(?: (?:z|v|vay|the))?[?!.]*")) {
-      return role(question, user);
-    }
-    if (localIntent == Intent.GREETING) return greeting(question, user);
+    boolean asksIfUnderstood = normalized.matches(
+        ".*\\b(?:hieu|nghe)\\b.*\\b(?:noi gi|noi khong|noi hong|noi ko|noi k)\\b.*");
+    boolean asksIdentity = localIntent == Intent.ROLE || normalized.matches(
+        "(?:(?:b|bn|ban|may|m|cau|myhug) )?(?:la ai|la gi)(?: (?:z|v|vay|the))?[?!.]*");
     if (normalized.matches("(?:(?:no|cai do|ho so do|yeu cau do) )?(?:den dau|toi dau|xong (?:chua|ch)|co ket qua chua)[?!.]*")) {
       for (int i = history.size() - 1; i >= Math.max(0, history.size() - 6); i--) {
         var turn = history.get(i);
@@ -74,22 +73,45 @@ public class AssistantService {
         break;
       }
     }
-    // Gemini reads only the current question. The portal performs the scoped lookup locally.
+    // Use recent questions as context without forwarding private lookup results.
     if (gemini.isConfigured() && !normalized.isBlank()) {
       try {
-        String raw = gemini.streamAnswer(
-            publicQuestion(question, user), List.of(), List.of(), ignored -> {});
-        var actions = mapper.readTree(raw).path("actions");
+        var context = policy.routingHistory(history).stream()
+            .filter(turn -> "user".equals(turn.role())
+                && !CASE_CODE.matcher(SchoolQuestionPolicy.normalize(turn.text())).find()
+                && !APPLICATION_CODE.matcher(SchoolQuestionPolicy.normalize(turn.text())).find())
+            .map(turn -> new GeminiAssistantClient.Turn("user", publicQuestion(turn.text(), user)))
+            .toList();
+        String currentQuestion = asksIdentity ? "Bạn là ai vậy?" : publicQuestion(question, user);
+        String raw = gemini.streamAnswer(currentQuestion, List.of(), context, ignored -> {});
+        var plan = mapper.readTree(raw);
+        var actions = plan.path("actions");
+        String mode = plan.path("mode").asText();
+        if (actions.isArray() && actions.isEmpty()
+            && ("CONVERSATION".equals(mode) || "CLARIFY".equals(mode))) {
+          String reply = plan.path("answer").asText().strip();
+          if (!reply.isBlank() && reply.length() <= 1200 && !policy.unsafeOutput(reply)) {
+            return new Answer(reply, List.of(), false, "GEMINI");
+          }
+        }
         if (actions.isArray() && actions.size() == 1) {
           var intent = Intent.valueOf(actions.get(0).path("intent").asText());
           if (SUPPORT_INTENTS.contains(intent)) return read(intent, question, user, "GEMINI_ACADEMIC");
-          if (intent == Intent.ROLE) return role(question, user);
-          if (intent == Intent.GREETING) return greeting(question, user);
         }
       } catch (AssistantUnavailableException | com.fasterxml.jackson.core.JsonProcessingException
           | IllegalArgumentException unavailable) {
         // A local support lookup is still available if the classifier fails.
       }
+    }
+    if (asksIdentity) {
+      return new Answer("Mình là trợ lý MyHug của MHUT. Rất vui được trò chuyện với bạn.",
+          List.of(), false, "LOCAL");
+    }
+    if (asksIfUnderstood) {
+      return new Answer("Mình nghe bạn. Bạn muốn mình làm rõ ý nào?", List.of(), false, "LOCAL");
+    }
+    if (localIntent == Intent.GREETING) {
+      return new Answer("Mình đây, chào bạn!", List.of(), false, "LOCAL");
     }
     Intent intent = localIntent;
     if (intent == Intent.APPLICATIONS || intent == Intent.ENQUIRIES) {
@@ -117,24 +139,6 @@ public class AssistantService {
         intent == Intent.PROCEDURES ? "LOCAL" : provider, reply.links());
     if (intent != Intent.PROCEDURES || reply.text().contains("Chưa có thủ tục phù hợp")) return fallback;
     return converse(query, user, reply.text(), fallback);
-  }
-
-  private Answer role(String question, SessionUser user) {
-    return social(question, user, "Mình là trợ lý MyHug của MHUT. Bạn có thể hỏi mình cách làm "
-        + "thủ tục, giấy tờ cần chuẩn bị hoặc tiến độ hồ sơ của bạn.");
-  }
-
-  private Answer greeting(String question, SessionUser user) {
-    return social(question, user, "Mình đây. Bạn cần tìm thủ tục hay xem hồ sơ nào?");
-  }
-
-  private Answer social(String question, SessionUser user, String message) {
-    return converse(question, user,
-        "Trao đổi xã giao. Trợ lý MyHug hỗ trợ sinh viên MHUT về thủ tục, giấy tờ và tiến độ yêu cầu. "
-            + "Phản hồi tự nhiên theo câu vừa hỏi, ưu tiên một đến hai câu. "
-            + "Có thể chào, đáp lời cảm ơn hoặc giới thiệu bản thân. "
-            + "Nếu sinh viên hỏi liệu bạn có hiểu, thừa nhận phần chưa rõ và hỏi lại khi cần.",
-        new Answer(message, List.of(), false, "LOCAL"));
   }
 
   private Answer converse(String question, SessionUser user, String publicData, Answer fallback) {
