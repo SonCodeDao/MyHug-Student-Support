@@ -13,7 +13,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 class GeminiStreamingTest {
   @Test
-  void synthesisUsesPlainLanguageAndOnlyTheSuppliedAccountReadResult() throws Exception {
+  void synthesisUsesPlainLanguageAndOnlyTheSuppliedPublicGuidance() throws Exception {
     var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     var request = new AtomicReference<String>();
     server.createContext(
@@ -26,7 +26,7 @@ class GeminiStreamingTest {
               .getResponseBody()
               .write(
                   ("data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":"
-                          + "\"Điểm cao nhất là JAV203.\"}]},"
+                          + "\"Bạn có thể xin giấy xác nhận qua cổng MyHug.\"}]},"
                           + "\"finishReason\":\"STOP\"}]}\n\n")
                       .getBytes(StandardCharsets.UTF_8));
           exchange.close();
@@ -36,18 +36,18 @@ class GeminiStreamingTest {
       var client = client(server, 2000);
       String answer =
           client.streamSynthesis(
-              "Môn nào t cao điểm nhất?",
-              List.of(new GeminiAssistantClient.Turn("user", "xem bảng điểm")),
-              "JAV203 · 8.0/10",
+              "Xin giấy xác nhận sinh viên ntn?",
+              List.of(new GeminiAssistantClient.Turn("user", "hỏi về giấy tờ")),
+              "Giấy xác nhận sinh viên · Phòng Công tác sinh viên",
               ignored -> {});
 
-      assertEquals("Điểm cao nhất là JAV203.", answer);
+      assertEquals("Bạn có thể xin giấy xác nhận qua cổng MyHug.", answer);
       var body = new ObjectMapper().readTree(request.get());
       assertFalse(body.toString().contains("responseSchema"));
       assertFalse(body.toString().contains("responseMimeType"));
-      assertTrue(body.toString().contains("Môn nào t cao điểm nhất?"));
-      assertTrue(body.toString().contains("JAV203 · 8.0/10"));
-      assertTrue(body.toString().contains("tiến độ hoàn thành môn"));
+      assertTrue(body.toString().contains("Xin giấy xác nhận sinh viên ntn?"));
+      assertTrue(body.toString().contains("Giấy xác nhận sinh viên · Phòng Công tác sinh viên"));
+      assertTrue(body.toString().contains("Không suy đoán"));
     } finally {
       server.stop(0);
     }

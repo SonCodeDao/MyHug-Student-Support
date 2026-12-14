@@ -51,14 +51,14 @@ public class AssistantService {
     }
     Intent localIntent = policy.evaluate(question, List.of()).intent();
     if (normalized.matches(".*\\b(?:hieu|nghe)\\b.*\\b(?:noi gi|noi khong|noi hong|noi ko|noi k)\\b.*")) {
-      return social("Mình nghe bạn. Bạn muốn mình làm rõ ý nào? Nếu đang nói về một hồ sơ, "
+      return social(question, user, "Mình nghe bạn. Bạn muốn mình làm rõ ý nào? Nếu đang nói về một hồ sơ, "
           + "bạn có thể gửi mã HS hoặc YC để mình xem đúng hồ sơ.");
     }
     if (localIntent == Intent.ROLE || normalized.matches(
         "(?:(?:b|ban|may|m|cau|myhug) )?(?:la ai|la gi)(?: (?:z|v|vay|the))?[?!.]*")) {
-      return role();
+      return role(question, user);
     }
-    if (localIntent == Intent.GREETING) return greeting();
+    if (localIntent == Intent.GREETING) return greeting(question, user);
     if (normalized.matches("(?:(?:no|cai do|ho so do|yeu cau do) )?(?:den dau|toi dau|xong (?:chua|ch)|co ket qua chua)[?!.]*")) {
       for (int i = history.size() - 1; i >= Math.max(0, history.size() - 6); i--) {
         var turn = history.get(i);
@@ -83,8 +83,8 @@ public class AssistantService {
         if (actions.isArray() && actions.size() == 1) {
           var intent = Intent.valueOf(actions.get(0).path("intent").asText());
           if (SUPPORT_INTENTS.contains(intent)) return read(intent, question, user, "GEMINI_ACADEMIC");
-          if (intent == Intent.ROLE) return role();
-          if (intent == Intent.GREETING) return greeting();
+          if (intent == Intent.ROLE) return role(question, user);
+          if (intent == Intent.GREETING) return greeting(question, user);
         }
       } catch (AssistantUnavailableException | com.fasterxml.jackson.core.JsonProcessingException
           | IllegalArgumentException unavailable) {
@@ -113,20 +113,42 @@ public class AssistantService {
     var reply = intent == Intent.ENQUIRIES
         ? studentAccount.answer(intent, user, query)
         : support.answer(intent, user, query);
-    return new Answer(reply.text(), reply.sources(), false, provider, reply.links());
+    var fallback = new Answer(reply.text(), reply.sources(), false,
+        intent == Intent.PROCEDURES ? "LOCAL" : provider, reply.links());
+    if (intent != Intent.PROCEDURES || reply.text().contains("Chưa có thủ tục phù hợp")) return fallback;
+    return converse(query, user, reply.text(), fallback);
   }
 
-  private Answer role() {
-    return social("Mình là trợ lý MyHug của MHUT. Bạn có thể hỏi mình cách làm thủ tục, "
-        + "giấy tờ cần chuẩn bị hoặc tiến độ hồ sơ của bạn.");
+  private Answer role(String question, SessionUser user) {
+    return social(question, user, "Mình là trợ lý MyHug của MHUT. Bạn có thể hỏi mình cách làm "
+        + "thủ tục, giấy tờ cần chuẩn bị hoặc tiến độ hồ sơ của bạn.");
   }
 
-  private Answer greeting() {
-    return social("Mình đây. Bạn cần tìm thủ tục hay xem hồ sơ nào?");
+  private Answer greeting(String question, SessionUser user) {
+    return social(question, user, "Mình đây. Bạn cần tìm thủ tục hay xem hồ sơ nào?");
   }
 
-  private Answer social(String message) {
-    return new Answer(message, List.of(), false, "LOCAL");
+  private Answer social(String question, SessionUser user, String message) {
+    return converse(question, user,
+        "Trao đổi xã giao. Trợ lý MyHug hỗ trợ sinh viên MHUT về thủ tục, giấy tờ và tiến độ yêu cầu. "
+            + "Phản hồi tự nhiên theo câu vừa hỏi, ưu tiên một đến hai câu. "
+            + "Có thể chào, đáp lời cảm ơn hoặc giới thiệu bản thân. "
+            + "Nếu sinh viên hỏi liệu bạn có hiểu, thừa nhận phần chưa rõ và hỏi lại khi cần.",
+        new Answer(message, List.of(), false, "LOCAL"));
+  }
+
+  private Answer converse(String question, SessionUser user, String publicData, Answer fallback) {
+    if (!gemini.isConfigured()) return fallback;
+    try {
+      String generated = gemini.streamSynthesis(publicQuestion(question, user), List.of(),
+          publicData, ignored -> {});
+      if (generated != null && !generated.isBlank()) {
+        return new Answer(generated.strip(), fallback.sources(), false, "GEMINI", fallback.links());
+      }
+    } catch (AssistantUnavailableException unavailable) {
+      // The local guide still answers when Gemini is temporarily unavailable.
+    }
+    return fallback;
   }
 
   private Answer scope() {

@@ -290,7 +290,9 @@
             </form>
             <p
               class="assistant-disclosure"
-              th:text="${@portalText.t('Gemini chỉ phân loại câu hỏi. MyHug tra cứu tiến độ theo tài khoản đang đăng nhập. Nộp giấy tờ trong hồ sơ hoặc gửi cho nhân viên qua chat 1:1.','Gemini only classifies questions. MyHug looks up progress for your signed-in account. Submit documents in your application or share them with staff in support chat.')}"
+              th:text="${geminiConfigured
+                  ? @portalText.t('Trò chuyện với Gemini hoặc nhờ MyHug tra cứu tiến độ hồ sơ.','Chat with Gemini or ask MyHug to check your application status.')
+                  : @portalText.t('Hỏi về thủ tục hoặc tra cứu tiến độ hồ sơ.','Ask about procedures or check your application status.')}"
             ></p>
           </div>
         </section>

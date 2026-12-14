@@ -21,15 +21,19 @@ class SchoolAssistantTest {
       gemini, new SchoolQuestionPolicy(), new ObjectMapper(), support, accountReads);
 
   @Test
-  void geminiClassifiesProceduresAndCannotSupplyItsOwnAnswer() {
+  void geminiAnswersProceduresUsingPublicGuidanceAndVerifiedLinks() {
     classifyAs("PROCEDURES");
     String question = "Cho mình xin giấy giới thiệu thực tập";
+    var links = List.of(new ChatService.Source("Thủ tục", "/student/procedures"));
     when(support.answer(Intent.PROCEDURES, user, question))
-        .thenReturn(new Reply("Giấy giới thiệu thực tập", List.of()));
+        .thenReturn(new Reply("Giấy giới thiệu thực tập", List.of(), links));
+    when(gemini.streamSynthesis(eq(question), eq(List.of()), eq("Giấy giới thiệu thực tập"), any()))
+        .thenReturn("Bạn có thể xin giấy giới thiệu thực tập từ cổng sinh viên.");
     var answer = service.respond(question, List.of(), user, ignored -> {});
-    assertEquals("Giấy giới thiệu thực tập", answer.text());
+    assertEquals("Bạn có thể xin giấy giới thiệu thực tập từ cổng sinh viên.", answer.text());
+    assertEquals("GEMINI", answer.provider());
+    assertEquals(links, answer.links());
     verify(gemini).streamAnswer(anyString(), eq(List.of()), eq(List.of()), any());
-    verify(gemini, never()).streamSynthesis(anyString(), anyList(), anyString(), any());
   }
 
   @Test
@@ -74,7 +78,20 @@ class SchoolAssistantTest {
     assertTrue(service.respond("B LA AI Z", List.of(), user, ignored -> {}).text().contains("trợ lý MyHug"));
     assertTrue(service.respond("ỦA HIỂU TUI NÓI GÌ HÔNG", List.of(), user, ignored -> {})
         .text().contains("Mình nghe bạn"));
-    verifyNoInteractions(gemini, support, accountReads);
+    verify(gemini, never()).streamSynthesis(anyString(), anyList(), anyString(), any());
+    verifyNoInteractions(support, accountReads);
+  }
+
+  @Test
+  void geminiCanRespondToCasualConversationWithoutReceivingPrivateHistory() {
+    when(gemini.isConfigured()).thenReturn(true);
+    when(gemini.streamSynthesis(eq("B LA AI Z"), eq(List.of()), contains("Trao đổi xã giao"), any()))
+        .thenReturn("Mình là trợ lý MyHug. Chào bạn!");
+    var history = List.of(new GeminiAssistantClient.Turn("user", "HS-22"));
+    var answer = service.respond("B LA AI Z", history, user, ignored -> {});
+    assertEquals("Mình là trợ lý MyHug. Chào bạn!", answer.text());
+    assertEquals("GEMINI", answer.provider());
+    verifyNoInteractions(support, accountReads);
   }
 
   @Test
