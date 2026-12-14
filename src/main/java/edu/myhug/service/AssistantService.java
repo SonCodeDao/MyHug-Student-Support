@@ -55,7 +55,7 @@ public class AssistantService {
       return scope();
     }
     boolean asksIfUnderstood = normalized.matches(
-        ".*\\b(?:hieu|nghe)\\b.*\\b(?:noi gi|noi khong|noi hong|noi ko|noi k)\\b.*");
+        ".*\\b(?:hieu|nghe)\\b.*\\b(?:(?:noi|hoi) (?:gi|khong|hong|ko|k)|y (?:tui|minh|toi))\\b.*");
     boolean asksIdentity = localIntent == Intent.ROLE || normalized.matches(
         "(?:(?:b|bn|ban|may|m|cau|myhug) )?(?:la ai|la gi)(?: (?:z|v|vay|the))?[?!.]*");
     if (normalized.matches("(?:(?:no|cai do|ho so do|yeu cau do) )?(?:den dau|toi dau|xong (?:chua|ch)|co ket qua chua)[?!.]*")) {
@@ -82,7 +82,10 @@ public class AssistantService {
                 && !APPLICATION_CODE.matcher(SchoolQuestionPolicy.normalize(turn.text())).find())
             .map(turn -> new GeminiAssistantClient.Turn("user", publicQuestion(turn.text(), user)))
             .toList();
-        String currentQuestion = asksIdentity ? "Bạn là ai vậy?" : publicQuestion(question, user);
+        String currentQuestion = publicQuestion(question, user);
+        if (asksIdentity) currentQuestion = "Bạn là ai vậy?";
+        else if (asksIfUnderstood) currentQuestion = "Bạn hiểu mình vừa hỏi gì không? "
+            + "Hãy nói lại điều bạn hiểu từ tin nhắn trước, hoặc hỏi mình phần bạn chưa rõ.";
         String raw = gemini.streamAnswer(currentQuestion, List.of(), context, ignored -> {});
         var plan = mapper.readTree(raw);
         var actions = plan.path("actions");

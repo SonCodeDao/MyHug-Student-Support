@@ -112,12 +112,12 @@ class SchoolAssistantTest {
     when(gemini.isConfigured()).thenReturn(true);
     var earlier = new GeminiAssistantClient.Turn("user", "Mình muốn xin lại thẻ sinh viên.");
     var privateAnswer = new GeminiAssistantClient.Turn("model", "HS-22 đã được duyệt.");
-    when(gemini.streamAnswer(eq("B hiểu tui nói gì hông?"), eq(List.of()), eq(List.of(earlier)), any()))
+    when(gemini.streamAnswer(startsWith("Bạn hiểu mình vừa hỏi gì không?"), eq(List.of()), eq(List.of(earlier)), any()))
         .thenReturn("""
             {"mode":"CONVERSATION","actions":[],"answer":"Mình hiểu là bạn muốn xin lại thẻ sinh viên."}
             """);
 
-    var reply = service.respond("B hiểu tui nói gì hông?", List.of(earlier, privateAnswer), user, ignored -> {});
+    var reply = service.respond("B hiểu tui hỏi gì hông?", List.of(earlier, privateAnswer), user, ignored -> {});
     assertEquals("Mình hiểu là bạn muốn xin lại thẻ sinh viên.", reply.text());
     verifyNoInteractions(support, accountReads);
   }
