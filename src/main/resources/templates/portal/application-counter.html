@@ -7,19 +7,29 @@
       <div th:replace="~{fragments/common :: flash}"></div>
       <div class="portal-heading">
         <h1>Hồ sơ tại quầy</h1>
-        <a class="button button-secondary" th:href="@{/staff(view='counter')}">Về quầy và hàng chờ</a>
+        <a class="button button-secondary"
+           th:href="${servingVisit != null ? '/staff?view=counter#queue-ticket-' + servingVisit.id : '/staff?view=counter'}"
+           th:text="${servingVisit != null ? 'Về lượt ' + servingVisit.number : 'Về quầy và hàng chờ'}"></a>
       </div>
+      <div class="notice" th:if="${servingVisit != null}" id="serving-visit">
+        <strong th:text="${'Đang phục vụ lượt ' + servingVisit.number}"></strong>
+        <span th:if="${!servingVisit.counter.isBlank()}" th:text="${' · ' + servingVisit.counter}"></span>
+      </div>
+      <a th:if="${newCounterApplication != null}"
+         th:href="@{/staff/applications/{id}(id=${newCounterApplication})}">Mở hồ sơ vừa tiếp nhận</a>
       <section class="card card-pad">
         <h2 class="section-title">Hồ sơ đã có mã</h2>
         <form id="counter-lookup" class="portal-stack" method="post"
               th:action="@{/staff/application-counter/lookup}">
+          <input th:if="${servingVisit != null}" type="hidden" name="ticketId" th:value="${servingVisit.id}" />
           <div class="form-grid">
             <label class="field">Mã hồ sơ
               <input name="applicationId" maxlength="24" placeholder="HS-123"
                      th:value="${lookupReference}" required />
             </label>
             <label class="field">Mã sinh viên đã đối chiếu
-              <input name="studentCode" maxlength="40" th:value="${lookupStudentCode}" required />
+              <input name="studentCode" maxlength="40" th:value="${servingVisit != null ? servingVisit.studentCode : lookupStudentCode}"
+                     th:readonly="${servingVisit != null}" required />
             </label>
           </div>
           <button type="submit" class="button">Tra cứu hồ sơ</button>
@@ -33,6 +43,7 @@
           </div>
           <form class="portal-stack" method="post" enctype="multipart/form-data"
                 th:if="${maySupplement or mayDeliver}" th:action="@{/staff/application-counter/update}">
+          <input th:if="${servingVisit != null}" type="hidden" name="ticketId" th:value="${servingVisit.id}" />
             <input type="hidden" name="applicationId" th:value="${matchedApplicationId}" />
             <input type="hidden" name="studentCode" th:value="${lookupStudentCode}" />
           <label class="field" th:if="${maySupplement}">Tài liệu bổ sung (PDF, PNG hoặc JPG)
@@ -51,6 +62,7 @@
         <h2 class="section-title">Tiếp nhận hồ sơ mới</h2>
         <form th:if="${counterProcedure == null}" class="portal-stack" method="get"
               th:action="@{/staff/application-counter}">
+          <input th:if="${servingVisit != null}" type="hidden" name="ticketId" th:value="${servingVisit.id}" />
           <label class="field">Thủ tục
             <select name="procedureId" id="counter-procedure" required>
               <option value="">Chọn thủ tục</option>
@@ -62,10 +74,12 @@
         </form>
         <form th:if="${counterProcedure != null}" id="counter-new" class="portal-stack" method="post"
               th:action="@{/staff/application-counter/intake}">
+          <input th:if="${servingVisit != null}" type="hidden" name="ticketId" th:value="${servingVisit.id}" />
           <strong th:text="${counterProcedure.title}"></strong>
           <input type="hidden" name="procedureId" th:value="${counterProcedure.procedureId}" />
           <label class="field">Mã sinh viên đã đối chiếu
-            <input name="studentCode" th:value="${oldStudentCode}" maxlength="40" required />
+            <input name="studentCode" th:value="${servingVisit != null ? servingVisit.studentCode : oldStudentCode}"
+                   th:readonly="${servingVisit != null}" maxlength="40" required />
           </label>
           <label class="field">Mục đích
             <textarea name="purpose" rows="2" minlength="10" maxlength="2000" required
@@ -98,7 +112,7 @@
           </label>
           <div class="button-row">
             <button type="submit" class="button">Tiếp nhận và vào xử lý</button>
-            <a class="button button-secondary" th:href="@{/staff/application-counter}">Đổi thủ tục</a>
+            <a class="button button-secondary" th:href="@{/staff/application-counter(ticketId=${servingVisit != null ? servingVisit.id : null})}">Đổi thủ tục</a>
           </div>
         </form>
       </section>

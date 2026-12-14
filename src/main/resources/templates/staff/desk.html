@@ -169,7 +169,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr th:each="ticket : ${tickets}">
+              <tr th:each="ticket : ${tickets}" th:id="${'queue-ticket-' + ticket.ticketId}">
                 <td><strong th:text="${ticket.queueNumber}">1</strong></td>
                 <td>
                   <span th:text="${ticket.fullName}">Sinh viên</span>
@@ -190,6 +190,8 @@
                 </td>
                 <td>
                   <div class="queue-actions">
+                    <a class="button button-secondary" th:if="${ticket.status == 'SERVING' and currentUser.hasRole('STAFF')}"
+                       th:href="@{/staff/application-counter(ticketId=${ticket.ticketId})}">Tra cứu hồ sơ</a>
                     <form
                       th:if="${ticket.status == 'CALLED'}"
                       th:action="@{/staff/queue/{id}/{action}(id=${ticket.ticketId},action='start')}"

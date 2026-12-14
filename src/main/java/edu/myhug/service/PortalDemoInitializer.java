@@ -177,10 +177,25 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Giấy tờ", "Xin giấy xác nhận tình trạng đang học để nộp cho cơ quan tiếp nhận.",
         "Thông tin cơ quan tiếp nhận;Giấy yêu cầu xác nhận nếu có", 3,
         "recipient|Cơ quan nhận giấy|text|required;copies|Số bản|number|required");
-    studentProcedure("xac-nhan-uu-dai-di-lai", "Xác nhận sinh viên để đăng ký ưu đãi đi lại",
+    seed("xac-nhan-uu-dai-di-lai", "Xác nhận sinh viên để đăng ký ưu đãi đi lại",
         "Giấy tờ", "Xin xác nhận để nộp cho đơn vị vận tải hoặc đơn vị phát hành thẻ.",
-        "Tên đơn vị tiếp nhận;Mẫu xác nhận của đơn vị nếu có", 2,
-        "operator|Đơn vị tiếp nhận|text|required");
+        "Mẫu xác nhận của đơn vị vận tải nếu có", "Phòng công tác sinh viên", 2);
+    procedures.findById("xac-nhan-uu-dai-di-lai")
+        .filter(p -> "operator|Đơn vị tiếp nhận|text|required".equals(p.getFieldsSpec()))
+        .ifPresent(p -> {
+          p.setFieldsSpec(null);
+          if ("Tên đơn vị tiếp nhận;Mẫu xác nhận của đơn vị nếu có".equals(p.getRequirements())) {
+            p.setRequirements("Mẫu xác nhận của đơn vị vận tải nếu có");
+          }
+          procedures.save(p);
+          articles.findFirstBySlugOrderByVersionNoDesc("thu-tuc-xac-nhan-uu-dai-di-lai")
+              .filter(a -> "Hướng dẫn MyHug · dữ liệu mô phỏng".equals(a.getSourceLabel())
+                  && a.getBody().contains("\n• Tên đơn vị tiếp nhận\n"))
+              .ifPresent(a -> {
+                a.setBody(a.getBody().replace("\n• Tên đơn vị tiếp nhận\n", "\n"));
+                articles.save(a);
+              });
+        });
     studentProcedure("xac-nhan-hoat-dong-tinh-nguyen", "Xác nhận giờ tham gia tình nguyện",
         "Hoạt động sinh viên", "Đề nghị đối chiếu thời lượng tham gia chương trình tình nguyện.",
         "Tên chương trình;Minh chứng tham gia hoặc thông tin người phụ trách chương trình nếu có", 3,

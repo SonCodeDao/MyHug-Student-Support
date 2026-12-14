@@ -69,6 +69,25 @@ class SchoolAssistantTest {
     verifyNoInteractions(support, accountReads);
   }
 
+  @Test
+  void handlesColloquialQuestionsAboutTheAssistantDirectly() {
+    assertTrue(service.respond("B LA AI Z", List.of(), user, ignored -> {}).text().contains("trợ lý MyHug"));
+    assertTrue(service.respond("ỦA HIỂU TUI NÓI GÌ HÔNG", List.of(), user, ignored -> {})
+        .text().contains("Mình nghe bạn"));
+    verifyNoInteractions(gemini, support, accountReads);
+  }
+
+  @Test
+  void progressFollowUpUsesTheRecentExplicitCodeLocally() {
+    when(support.answer(Intent.APPLICATIONS, user, "tới đâu hs-2"))
+        .thenReturn(new Reply("Đang chờ duyệt", List.of()));
+    var history = List.of(new GeminiAssistantClient.Turn("user", "xem HS-2"),
+        new GeminiAssistantClient.Turn("model", "Hồ sơ đang xử lý"));
+    assertEquals("Đang chờ duyệt",
+        service.respond("tới đâu", history, user, ignored -> {}).text());
+    verifyNoInteractions(gemini);
+  }
+
   private void classifyAs(String intent) {
     when(gemini.isConfigured()).thenReturn(true);
     when(gemini.streamAnswer(anyString(), anyList(), anyList(), any()))

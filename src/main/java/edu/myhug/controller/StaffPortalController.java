@@ -27,6 +27,7 @@ public class StaffPortalController {
   private final AccountRepository accounts;
   private final CampusRepository campuses;
   private final ApplicationService applicationService;
+  private final QueueService queueService;
   private final ApplicationEventRepository applicationEvents;
   private final AppointmentService appointmentService;
   private final PortalText text;
@@ -173,9 +174,19 @@ public class StaffPortalController {
 
   @GetMapping("/staff/application-counter")
   public String applicationCounter(
-      @RequestParam(defaultValue = "") String procedureId, HttpServletRequest request, Model model) {
+      @RequestParam(defaultValue = "") String procedureId,
+      @RequestParam(required = false) Long ticketId, HttpServletRequest request, Model model,
+      RedirectAttributes flash) {
     var user = AuthInterceptor.current(request);
     if (!user.hasRole("STAFF")) return "redirect:/access-denied";
+    if (ticketId != null) {
+      try {
+        model.addAttribute("servingVisit", queueService.servingVisit(ticketId, user));
+      } catch (IllegalArgumentException error) {
+        flash.addFlashAttribute("error", error.getMessage());
+        return "redirect:/staff?view=counter#queue-ticket-" + ticketId;
+      }
+    }
     var offered = procedures.findByActiveTrueOrderByCategoryAscTitleAsc().stream()
         .filter(definition -> user.department() != null
             && user.department().equalsIgnoreCase(definition.getDepartment()))
@@ -191,8 +202,11 @@ public class StaffPortalController {
   @PostMapping("/staff/application-counter/lookup")
   public String lookupAtCounter(
       @RequestParam String applicationId, @RequestParam String studentCode,
+      @RequestParam(required = false) Long ticketId,
       HttpServletRequest request, RedirectAttributes flash) {
+    if (ticketId != null) flash.addAttribute("ticketId", ticketId);
     try {
+      verifyVisitStudent(ticketId, studentCode, AuthInterceptor.current(request));
       long id = Long.parseLong(applicationId.strip().toUpperCase(Locale.ROOT).replaceFirst("^HS-", ""));
       if (id <= 0) throw new NumberFormatException();
       var item = applicationService.findAtCounter(id, studentCode, AuthInterceptor.current(request));
@@ -224,14 +238,22 @@ public class StaffPortalController {
   public String counterIntake(
       @RequestParam String studentCode, @RequestParam String procedureId,
       @RequestParam String purpose, @RequestParam String details, @RequestParam String delivery,
+      @RequestParam(required = false) Long ticketId,
       HttpServletRequest request, RedirectAttributes flash) {
     Map<String, String> fields = new LinkedHashMap<>();
     request.getParameterMap().forEach((key, values) -> {
       if (key.startsWith("field_") && values.length > 0) fields.put(key, values[0]);
     });
     try {
+      verifyVisitStudent(ticketId, studentCode, AuthInterceptor.current(request));
       var item = applicationService.receiveAtCounter(
           studentCode, procedureId, purpose, details, delivery, fields, AuthInterceptor.current(request));
+      if (ticketId != null) {
+        flash.addAttribute("ticketId", ticketId);
+        flash.addFlashAttribute("success", "Đã tiếp nhận hồ sơ " + item.getDisplayReference() + ".");
+        flash.addFlashAttribute("newCounterApplication", item.getApplicationId());
+        return "redirect:/staff/application-counter";
+      }
       return "redirect:/staff/applications/" + item.getApplicationId();
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
@@ -245,6 +267,7 @@ public class StaffPortalController {
       flash.addFlashAttribute("oldDetails", details);
       flash.addFlashAttribute("oldDelivery", delivery);
       flash.addAttribute("procedureId", procedureId);
+      if (ticketId != null) flash.addAttribute("ticketId", ticketId);
       return "redirect:/staff/application-counter";
     }
   }
@@ -253,9 +276,14 @@ public class StaffPortalController {
   public String counterUpdate(
       @RequestParam long applicationId, @RequestParam String studentCode,
       @RequestParam String action, @RequestParam(required = false) MultipartFile file,
+      @RequestParam(required = false) Long ticketId,
       HttpServletRequest request, RedirectAttributes flash) {
     var user = AuthInterceptor.current(request);
+    if (ticketId != null) flash.addAttribute("ticketId", ticketId);
+    flash.addFlashAttribute("lookupReference", "HS-" + applicationId);
+    flash.addFlashAttribute("lookupStudentCode", studentCode);
     try {
+      verifyVisitStudent(ticketId, studentCode, user);
       switch (action) {
         case "SUPPLEMENT" -> applicationService.supplementAtCounter(applicationId, studentCode, file, user);
         case "DELIVER" -> applicationService.deliverAtCounter(applicationId, studentCode, user);
@@ -267,6 +295,13 @@ public class StaffPortalController {
           ? text.t("Không đọc được tệp.", "Unable to read the file.") : error.getMessage());
     }
     return "redirect:/staff/application-counter";
+  }
+
+  private void verifyVisitStudent(Long ticketId, String studentCode, SessionUser user) {
+    if (ticketId != null
+        && !queueService.servingVisit(ticketId, user).studentCode().equalsIgnoreCase(studentCode.strip())) {
+      throw new IllegalArgumentException("Mã sinh viên không khớp lượt đang phục vụ.");
+    }
   }
 
   @PostMapping({"/staff/applications/{id}/review", "/admin/applications/{id}/review"})

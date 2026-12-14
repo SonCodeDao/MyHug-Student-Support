@@ -218,6 +218,20 @@ public class QueueService {
         campusId, LocalDate.now());
   }
 
+  @Transactional(readOnly = true)
+  public ServingVisit servingVisit(long ticketId, SessionUser user) {
+    var ticket = tickets.findById(ticketId).orElse(null);
+    if (ticket == null || !user.hasRole("STAFF")
+        || !ticket.getCampus().getCampusId().equals(user.campusId())
+        || !"SERVING".equals(ticket.getStatus()) || !LocalDate.now().equals(ticket.getQueueDate())) {
+      throw new IllegalArgumentException("Lượt này không còn đang phục vụ tại cơ sở của bạn.");
+    }
+    return new ServingVisit(ticketId, ticket.getQueueNumber(), ticket.getStudentId(),
+        ticket.getCounter() == null ? "" : ticket.getCounter().getName());
+  }
+
+  public record ServingVisit(long id, int number, String studentCode, String counter) {}
+
   @Transactional
   public QueueTicket callNext(String campusId, String counterId) {
     if (campusId == null || campusId.isBlank()) {

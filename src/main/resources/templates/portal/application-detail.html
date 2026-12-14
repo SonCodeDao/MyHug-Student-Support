@@ -466,41 +466,35 @@
               method="post"
               class="portal-stack"
             >
-              <div class="field">
-                <label
-                  for="processing-note"
-                  th:text="${@portalText.t('Ghi chú gửi sinh viên / nội dung trình duyệt','Student update / approval summary')}"
-                ></label
-                ><textarea
-                  id="processing-note"
-                  name="note"
-                  required
-                  minlength="10"
-                  maxlength="2000"
-                  rows="4"
-                  th:placeholder="${@portalText.t('Viết rõ giấy tờ còn thiếu hoặc kết quả kiểm tra đề xuất.','Explain missing documents or summarize the review recommendation.')}"
-                ></textarea>
-              </div>
-              <div class="button-row">
-                <button
-                  class="button button-secondary"
-                  name="action"
-                  value="NEEDS_INFO"
-                  th:text="${@portalText.t('Yêu cầu sinh viên bổ sung','Request student documents')}"
-                ></button
-                ><button
-                  class="button"
-                  name="action"
-                  value="APPROVAL_PENDING"
-                  th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
-                  data-confirm="Gửi hồ sơ để trưởng phòng duyệt?"
-                  th:text="${@portalText.t('Gửi duyệt','Send for approval')}"
-                ></button>
+              <div class="button-row" data-processing-actions>
+                <button class="button button-secondary" type="button" data-processing-action="NEEDS_INFO"
+                  data-note-label="Thông tin hoặc giấy tờ cần bổ sung" aria-controls="processing-editor" aria-expanded="false">
+                  Yêu cầu bổ sung
+                </button>
+                <button class="button" type="button" data-processing-action="APPROVAL_PENDING"
+                  data-note-label="Kết quả đề xuất trình duyệt" aria-controls="processing-editor" aria-expanded="false"
+                  th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
+                  Gửi duyệt
+                </button>
                 <details>
                   <summary>Thêm</summary>
-                  <button class="button button-secondary" name="action" value="REFER"
-                    th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">Xin ý kiến trưởng phòng</button>
+                  <button class="button button-secondary" type="button" data-processing-action="REFER"
+                    data-note-label="Vấn đề cần trưởng phòng cho ý kiến" aria-controls="processing-editor" aria-expanded="false"
+                    th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
+                    Xin ý kiến trưởng phòng
+                  </button>
                 </details>
+              </div>
+              <div id="processing-editor" hidden>
+                <div class="field">
+                  <label for="processing-note" id="processing-label">Nội dung xử lý</label>
+                  <textarea id="processing-note" name="note" required minlength="10" maxlength="2000"
+                            rows="3" disabled></textarea>
+                </div>
+                <div class="button-row">
+                  <button class="button" id="processing-submit" type="submit" name="action" disabled>Gửi</button>
+                  <button class="button button-secondary" type="button" id="processing-cancel">Hủy</button>
+                </div>
               </div>
             </form>
             <form
@@ -795,7 +789,7 @@
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
-      th:src="@{/js/portal.js}"
+      th:src="@{/js/portal.js(v='processing-editor')}"
       defer
     ></script>
   </body>
