@@ -52,19 +52,22 @@ public class StaffPortalController {
             .filter(a -> !user.hasRole("STAFF") || applicationService.visibleInStaffInbox(a, user))
             .filter(a -> !manager || applicationService.managerCanView(a, user))
             .toList();
-    var accountDirectory = accounts.findAll().stream()
+    var accountDirectory = accounts.findAllByOrderByUsernameAsc().stream()
         .collect(Collectors.toMap(Account::getAccountId, Function.identity()));
     var now = LocalDateTime.now();
     var unstaffed = visible.stream()
-        .filter(a -> Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING")
-            .contains(a.getStatus()))
-        .filter(a -> a.getAssigneeId() != null)
-        .filter(a -> !Optional.ofNullable(accountDirectory.get(a.getAssigneeId()))
-            .map(Account::isActive).orElse(false))
+        .filter(a -> applicationService.hasUnavailableProcessor(a, accountDirectory.get(a.getAssigneeId())))
         .map(StudentApplication::getApplicationId)
         .collect(Collectors.toSet());
+    var reviewerRecovery = visible.stream()
+        .filter(a -> user.hasRole("ADMIN")
+            && applicationService.needsReviewerRecovery(a, accountDirectory.get(a.getReviewerOverrideId())))
+        .map(StudentApplication::getApplicationId)
+        .collect(Collectors.toSet());
+    model.addAttribute("reviewerRecovery", reviewerRecovery);
     var coordination = visible.stream()
-        .filter(a -> unstaffed.contains(a.getApplicationId()) || ApplicationService.handoffExpired(a, now))
+        .filter(a -> unstaffed.contains(a.getApplicationId())
+            || reviewerRecovery.contains(a.getApplicationId()) || ApplicationService.handoffExpired(a, now))
         .toList();
     model.addAttribute("coordination", manager || user.hasRole("ADMIN") ? coordination : List.of());
     model.addAttribute("unstaffed", unstaffed);

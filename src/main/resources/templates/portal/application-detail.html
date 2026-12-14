@@ -677,7 +677,7 @@
           </details>
 
           <details id="reviewer-replacement" class="card card-pad" th:if="${!#lists.isEmpty(replacementReviewers)}">
-            <summary>Đổi người duyệt do xung đột</summary>
+            <summary th:text="${reviewerRecovery ? 'Phân công lại người duyệt' : 'Đổi người duyệt do xung đột'}"></summary>
             <form class="portal-stack" method="post"
                   th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/recuse'}">
               <input type="hidden" name="expectedVersion" th:value="${item.version}" />

@@ -410,6 +410,59 @@ class ApplicationServiceTest {
     verify(f.applications, never()).save(any());
   }
 
+  @Test
+  void adminCanRecoverUnavailableReviewerWithoutRestoringRecusedReviewers() {
+    var f = new Fixture();
+    f.item.setStatus("APPROVAL_PENDING");
+    f.item.setVersion(3L);
+    f.item.setAssigneeId(f.staff.accountId());
+    f.item.setRecusedReviewerId(4L);
+    f.item.setReviewerOverrideId(5L);
+    var admin = new SessionUser(6L, "admin", "Admin", "ADMIN", "cs1");
+    var adminAccount = new Account();
+    adminAccount.setAccountId(6L);
+    adminAccount.setRole("ADMIN");
+    adminAccount.setActive(true);
+    adminAccount.setFullName("Admin");
+    var formerReviewer = new Account();
+    formerReviewer.setAccountId(5L);
+    formerReviewer.setRole("ADMIN");
+    formerReviewer.setActive(false);
+    when(f.accounts.findByAccountId(5L)).thenReturn(Optional.of(formerReviewer));
+    when(f.accounts.findByRoleInAndActiveTrueOrderByFullNameAsc(List.of("ADMIN", "DEPARTMENT_MANAGER")))
+        .thenReturn(List.of(adminAccount));
+
+    f.service.recuseReviewer(10L, 6L, "Người duyệt thay đã bị khóa.", 3L, admin);
+
+    assertEquals(6L, f.item.getReviewerOverrideId());
+    assertEquals(4L, f.item.getRecusedReviewerId());
+    assertEquals("APPROVAL_PENDING", f.item.getStatus());
+    assertTrue(f.service.canDecide(f.item, admin));
+    verify(f.events).save(argThat(event -> "REVIEWER_RECOVERED".equals(event.getAction())));
+  }
+
+  @Test
+  void employeeMovedToAnotherDepartmentCanBeRemovedFromTheOldApplication() {
+    var f = new Fixture();
+    f.item.setStatus("REVIEWING");
+    f.item.setAssigneeId(f.staff.accountId());
+    var staff = new Account();
+    staff.setRole("STAFF");
+    staff.setActive(true);
+    staff.setDepartment("Phòng khác");
+    var campus = new Campus();
+    campus.setCampusId("cs1");
+    staff.setCampus(campus);
+    when(f.accounts.findByAccountId(f.staff.accountId())).thenReturn(Optional.of(staff));
+    when(f.procedures.findById("test")).thenReturn(Optional.of(f.procedure("test")));
+    var manager = new SessionUser(4L, "manager", "Manager", "DEPARTMENT_MANAGER", "cs1", "Phòng đào tạo");
+
+    f.service.recoverUnstaffed(10L, manager);
+
+    assertNull(f.item.getAssigneeId());
+    assertEquals("SUBMITTED", f.item.getStatus());
+  }
+
   private static class Fixture {
     final StudentApplicationRepository applications = mock(StudentApplicationRepository.class);
     final ProcedureDefinitionRepository procedures = mock(ProcedureDefinitionRepository.class);

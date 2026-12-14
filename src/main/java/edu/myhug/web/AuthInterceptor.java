@@ -1,5 +1,6 @@
 package edu.myhug.web;
 
+import edu.myhug.repository.AccountRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -12,6 +13,12 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 @Component
 public class AuthInterceptor implements HandlerInterceptor {
+  private final AccountRepository accounts;
+
+  public AuthInterceptor(AccountRepository accounts) {
+    this.accounts = accounts;
+  }
+
   private static final String SESSION_USER = "myhugUser";
   static final String REQUEST_ACCESS_RESULT = "myhugAccessResult";
   private static final Set<String> PUBLIC_EXACT =
@@ -58,6 +65,19 @@ public class AuthInterceptor implements HandlerInterceptor {
     if (path.equals("/queue/kiosk") || path.startsWith("/queue/ticket/")) {
       request.setAttribute(REQUEST_ACCESS_RESULT, "ALLOWED");
       return true;
+    }
+
+    if (user != null) {
+      var account = accounts.findByAccountId(user.accountId()).orElse(null);
+      if (account == null || !account.isActive()) {
+        session.invalidate();
+        user = null;
+      } else {
+        user = new SessionUser(account.getAccountId(), account.getUsername(), account.getFullName(),
+            account.getRole(), account.getCampus() == null ? null : account.getCampus().getCampusId(),
+            account.getDepartment());
+        session.setAttribute(SESSION_USER, user);
+      }
     }
 
     if (user == null) {

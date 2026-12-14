@@ -160,11 +160,15 @@ public class StudentPortalController {
           && item.getPendingDepartment() == null && item.getPendingAssigneeId() == null
           ? applicationService.availableDestinationDepartments(item) : List.of());
       model.addAttribute("canDecide", canDecide);
+      var reviewer = item.getReviewerOverrideId() == null
+          ? null : accounts.findByAccountId(item.getReviewerOverrideId()).orElse(null);
+      boolean reviewerRecovery = user.hasRole("ADMIN") && applicationService.needsReviewerRecovery(item, reviewer);
+      model.addAttribute("reviewerRecovery", reviewerRecovery);
       model.addAttribute("replacementReviewers",
-          canDecide && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
+          (canDecide || reviewerRecovery)
+              && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
               ? applicationService.replacementReviewers(item, user) : List.of());
-      model.addAttribute("reviewerOverride", item.getReviewerOverrideId() == null
-          ? null : accounts.findById(item.getReviewerOverrideId()).orElse(null));
+      model.addAttribute("reviewerOverride", reviewer);
       model.addAttribute("archivedResults", applicationService.archivedResults(id, user));
       model.addAttribute("canAddInternalNote", canDecide
           || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId())));

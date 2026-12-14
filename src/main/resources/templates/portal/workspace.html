@@ -42,8 +42,11 @@
           <div class="document-row" th:each="item : ${coordination}">
             <a th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId}"
                th:text="${item.displayReference}"></a>
-            <span th:text="${unstaffed.contains(item.applicationId)
-                ? 'Người phụ trách ngừng hoạt động' : 'Lời mời bàn giao quá hạn'}"></span>
+            <span th:if="${unstaffed.contains(item.applicationId)}">Người phụ trách không còn đủ quyền xử lý</span>
+            <span th:if="${reviewerRecovery.contains(item.applicationId)}">Người duyệt thay không còn đủ điều kiện</span>
+            <span th:if="${!unstaffed.contains(item.applicationId) and !reviewerRecovery.contains(item.applicationId)}">
+              Lời mời bàn giao quá hạn
+            </span>
             <form th:if="${unstaffed.contains(item.applicationId)}" method="post"
                   th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/recover'}">
               <button class="button button-secondary">Đưa về hàng chờ</button>

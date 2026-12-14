@@ -29,6 +29,7 @@ public class PortalText {
       case "DEPT_REQUESTED" -> t("Đề nghị chuyển phòng", "Department transfer requested");
       case "DEPT_ACCEPTED" -> t("Phòng mới đã nhận", "Department accepted");
       case "DEPT_RETURNED" -> t("Đã hủy chuyển phòng", "Department transfer cancelled");
+      case "REVIEWER_RECOVERED" -> t("Đã phân công lại người duyệt", "Reviewer reassigned");
       case "RECUSED" -> t("Đã thay người duyệt", "Reviewer changed");
       case "CORRECTION_REQUESTED" -> t("Yêu cầu đính chính", "Correction requested");
       case "CORRECTION_PUBLISHED" -> t("Đã phát hành đính chính", "Correction published");

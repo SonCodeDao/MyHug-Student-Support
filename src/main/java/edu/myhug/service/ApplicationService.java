@@ -140,6 +140,7 @@ public class ApplicationService {
   }
 
   public boolean canDecide(StudentApplication item, SessionUser user) {
+    if (!user.hasRole("ADMIN") && !user.hasRole("DEPARTMENT_MANAGER")) return false;
     if (events.existsByApplicationIdAndActionAndActorId(item.getApplicationId(), "RECUSED", user.accountId())
         || Objects.equals(item.getRecusedReviewerId(), user.accountId())
         || Objects.equals(item.getAssigneeId(), user.accountId())) return false;
@@ -890,16 +891,31 @@ public class ApplicationService {
     applications.save(item);
   }
 
+  public boolean needsReviewerRecovery(StudentApplication item, Account assignedReviewer) {
+    return item.getReviewerOverrideId() != null
+        && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
+        && !eligibleReviewer(item, assignedReviewer);
+  }
+
+  private boolean eligibleReviewer(StudentApplication item, Account candidate) {
+    return candidate != null && candidate.isActive()
+        && !Objects.equals(candidate.getAccountId(), item.getAssigneeId())
+        && ("ADMIN".equals(candidate.getRole())
+            || ("DEPARTMENT_MANAGER".equals(candidate.getRole()) && candidate.getCampus() != null
+                && item.getCampusId().equals(candidate.getCampus().getCampusId())));
+  }
+
   public List<Account> replacementReviewers(StudentApplication item, SessionUser user) {
+    boolean recovery = user.hasRole("ADMIN") && needsReviewerRecovery(item,
+        item.getReviewerOverrideId() == null ? null
+            : accounts.findByAccountId(item.getReviewerOverrideId()).orElse(null));
     return accounts.findByRoleInAndActiveTrueOrderByFullNameAsc(
         List.of("ADMIN", "DEPARTMENT_MANAGER")).stream()
-        .filter(candidate -> !Objects.equals(candidate.getAccountId(), user.accountId())
-            && !Objects.equals(candidate.getAccountId(), item.getAssigneeId())
+        .filter(candidate -> eligibleReviewer(item, candidate)
+            && (recovery || !Objects.equals(candidate.getAccountId(), user.accountId()))
+            && !Objects.equals(candidate.getAccountId(), item.getRecusedReviewerId())
             && !events.existsByApplicationIdAndActionAndActorId(
-                item.getApplicationId(), "RECUSED", candidate.getAccountId())
-            && ("ADMIN".equals(candidate.getRole())
-                || (candidate.getCampus() != null
-                    && item.getCampusId().equals(candidate.getCampus().getCampusId()))))
+                item.getApplicationId(), "RECUSED", candidate.getAccountId()))
         .toList();
   }
 
@@ -907,7 +923,10 @@ public class ApplicationService {
   public void recuseReviewer(long id, Long replacementId, String reason, Long version, SessionUser user) {
     var item = lockAccessible(id, user);
     reason = clean(reason, 300);
-    require(Objects.equals(version, item.getVersion()) && canDecide(item, user)
+    boolean recovery = user.hasRole("ADMIN") && needsReviewerRecovery(item,
+        item.getReviewerOverrideId() == null ? null
+            : accounts.findByAccountId(item.getReviewerOverrideId()).orElse(null));
+    require(Objects.equals(version, item.getVersion()) && (recovery || canDecide(item, user))
             && ("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
             && reason.length() >= 10,
         "Không thể đổi người duyệt. Kiểm tra lại trạng thái và lý do.",
@@ -916,10 +935,10 @@ public class ApplicationService {
         .filter(candidate -> Objects.equals(candidate.getAccountId(), replacementId))
         .findFirst().orElseThrow(() -> new IllegalArgumentException("Người duyệt thay thế không hợp lệ."));
     item.setReviewerOverrideId(replacement.getAccountId());
-    item.setRecusedReviewerId(user.accountId());
+    if (!recovery) item.setRecusedReviewerId(user.accountId());
     item.setUpdatedAt(LocalDateTime.now());
     applications.save(item);
-    event(item, user, "RECUSED", replacement.getFullName() + " · " + reason, true);
+    event(item, user, recovery ? "REVIEWER_RECOVERED" : "RECUSED", replacement.getFullName() + " · " + reason, true);
     notifyAccount(replacement.getAccountId(), item.getDisplayReference() + " · Được giao duyệt thay",
         "Mở hồ sơ để kiểm tra và quyết định.",
         (replacement.getRole().equals("ADMIN") ? "/admin" : "/staff") + "/applications/" + id);
@@ -1032,26 +1051,38 @@ public class ApplicationService {
     applyAssignment(item, target, user, "");
   }
 
+  public boolean hasUnavailableProcessor(StudentApplication item, Account processor) {
+    return item.getAssigneeId() != null
+        && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(item.getStatus())
+        && (processor == null || !processor.isActive() || !"STAFF".equals(processor.getRole())
+            || processor.getCampus() == null
+            || !item.getCampusId().equals(processor.getCampus().getCampusId())
+            || processor.getDepartment() == null
+            || !processor.getDepartment().equalsIgnoreCase(routingDepartment(item)));
+  }
+
   @Transactional
   public void recoverUnstaffed(long id, SessionUser user) {
     var item = lockAccessible(id, user);
     require(user.hasRole("ADMIN") || (user.hasRole("DEPARTMENT_MANAGER") && inRoutingDepartment(item, user)),
         "Chỉ quản lý được điều phối lại hồ sơ.", "Only managers may recover unstaffed applications.");
-    require(Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(item.getStatus())
-            && item.getAssigneeId() != null
-            && accounts.findById(item.getAssigneeId()).filter(Account::isActive).isEmpty(),
+    require(item.getAssigneeId() != null
+            && hasUnavailableProcessor(item, accounts.findByAccountId(item.getAssigneeId()).orElse(null)),
         "Hồ sơ không thuộc diện điều phối lại.", "This application does not need reassignment.");
     item.setAssigneeId(null);
     item.setAssignedAt(null);
     item.setPendingAssigneeId(null);
     item.setHandoffDueAt(null);
     item.setDecisionRequested(null);
-    if (!"NEEDS_INFO".equals(item.getStatus())) item.setStatus("SUBMITTED");
+    if (!"NEEDS_INFO".equals(item.getStatus())) {
+      item.setStatus("SUBMITTED");
+      item.setResultNote(null);
+    }
     item.setUpdatedAt(LocalDateTime.now());
     applications.save(item);
     event(item, user, "REQUEUED", text.t(
-        "Chuyển về hàng chờ do người phụ trách ngừng hoạt động.",
-        "Requeued because the processor is inactive."), false);
+        "Chuyển về hàng chờ do người phụ trách không còn đủ điều kiện xử lý.",
+        "Requeued because the processor is no longer eligible."), false);
     notifyApplicationTeam(item, procedure(item.getProcedureId()));
   }
 
@@ -1163,10 +1194,16 @@ public class ApplicationService {
             "Nhân viên đã trình hồ sơ để quản lý phòng ban xem xét.",
             "The processor submitted this application for department manager review.");
     if (item.getReviewerOverrideId() != null) {
-      accounts.findById(item.getReviewerOverrideId()).filter(Account::isActive).ifPresent(reviewer ->
-          notifyAccount(reviewer.getAccountId(), title, body,
-              (reviewer.getRole().equals("ADMIN") ? "/admin" : "/staff")
-                  + "/applications/" + item.getApplicationId()));
+      var reviewer = accounts.findByAccountId(item.getReviewerOverrideId()).orElse(null);
+      if (eligibleReviewer(item, reviewer)) {
+        notifyAccount(reviewer.getAccountId(), title, body,
+            ("ADMIN".equals(reviewer.getRole()) ? "/admin" : "/staff")
+                + "/applications/" + item.getApplicationId());
+      } else {
+        accounts.findByRoleInAndActiveTrueOrderByFullNameAsc(List.of("ADMIN")).forEach(
+            admin -> notifyAccount(admin.getAccountId(), item.getDisplayReference() + " · Cần điều phối duyệt",
+                "Người duyệt thay không còn đủ điều kiện.", "/admin/applications/" + item.getApplicationId()));
+      }
       return;
     }
     var reviewers = accounts

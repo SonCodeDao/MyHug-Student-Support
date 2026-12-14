@@ -10,6 +10,9 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
   @org.springframework.data.jpa.repository.Query("select a from Account a where a.accountId = :id")
   Optional<Account> lockByAccountId(@org.springframework.data.repository.query.Param("id") Long id);
 
+  @EntityGraph(attributePaths = "campus")
+  Optional<Account> findByAccountId(Long accountId);
+
   Optional<Account> findByUsernameIgnoreCase(String username);
 
   Optional<Account> findByStudentIdIgnoreCase(String studentId);
