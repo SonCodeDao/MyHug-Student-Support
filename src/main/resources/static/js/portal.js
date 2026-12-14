@@ -24,7 +24,7 @@
         button.setAttribute("aria-expanded", "true");
         label.textContent = button.dataset.noteLabel;
         submit.value = button.dataset.processingAction;
-        submit.textContent = button.textContent.trim();
+        submit.textContent = button.dataset.submitLabel || button.textContent.trim();
         editor.hidden = false;
         note.disabled = false;
         submit.disabled = false;

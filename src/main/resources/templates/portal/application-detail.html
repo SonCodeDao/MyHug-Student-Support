@@ -466,20 +466,27 @@
               method="post"
               class="portal-stack"
             >
-              <div class="button-row" data-processing-actions>
+              <p class="small muted" id="processing-instructions">
+                Thiếu giấy tờ thì chọn <strong>Yêu cầu bổ sung</strong>. Đã kiểm tra xong thì chọn
+                <strong>Gửi duyệt</strong>. Ô nhập sẽ hiện sau khi bạn chọn.
+              </p>
+              <p class="notice" th:if="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
+                Hồ sơ đang chờ nhận bàn giao hoặc chuyển phòng. Hoàn tất hoặc thu hồi chuyển giao để gửi duyệt.
+              </p>
+              <div class="button-row" data-processing-actions aria-describedby="processing-instructions">
                 <button class="button button-secondary" type="button" data-processing-action="NEEDS_INFO"
-                  data-note-label="Thông tin hoặc giấy tờ cần bổ sung" aria-controls="processing-editor" aria-expanded="false">
+                  data-note-label="Thông tin hoặc giấy tờ cần bổ sung" data-submit-label="Gửi yêu cầu cho sinh viên" aria-controls="processing-editor" aria-expanded="false">
                   Yêu cầu bổ sung
                 </button>
                 <button class="button" type="button" data-processing-action="APPROVAL_PENDING"
-                  data-note-label="Kết quả đề xuất trình duyệt" aria-controls="processing-editor" aria-expanded="false"
+                  data-note-label="Kết quả đề xuất trình duyệt" data-submit-label="Gửi trưởng phòng duyệt" aria-controls="processing-editor" aria-expanded="false"
                   th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
                   Gửi duyệt
                 </button>
                 <details>
                   <summary>Thêm</summary>
                   <button class="button button-secondary" type="button" data-processing-action="REFER"
-                    data-note-label="Vấn đề cần trưởng phòng cho ý kiến" aria-controls="processing-editor" aria-expanded="false"
+                    data-note-label="Vấn đề cần trưởng phòng cho ý kiến" data-submit-label="Gửi xin ý kiến" aria-controls="processing-editor" aria-expanded="false"
                     th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
                     Xin ý kiến trưởng phòng
                   </button>
@@ -789,7 +796,7 @@
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
-      th:src="@{/js/portal.js(v='processing-editor')}"
+      th:src="@{/js/portal.js(v='processing-editor-2')}"
       defer
     ></script>
   </body>
