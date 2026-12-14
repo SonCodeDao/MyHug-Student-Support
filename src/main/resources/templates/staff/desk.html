@@ -260,6 +260,7 @@
             </p>
           </div>
         </div>
+        <a class="button button-secondary" th:href="@{/staff/workspace(queue='intake')}" th:if="${currentUser.hasRole('STAFF')}">Hồ sơ thủ tục cần nhận</a>
         <nav
           class="case-filter-tabs"
           aria-label="Lọc hồ sơ"

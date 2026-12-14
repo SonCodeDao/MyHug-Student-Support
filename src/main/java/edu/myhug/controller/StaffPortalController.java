@@ -75,8 +75,14 @@ public class StaffPortalController {
     model.addAttribute("coordination", manager || user.hasRole("ADMIN") ? coordination : List.of());
     model.addAttribute("unstaffed", unstaffed);
     String selectedQueue = Set.of("mine", "intake", "review", "overdue", "all").contains(queue)
-        ? queue : manager ? "review" : user.hasRole("STAFF") ? "mine" : "all";
+        ? queue : manager ? "review" : user.hasRole("STAFF") ? "intake" : "all";
     model.addAttribute("workQueue", selectedQueue);
+    var intakeIds = visible.stream()
+        .filter(a -> "SUBMITTED".equals(a.getStatus())
+            && (a.getAssigneeId() == null || Objects.equals(a.getAssigneeId(), user.accountId()))
+            && !Objects.equals(a.getPendingAssigneeId(), user.accountId()))
+        .map(StudentApplication::getApplicationId).collect(Collectors.toSet());
+    model.addAttribute("intakeIds", intakeIds);
     var reviewingIds = visible.stream().filter(a -> "REVIEWING".equals(a.getStatus()))
         .map(StudentApplication::getApplicationId).toList();
     var supplemented = reviewingIds.isEmpty() ? Set.<Long>of()
@@ -108,8 +114,7 @@ public class StaffPortalController {
               case "mine" -> ("REVIEWING".equals(a.getStatus())
                       && Objects.equals(a.getAssigneeId(), user.accountId()))
                   || Objects.equals(a.getPendingAssigneeId(), user.accountId());
-              case "intake" -> "SUBMITTED".equals(a.getStatus())
-                  && (a.getAssigneeId() == null || Objects.equals(a.getAssigneeId(), user.accountId()));
+              case "intake" -> intakeIds.contains(a.getApplicationId());
               case "review" -> decisions.containsKey(a.getApplicationId());
               case "overdue" -> overdueIds.contains(a.getApplicationId());
               default -> true;

@@ -58,7 +58,7 @@
           <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'mine' ? 'active' : ''}"
              th:href="@{${workspace}(queue='mine')}">Việc của tôi</a>
           <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'intake' ? 'active' : ''}"
-             th:href="@{${workspace}(queue='intake')}">Hồ sơ cần nhận</a>
+             th:href="@{${workspace}(queue='intake')}">Hồ sơ cần nhận <span th:text="${intakeIds.size()}"></span></a>
           <a th:if="${currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')}"
              th:classappend="${workQueue == 'review' ? 'active' : ''}"
              th:href="@{${workspace}(queue='review')}">Cần tôi quyết định</a>
@@ -215,6 +215,10 @@
                   th:text="${a.status == 'NEEDS_INFO' ? 'Tạm dừng' : (a.dueAt != null and (a.status == 'SUBMITTED' or a.status == 'REVIEWING' or a.status == 'APPROVAL_PENDING') ? #temporals.format(a.dueAt,'dd/MM HH:mm') : '—')}"
                 ></td>
                 <td>
+                  <form th:if="${currentUser.hasRole('STAFF') and intakeIds.contains(a.applicationId)}"
+                        method="post" th:action="@{/staff/applications/{id}/review(id=${a.applicationId})}">
+                    <button class="button" name="action" value="REVIEWING">Tiếp nhận</button>
+                  </form>
                   <a
                     class="button button-secondary"
                     th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + a.applicationId}"
