@@ -28,7 +28,7 @@
             th:text="${@portalText.t('Yêu cầu hỗ trợ','Support enquiries')}"
           ></a>
           <a
-            th:if="${view != 'appointments'}"
+            th:if="${view != 'appointments' and !currentUser.hasRole('DEPARTMENT_MANAGER')}"
             class="button button-secondary"
             th:href="${currentUser.hasRole('ADMIN') ? '/admin/workspace?view=appointments' : '/staff/workspace?view=appointments'}"
             th:text="${@portalText.t('Lịch tư vấn','Appointments')}"
@@ -53,7 +53,21 @@
             </form>
           </div>
         </details>
-        <div class="metric-grid workflow-metrics">
+        <nav class="case-filter-tabs" aria-label="Danh sách công việc hồ sơ"
+             th:with="workspace=${currentUser.hasRole('ADMIN') ? '/admin/workspace' : '/staff/workspace'}">
+          <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'mine' ? 'active' : ''}"
+             th:href="@{${workspace}(queue='mine')}">Việc của tôi</a>
+          <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'intake' ? 'active' : ''}"
+             th:href="@{${workspace}(queue='intake')}">Hồ sơ cần nhận</a>
+          <a th:if="${currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')}"
+             th:classappend="${workQueue == 'review' ? 'active' : ''}"
+             th:href="@{${workspace}(queue='review')}">Cần tôi quyết định</a>
+          <a th:classappend="${workQueue == 'overdue' ? 'active' : ''}"
+             th:href="@{${workspace}(queue='overdue')}">Quá hạn <span th:text="${overdue}"></span></a>
+          <a th:classappend="${workQueue == 'all' ? 'active' : ''}"
+             th:href="@{${workspace}(queue='all')}">Tất cả hồ sơ</a>
+        </nav>
+        <div class="metric-grid workflow-metrics" th:if="${workQueue == 'all'}">
           <div class="metric">
             <span
               th:text="${@portalText.t('Chờ tiếp nhận / đang xử lý','Awaiting intake / processing')}"
@@ -83,6 +97,7 @@
           method="get"
           th:action="${currentUser.hasRole('ADMIN') ? '/admin/workspace' : '/staff/workspace'}"
         >
+          <input type="hidden" name="queue" th:value="${workQueue}" />
           <input
             type="hidden"
             name="view"
@@ -175,7 +190,7 @@
                   ></small>
                 </td>
                 <td th:text="${accountMap[a.studentId]}"></td>
-                <td th:text="${definitions[a.procedureId].department}"></td>
+                <td th:text="${a.routingDepartment != null ? a.routingDepartment : definitions[a.procedureId].department}"></td>
                 <td>
                   <span
                     th:if="${a.assigneeId != null}"
@@ -191,11 +206,13 @@
                   <span
                     class="status"
                     th:classappend="${' application-' + a.status.toLowerCase()}"
-                    th:text="${@portalText.status(a.status)}"
+                    th:text="${decisionTasks[a.applicationId] ?: @portalText.status(a.status)}"
                   ></span>
+                  <small class="block muted" th:if="${supplemented.contains(a.applicationId)}">Vừa bổ sung</small>
+                  <small class="block muted" th:if="${a.pendingAssigneeId == currentUser.accountId}">Mời nhận bàn giao</small>
                 </td>
                 <td
-                  th:text="${a.dueAt != null ? #temporals.format(a.dueAt,'dd/MM HH:mm') : '—'}"
+                  th:text="${a.status == 'NEEDS_INFO' ? 'Tạm dừng' : (a.dueAt != null and (a.status == 'SUBMITTED' or a.status == 'REVIEWING' or a.status == 'APPROVAL_PENDING') ? #temporals.format(a.dueAt,'dd/MM HH:mm') : '—')}"
                 ></td>
                 <td>
                   <a

@@ -27,6 +27,7 @@ public class StaffPortalController {
   private final AccountRepository accounts;
   private final CampusRepository campuses;
   private final ApplicationService applicationService;
+  private final ApplicationEventRepository applicationEvents;
   private final AppointmentService appointmentService;
   private final PortalText text;
 
@@ -36,6 +37,7 @@ public class StaffPortalController {
       @RequestParam(defaultValue = "") String q,
       @RequestParam(defaultValue = "applications") String view,
       @RequestParam(defaultValue = "all") String owner,
+      @RequestParam(defaultValue = "") String queue,
       HttpServletRequest request,
       Model model) {
     var user = AuthInterceptor.current(request);
@@ -71,9 +73,51 @@ public class StaffPortalController {
         .toList();
     model.addAttribute("coordination", manager || user.hasRole("ADMIN") ? coordination : List.of());
     model.addAttribute("unstaffed", unstaffed);
+    String selectedQueue = Set.of("mine", "intake", "review", "overdue", "all").contains(queue)
+        ? queue : manager ? "review" : user.hasRole("STAFF") ? "mine" : "all";
+    model.addAttribute("workQueue", selectedQueue);
+    var reviewingIds = visible.stream().filter(a -> "REVIEWING".equals(a.getStatus()))
+        .map(StudentApplication::getApplicationId).toList();
+    var supplemented = reviewingIds.isEmpty() ? Set.<Long>of()
+        : applicationEvents.findRecentlySupplemented(reviewingIds);
+    model.addAttribute("supplemented", supplemented);
+    var decisions = new HashMap<Long, String>();
+    if (manager || user.hasRole("ADMIN")) {
+      for (var item : visible) {
+        if (manager && user.department() != null
+            && user.department().equalsIgnoreCase(item.getPendingDepartment())) {
+          decisions.put(item.getApplicationId(), "Nhận chuyển phòng");
+        } else if (("APPROVAL_PENDING".equals(item.getStatus()) || item.getCorrectionReason() != null)
+            && applicationService.canDecide(item, user)) {
+          decisions.put(item.getApplicationId(), item.getCorrectionReason() != null ? "Duyệt đính chính"
+              : Boolean.TRUE.equals(item.getDecisionRequested()) ? "Cho ý kiến" : "Duyệt kết quả");
+        }
+      }
+    }
+    model.addAttribute("decisionTasks", decisions);
+    var overdueIds = visible.stream()
+        .filter(a -> Set.of("SUBMITTED", "REVIEWING", "APPROVAL_PENDING").contains(a.getStatus())
+            && a.getDueAt() != null && a.getDueAt().isBefore(now))
+        .map(StudentApplication::getApplicationId).collect(Collectors.toSet());
+    model.addAttribute("overdueIds", overdueIds);
     model.addAttribute(
         "items",
         visible.stream()
+            .filter(a -> switch (selectedQueue) {
+              case "mine" -> ("REVIEWING".equals(a.getStatus())
+                      && Objects.equals(a.getAssigneeId(), user.accountId()))
+                  || Objects.equals(a.getPendingAssigneeId(), user.accountId());
+              case "intake" -> "SUBMITTED".equals(a.getStatus())
+                  && (a.getAssigneeId() == null || Objects.equals(a.getAssigneeId(), user.accountId()));
+              case "review" -> decisions.containsKey(a.getApplicationId());
+              case "overdue" -> overdueIds.contains(a.getApplicationId());
+              default -> true;
+            })
+            .sorted(Comparator.<StudentApplication>comparingInt(a ->
+                  supplemented.contains(a.getApplicationId()) ? 0
+                      : overdueIds.contains(a.getApplicationId()) ? 1 : 2)
+                .thenComparing(StudentApplication::getDueAt, Comparator.nullsLast(Comparator.naturalOrder()))
+                .thenComparing(StudentApplication::getApplicationId))
             .filter(a -> status.isBlank() || status.equals(a.getStatus()))
             .filter(
                 a ->
@@ -97,15 +141,7 @@ public class StaffPortalController {
         visible.stream().filter(a -> a.getStatus().equals("APPROVAL_PENDING")).count());
     model.addAttribute(
         "waitingInfo", visible.stream().filter(a -> a.getStatus().equals("NEEDS_INFO")).count());
-    model.addAttribute(
-        "overdue",
-        visible.stream()
-            .filter(
-                a ->
-                    Set.of("SUBMITTED", "REVIEWING", "APPROVAL_PENDING").contains(a.getStatus())
-                        && a.getDueAt() != null
-                        && a.getDueAt().isBefore(LocalDateTime.now()))
-            .count());
+    model.addAttribute("overdue", overdueIds.size());
     model.addAttribute(
         "definitions",
         procedures.findAll().stream()
@@ -150,6 +186,38 @@ public class StaffPortalController {
     model.addAttribute("counterProcedure", selected);
     model.addAttribute("counterFields", selected == null ? List.of() : applicationService.fields(selected));
     return "portal/application-counter";
+  }
+
+  @PostMapping("/staff/application-counter/lookup")
+  public String lookupAtCounter(
+      @RequestParam String applicationId, @RequestParam String studentCode,
+      HttpServletRequest request, RedirectAttributes flash) {
+    try {
+      long id = Long.parseLong(applicationId.strip().toUpperCase(Locale.ROOT).replaceFirst("^HS-", ""));
+      if (id <= 0) throw new NumberFormatException();
+      var item = applicationService.findAtCounter(id, studentCode, AuthInterceptor.current(request));
+      flash.addFlashAttribute("counterReference", item.getDisplayReference());
+      flash.addFlashAttribute("counterTitle", procedures.findById(item.getProcedureId())
+          .map(ProcedureDefinition::getTitle).orElse(item.getDisplayReference()));
+      flash.addFlashAttribute("counterStudent", accounts.findById(item.getStudentId())
+          .map(Account::getFullName).orElse(studentCode));
+      flash.addFlashAttribute("counterProcessor", item.getAssigneeId() == null ? "Chưa phân công"
+          : accounts.findById(item.getAssigneeId()).map(Account::getFullName).orElse("Cần điều phối"));
+      flash.addFlashAttribute("counterStatus", item.getDeliveredAt() != null ? "Đã trả tại quầy"
+          : item.getCorrectionReason() != null ? "Đang đính chính kết quả"
+          : ApplicationService.canDeliverAtCounter(item) ? "Sẵn sàng nhận tại quầy"
+          : text.status(item.getStatus()));
+      flash.addFlashAttribute("matchedApplicationId", id);
+      flash.addFlashAttribute("maySupplement", ApplicationService.canSupplementAtCounter(item));
+      flash.addFlashAttribute("mayDeliver", ApplicationService.canDeliverAtCounter(item));
+    } catch (NumberFormatException error) {
+      flash.addFlashAttribute("error", "Nhập mã hồ sơ dạng HS-123 hoặc 123.");
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    flash.addFlashAttribute("lookupReference", applicationId);
+    flash.addFlashAttribute("lookupStudentCode", studentCode);
+    return "redirect:/staff/application-counter";
   }
 
   @PostMapping("/staff/application-counter/intake")

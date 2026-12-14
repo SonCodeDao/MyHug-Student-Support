@@ -35,7 +35,7 @@
         <a
           th:href="@{/student/enquiries(archive=false)}"
           th:classappend="${!archive ? ' active' : ''}"
-          th:text="${@portalText.t('Đang xử lý','Active')}"
+          th:text="${@portalText.t('Chưa đóng','Open requests')}"
         ></a>
         <a
           th:href="@{/student/enquiries(archive=true)}"

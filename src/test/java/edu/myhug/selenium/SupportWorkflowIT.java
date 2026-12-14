@@ -207,8 +207,7 @@ public class SupportWorkflowIT {
     var file = java.nio.file.Files.createTempFile("myhug-selenium-", ".pdf");
     try {
       java.nio.file.Files.writeString(file, "%PDF-1.4\n%%EOF");
-      fill("input[name='applicationId']", id);
-      fill("main section:first-of-type input[name='studentCode']", "SV20260001");
+      lookupAtCounter("HS-" + id);
       browser.findElement(By.cssSelector("input[type='file']")).sendKeys(file.toAbsolutePath().toString());
       click("button[name='action'][value='SUPPLEMENT']");
       wait.until(ExpectedConditions.urlContains("/staff/application-counter"));
@@ -229,9 +228,9 @@ public class SupportWorkflowIT {
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
 
     signIn("khang.demo", counter);
-    fill("input[name='applicationId']", id);
-    fill("main section:first-of-type input[name='studentCode']", "SV20260001");
+    lookupAtCounter(id);
     click("button[name='action'][value='DELIVER']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.urlContains("/staff/application-counter"));
 
     signIn("an.demo", student);
@@ -372,6 +371,13 @@ public class SupportWorkflowIT {
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("form[action$='/cancel']")));
     Thread.sleep(pause);
+  }
+
+  private void lookupAtCounter(String reference) throws InterruptedException {
+    fill("#counter-lookup input[name='applicationId']", reference);
+    fill("#counter-lookup input[name='studentCode']", "SV20260001");
+    click("#counter-lookup button[type='submit']");
+    wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("counter-match")));
   }
 
   private String createRequest() throws InterruptedException {

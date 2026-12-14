@@ -75,7 +75,7 @@
           th:text="${@portalText.t('Hồ sơ đã qua bước xử lý','Processing complete')}"
         ></strong>
         <p
-          th:text="${@portalText.t('Hồ sơ đang chờ giám sát hoặc quản trị viên kiểm tra và ra quyết định cuối cùng.','A supervisor or administrator will review the work and make the final decision.')}"
+          th:text="${item.decisionRequested == true ? @portalText.t('Đang chờ ý kiến trưởng phòng.','Awaiting the department manager’s guidance.') : @portalText.t('Đang chờ người có thẩm quyền duyệt kết quả.','Awaiting a decision from the assigned reviewer.')}"
         ></p>
       </div>
 
@@ -99,10 +99,10 @@
               </div>
               <div>
                 <small th:text="${@portalText.t('Đơn vị xử lý','Responsible office')}"></small
-                ><strong th:text="${definition.department}"></strong>
+                ><strong th:text="${routingDepartment}"></strong>
               </div>
-              <div>
-                <small th:text="${@portalText.t('Hạn xử lý dự kiến','Expected due date')}"></small
+              <div th:if="${item.status == 'SUBMITTED' or item.status == 'REVIEWING' or item.status == 'APPROVAL_PENDING' or item.status == 'NEEDS_INFO'}">
+                <small th:text="${item.status == 'NEEDS_INFO' ? @portalText.t('Hạn đang tạm dừng','Deadline paused') : @portalText.t('Hạn xử lý dự kiến','Expected due date')}"></small
                 ><strong
                   th:text="${item.dueAt != null ? #temporals.format(item.dueAt,'dd/MM/yyyy') : '—'}"
                 ></strong>
@@ -113,7 +113,7 @@
               </div>
               <div th:if="${item.status == 'APPROVED' and item.delivery == 'CAMPUS'}">
                 <small>Nhận kết quả</small>
-                <strong th:text="${item.deliveredAt != null ? 'Đã trả tại quầy' : 'Sẵn sàng nhận tại quầy'}"></strong>
+                <strong th:text="${item.correctionReason != null ? 'Đang đính chính kết quả' : (item.deliveredAt != null ? 'Đã trả tại quầy' : 'Sẵn sàng nhận tại quầy')}"></strong>
               </div>
               <div>
                 <small

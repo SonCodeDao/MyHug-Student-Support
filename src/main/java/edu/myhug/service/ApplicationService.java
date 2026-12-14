@@ -331,7 +331,7 @@ public class ApplicationService {
   public void supplementAtCounter(
       long id, String studentCode, MultipartFile file, SessionUser staff) throws IOException {
     var item = counterApplication(id, studentCode, staff);
-    require(Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(item.getStatus()),
+    require(canSupplementAtCounter(item),
         "Hồ sơ không còn nhận bổ sung.", "This application no longer accepts supplements.");
     storeStudentAttachment(id, file, staff, item);
     LocalDateTime now = LocalDateTime.now();
@@ -356,9 +356,9 @@ public class ApplicationService {
   @Transactional
   public void deliverAtCounter(long id, String studentCode, SessionUser staff) {
     var item = counterApplication(id, studentCode, staff);
-    require("APPROVED".equals(item.getStatus()) && "CAMPUS".equals(item.getDelivery()),
-        "Hồ sơ chưa có kết quả nhận tại quầy.", "This application is not ready for collection.");
     if (item.getDeliveredAt() != null) return;
+    require(canDeliverAtCounter(item),
+        "Hồ sơ chưa sẵn sàng để trả tại quầy.", "This application is not ready for collection.");
     item.setDeliveredAt(LocalDateTime.now());
     item.setUpdatedAt(item.getDeliveredAt());
     applications.save(item);
@@ -367,10 +367,27 @@ public class ApplicationService {
         "Đã trả kết quả tại quầy.", "Your result was collected at the counter."), id);
   }
 
+  @Transactional(readOnly = true)
+  public StudentApplication findAtCounter(long id, String studentCode, SessionUser staff) {
+    return verifyCounterApplication(applications.findById(id).orElse(null), studentCode, staff);
+  }
+
+  public static boolean canSupplementAtCounter(StudentApplication item) {
+    return Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING").contains(item.getStatus());
+  }
+
+  public static boolean canDeliverAtCounter(StudentApplication item) {
+    return "APPROVED".equals(item.getStatus()) && "CAMPUS".equals(item.getDelivery())
+        && item.getDeliveredAt() == null && item.getCorrectionReason() == null;
+  }
+
   private StudentApplication counterApplication(long id, String studentCode, SessionUser staff) {
-    var item = applications.findForUpdate(id).orElseThrow(
-        () -> new IllegalArgumentException("Không tìm thấy hồ sơ tại quầy này."));
-    require(staff.hasRole("STAFF") && item.getCampusId().equals(staff.campusId())
+    return verifyCounterApplication(applications.findForUpdate(id).orElse(null), studentCode, staff);
+  }
+
+  private StudentApplication verifyCounterApplication(
+      StudentApplication item, String studentCode, SessionUser staff) {
+    require(item != null && staff.hasRole("STAFF") && item.getCampusId().equals(staff.campusId())
             && inRoutingDepartment(item, staff)
             && accounts.findByStudentIdIgnoreCase(studentCode.strip())
                 .map(account -> Objects.equals(account.getAccountId(), item.getStudentId()))

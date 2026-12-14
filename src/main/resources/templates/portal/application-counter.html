@@ -11,24 +11,40 @@
       </div>
       <section class="card card-pad">
         <h2 class="section-title">Hồ sơ đã có mã</h2>
-        <form class="portal-stack" method="post" enctype="multipart/form-data"
-              th:action="@{/staff/application-counter/update}">
+        <form id="counter-lookup" class="portal-stack" method="post"
+              th:action="@{/staff/application-counter/lookup}">
           <div class="form-grid">
-            <label class="field">Số hồ sơ (phần số sau HS-)
-              <input name="applicationId" type="number" min="1" required />
+            <label class="field">Mã hồ sơ
+              <input name="applicationId" maxlength="24" placeholder="HS-123"
+                     th:value="${lookupReference}" required />
             </label>
             <label class="field">Mã sinh viên đã đối chiếu
-              <input name="studentCode" maxlength="40" required />
+              <input name="studentCode" maxlength="40" th:value="${lookupStudentCode}" required />
             </label>
           </div>
-          <label class="field">Tài liệu bổ sung (PDF, PNG hoặc JPG)
+          <button type="submit" class="button">Tra cứu hồ sơ</button>
+        </form>
+        <div id="counter-match" class="portal-stack" th:if="${matchedApplicationId != null}">
+          <h3 th:text="${counterReference + ' · ' + counterTitle}"></h3>
+          <div class="profile-summary">
+            <div><small>Sinh viên</small><strong th:text="${counterStudent}"></strong></div>
+            <div><small>Phụ trách</small><strong th:text="${counterProcessor}"></strong></div>
+            <div><small>Trạng thái</small><strong th:text="${counterStatus}"></strong></div>
+          </div>
+          <form class="portal-stack" method="post" enctype="multipart/form-data"
+                th:if="${maySupplement or mayDeliver}" th:action="@{/staff/application-counter/update}">
+            <input type="hidden" name="applicationId" th:value="${matchedApplicationId}" />
+            <input type="hidden" name="studentCode" th:value="${lookupStudentCode}" />
+          <label class="field" th:if="${maySupplement}">Tài liệu bổ sung (PDF, PNG hoặc JPG)
             <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" />
           </label>
           <div class="button-row">
-            <button class="button" name="action" value="SUPPLEMENT">Ghi nhận bổ sung</button>
-            <button class="button button-secondary" name="action" value="DELIVER">Xác nhận đã giao kết quả</button>
+            <button class="button" name="action" value="SUPPLEMENT" th:if="${maySupplement}">Ghi nhận bổ sung</button>
+            <button class="button button-secondary" name="action" value="DELIVER" th:if="${mayDeliver}"
+                    data-confirm="Bạn đã giao kết quả cho sinh viên này?">Xác nhận đã giao kết quả</button>
           </div>
-        </form>
+          </form>
+        </div>
       </section>
 
       <section class="card card-pad">
@@ -88,5 +104,6 @@
       </section>
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
+    <script th:src="@{/js/portal.js}" defer></script>
   </body>
 </html>
