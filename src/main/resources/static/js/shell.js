@@ -15,6 +15,29 @@
       window.setTimeout(() => stack.remove(), 180);
     }, 3000);
   });
+  const notificationPopover = document.querySelector(".notification-popover");
+  if (notificationPopover) {
+    const content = notificationPopover.querySelector(".notification-preview-content");
+    notificationPopover.addEventListener("toggle", async () => {
+      if (!notificationPopover.open) return;
+      content.textContent = english ? "Loading notifications…" : "Đang tải thông báo…";
+      try {
+        const response = await fetch(notificationPopover.dataset.previewUrl);
+        if (!response.ok || response.redirected) throw new Error("Preview unavailable");
+        content.innerHTML = await response.text();
+      } catch {
+        content.textContent = english ? "Could not load notifications." : "Chưa tải được thông báo.";
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!notificationPopover.contains(event.target)) notificationPopover.open = false;
+    });
+    notificationPopover.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !notificationPopover.open) return;
+      notificationPopover.open = false;
+      notificationPopover.querySelector("summary").focus();
+    });
+  }
   const sidebar = document.getElementById("app-navigation");
   const toggle = document.getElementById("navigation-toggle");
   const backdrop = document.getElementById("navigation-backdrop");

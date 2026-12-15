@@ -188,7 +188,7 @@ public class SupportCaseService {
   public void markMessagesSeen(long caseId, SessionUser reader, boolean studentReader) {
     CaseThread thread =
         studentReader ? threadForStudent(caseId, reader) : threadForStaff(caseId, reader);
-    requireAcceptedForChat(thread.supportCase());
+    if (!studentReader) requireAcceptedForChat(thread.supportCase());
     String senderRole = studentReader ? "STAFF" : "STUDENT";
     LocalDateTime now = LocalDateTime.now();
     boolean changed = false;
@@ -440,7 +440,6 @@ public class SupportCaseService {
     if (!student.accountId().equals(supportCase.getStudent().getAccountId())) {
       throw new IllegalArgumentException("Không tìm thấy yêu cầu của bạn.");
     }
-    requireAcceptedForChat(supportCase);
     if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
           "Yêu cầu đã kết thúc. Tạo yêu cầu mới nếu bạn vẫn cần hỗ trợ.");
@@ -466,7 +465,7 @@ public class SupportCaseService {
         null,
         "Sinh viên đã gửi thêm thông tin trong cuộc trò chuyện.",
         now);
-    if (supportCase.getAssignee() != null) {
+    if (supportCase.getAssignee() != null && !"OPEN".equals(supportCase.getStatus())) {
       notifyChat(
           supportCase,
           supportCase.getAssignee(),
@@ -477,9 +476,8 @@ public class SupportCaseService {
       notifySupportTeam(
           supportCase,
           "Sinh viên đã phản hồi " + supportCase.getDisplayNumber(),
-          "Mở yêu cầu để đọc nội dung phản hồi mới.",
-          now,
-          true);
+          "Mở yêu cầu để đọc nội dung phản hồi mới và tiếp nhận.",
+          now);
     }
     return supportCase;
   }

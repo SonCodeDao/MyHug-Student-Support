@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+  <div th:fragment="items" class="notification-preview-items">
+    <p class="muted" th:if="${#lists.isEmpty(recentNotifications)}"
+       th:text="${@portalText.t('Bạn chưa có thông báo.','You have no notifications.')}"></p>
+    <form th:each="n : ${recentNotifications}" method="post"
+          th:action="@{/notifications/{id}/open(id=${n.notificationId})}">
+      <button type="submit" class="notification-preview-entry"
+              th:classappend="${n.readAt == null ? 'unread' : ''}">
+        <strong th:text="${n.title}"></strong>
+        <span th:text="${n.body}"></span>
+      </button>
+    </form>
+  </div>
+</body>
+</html>

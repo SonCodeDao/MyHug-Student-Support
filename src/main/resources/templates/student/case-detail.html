@@ -78,10 +78,9 @@
             th:text="${@portalText.t('Hạn phản hồi dự kiến: ','Expected response by: ') + #temporals.format(supportCase.slaDueAt,'dd/MM/yyyy · HH:mm')}"
           ></p>
           <p class="muted" th:if="${supportCase.assignee == null or supportCase.status == 'OPEN'}"
-             th:text="${@portalText.t('Chat sẽ mở sau khi nhân viên tiếp nhận yêu cầu.','Chat opens after staff accept the request.')}"></p>
+             th:text="${@portalText.t('Bạn có thể nhắn trước. Nhân viên sẽ trả lời sau khi tiếp nhận.','You can message now. Staff will reply after accepting the request.')}"></p>
           <a
             class="text-link"
-            th:if="${supportCase.assignee != null and supportCase.status != 'OPEN'}"
             th:href="@{/student/cases/{id}/chat(id=${supportCase.caseId})}"
             th:text="${supportCase.status == 'WAITING_STUDENT' ? @portalText.t('Gửi bổ sung →','Send a reply →') : @portalText.t('Mở trao đổi →','Open conversation →')}"
           ></a>

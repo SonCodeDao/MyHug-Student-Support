@@ -90,7 +90,7 @@
     />
     <link
       rel="stylesheet"
-      th:href="@{/css/notification.css}"
+      th:href="@{/css/notification.css(v='notification-preview')}"
     />
     <link
       rel="icon"
@@ -98,7 +98,7 @@
       th:href="@{/images/myhug-logo.png}"
     />
     <script
-      th:src="@{/js/shell.js(v='flash-toast-3s')}"
+      th:src="@{/js/shell.js(v='notification-preview')}"
       defer
     ></script>
   </head>
@@ -200,10 +200,9 @@
               <path d="M20.3 15.3A8.5 8.5 0 0 1 8.7 3.7 8.6 8.6 0 1 0 20.3 15.3Z"></path>
             </svg>
           </button>
-          <a
-            th:if="${shell}"
-            class="header-notifications"
-            th:href="@{/notifications}"
+          <details th:if="${shell}" class="notification-popover"
+                   th:attr="data-preview-url=@{/notifications/preview}">
+            <summary class="header-notifications"
             th:aria-label="${(#locale.language == 'en' ? 'Notifications' : 'Thông báo') + (unreadNotificationCount > 0 ? ' · ' + unreadNotificationCount : '')}"
             ><svg
               viewBox="0 0 24 24"
@@ -214,8 +213,16 @@
               class="notification-count"
               th:if="${unreadNotificationCount > 0}"
               th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"
-            ></span
-          ></a>
+            ></span>
+            </summary>
+            <section class="notification-popover-panel" aria-labelledby="notification-preview-title">
+              <strong id="notification-preview-title"
+                      th:text="${@portalText.t('Thông báo','Notifications')}"></strong>
+              <div class="notification-preview-content" aria-live="polite"></div>
+              <a class="button button-secondary" th:href="@{/notifications}"
+                 th:text="${@portalText.t('Xem tất cả','View all')}"></a>
+            </section>
+          </details>
           <div class="language-switch">
             <a
               th:href="@{${currentPath}(lang='vi')}"

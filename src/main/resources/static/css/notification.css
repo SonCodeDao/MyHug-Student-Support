@@ -41,3 +41,66 @@
 :root[data-theme="dark"] .notification-item.unread {
   background: var(--blue-soft);
 }
+
+.notification-popover {
+  position: relative;
+}
+.notification-popover > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.notification-popover > summary::-webkit-details-marker {
+  display: none;
+}
+.notification-popover-panel {
+  position: absolute;
+  z-index: 30;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  display: grid;
+  gap: 12px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+.notification-preview-content {
+  max-height: min(380px, 55vh);
+  overflow-y: auto;
+}
+.notification-preview-items {
+  display: grid;
+  gap: 4px;
+}
+.notification-preview-entry {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.notification-preview-entry:hover,
+.notification-preview-entry.unread {
+  background: var(--blue-soft);
+}
+.notification-preview-entry > span {
+  font-size: .875em;
+}
+@media (max-width: 560px) {
+  .notification-popover {
+    position: static;
+  }
+  .notification-popover-panel {
+    inset-inline-end: 12px;
+    inset-block-start: calc(100% + 4px);
+  }
+}

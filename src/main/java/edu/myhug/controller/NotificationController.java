@@ -37,6 +37,15 @@ public class NotificationController {
     return "portal/notifications";
   }
 
+  @GetMapping("/notifications/preview")
+  public String preview(HttpServletRequest request, Model model) {
+    long accountId = AuthInterceptor.current(request).accountId();
+    model.addAttribute("recentNotifications",
+        notifications.findByAccount_AccountIdOrderByCreatedAtDesc(accountId, PageRequest.of(0, 5))
+            .getContent());
+    return "portal/notification-preview :: items";
+  }
+
   @PostMapping("/notifications/read-all")
   public String readAll(HttpServletRequest request) {
     notifications.markAllRead(AuthInterceptor.current(request).accountId(), LocalDateTime.now());
