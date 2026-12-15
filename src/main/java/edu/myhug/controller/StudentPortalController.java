@@ -452,13 +452,12 @@ public class StudentPortalController {
       @RequestParam Long slotId,
       @RequestParam String topic,
       @RequestParam(defaultValue = "") String note,
-      @RequestParam String mode,
       @RequestParam(required = false) Long changeId,
       HttpServletRequest request,
       RedirectAttributes flash) {
     try {
       appointmentService.book(
-          slotId, topic, note, mode, changeId, AuthInterceptor.current(request));
+          slotId, topic, note, "CAMPUS", changeId, AuthInterceptor.current(request));
       success(flash);
     } catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException e) {
       flash.addFlashAttribute(

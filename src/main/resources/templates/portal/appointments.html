@@ -163,25 +163,11 @@
                 th:value="${changing != null ? changing.topic : ''}"
               />
             </div>
-            <fieldset class="choice-fieldset">
-              <legend th:text="${@portalText.t('Hình thức','Mode')}"></legend>
-              <div class="choice-grid">
-                <label class="choice-option"
-                  ><input
-                    type="radio"
-                    name="mode"
-                    value="CAMPUS"
-                    checked /><span
-                    th:text="${@portalText.t('Tại cơ sở','On campus')}"
-                  ></span></label
-                ><label class="choice-option"
-                  ><input
-                    type="radio"
-                    name="mode"
-                    value="ONLINE" /><span th:text="${@portalText.t('Trực tuyến','Online')}"></span
-                ></label>
-              </div>
-            </fieldset>
+            <div>
+              <p th:text="${@portalText.t('Lịch tư vấn diễn ra tại cơ sở.','Appointments take place on campus.')}"></p>
+              <a th:href="@{/student/enquiries}"
+                 th:text="${@portalText.t('Trao đổi qua chat 1:1 →','Open 1:1 support chat →')}"></a>
+            </div>
           </div>
           <div class="field">
             <label
