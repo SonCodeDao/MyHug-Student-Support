@@ -39,7 +39,8 @@ class ResultPdfServiceTest {
     var procedure = new ProcedureDefinition();
     procedure.setTitle("Giấy xác nhận sinh viên");
     procedure.setDepartment("Phòng đào tạo");
-    byte[] bytes = new ResultPdfService().create(item, student, procedure);
+    var attribution = new ApplicationService.ResultAttribution("Trần Hoàng Nam", "Lê Thu Phương");
+    byte[] bytes = new ResultPdfService().create(item, student, procedure, attribution);
     assertTrue(bytes.length > 1000);
     try (var document = Loader.loadPDF(bytes)) {
       String text = new PDFTextStripper().getText(document);
@@ -47,6 +48,9 @@ class ResultPdfServiceTest {
       assertTrue(text.contains("Giấy xác nhận sinh viên"));
       assertTrue(text.contains("KHÔNG CÓ GIÁ TRỊ PHÁP LÝ"));
       assertTrue(text.contains("MH-TEST-PDF"));
+      assertTrue(text.contains("Phòng Công tác Sinh viên"));
+      assertTrue(text.contains("Người xử lý: Trần Hoàng Nam"));
+      assertTrue(text.contains("Người trả kết quả cuối cùng: Lê Thu Phương"));
       assertEquals(1, document.getNumberOfPages());
     }
   }

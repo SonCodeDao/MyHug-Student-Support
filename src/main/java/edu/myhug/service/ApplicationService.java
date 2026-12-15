@@ -870,6 +870,27 @@ public class ApplicationService {
     if ("APPROVAL_PENDING".equals(nextStatus)) notifyReviewTeam(item);
   }
 
+  public record ResultAttribution(String processor, String finalIssuer) {
+    public static final String OFFICE = "Phòng Công tác Sinh viên";
+  }
+
+  public ResultAttribution resultAttribution(StudentApplication item) {
+    String processor = resultAccountName(item.getAssigneeId());
+    String issuer = resultAccountName(item.getDecisionById());
+    for (var event : events.findByApplicationIdOrderByCreatedAtAscEventIdAsc(
+        item.getApplicationId())) {
+      if (Set.of("APPROVED", "DELIVER_RESULT", "CORRECTION_PUBLISHED").contains(event.getAction())
+          && event.getActorName() != null && !event.getActorName().isBlank()) {
+        issuer = event.getActorName();
+      }
+    }
+    return new ResultAttribution(processor, issuer);
+  }
+
+  private String resultAccountName(Long accountId) {
+    return accountId == null ? null : accounts.findById(accountId).map(Account::getFullName).orElse(null);
+  }
+
   public List<String> availableDestinationDepartments(StudentApplication item) {
     String source = routingDepartment(item);
     return accounts.findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(

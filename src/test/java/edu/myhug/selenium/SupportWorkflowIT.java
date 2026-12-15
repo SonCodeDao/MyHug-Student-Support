@@ -154,8 +154,9 @@ public class SupportWorkflowIT {
     click("button[name='action'][value='DELIVER_RESULT']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     signIn("an.demo", student);
-    wait.until(ExpectedConditions.visibilityOfElementLocated(
-        By.cssSelector("a[href$='/result']")));
+    click("a[href$='/result']");
+    mainContains("Người xử lý: Võ Minh Khang");
+    mainContains("Người trả kết quả cuối cùng: Võ Minh Khang");
     Thread.sleep(pause);
   }
 

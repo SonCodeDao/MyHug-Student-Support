@@ -70,8 +70,14 @@
           Nhận kết quả tại Phòng Dịch vụ sinh viên.
         </p>
         <div class="result-signature">
-          <strong th:text="${definition.department}"></strong>
-          <p th:text="${@portalText.t('Kết quả ghi nhận trong MyHug','Result recorded in MyHug')}"></p>
+          <strong th:text="${resultOffice}"></strong>
+          <p>
+            <span th:text="${@portalText.t('Người xử lý','Processed by')}"></span>:
+            <strong th:text="${resultAttribution.processor ?: @portalText.t('Chưa ghi nhận','Not recorded')}"></strong>
+            <br />
+            <span th:text="${@portalText.t('Người trả kết quả cuối cùng','Final result issued by')}"></span>:
+            <strong th:text="${resultAttribution.finalIssuer ?: @portalText.t('Chưa ghi nhận','Not recorded')}"></strong>
+          </p>
           <small
             th:text="${@portalText.t('Không sử dụng thay giấy tờ do nhà trường phát hành.','This demo does not replace documents issued by a university.')}"
           ></small>

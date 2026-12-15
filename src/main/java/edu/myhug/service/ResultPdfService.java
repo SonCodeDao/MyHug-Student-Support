@@ -19,6 +19,10 @@ public class ResultPdfService {
   @Value("${myhug.pdf.font:}")
   private String configuredFont;
 
+  private static String nameOrMissing(String name) {
+    return name == null || name.isBlank() ? "Chưa ghi nhận" : name;
+  }
+
   public byte[] createLearningDocument(String title, String owner, String body) throws IOException {
     try (var document = new PDDocument();
         var buffer = new ByteArrayOutputStream()) {
@@ -58,6 +62,11 @@ public class ResultPdfService {
 
   public byte[] create(StudentApplication item, Account student, ProcedureDefinition definition)
       throws IOException {
+    return create(item, student, definition, null);
+  }
+
+  public byte[] create(StudentApplication item, Account student, ProcedureDefinition definition,
+      ApplicationService.ResultAttribution attribution) throws IOException {
     try (var document = new PDDocument();
         var buffer = new ByteArrayOutputStream()) {
       var font = PDType0Font.load(document, fontPath().toFile());
@@ -85,7 +94,11 @@ public class ResultPdfService {
       lines.add(new Line("KẾT QUẢ XỬ LÝ", 13));
       lines.add(new Line(item.getResultNote() == null ? "" : item.getResultNote(), 12));
       lines.add(new Line("", 12));
-      lines.add(new Line("Kết quả ghi nhận trong MyHug.", 11));
+      if (attribution != null) {
+        lines.add(new Line(ApplicationService.ResultAttribution.OFFICE, 12));
+        lines.add(new Line("Người xử lý: " + nameOrMissing(attribution.processor()), 11));
+        lines.add(new Line("Người trả kết quả cuối cùng: " + nameOrMissing(attribution.finalIssuer()), 11));
+      }
       lines.add(
           new Line(
               "Tài liệu chỉ dùng để trình diễn, không thay thế giấy tờ do nhà trường"

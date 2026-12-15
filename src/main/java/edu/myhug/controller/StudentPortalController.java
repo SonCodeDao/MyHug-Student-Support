@@ -356,6 +356,8 @@ public class StudentPortalController {
       model.addAttribute("item", item);
       model.addAttribute("definition", procedures.findById(item.getProcedureId()).orElseThrow());
       model.addAttribute("studentAccount", accounts.findById(item.getStudentId()).orElseThrow());
+      model.addAttribute("resultAttribution", applicationService.resultAttribution(item));
+      model.addAttribute("resultOffice", ApplicationService.ResultAttribution.OFFICE);
       return "portal/result";
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("error", e.getMessage());
@@ -376,7 +378,8 @@ public class StudentPortalController {
           pdfService.create(
               item,
               accounts.findById(item.getStudentId()).orElseThrow(),
-              procedures.findById(item.getProcedureId()).orElseThrow());
+              procedures.findById(item.getProcedureId()).orElseThrow(),
+              applicationService.resultAttribution(item));
       return ResponseEntity.ok()
           .contentType(MediaType.APPLICATION_PDF)
           .cacheControl(CacheControl.noStore())
