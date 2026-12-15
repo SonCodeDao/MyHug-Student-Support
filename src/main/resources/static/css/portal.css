@@ -1407,6 +1407,12 @@ summary:focus-visible {
 .workflow-note-actions {
   margin-top: 12px;
 }
+.workflow-panel [data-referral-note][hidden] {
+  display: none;
+}
+.workflow-panel > * + .workflow-note-form {
+  margin-top: 18px;
+}
 .workflow-note-form textarea:focus {
   outline: none;
   box-shadow: none;

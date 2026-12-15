@@ -723,6 +723,23 @@ public class ApplicationService {
 
   @Transactional
   public void review(long id, String action, String note, Long expectedVersion, SessionUser user) {
+    review(id, action, note, expectedVersion, user, null);
+  }
+
+  @Transactional
+  public boolean sendToRecipient(long id, Long recipientId, String reason, SessionUser user) {
+    var recipient = accounts.findById(recipientId)
+        .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy người nhận."));
+    if ("STAFF".equals(recipient.getRole())) {
+      assign(id, recipientId, reason, user);
+      return false;
+    }
+    review(id, "REFER", reason, null, user, recipientId);
+    return true;
+  }
+
+  private void review(long id, String action, String note, Long expectedVersion, SessionUser user,
+      Long reviewerId) {
     var item = lockAccessible(id, user);
     require(expectedVersion == null || Objects.equals(expectedVersion, item.getVersion()),
         "Hồ sơ vừa thay đổi. Mở lại để kiểm tra trước khi quyết định.",
@@ -859,6 +876,13 @@ public class ApplicationService {
         "Thủ tục này cần cấp trên xác nhận trước khi trả kết quả.",
         "This procedure requires senior review before issuing a result.");
     boolean referral = "REFER".equals(action);
+    if (referral && reviewerId != null) {
+      require(referralRecipients(item, user).stream()
+              .anyMatch(candidate -> Objects.equals(candidate.getAccountId(), reviewerId)),
+          "Người được chọn không thể nhận hồ sơ để cho ý kiến.",
+          "The selected recipient cannot review this application.");
+      item.setReviewerOverrideId(reviewerId);
+    }
     boolean advisory = referral && !seniorReview;
     String nextStatus = directResult ? "APPROVED" : referral ? "APPROVAL_PENDING" : action;
     if (directResult) {
@@ -972,6 +996,21 @@ public class ApplicationService {
         && ("ADMIN".equals(candidate.getRole())
             || ("DEPARTMENT_MANAGER".equals(candidate.getRole()) && candidate.getCampus() != null
                 && item.getCampusId().equals(candidate.getCampus().getCampusId())));
+  }
+
+  public List<Account> referralRecipients(StudentApplication item, SessionUser user) {
+    if (!"REVIEWING".equals(item.getStatus()) || !Objects.equals(item.getAssigneeId(), user.accountId())
+        || item.getPendingAssigneeId() != null || item.getPendingDepartment() != null) {
+      return List.of();
+    }
+    var eligible = replacementReviewers(item, user);
+    String department = routingDepartment(item);
+    var managers = eligible.stream()
+        .filter(candidate -> "DEPARTMENT_MANAGER".equals(candidate.getRole()) && department != null
+            && department.equalsIgnoreCase(candidate.getDepartment()))
+        .toList();
+    return managers.isEmpty() ? eligible.stream().filter(candidate -> "ADMIN".equals(candidate.getRole())).toList()
+        : managers;
   }
 
   public List<Account> replacementReviewers(StudentApplication item, SessionUser user) {

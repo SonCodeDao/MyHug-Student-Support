@@ -146,11 +146,14 @@ public class StudentPortalController {
       model.addAttribute(
           "assignableStaff",
           canTransfer && department != null
-              ? assignableStaff(item.getCampusId(), department)
+              ? assignableStaff(item.getCampusId(), department).stream()
+                  .filter(person -> !Objects.equals(person.getAccountId(), item.getAssigneeId()))
+                  .toList()
               : List.of());
       boolean invited = user.hasRole("STAFF")
           && Objects.equals(item.getPendingAssigneeId(), user.accountId());
       model.addAttribute("canTransfer", canTransfer && ApplicationService.canAssign(item));
+      model.addAttribute("referralRecipients", applicationService.referralRecipients(item, user));
       model.addAttribute("invitedToHandoff", invited);
       model.addAttribute("handoffExpired", ApplicationService.handoffExpired(item, java.time.LocalDateTime.now()));
       model.addAttribute("pendingProcessor",

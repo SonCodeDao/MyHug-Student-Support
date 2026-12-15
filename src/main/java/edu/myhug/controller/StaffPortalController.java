@@ -346,11 +346,10 @@ public class StaffPortalController {
       RedirectAttributes flash) {
     var user = AuthInterceptor.current(request);
     try {
-      applicationService.assign(id, assigneeId, reason, user);
-      flash.addFlashAttribute(
-          "success",
-          text.t(
-              "Đã cập nhật phân công. Nếu là bàn giao, người nhận cần xác nhận.",
+      boolean referral = applicationService.sendToRecipient(id, assigneeId, reason, user);
+      flash.addFlashAttribute("success", referral
+          ? text.t("Đã gửi hồ sơ đến người cho ý kiến.", "Application sent to the selected reviewer.")
+          : text.t("Đã cập nhật phân công. Nếu là bàn giao, người nhận cần xác nhận.",
               "Assignment updated. A handoff requires the recipient to confirm."));
     } catch (IllegalArgumentException e) {
       flash.addFlashAttribute("error", e.getMessage());

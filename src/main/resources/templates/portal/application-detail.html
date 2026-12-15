@@ -469,11 +469,6 @@
                         th:unless="${definition.seniorReviewRequired}"
                         th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
                         data-confirm="Trả kết quả cho sinh viên?">Trả kết quả</button>
-                <button class="button button-secondary" name="action" value="REFER"
-                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
-                        th:attr="data-confirm=${definition.seniorReviewRequired ? 'Chuyển hồ sơ cho cấp trên xác nhận?' : 'Gửi ghi chú này cho cấp trên để xin ý kiến?'}">
-                  Xin ý kiến cấp trên
-                </button>
               </div>
             </form>
           </article>
@@ -596,19 +591,20 @@
             </ol>
           </article>
           <article
-            th:if="${staffView and (canTransfer or invitedToHandoff)}"
+            th:if="${staffView and (canTransfer or invitedToHandoff or canAddInternalNote)}"
             class="card card-pad workflow-panel"
             id="application-transfer"
           >
             <h2
               class="section-title"
-              th:text="${@portalText.t('Bàn giao hồ sơ','Transfer application')}"
+              th:text="${@portalText.t('Bàn giao và ghi chú','Handoff and notes')}"
             ></h2>
             <p
               class="muted"
+              th:if="${canTransfer or invitedToHandoff}"
               th:text="${@portalText.t('Khi bàn giao hồ sơ đã có người phụ trách, quyền xử lý chỉ chuyển sau khi người nhận xác nhận.','For an assigned application, ownership changes when the recipient accepts the handoff.')}"
             ></p>
-            <div th:if="${item.pendingAssigneeId != null}" class="portal-stack">
+            <div th:if="${item.pendingAssigneeId != null and (canTransfer or invitedToHandoff)}" class="portal-stack">
               <p id="application-handoff-pending">
                 <strong th:text="${handoffExpired ? 'Lời mời đã quá hạn' : @portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
                 <span th:if="${pendingProcessor != null}" th:text="${pendingProcessor.fullName}"></span>
@@ -625,7 +621,9 @@
               </form>
             </div>
             <form
-              th:if="${canTransfer and item.pendingAssigneeId == null and item.pendingDepartment == null}"
+              th:if="${canTransfer and item.pendingAssigneeId == null and item.pendingDepartment == null
+                and (!#lists.isEmpty(assignableStaff) or !#lists.isEmpty(referralRecipients))}"
+              data-recipient-form data-inline-validation
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}"
               method="post"
               class="portal-stack"
@@ -633,7 +631,7 @@
               <div class="field">
                 <label
                   for="assigneeId"
-                  th:text="${@portalText.t('Nhân viên nhận xử lý','Receiving processor')}"
+                  th:text="${@portalText.t('Chọn người nhận hồ sơ','Select a recipient')}"
                 ></label
                 ><select
                   id="assigneeId"
@@ -642,21 +640,60 @@
                 >
                   <option
                     value=""
-                    th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"
+                    th:text="${@portalText.t('Chọn người nhận','Choose a recipient')}"
                   ></option>
-                  <option
-                    th:each="person : ${assignableStaff}"
-                    th:value="${person.accountId}"
-                    th:if="${person.accountId != item.assigneeId}"
-                    th:text="${person.fullName + ' · ' + person.department}"
-                  ></option>
+                  <optgroup label="Bàn giao cho nhân viên" th:unless="${#lists.isEmpty(assignableStaff)}">
+                    <option th:each="person : ${assignableStaff}" th:value="${person.accountId}"
+                            th:text="${person.fullName + ' — Nhân viên · ' + person.department}"></option>
+                  </optgroup>
+                  <optgroup label="Xin ý kiến cấp trên" th:unless="${#lists.isEmpty(referralRecipients)}">
+                    <option th:each="person : ${referralRecipients}" th:value="${person.accountId}"
+                            data-reviewer
+                            th:text="${person.fullName + (person.role == 'ADMIN' ? ' — Quản trị viên' : ' — Trưởng phòng · ' + person.department)}"></option>
+                  </optgroup>
                 </select>
+              </div>
+              <div class="field" data-referral-note th:unless="${#lists.isEmpty(referralRecipients)}">
+                <label for="referral-reason">Nội dung xin ý kiến</label>
+                <textarea id="referral-reason" name="reason" rows="3" minlength="10" maxlength="2000"></textarea>
               </div>
               <button
                 class="button button-secondary"
                 type="submit"
-                th:text="${item.assigneeId != null ? @portalText.t('Gửi lời mời bàn giao','Invite recipient') : @portalText.t('Phân công','Assign processor')}"
+                th:text="${@portalText.t('Gửi hồ sơ','Send application')}"
               ></button>
+            </form>
+            <form
+              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
+              method="post"
+              class="workflow-note-form" th:if="${canAddInternalNote}"
+            >
+              <div class="field">
+                <label
+                  th:for="${'internal-note-' + item.applicationId}"
+                  th:text="${@portalText.t('Ghi chú nội bộ','Internal note')}"
+                ></label
+                ><textarea
+                  th:id="${'internal-note-' + item.applicationId}"
+                  name="note"
+                  required
+                  minlength="2"
+                  maxlength="2000"
+                  rows="2"
+                ></textarea>
+              </div>
+              <div class="workflow-note-actions">
+              <button
+                class="button button-secondary"
+                name="action"
+                value="NOTE"
+                th:text="${@portalText.t('Lưu ghi chú nội bộ','Save internal note')}"
+              ></button>
+              <small
+                class="muted"
+                th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"
+              ></small>
+              </div>
             </form>
           </article>
           <article
@@ -689,46 +726,12 @@
               ></button>
             </form>
           </article>
-          <article class="card card-pad" th:if="${staffView and canAddInternalNote}">
-            <form
-              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
-              method="post"
-              class="workflow-note-form"
-            >
-              <div class="field">
-                <label
-                  th:for="${'internal-note-' + item.applicationId}"
-                  th:text="${@portalText.t('Ghi chú nội bộ','Internal note')}"
-                ></label
-                ><textarea
-                  th:id="${'internal-note-' + item.applicationId}"
-                  name="note"
-                  required
-                  minlength="2"
-                  maxlength="2000"
-                  rows="2"
-                ></textarea>
-              </div>
-              <div class="workflow-note-actions">
-              <button
-                class="button button-secondary"
-                name="action"
-                value="NOTE"
-                th:text="${@portalText.t('Lưu ghi chú nội bộ','Save internal note')}"
-              ></button>
-              <small
-                class="muted"
-                th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"
-              ></small>
-              </div>
-            </form>
-          </article>
         </aside>
       </div>
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
-      th:src="@{/js/portal.js(v='application-validation-2')}"
+      th:src="@{/js/portal.js(v='handoff-recipients')}"
       defer
     ></script>
   </body>

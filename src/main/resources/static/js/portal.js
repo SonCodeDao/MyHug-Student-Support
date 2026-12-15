@@ -70,5 +70,19 @@
     });
     fields.find((field) => field.getAttribute("aria-invalid") === "true")?.focus();
   });
+  document.querySelectorAll("[data-recipient-form]").forEach((form) => {
+    const recipient = form.querySelector("select");
+    const note = form.querySelector("[data-referral-note]");
+    if (!recipient || !note) return;
+    const textarea = note.querySelector("textarea");
+    const update = () => {
+      const needsNote = recipient.selectedOptions[0]?.hasAttribute("data-reviewer") ?? false;
+      note.hidden = !needsNote;
+      textarea.disabled = !needsNote;
+      textarea.required = needsNote;
+    };
+    recipient.addEventListener("change", update);
+    update();
+  });
   document.getElementById("print-result")?.addEventListener("click", () => window.print());
 })();
