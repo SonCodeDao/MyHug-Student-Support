@@ -188,6 +188,7 @@ public class SupportCaseService {
   public void markMessagesSeen(long caseId, SessionUser reader, boolean studentReader) {
     CaseThread thread =
         studentReader ? threadForStudent(caseId, reader) : threadForStaff(caseId, reader);
+    requireAcceptedForChat(thread.supportCase());
     String senderRole = studentReader ? "STAFF" : "STUDENT";
     LocalDateTime now = LocalDateTime.now();
     boolean changed = false;
@@ -415,6 +416,12 @@ public class SupportCaseService {
         supportCase, target, "Đã thu hồi bàn giao " + supportCase.getDisplayNumber(), note, now);
   }
 
+  private static void requireAcceptedForChat(SupportCase item) {
+    if (item.getAssignee() == null || "OPEN".equals(item.getStatus())) {
+      throw new IllegalArgumentException("Chat sẽ mở sau khi nhân viên tiếp nhận yêu cầu.");
+    }
+  }
+
   private SupportCase lockCase(long caseId) {
     return cases.findForUpdate(caseId)
         .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy yêu cầu."));
@@ -433,6 +440,7 @@ public class SupportCaseService {
     if (!student.accountId().equals(supportCase.getStudent().getAccountId())) {
       throw new IllegalArgumentException("Không tìm thấy yêu cầu của bạn.");
     }
+    requireAcceptedForChat(supportCase);
     if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
           "Yêu cầu đã kết thúc. Tạo yêu cầu mới nếu bạn vẫn cần hỗ trợ.");
@@ -497,6 +505,7 @@ public class SupportCaseService {
           "Quản lý duyệt kết quả, không thay nhân viên xử lý và chat với sinh viên.");
     SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
+    requireAcceptedForChat(supportCase);
     if (Set.of("APPROVAL_PENDING", "RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
           "Yêu cầu đã kết thúc. Hãy đổi trạng thái để tiếp tục xử lý.");
@@ -513,37 +522,15 @@ public class SupportCaseService {
     }
     Conversation conversation = conversationFor(supportCase, now);
     String previousStatus = supportCase.getStatus();
-    Account previousOwner = supportCase.getAssignee();
-    if (supportCase.getAssignee() == null) {
-      append(
-          conversation,
-          "SYSTEM",
-          assignedStaff.getFullName() + " đã tiếp nhận và phụ trách yêu cầu.",
-          now.minusSeconds(1));
-    }
     Message latest = append(conversation, "STAFF", messageBody(body, uploads), now);
     messageAttachments.save(latest, uploads);
     supportCase.setAssignee(assignedStaff);
     if (requestMoreInfo) {
       supportCase.setStatus("WAITING_STUDENT");
       supportCase.setSlaDueAt(null);
-    } else if ("OPEN".equals(previousStatus)) {
-      supportCase.setStatus("IN_PROGRESS");
-      if (supportCase.getSlaDueAt() == null) supportCase.setSlaDueAt(now.plusHours(8));
     }
     supportCase.setUpdatedAt(now);
     cases.save(supportCase);
-    if (previousOwner == null)
-      recordEvent(
-          supportCase,
-          assignedStaff,
-          "ASSIGNED",
-          previousStatus,
-          previousStatus,
-          null,
-          assignedStaff,
-          "Nhân viên đã tiếp nhận yêu cầu.",
-          now.minusSeconds(1));
     recordEvent(
         supportCase,
         assignedStaff,

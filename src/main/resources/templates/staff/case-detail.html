@@ -142,7 +142,7 @@
             <p
               class="small muted"
               th:if="${canSubmit}"
-              th:text="${@portalText.t('Gửi kết quả qua chat. Hoàn tất câu hỏi thông thường hoặc gửi duyệt nếu cần xác nhận của quản lý.','Send the outcome in chat. Complete routine questions or submit for review when approval is required.')}"
+              th:text="${@portalText.t('Trả lời sinh viên qua chat rồi hoàn tất yêu cầu.','Reply to the student in chat, then resolve the request.')}"
             ></p>
             <div class="button-row">
               <button
@@ -169,14 +169,12 @@
                 th:if="${canSubmit and state == 'IN_PROGRESS'}"
                 th:text="${@portalText.t('Hoàn tất yêu cầu','Resolve request')}"
               ></button>
-              <button
-                class="button button-secondary"
-                type="submit"
-                name="status"
-                value="APPROVAL_PENDING"
-                th:if="${canSubmit}"
-                th:text="${@portalText.t('Gửi kết quả để duyệt','Submit outcome for review')}"
-              ></button>
+              <details th:if="${canSubmit}">
+                <summary th:text="${@portalText.t('Thêm thao tác','More actions')}"></summary>
+                <button class="button button-secondary" type="submit" name="status"
+                        value="APPROVAL_PENDING"
+                        th:text="${@portalText.t('Xin ý kiến cấp trên','Ask manager for input')}"></button>
+              </details>
               <button
                 class="button button-secondary"
                 type="submit"
@@ -191,18 +189,23 @@
 
         <section class="card card-pad">
           <h2 class="section-title">Chat 1:1 với sinh viên</h2>
-          <p class="muted">
+          <p class="muted" th:if="${supportCase.assignee == null or supportCase.status == 'OPEN'}">
+            Tiếp nhận yêu cầu để mở chat 1:1.
+          </p>
+          <p class="muted" th:if="${supportCase.assignee != null and supportCase.status != 'OPEN'}">
             Cuộc trao đổi này được gắn với mã yêu cầu và hiển thị cho sinh viên cùng nhân viên đang
             phụ trách.
           </p>
           <p
             class="small muted"
+            th:if="${supportCase.assignee != null and supportCase.status != 'OPEN'}"
             th:text="${#lists.size(messages) + ' tin nhắn trong cuộc trò chuyện'}"
           >
             0 tin nhắn
           </p>
           <a
             class="button"
+            th:if="${supportCase.assignee != null and supportCase.status != 'OPEN'}"
             th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/cases/' + supportCase.caseId + '/chat'}"
             >Mở chat 1:1</a
           >

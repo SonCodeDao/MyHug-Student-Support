@@ -58,12 +58,12 @@
           <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'mine' ? 'active' : ''}"
              th:href="@{${workspace}(queue='mine')}">Việc của tôi</a>
           <a th:if="${currentUser.hasRole('STAFF')}" th:classappend="${workQueue == 'intake' ? 'active' : ''}"
-             th:href="@{${workspace}(queue='intake')}">Hồ sơ cần nhận <span th:text="${intakeIds.size()}"></span></a>
+             th:href="@{${workspace}(queue='intake')}"><span>Hồ sơ cần nhận</span><span class="status tab-count" th:if="${!intakeIds.isEmpty()}" th:text="${intakeIds.size()}"></span></a>
           <a th:if="${currentUser.hasRole('DEPARTMENT_MANAGER') or currentUser.hasRole('ADMIN')}"
              th:classappend="${workQueue == 'review' ? 'active' : ''}"
              th:href="@{${workspace}(queue='review')}">Cần tôi quyết định</a>
           <a th:classappend="${workQueue == 'overdue' ? 'active' : ''}"
-             th:href="@{${workspace}(queue='overdue')}">Quá hạn <span th:text="${overdue}"></span></a>
+             th:href="@{${workspace}(queue='overdue')}"><span>Quá hạn</span><span class="status tab-count" th:if="${overdue > 0}" th:text="${overdue}"></span></a>
           <a th:classappend="${workQueue == 'all' ? 'active' : ''}"
              th:href="@{${workspace}(queue='all')}">Tất cả hồ sơ</a>
         </nav>
