@@ -1381,6 +1381,17 @@ summary:focus-visible {
 .workflow-panel > p {
   line-height: 1.65;
 }
+.application-document-guide {
+  margin-bottom: 14px;
+}
+.application-document-guide > summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 600;
+}
+.application-document-guide > p {
+  margin-bottom: 0;
+}
 .workspace-application-actions,
 .workflow-note-actions {
   display: flex;

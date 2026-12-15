@@ -267,22 +267,18 @@
           <article class="card card-pad">
             <h2
               class="section-title"
-              th:text="${@portalText.t('Giấy tờ bổ sung','Optional supporting documents')}"
+              th:text="${@portalText.t('Tệp đính kèm','Attachments')}"
             ></h2>
-            <p
-              class="small muted"
-              th:text="${@portalText.t('Bạn có thể nộp hồ sơ trước mà không cần tải tệp. Danh sách dưới đây để tham khảo; nếu cần thêm giấy tờ, nhân viên sẽ gửi yêu cầu bổ sung cụ thể.','You can submit without uploading files. The list below is guidance; if anything else is needed, staff will request it specifically.')}"
-            ></p>
-            <ul class="requirements">
-              <li
-                th:each="r : ${#strings.arraySplit(definition.requirements,';')}"
-                th:text="${r}"
-              ></li>
-            </ul>
-            <p
-              class="small muted"
-              th:text="${@portalText.t('Tối đa 4 tệp PDF, PNG hoặc JPG; mỗi tệp tối đa 5 MB. Chỉ tải tài liệu cần thiết cho hồ sơ.','Up to four PDF, PNG or JPG files, 5 MB each. Upload only documents relevant to the application.')}"
-            ></p>
+            <details class="application-document-guide">
+              <summary th:text="${@portalText.t('Hướng dẫn giấy tờ','Document guidance')}"></summary>
+              <ul class="requirements" th:unless="${#strings.isEmpty(definition.requirements)}">
+                <li th:each="r : ${#strings.arraySplit(definition.requirements,';')}" th:text="${r}"></li>
+              </ul>
+              <p class="small muted"
+                 th:text="${definition.idPhotoRequired
+                    ? @portalText.t('Hồ sơ cần ảnh chân dung PNG hoặc JPG, tối đa 5 MB mỗi tệp.','This application requires a PNG or JPG portrait, up to 5 MB per file.')
+                    : @portalText.t('Có thể nộp trước và bổ sung khi được yêu cầu. Hỗ trợ tối đa 4 tệp PDF, PNG hoặc JPG, mỗi tệp tối đa 5 MB.','You may submit first and add documents on request. Up to four PDF, PNG or JPG files, 5 MB each.')}"></p>
+            </details>
             <div
               class="document-row"
               th:each="f : ${attachments}"
@@ -315,11 +311,6 @@
               class="muted"
               th:if="${#lists.isEmpty(attachments)}"
               th:text="${@portalText.t('Chưa có tài liệu đính kèm.','No supporting documents yet.')}"
-            ></p>
-            <p
-              th:if="${editable and !definition.idPhotoRequired}"
-              class="small muted"
-              th:text="${@portalText.t('Tài liệu không bắt buộc. Nếu thiếu giấy tờ, nhân viên sẽ bấm “Yêu cầu bổ sung” và ghi rõ nội dung cần gửi.','Files are optional. If something is missing, staff will select “Request additional information” and specify what to provide.')}"
             ></p>
             <div th:if="${editable}" class="portal-stack">
               <div class="field">
