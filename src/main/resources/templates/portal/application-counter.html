@@ -72,7 +72,7 @@
           </label>
           <button class="button" type="submit">Mở biểu mẫu</button>
         </form>
-        <form th:if="${counterProcedure != null}" id="counter-new" class="portal-stack" method="post"
+        <form th:if="${counterProcedure != null}" id="counter-new" class="portal-stack" method="post" enctype="multipart/form-data" data-inline-validation
               th:action="@{/staff/application-counter/intake}">
           <input th:if="${servingVisit != null}" type="hidden" name="ticketId" th:value="${servingVisit.id}" />
           <strong th:text="${counterProcedure.title}"></strong>
@@ -81,7 +81,7 @@
             <input name="studentCode" th:value="${servingVisit != null ? servingVisit.studentCode : oldStudentCode}"
                    th:readonly="${servingVisit != null}" maxlength="40" required />
           </label>
-          <label class="field">
+          <label class="field" th:if="${requiresPurpose}">
             <span th:text="${counterProcedure.procedureId == 'thu-tuc-khac' ? 'Lý do đề nghị' : 'Mục đích'}"></span>
             <textarea name="purpose" rows="2" minlength="10" maxlength="2000" required
                       th:attr="aria-invalid=${invalidApplicationField == 'purpose' ? true : null}"
@@ -89,13 +89,12 @@
             <span class="field-error" th:if="${invalidApplicationField == 'purpose'}"
                   th:text="${applicationFieldError}"></span>
           </label>
-          <label class="field">Thông tin bổ sung
-            <textarea name="details" rows="2" minlength="10" maxlength="2000" required
-                      th:attr="aria-invalid=${invalidApplicationField == 'details' ? true : null}"
-                      th:text="${oldDetails}"></textarea>
-            <span class="field-error" th:if="${invalidApplicationField == 'details'}"
-                  th:text="${applicationFieldError}"></span>
-          </label>
+          <div class="field" th:if="${counterProcedure.idPhotoRequired}">
+            <label for="counter-photo">Ảnh chân dung (PNG hoặc JPG, tối đa 5 MB)</label>
+            <input id="counter-photo" name="file" type="file" accept=".png,.jpg,.jpeg" required
+                   th:attr="aria-invalid=${invalidApplicationField == 'file' ? true : null}" />
+            <span class="field-error" th:if="${invalidApplicationField == 'file'}" th:text="${applicationFieldError}"></span>
+          </div>
           <label class="field" th:each="field : ${counterFields}">
             <span th:text="${field.label}"></span>
             <input th:name="${'field_' + field.key}" th:type="${field.type}"
@@ -121,6 +120,6 @@
       </section>
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
-    <script th:src="@{/js/portal.js}" defer></script>
+    <script th:src="@{/js/portal.js(v='application-validation-2')}" defer></script>
   </body>
 </html>

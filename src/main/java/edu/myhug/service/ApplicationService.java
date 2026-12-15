@@ -203,7 +203,7 @@ public class ApplicationService {
         "This application cannot be edited now.");
     boolean resubmission = submit && "NEEDS_INFO".equals(item.getStatus());
     purpose = clean(purpose, 2000);
-    details = clean(details, 2000);
+    details = details == null || details.isBlank() ? item.getDetails() : clean(details, 2000);
     require(
         "CAMPUS".equals(delivery) || ("ONLINE".equals(delivery)
             && ProcedureDefinition.allowsOnlineDelivery(item.getProcedureId())),
@@ -251,13 +251,12 @@ public class ApplicationService {
     }
     if (submit) {
       var definition = procedure(item.getProcedureId());
-      if (purpose.length() < 10) {
+      if (requiresPurpose(definition) && purpose.length() < 10) {
         throw new InvalidApplicationField("purpose",
             text.t("Mục đích cần ít nhất 10 ký tự.", "Enter at least 10 characters for the purpose."));
       }
-      if (details.length() < 10) {
-        throw new InvalidApplicationField("details", text.t("Thông tin bổ sung cần ít nhất 10 ký tự.",
-            "Enter at least 10 characters of supporting details."));
+      if (definition.isIdPhotoRequired() && !hasIdPhoto(id)) {
+        throw new InvalidApplicationField("file", "Bạn cần đính kèm ảnh chân dung PNG hoặc JPG.");
       }
       boolean duplicate =
           applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
@@ -317,10 +316,10 @@ public class ApplicationService {
     }
   }
 
-  @Transactional
+  @Transactional(rollbackFor = IOException.class)
   public StudentApplication receiveAtCounter(
       String studentCode, String procedureId, String purpose, String details,
-      String delivery, Map<String, String> fields, SessionUser staff) {
+      String delivery, Map<String, String> fields, MultipartFile file, SessionUser staff) throws IOException {
     require(staff.hasRole("STAFF") && sameDepartment(procedureId, staff),
         "Thủ tục này không thuộc quầy của bạn.", "This procedure is outside your department.");
     Account student = accounts.findByStudentIdIgnoreCase(studentCode.strip()).orElseThrow(
@@ -331,6 +330,7 @@ public class ApplicationService {
     SessionUser owner = new SessionUser(student.getAccountId(), student.getUsername(),
         student.getFullName(), "STUDENT", staff.campusId());
     var item = draftFor(procedureId, owner, staff);
+    if (file != null && !file.isEmpty()) storeStudentAttachment(item.getApplicationId(), file, staff, item);
     saveFor(item.getApplicationId(), purpose, details, delivery, true, fields, owner, staff);
     review(item.getApplicationId(), "REVIEWING", "", staff);
     return item;
@@ -457,6 +457,9 @@ public class ApplicationService {
         type != null,
         "Nội dung tệp không đúng định dạng PDF/PNG/JPG.",
         "The file contents do not match PDF/PNG/JPG.");
+    if ("cap-the-lan-dau".equals(item.getProcedureId()) && !type.startsWith("image/")) {
+      throw new InvalidApplicationField("file", "Hồ sơ cấp thẻ lần đầu chỉ nhận ảnh PNG hoặc JPG.");
+    }
     String filename =
         file.getOriginalFilename() == null
             ? "document"
@@ -1302,7 +1305,18 @@ public class ApplicationService {
     return result;
   }
 
+  public boolean requiresPurpose(ProcedureDefinition procedure) {
+    return !procedure.isIdPhotoRequired() && ("phan-anh".equals(procedure.getProcedureId())
+        || fields(procedure).stream().noneMatch(ProcedureField::required));
+  }
+
+  public boolean hasIdPhoto(long id) {
+    return attachments.existsByApplicationIdAndAttachmentTypeAndContentTypeIn(
+        id, "STUDENT", List.of("image/png", "image/jpeg"));
+  }
+
   public List<ProcedureField> fields(ProcedureDefinition procedure) {
+    if (procedure.isIdPhotoRequired()) return List.of();
     if (procedure.getFieldsSpec() == null || procedure.getFieldsSpec().isBlank()) return List.of();
     return java.util.Arrays.stream(procedure.getFieldsSpec().split(";"))
         .map(line -> line.trim().split("\\|", -1))

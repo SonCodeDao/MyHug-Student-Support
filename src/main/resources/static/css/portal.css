@@ -1381,6 +1381,20 @@ summary:focus-visible {
 .workflow-panel > p {
   line-height: 1.65;
 }
+.workspace-application-actions,
+.workflow-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.workflow-note-actions {
+  margin-top: 12px;
+}
+.workflow-note-form textarea:focus {
+  outline: none;
+  box-shadow: none;
+}
 .workflow-note-form {
   border-top: 1px solid var(--line);
   padding-top: 18px;

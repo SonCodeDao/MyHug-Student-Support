@@ -144,7 +144,8 @@
   line-height: 1.5;
   resize: vertical;
 }
-.support-chat-composer textarea:focus-visible {
+.support-chat-page .support-chat-composer textarea:focus,
+.support-chat-page .support-chat-history:focus {
   outline: none;
   box-shadow: none;
 }

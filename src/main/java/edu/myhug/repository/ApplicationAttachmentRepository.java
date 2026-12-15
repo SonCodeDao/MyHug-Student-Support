@@ -10,5 +10,8 @@ public interface ApplicationAttachmentRepository
   java.util.List<ApplicationAttachment> findByApplicationIdAndAttachmentTypeOrderByUploadedAtAsc(
       Long applicationId, String attachmentType);
 
+  boolean existsByApplicationIdAndAttachmentTypeAndContentTypeIn(
+      Long applicationId, String attachmentType, java.util.Collection<String> contentTypes);
+
   long countByApplicationIdAndAttachmentType(Long applicationId, String attachmentType);
 }

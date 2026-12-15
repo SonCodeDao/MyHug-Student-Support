@@ -10,6 +10,10 @@ import lombok.Setter;
 @Setter
 public class ProcedureDefinition {
   // Demo institution rules. Each code names a procedure, not a category.
+  public boolean isIdPhotoRequired() {
+    return "cap-the-lan-dau".equals(procedureId);
+  }
+
   public static boolean requiresSeniorReview(String id) {
     return java.util.Set.of("xac-nhan-vay-von", "xac-nhan-tam-hoan-nvqs", "bao-luu")
         .contains(id);

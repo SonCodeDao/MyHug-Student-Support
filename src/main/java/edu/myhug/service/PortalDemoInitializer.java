@@ -219,8 +219,13 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "area|Vị trí nhặt được|text|required;foundDate|Ngày nhặt được|date|required;item|Đồ dùng nhặt được|text|required");
     studentProcedure("cap-the-lan-dau", "Đề nghị cấp thẻ sinh viên lần đầu", "Giấy tờ",
         "Dành cho sinh viên chưa nhận thẻ lần đầu hoặc cần kiểm tra tình trạng cấp thẻ.",
-        "Mã sinh viên;Ảnh chân dung nếu bộ phận tiếp nhận yêu cầu", 5,
-        "cohort|Khóa hoặc lớp|text|required;photoIssue|Thông tin ảnh hoặc tình trạng nhận thẻ|text|optional");
+        "Ảnh chân dung PNG hoặc JPG", 5, "");
+    procedures.findById("cap-the-lan-dau").ifPresent(card -> {
+      if (!"Ảnh chân dung PNG hoặc JPG".equals(card.getRequirements())) {
+        card.setRequirements("Ảnh chân dung PNG hoặc JPG");
+        procedures.save(card);
+      }
+    });
     studentProcedure("ho-tro-bao-hiem-y-te", "Hỗ trợ tra soát thông tin bảo hiểm y tế",
         "Hỗ trợ sinh viên", "Đề nghị kiểm tra thông tin tham gia hoặc hướng dẫn đầu mối xử lý.",
         "Nội dung cần tra soát;Minh chứng đã che thông tin không liên quan nếu có", 5,

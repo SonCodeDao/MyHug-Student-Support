@@ -215,6 +215,7 @@
                   th:text="${a.status == 'NEEDS_INFO' ? 'Tạm dừng' : (a.dueAt != null and (a.status == 'SUBMITTED' or a.status == 'REVIEWING' or a.status == 'APPROVAL_PENDING') ? #temporals.format(a.dueAt,'dd/MM HH:mm') : '—')}"
                 ></td>
                 <td>
+                  <div class="workspace-application-actions">
                   <form th:if="${currentUser.hasRole('STAFF') and intakeIds.contains(a.applicationId)}"
                         method="post" th:action="@{/staff/applications/{id}/review(id=${a.applicationId})}">
                     <button class="button" name="action" value="REVIEWING">Tiếp nhận</button>
@@ -224,6 +225,7 @@
                     th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + a.applicationId}"
                     th:text="${@portalText.t('Mở hồ sơ','Open')}"
                   ></a>
+                  </div>
                 </td>
               </tr>
               <tr th:if="${#lists.isEmpty(items)}">

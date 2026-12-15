@@ -139,16 +139,16 @@
               method="post"
               class="portal-stack"
               enctype="multipart/form-data"
-              id="application-form"
+              id="application-form" data-inline-validation
             >
-              <div class="field">
+              <div class="field" th:if="${requiresPurpose}">
                 <label
                   for="purpose"
                   th:text="${item.procedureId == 'thu-tuc-khac' ? @portalText.t('Lý do đề nghị','Reason for request') : @portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
                 ></label
                 ><textarea
                   id="purpose"
-                  name="purpose"
+                  name="purpose" required minlength="10"
                   maxlength="2000"
                   th:attr="aria-invalid=${invalidApplicationField == 'purpose' ? true : null}"
                   th:text="${oldPurpose != null ? oldPurpose : item.purpose}"
@@ -158,25 +158,6 @@
                          th:text="${applicationFieldError}"></span><small
                   class="muted"
                   th:text="${@portalText.t('Nêu rõ bạn muốn nhà trường hỗ trợ điều gì.','Explain what you need the university to help with.')}"
-                ></small>
-              </div>
-              <div class="field">
-                <label
-                  for="details"
-                  th:text="${@portalText.t('Thông tin chi tiết','Supporting details')}"
-                ></label
-                ><textarea
-                  id="details"
-                  name="details"
-                  maxlength="2000"
-                  th:attr="aria-invalid=${invalidApplicationField == 'details' ? true : null}"
-                  th:text="${oldDetails != null ? oldDetails : item.details}"
-                  rows="4"
-                ></textarea
-                ><span class="field-error" th:if="${invalidApplicationField == 'details'}"
-                         th:text="${applicationFieldError}"></span><small
-                  class="muted"
-                  th:text="${@portalText.t('Ví dụ: học kỳ, môn học, thời gian hoặc thông tin để xác minh.','For example: semester, course, dates or information for verification.')}"
                 ></small>
               </div>
               <div
@@ -193,7 +174,7 @@
                   ></label
                   ><input
                     th:id="${'field-' + f.key}"
-                    th:name="${'field_' + f.key}"
+                    th:name="${'field_' + f.key}" th:required="${f.required}"
                     th:type="${f.type}"
                     th:value="${fieldValues[f.key]}"
                     th:attr="aria-invalid=${invalidApplicationField == ('field_' + f.key) ? true : null}"
@@ -249,7 +230,7 @@
                   ></dd>
                 </div>
               </dl>
-              <div>
+              <div th:if="${!#strings.isEmpty(item.purpose)}">
                 <strong
                   th:text="${item.procedureId == 'thu-tuc-khac' ? @portalText.t('Lý do đề nghị','Reason for request') : @portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
                 ></strong>
@@ -258,7 +239,7 @@
                   th:text="${item.purpose}"
                 ></p>
               </div>
-              <div>
+              <div th:if="${!#strings.isEmpty(item.details)}">
                 <strong
                   th:text="${@portalText.t('Thông tin chi tiết','Supporting details')}"
                 ></strong>
@@ -328,16 +309,19 @@
               th:text="${@portalText.t('Chưa có tài liệu đính kèm.','No supporting documents yet.')}"
             ></p>
             <p
-              th:if="${editable}"
+              th:if="${editable and !definition.idPhotoRequired}"
               class="small muted"
               th:text="${@portalText.t('Tài liệu không bắt buộc. Nếu thiếu giấy tờ, nhân viên sẽ bấm “Yêu cầu bổ sung” và ghi rõ nội dung cần gửi.','Files are optional. If something is missing, staff will select “Request additional information” and specify what to provide.')}"
             ></p>
             <div th:if="${editable}" class="portal-stack">
               <div class="field">
-                <label for="file">Tệp bổ sung (tùy chọn)</label>
+                <label for="file" th:text="${definition.idPhotoRequired ? 'Ảnh chân dung' : 'Tệp bổ sung (tùy chọn)'}"></label>
                 <input id="file" type="file" name="file" form="application-form"
-                       accept=".pdf,.png,.jpg,.jpeg" />
-                <small>PDF, PNG hoặc JPG, tối đa 5 MB. Tệp được gửi cùng hồ sơ.</small>
+                       th:accept="${definition.idPhotoRequired ? '.png,.jpg,.jpeg' : '.pdf,.png,.jpg,.jpeg'}"
+                       th:required="${needsIdPhoto}"
+                       th:attr="aria-invalid=${invalidApplicationField == 'file' ? true : null}" />
+                <span class="field-error" th:if="${invalidApplicationField == 'file'}" th:text="${applicationFieldError}"></span>
+                <small th:text="${definition.idPhotoRequired ? 'Ảnh PNG hoặc JPG, tối đa 5 MB.' : 'PDF, PNG hoặc JPG, tối đa 5 MB.'}"></small>
               </div>
               <p class="small muted">Điền các thông tin bắt buộc, kiểm tra giấy tờ ở mục này
                 và chọn cách nhận kết quả. Lưu bản nháp nếu chưa sẵn sàng nộp.</p>
@@ -345,7 +329,7 @@
                 <button type="submit" form="application-form" name="action" value="save"
                         class="button button-secondary">Lưu bản nháp</button>
                 <button type="submit" form="application-form" name="action" value="submit"
-                        class="button" data-confirm="Xác nhận nộp hồ sơ?">Nộp hồ sơ</button>
+                        class="button">Nộp hồ sơ</button>
               </div>
             </div>
           </article>
@@ -566,6 +550,7 @@
                   rows="2"
                 ></textarea>
               </div>
+              <div class="workflow-note-actions">
               <button
                 class="button button-secondary"
                 name="action"
@@ -576,6 +561,7 @@
                 class="muted"
                 th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"
               ></small>
+              </div>
             </form>
           </article>
 
@@ -762,7 +748,7 @@
     </main>
     <footer th:replace="~{fragments/common :: footer}"></footer>
     <script
-      th:src="@{/js/portal.js(v='processing-editor-2')}"
+      th:src="@{/js/portal.js(v='application-validation-2')}"
       defer
     ></script>
   </body>

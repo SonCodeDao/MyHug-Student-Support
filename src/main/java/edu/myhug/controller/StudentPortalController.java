@@ -113,6 +113,8 @@ public class StudentPortalController {
       model.addAttribute("item", item);
       model.addAttribute("definition", definition);
       model.addAttribute("procedureFields", applicationService.fields(definition));
+      model.addAttribute("requiresPurpose", applicationService.requiresPurpose(definition));
+      model.addAttribute("needsIdPhoto", definition.isIdPhotoRequired() && !applicationService.hasIdPhoto(id));
       model.addAttribute(
           "fieldValues",
           model.containsAttribute("oldFields")

@@ -201,6 +201,7 @@ public class StaffPortalController {
     model.addAttribute("counterProcedures", offered);
     model.addAttribute("counterProcedure", selected);
     model.addAttribute("counterFields", selected == null ? List.of() : applicationService.fields(selected));
+    model.addAttribute("requiresPurpose", selected != null && applicationService.requiresPurpose(selected));
     return "portal/application-counter";
   }
 
@@ -242,7 +243,8 @@ public class StaffPortalController {
   @PostMapping("/staff/application-counter/intake")
   public String counterIntake(
       @RequestParam String studentCode, @RequestParam String procedureId,
-      @RequestParam String purpose, @RequestParam String details, @RequestParam String delivery,
+      @RequestParam(defaultValue = "") String purpose, @RequestParam(defaultValue = "") String details,
+      @RequestParam String delivery, @RequestParam(required = false) MultipartFile file,
       @RequestParam(required = false) Long ticketId,
       HttpServletRequest request, RedirectAttributes flash) {
     Map<String, String> fields = new LinkedHashMap<>();
@@ -252,7 +254,7 @@ public class StaffPortalController {
     try {
       verifyVisitStudent(ticketId, studentCode, AuthInterceptor.current(request));
       var item = applicationService.receiveAtCounter(
-          studentCode, procedureId, purpose, details, delivery, fields, AuthInterceptor.current(request));
+          studentCode, procedureId, purpose, details, delivery, fields, file, AuthInterceptor.current(request));
       if (ticketId != null) {
         flash.addAttribute("ticketId", ticketId);
         flash.addFlashAttribute("success", "Đã tiếp nhận hồ sơ " + item.getDisplayReference() + ".");
@@ -260,8 +262,9 @@ public class StaffPortalController {
         return "redirect:/staff/application-counter";
       }
       return "redirect:/staff/applications/" + item.getApplicationId();
-    } catch (IllegalArgumentException error) {
-      flash.addFlashAttribute("error", error.getMessage());
+    } catch (IllegalArgumentException | java.io.IOException error) {
+      flash.addFlashAttribute("error", error instanceof java.io.IOException
+          ? "Không đọc được tệp. Vui lòng chọn lại." : error.getMessage());
       if (error instanceof ApplicationService.InvalidApplicationField invalid) {
         flash.addFlashAttribute("invalidApplicationField", invalid.field());
         flash.addFlashAttribute("applicationFieldError", invalid.getMessage());

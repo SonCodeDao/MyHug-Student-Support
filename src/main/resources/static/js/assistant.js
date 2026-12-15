@@ -460,7 +460,6 @@
       setBusy(false);
       activeRequest = null;
       if (failed && !userMessageId) input.value = question;
-      input.focus({ preventScroll: true });
     }
   }
   form.addEventListener("submit", (event) => {
