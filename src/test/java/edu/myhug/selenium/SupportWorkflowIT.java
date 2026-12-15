@@ -112,7 +112,7 @@ public class SupportWorkflowIT {
     fill("#details", "Đề nghị cấp một bản xác nhận để nộp cho đơn vị thực tập.");
     fill("#field-destination", "Đơn vị thực tập MyHug Demo");
     fill("#field-copies", "1");
-    click("#application-form button[value='submit']");
+    click("button[form='application-form'][value='submit']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.or(
         ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")),
@@ -139,7 +139,7 @@ public class SupportWorkflowIT {
     click("form[action$='/handoff/accept'] button");
     expectProcessor("Võ Minh Khang");
     wait.until(ExpectedConditions.presenceOfElementLocated(By.id("processing-note")));
-    assertTrue(!browser.findElement(By.id("processing-note")).isDisplayed());
+    assertTrue(browser.findElement(By.id("processing-note")).isDisplayed());
     assertTrue(browser.findElements(By.id("application-handoff-pending")).isEmpty());
 
     signIn("an.demo", student);
@@ -150,13 +150,8 @@ public class SupportWorkflowIT {
     wait.until(ExpectedConditions.urlContains("/access-denied"));
 
     signIn("khang.demo", staff);
-    selectProcessingAction("APPROVAL_PENDING");
     fill("#processing-note", "Đã kiểm tra giấy tờ và đề nghị cấp xác nhận.");
-    click("button[name='action'][value='APPROVAL_PENDING']");
-    wait.until(ExpectedConditions.alertIsPresent()).accept();
-    signIn("thu.demo", staff);
-    fill("#decision-note", "Đồng ý cấp giấy xác nhận cho sinh viên.");
-    click("button[name='action'][value='APPROVED']");
+    click("button[name='action'][value='DELIVER_RESULT']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     signIn("an.demo", student);
     wait.until(ExpectedConditions.visibilityOfElementLocated(
@@ -189,10 +184,9 @@ public class SupportWorkflowIT {
     String id = staff.substring(staff.lastIndexOf('/') + 1);
     expectProcessor("Trần Hoàng Nam");
 
-    click("details:has(button[data-processing-action='REFER']) summary");
-    selectProcessingAction("REFER");
     fill("#processing-note", "Xin ý kiến về thời điểm trả giấy tại quầy.");
     click("button[name='action'][value='REFER']");
+    wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
 
     signIn("thu.demo", staff);
@@ -202,7 +196,6 @@ public class SupportWorkflowIT {
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
 
     signIn("nam.demo", staff);
-    selectProcessingAction("NEEDS_INFO");
     fill("#processing-note", "Bổ sung bản xác nhận tham gia hoạt động.");
     click("button[name='action'][value='NEEDS_INFO']");
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
@@ -220,17 +213,11 @@ public class SupportWorkflowIT {
     }
 
     signIn("nam.demo", staff);
-    selectProcessingAction("APPROVAL_PENDING");
     fill("#processing-note", "Đã kiểm tra minh chứng bổ sung tại quầy.");
-    click("button[name='action'][value='APPROVAL_PENDING']");
+    click("button[name='action'][value='DELIVER_RESULT']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
 
-    signIn("thu.demo", staff);
-    fill("#decision-note", "Đồng ý cấp giấy xác nhận tại quầy.");
-    click("button[name='action'][value='APPROVED']");
-    wait.until(ExpectedConditions.alertIsPresent()).accept();
-    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("decision-note")));
 
     signIn("khang.demo", counter);
     lookupAtCounter(id);
@@ -246,14 +233,16 @@ public class SupportWorkflowIT {
   @Test
   public void routesSameApplicationReplacesReviewerAndCorrectsIssuedFile() throws Exception {
     signIn("an.demo", "/student/procedures");
-    click("form:has(input[name='procedureId'][value='xac-nhan-thuc-tap']) button[type='submit']");
+    click("form:has(input[name='procedureId'][value='xac-nhan-vay-von']) button[type='submit']");
     wait.until(ExpectedConditions.urlMatches("/student/applications/\\d+$"));
     String student = browser.getCurrentUrl().substring(baseUrl.length());
     String staff = student.replace("/student/", "/staff/");
     String admin = student.replace("/student/", "/admin/");
     fill("#purpose", "Selenium: xin giấy giới thiệu thực tập.");
-    fill("#details", "Đề nghị cấp một bản giấy giới thiệu thực tập.");
-    click("#application-form button[value='submit']");
+    fill("#details", "Đề nghị cấp một bản giấy xác nhận vay vốn.");
+    fill("#field-recipient", "Ngân hàng Chính sách xã hội");
+    fill("#field-copies", "1");
+    click("button[form='application-form'][value='submit']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")));
 
@@ -288,9 +277,8 @@ public class SupportWorkflowIT {
       browser.findElement(By.id("result-file")).sendKeys(original.toString());
       click(".result-upload-form button[type='submit'], .result-upload-form button:not([type])");
       mainContains("ban-dau.pdf");
-      selectProcessingAction("APPROVAL_PENDING");
       fill("#processing-note", "Đã kiểm tra giấy tờ và tài liệu kết quả.");
-      click("button[name='action'][value='APPROVAL_PENDING']");
+      click("button[name='action'][value='REFER']");
       wait.until(ExpectedConditions.alertIsPresent()).accept();
       wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("processing-note")));
 
@@ -342,7 +330,7 @@ public class SupportWorkflowIT {
   }
 
   @Test
-  public void newProcedureGuideAndValidationPreserveTheApplication() throws InterruptedException {
+  public void newProcedureGuideAndValidationPreserveTheApplication() throws Exception {
     signIn("an.demo", "/student/guides");
     fill("input[name='q']", "Xác nhận sinh viên để vay vốn");
     click("form.portal-filter button");
@@ -354,7 +342,7 @@ public class SupportWorkflowIT {
     fill("#purpose", "Xin giấy xác nhận để bổ sung hồ sơ vay vốn.");
     fill("#details", "Đơn vị tiếp nhận cần xác nhận đang theo học.");
     click("label.choice-option:has(input[name='delivery'][value='CAMPUS'])");
-    click("#application-form button[value='submit']");
+    click("button[form='application-form'][value='submit']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.visibilityOfElementLocated(
         By.cssSelector("#field-recipient[aria-invalid='true']")));
@@ -363,24 +351,31 @@ public class SupportWorkflowIT {
 
     fill("#field-recipient", "Đơn vị hỗ trợ vay vốn mô phỏng");
     fill("#field-copies", "0");
-    click("#application-form button[value='submit']");
+    click("button[form='application-form'][value='submit']");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.visibilityOfElementLocated(
         By.cssSelector("#field-copies[aria-invalid='true']")));
 
     fill("#field-copies", "1");
-    click("#application-form button[value='submit']");
-    wait.until(ExpectedConditions.alertIsPresent()).accept();
-    wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")));
+    var attachment = java.nio.file.Files.createTempFile("minh-chung-vay-von-", ".pdf");
+    try {
+      try (var document = new org.apache.pdfbox.pdmodel.PDDocument()) {
+        document.addPage(new org.apache.pdfbox.pdmodel.PDPage());
+        document.save(attachment.toFile());
+      }
+      browser.findElement(By.id("file")).sendKeys(attachment.toString());
+      click("button[form='application-form'][value='submit']");
+      wait.until(ExpectedConditions.alertIsPresent()).accept();
+      wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id("application-form")));
+      mainContains(attachment.getFileName().toString());
+    } finally {
+      java.nio.file.Files.deleteIfExists(attachment);
+    }
     assertTrue(browser.getCurrentUrl().equals(applicationUrl));
     click("form[action$='/cancel'] button");
     wait.until(ExpectedConditions.alertIsPresent()).accept();
     wait.until(ExpectedConditions.invisibilityOfElementLocated(By.cssSelector("form[action$='/cancel']")));
     Thread.sleep(pause);
-  }
-
-  private void selectProcessingAction(String action) throws InterruptedException {
-    click("[data-processing-action='" + action + "']");
   }
 
   private void lookupAtCounter(String reference) throws InterruptedException {

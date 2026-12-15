@@ -35,6 +35,8 @@ public class PortalText {
       case "CORRECTION_PUBLISHED" -> t("Đã phát hành đính chính", "Correction published");
       case "CORRECTION_DECLINED" -> t("Từ chối đính chính", "Correction declined");
       case "RESULT_PREVIOUS" -> t("Nội dung trước đính chính", "Previous result");
+      case "DELIVER_RESULT" -> t("Đã trả kết quả", "Result issued");
+      case "REFER" -> t("Xin ý kiến cấp trên", "Senior review requested");
       case "RESULT_FILE" -> t("Tệp kết quả", "Result file");
       case "REVIEWING" -> t("Đang kiểm tra", "Under review");
       case "NEEDS_INFO" -> t("Cần bổ sung", "Action required");

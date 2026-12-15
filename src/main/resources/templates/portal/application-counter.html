@@ -105,10 +105,12 @@
                   th:text="${applicationFieldError}"></span>
           </label>
           <label class="field">Cách nhận
-            <select name="delivery" id="counter-delivery">
+            <select th:if="${counterProcedure.onlineDeliveryAllowed}" name="delivery" id="counter-delivery">
               <option value="CAMPUS" th:selected="${oldDelivery != 'ONLINE'}">Tại quầy</option>
               <option value="ONLINE" th:selected="${oldDelivery == 'ONLINE'}">Trực tuyến</option>
             </select>
+            <span th:unless="${counterProcedure.onlineDeliveryAllowed}">Nhận tại Phòng Dịch vụ sinh viên</span>
+            <input th:unless="${counterProcedure.onlineDeliveryAllowed}" type="hidden" name="delivery" value="CAMPUS" />
           </label>
           <div class="button-row">
             <button type="submit" class="button">Tiếp nhận và vào xử lý</button>

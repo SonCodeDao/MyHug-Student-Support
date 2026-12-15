@@ -22,7 +22,7 @@
             <span
               class="status"
               th:classappend="${' application-' + item.status.toLowerCase()}"
-              th:text="${@portalText.status(item.status)}"
+              th:text="${item.status == 'APPROVED' ? @portalText.t('Đã có kết quả','Result available') : @portalText.status(item.status)}"
             ></span>
           </p>
         </div>
@@ -52,11 +52,12 @@
         ></span>
         <span
           th:classappend="${item.status == 'APPROVAL_PENDING' or item.status == 'APPROVED' or item.status == 'REJECTED' ? 'done' : ''}"
-          th:text="${@portalText.t('4. Duyệt','4. Approval')}"
+          th:if="${definition.seniorReviewRequired or item.status == 'APPROVAL_PENDING' or decisionMaker != null}"
+          th:text="${@portalText.t('Ý kiến cấp trên','Senior review')}"
         ></span>
         <span
           th:classappend="${item.status == 'APPROVED' or item.status == 'REJECTED' ? 'done' : ''}"
-          th:text="${@portalText.t('5. Kết quả','5. Outcome')}"
+          th:text="${@portalText.t('Kết quả','Outcome')}"
         ></span>
       </div>
 
@@ -64,7 +65,7 @@
         th:if="${item.status == 'NEEDS_INFO' or item.status == 'REJECTED'}"
         class="notice notice-error workflow-callout"
       >
-        <strong th:text="${@portalText.status(item.status)}"></strong>
+        <strong th:text="${item.status == 'APPROVED' ? @portalText.t('Đã có kết quả','Result available') : @portalText.status(item.status)}"></strong>
         <p th:text="${item.resultNote}"></p>
       </div>
       <div
@@ -124,10 +125,10 @@
                   th:text="${assignedStaff != null ? assignedStaff.fullName : @portalText.t('Chưa phân công','Not assigned yet')}"
                 ></strong>
               </div>
-              <div>
+              <div th:if="${definition.seniorReviewRequired or decisionMaker != null}">
                 <small th:text="${@portalText.t('Người duyệt cuối','Final approver')}"></small
                 ><strong
-                  th:text="${decisionMaker != null ? decisionMaker.fullName : ((item.status == 'APPROVED' or item.status == 'REJECTED') ? @portalText.t('Hồ sơ cũ chưa lưu người duyệt','Older record has no approver data') : @portalText.t('Chưa duyệt','Not approved yet'))}"
+                  th:text="${decisionMaker != null ? decisionMaker.fullName : ((item.status == 'APPROVED' or item.status == 'REJECTED') ? @portalText.t('Không có thông tin người duyệt','No approver recorded') : @portalText.t('Chưa duyệt','Not approved yet'))}"
                 ></strong>
               </div>
             </div>
@@ -137,6 +138,7 @@
               th:action="@{/student/applications/{id}/save(id=${item.applicationId})}"
               method="post"
               class="portal-stack"
+              enctype="multipart/form-data"
               id="application-form"
             >
               <div class="field">
@@ -204,7 +206,7 @@
                   ></small>
                 </div>
               </div>
-              <fieldset class="choice-fieldset">
+              <fieldset class="choice-fieldset" th:if="${definition.onlineDeliveryAllowed}">
                 <legend th:text="${@portalText.t('Cách nhận kết quả','Result delivery')}"></legend>
                 <div class="choice-grid">
                   <label class="choice-option"
@@ -226,20 +228,9 @@
                   ></label>
                 </div>
               </fieldset>
-              <div class="button-row">
-                <button
-                  name="action"
-                  value="save"
-                  class="button button-secondary"
-                  th:text="${@portalText.t('Lưu bản nháp','Save changes')}"
-                ></button
-                ><button
-                  name="action"
-                  value="submit"
-                  class="button"
-                  data-confirm="Xác nhận nộp hồ sơ?"
-                  th:text="${@portalText.t('Nộp hồ sơ','Submit application')}"
-                ></button>
+              <div th:unless="${definition.onlineDeliveryAllowed}" class="notice">
+                <strong>Nhận tại Phòng Dịch vụ sinh viên</strong>
+                <input type="hidden" name="delivery" value="CAMPUS" />
               </div>
             </form>
             <div
@@ -341,33 +332,22 @@
               class="small muted"
               th:text="${@portalText.t('Tài liệu không bắt buộc. Nếu thiếu giấy tờ, nhân viên sẽ bấm “Yêu cầu bổ sung” và ghi rõ nội dung cần gửi.','Files are optional. If something is missing, staff will select “Request additional information” and specify what to provide.')}"
             ></p>
-            <form
-              th:if="${editable}"
-              th:action="@{/student/applications/{id}/upload(id=${item.applicationId})}"
-              method="post"
-              enctype="multipart/form-data"
-              class="upload-form"
-            >
-              <label
-                for="file"
-                class="label"
-                th:text="${@portalText.t('Tải tài liệu tùy chọn','Upload an optional document')}"
-              ></label
-              ><input
-                id="file"
-                type="file"
-                name="file"
-                accept=".pdf,.png,.jpg,.jpeg"
-                required
-              /><button
-                class="button button-secondary"
-                th:text="${@portalText.t('Đính kèm','Upload')}"
-              ></button
-              ><small
-                class="muted"
-                th:text="${@portalText.t('Lưu nội dung phía trên trước khi đính kèm để không mất phần chưa lưu.','Save the form above before uploading to keep your unsaved changes.')}"
-              ></small>
-            </form>
+            <div th:if="${editable}" class="portal-stack">
+              <div class="field">
+                <label for="file">Tệp bổ sung (tùy chọn)</label>
+                <input id="file" type="file" name="file" form="application-form"
+                       accept=".pdf,.png,.jpg,.jpeg" />
+                <small>PDF, PNG hoặc JPG, tối đa 5 MB. Tệp được gửi cùng hồ sơ.</small>
+              </div>
+              <p class="small muted">Điền các thông tin bắt buộc, kiểm tra giấy tờ ở mục này
+                và chọn cách nhận kết quả. Lưu bản nháp nếu chưa sẵn sàng nộp.</p>
+              <div class="application-workflow-actions">
+                <button type="submit" form="application-form" name="action" value="save"
+                        class="button button-secondary">Lưu bản nháp</button>
+                <button type="submit" form="application-form" name="action" value="submit"
+                        class="button" data-confirm="Xác nhận nộp hồ sơ?">Nộp hồ sơ</button>
+              </div>
+            </div>
           </article>
 
           <article
@@ -466,42 +446,28 @@
               method="post"
               class="portal-stack"
             >
-              <p class="small muted" id="processing-instructions">
-                Thiếu giấy tờ thì chọn <strong>Yêu cầu bổ sung</strong>. Đã kiểm tra xong thì chọn
-                <strong>Gửi duyệt</strong>. Ô nhập sẽ hiện sau khi bạn chọn.
+              <p class="notice" th:if="${definition.seniorReviewRequired}">
+                Thủ tục này cần cấp trên xác nhận trước khi trả kết quả.
               </p>
               <p class="notice" th:if="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
-                Hồ sơ đang chờ nhận bàn giao hoặc chuyển phòng. Hoàn tất hoặc thu hồi chuyển giao để gửi duyệt.
+                Hoàn tất hoặc thu hồi chuyển giao trước khi trả kết quả hoặc xin ý kiến.
               </p>
-              <div class="button-row" data-processing-actions aria-describedby="processing-instructions">
-                <button class="button button-secondary" type="button" data-processing-action="NEEDS_INFO"
-                  data-note-label="Thông tin hoặc giấy tờ cần bổ sung" data-submit-label="Gửi yêu cầu cho sinh viên" aria-controls="processing-editor" aria-expanded="false">
-                  Yêu cầu bổ sung
-                </button>
-                <button class="button" type="button" data-processing-action="APPROVAL_PENDING"
-                  data-note-label="Kết quả đề xuất trình duyệt" data-submit-label="Gửi trưởng phòng duyệt" aria-controls="processing-editor" aria-expanded="false"
-                  th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
-                  Gửi duyệt
-                </button>
-                <details>
-                  <summary>Thêm</summary>
-                  <button class="button button-secondary" type="button" data-processing-action="REFER"
-                    data-note-label="Vấn đề cần trưởng phòng cho ý kiến" data-submit-label="Gửi xin ý kiến" aria-controls="processing-editor" aria-expanded="false"
-                    th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
-                    Xin ý kiến trưởng phòng
-                  </button>
-                </details>
+              <div class="field">
+                <label for="processing-note">Ghi chú dành cho sinh viên</label>
+                <textarea id="processing-note" name="note" required minlength="10" maxlength="2000"
+                          rows="3" placeholder="Ghi kết quả, bước tiếp theo hoặc giấy tờ còn thiếu."></textarea>
               </div>
-              <div id="processing-editor" hidden>
-                <div class="field">
-                  <label for="processing-note" id="processing-label">Nội dung xử lý</label>
-                  <textarea id="processing-note" name="note" required minlength="10" maxlength="2000"
-                            rows="3" disabled></textarea>
-                </div>
-                <div class="button-row">
-                  <button class="button" id="processing-submit" type="submit" name="action" disabled>Gửi</button>
-                  <button class="button button-secondary" type="button" id="processing-cancel">Hủy</button>
-                </div>
+              <div class="application-workflow-actions">
+                <button class="button button-secondary" name="action" value="NEEDS_INFO">Yêu cầu bổ sung</button>
+                <button class="button" name="action" value="DELIVER_RESULT"
+                        th:unless="${definition.seniorReviewRequired}"
+                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
+                        data-confirm="Trả kết quả cho sinh viên?">Trả kết quả</button>
+                <button class="button button-secondary" name="action" value="REFER"
+                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
+                        th:attr="data-confirm=${definition.seniorReviewRequired ? 'Chuyển hồ sơ cho cấp trên xác nhận?' : 'Gửi ghi chú này cho cấp trên để xin ý kiến?'}">
+                  Xin ý kiến cấp trên
+                </button>
               </div>
             </form>
             <form
@@ -614,7 +580,7 @@
           </article>
 
           <article
-            th:if="${staffView or (item.status == 'APPROVED')}"
+            th:if="${staffView or (item.status == 'APPROVED' and item.delivery == 'ONLINE' and definition.onlineDeliveryAllowed)}"
             class="card card-pad"
           >
             <h2

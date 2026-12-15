@@ -211,6 +211,7 @@ public class StudentPortalController {
       @RequestParam(defaultValue = "") String details,
       @RequestParam(defaultValue = "ONLINE") String delivery,
       @RequestParam(defaultValue = "save") String action,
+      @RequestParam(required = false) MultipartFile file,
       HttpServletRequest request,
       RedirectAttributes flash) {
     Map<String, String> fields = new LinkedHashMap<>();
@@ -221,17 +222,20 @@ public class StudentPortalController {
               if (key.startsWith("field_") && values.length > 0) fields.put(key, values[0]);
             });
     try {
-      applicationService.save(
+      applicationService.saveWithAttachment(
           id,
           purpose,
           details,
           delivery,
           "submit".equals(action),
           fields,
+          file,
           AuthInterceptor.current(request));
       success(flash);
-    } catch (IllegalArgumentException error) {
-      flash.addFlashAttribute("error", error.getMessage());
+    } catch (IllegalArgumentException | IOException error) {
+      flash.addFlashAttribute("error", error instanceof IOException
+          ? "Không đọc được tệp đính kèm. Vui lòng chọn lại tệp và thử lại."
+          : error.getMessage());
       if (error instanceof ApplicationService.InvalidApplicationField invalid) {
         flash.addFlashAttribute("invalidApplicationField", invalid.field());
         flash.addFlashAttribute("applicationFieldError", invalid.getMessage());
@@ -364,7 +368,10 @@ public class StudentPortalController {
   public ResponseEntity<byte[]> downloadResult(@PathVariable long id, HttpServletRequest request) {
     try {
       var item = applicationService.accessible(id, AuthInterceptor.current(request));
-      if (!item.getStatus().equals("APPROVED")) return ResponseEntity.notFound().build();
+      if (!"APPROVED".equals(item.getStatus()) || !"ONLINE".equals(item.getDelivery())
+          || !ProcedureDefinition.allowsOnlineDelivery(item.getProcedureId())) {
+        return ResponseEntity.notFound().build();
+      }
       byte[] pdf =
           pdfService.create(
               item,

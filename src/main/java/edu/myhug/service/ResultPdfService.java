@@ -85,7 +85,7 @@ public class ResultPdfService {
       lines.add(new Line("KẾT QUẢ XỬ LÝ", 13));
       lines.add(new Line(item.getResultNote() == null ? "" : item.getResultNote(), 12));
       lines.add(new Line("", 12));
-      lines.add(new Line("Đã duyệt trong hệ thống MyHug.", 11));
+      lines.add(new Line("Kết quả ghi nhận trong MyHug.", 11));
       lines.add(
           new Line(
               "Tài liệu chỉ dùng để trình diễn, không thay thế giấy tờ do nhà trường"

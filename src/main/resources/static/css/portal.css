@@ -1349,7 +1349,16 @@ summary:focus-visible {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 .workflow-steps {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+}
+.application-workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.application-workflow-actions > .button {
+  white-space: normal;
 }
 .workflow-panel {
   border-color: #dbe3ef;

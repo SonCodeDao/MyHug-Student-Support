@@ -16,11 +16,13 @@
           th:text="${@portalText.t('← Tài liệu của tôi','← My documents')}"
         ></a
         ><a
+          th:if="${item.delivery == 'ONLINE' and definition.onlineDeliveryAllowed}"
           class="button"
           th:href="@{/student/applications/{id}/result.pdf(id=${item.applicationId})}"
           th:text="${@portalText.t('Tải PDF','Download PDF')}"
         ></a
         ><button
+          th:if="${item.delivery == 'ONLINE' and definition.onlineDeliveryAllowed}"
           class="button button-secondary"
           type="button"
           id="print-result"
@@ -64,9 +66,12 @@
           class="preserve-lines"
           th:text="${item.resultNote}"
         ></p>
+        <p class="notice" th:if="${item.delivery == 'CAMPUS' or !definition.onlineDeliveryAllowed}">
+          Nhận kết quả tại Phòng Dịch vụ sinh viên.
+        </p>
         <div class="result-signature">
           <strong th:text="${definition.department}"></strong>
-          <p th:text="${@portalText.t('Đã duyệt trong hệ thống MyHug','Approved in MyHug')}"></p>
+          <p th:text="${@portalText.t('Kết quả ghi nhận trong MyHug','Result recorded in MyHug')}"></p>
           <small
             th:text="${@portalText.t('Không sử dụng thay giấy tờ do nhà trường phát hành.','This demo does not replace documents issued by a university.')}"
           ></small>

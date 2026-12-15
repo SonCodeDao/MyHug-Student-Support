@@ -63,7 +63,7 @@ public class ApplicationService {
     item.setProcedureId(procedure.getProcedureId());
     item.setPurpose("");
     item.setDetails("");
-    item.setDelivery("ONLINE");
+    item.setDelivery(procedure.isOnlineDeliveryAllowed() ? "ONLINE" : "CAMPUS");
     item.setStatus("DRAFT");
     item.setCreatedAt(LocalDateTime.now());
     item.setUpdatedAt(item.getCreatedAt());
@@ -178,6 +178,14 @@ public class ApplicationService {
     saveFor(id, purpose, details, delivery, submit, fields, user, user);
   }
 
+  @Transactional(rollbackFor = IOException.class)
+  public void saveWithAttachment(long id, String purpose, String details, String delivery,
+      boolean submit, Map<String, String> fields, MultipartFile file, SessionUser user)
+      throws IOException {
+    if (file != null && !file.isEmpty()) upload(id, file, user);
+    saveFor(id, purpose, details, delivery, submit, fields, user, user);
+  }
+
   private void saveFor(
       long id, String purpose, String details, String delivery, boolean submit,
       Map<String, String> fields, SessionUser user, SessionUser actor) {
@@ -197,8 +205,9 @@ public class ApplicationService {
     purpose = clean(purpose, 2000);
     details = clean(details, 2000);
     require(
-        Set.of("ONLINE", "CAMPUS").contains(delivery),
-        "Cách nhận kết quả không hợp lệ.",
+        "CAMPUS".equals(delivery) || ("ONLINE".equals(delivery)
+            && ProcedureDefinition.allowsOnlineDelivery(item.getProcedureId())),
+        "Cách nhận này không áp dụng cho thủ tục đã chọn.",
         "Invalid delivery method.");
     Map<String, String> data = new LinkedHashMap<>();
     for (var field : fields(procedures.findById(item.getProcedureId()).orElseThrow())) {
@@ -571,9 +580,11 @@ public class ApplicationService {
     if (user.hasRole("STUDENT")) {
       require(
           "STUDENT".equals(file.getAttachmentType())
-              || ("RESULT".equals(file.getAttachmentType()) && "APPROVED".equals(item.getStatus())),
-          "Tài liệu kết quả chỉ tải được sau khi hồ sơ được duyệt.",
-          "Result files are available only after approval.");
+              || ("RESULT".equals(file.getAttachmentType()) && "APPROVED".equals(item.getStatus())
+                  && "ONLINE".equals(item.getDelivery())
+                  && ProcedureDefinition.allowsOnlineDelivery(item.getProcedureId())),
+          "Chỉ tải được kết quả đã phát hành theo hình thức trực tuyến.",
+          "Only results issued for online delivery can be downloaded.");
     }
     return file;
   }
@@ -821,30 +832,40 @@ public class ApplicationService {
         "Chỉ nhân viên đang phụ trách được cập nhật bước xử lý.",
         "Only the assigned processor can update this step.");
     require(
-        Set.of("NEEDS_INFO", "APPROVAL_PENDING", "REFER").contains(action),
+        Set.of("NEEDS_INFO", "APPROVAL_PENDING", "REFER", "DELIVER_RESULT").contains(action),
         "Thao tác không hợp lệ.",
         "Invalid action.");
     require(
         "NEEDS_INFO".equals(action) || (item.getPendingAssigneeId() == null && item.getPendingDepartment() == null),
-        "Hoàn tất hoặc thu hồi bàn giao trước khi gửi duyệt.",
-        "Complete or cancel the handoff before submitting for approval.");
+        "Hoàn tất hoặc thu hồi bàn giao trước khi trả kết quả hoặc xin ý kiến.",
+        "Complete or cancel the handoff before issuing the result or requesting advice.");
     require(
         note.length() >= 10,
         "Ghi rõ nội dung yêu cầu hoặc đề xuất, tối thiểu 10 ký tự.",
         "Explain the request or recommendation in at least 10 characters.");
+    boolean seniorReview = ProcedureDefinition.requiresSeniorReview(item.getProcedureId());
+    boolean directResult = "DELIVER_RESULT".equals(action);
+    require(!directResult || !seniorReview,
+        "Thủ tục này cần cấp trên xác nhận trước khi trả kết quả.",
+        "This procedure requires senior review before issuing a result.");
     boolean referral = "REFER".equals(action);
-    String nextStatus = referral ? "APPROVAL_PENDING" : action;
+    boolean advisory = referral && !seniorReview;
+    String nextStatus = directResult ? "APPROVED" : referral ? "APPROVAL_PENDING" : action;
+    if (directResult) {
+      item.setDecisionAt(now);
+    }
     item.setStatus(nextStatus);
-    item.setDecisionRequested(referral ? true : null);
+    item.setDecisionRequested(advisory ? true : null);
     item.setInformationRequestedAt("NEEDS_INFO".equals(action) ? now : null);
-    item.setResultNote(referral ? null : note);
+    item.setResultNote(advisory ? null : note);
     item.setUpdatedAt(now);
     applications.save(item);
-    event(item, user, action, note, referral);
+    event(item, user, action, note, advisory);
     notify(
         item.getStudentId(),
-        item.getDisplayReference() + " · " + text.status(nextStatus),
-        referral ? text.t("Đang chờ trưởng phòng cho ý kiến.", "Awaiting a manager decision.") : note,
+        item.getDisplayReference() + " · "
+            + (directResult ? text.t("Đã có kết quả", "Result available") : text.status(nextStatus)),
+        advisory ? text.t("Đang chờ cấp trên cho ý kiến.", "Awaiting a manager response.") : note,
         item.getApplicationId());
     if ("APPROVAL_PENDING".equals(nextStatus)) notifyReviewTeam(item);
   }

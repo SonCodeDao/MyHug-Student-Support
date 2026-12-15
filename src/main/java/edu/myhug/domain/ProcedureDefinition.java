@@ -9,6 +9,25 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ProcedureDefinition {
+  // Demo institution rules. Each code names a procedure, not a category.
+  public static boolean requiresSeniorReview(String id) {
+    return java.util.Set.of("xac-nhan-vay-von", "xac-nhan-tam-hoan-nvqs", "bao-luu")
+        .contains(id);
+  }
+
+  public static boolean allowsOnlineDelivery(String id) {
+    return !java.util.Set.of("cap-lai-the", "cap-the-lan-dau", "tra-lai-do-nhat-duoc",
+        "xac-nhan-tam-hoan-nvqs").contains(id);
+  }
+
+  public boolean isSeniorReviewRequired() {
+    return requiresSeniorReview(procedureId);
+  }
+
+  public boolean isOnlineDeliveryAllowed() {
+    return allowsOnlineDelivery(procedureId);
+  }
+
   @Id
   @Column(name = "ProcedureId", length = 40)
   private String procedureId;
