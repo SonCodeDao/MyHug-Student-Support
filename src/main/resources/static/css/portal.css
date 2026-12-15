@@ -611,6 +611,11 @@ textarea {
   margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
 }
+.application-field-summary {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
 .profile-summary small {
   display: block;
   color: var(--muted);
@@ -1406,9 +1411,7 @@ summary:focus-visible {
   outline: none;
   box-shadow: none;
 }
-.workflow-note-form {
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
+.workflow-final-actions {
   margin-top: 18px;
 }
 .workflow-callout {

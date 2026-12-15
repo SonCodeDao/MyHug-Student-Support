@@ -113,14 +113,19 @@ public class StudentPortalController {
       var definition = procedures.findById(item.getProcedureId()).orElseThrow();
       model.addAttribute("item", item);
       model.addAttribute("definition", definition);
-      model.addAttribute("procedureFields", applicationService.fields(definition));
+      var procedureFields = applicationService.fields(definition);
+      var savedFields = applicationService.formData(item);
+      model.addAttribute("procedureFields", procedureFields);
+      model.addAttribute("filledProcedureFields", procedureFields.stream()
+          .filter(field -> !Objects.toString(savedFields.get(field.key()), "").isBlank())
+          .toList());
       model.addAttribute("requiresPurpose", applicationService.requiresPurpose(definition));
       model.addAttribute("needsIdPhoto", definition.isIdPhotoRequired() && !applicationService.hasIdPhoto(id));
       model.addAttribute(
           "fieldValues",
           model.containsAttribute("oldFields")
               ? model.getAttribute("oldFields")
-              : applicationService.formData(item));
+              : savedFields);
       model.addAttribute("studentAccount", accounts.findById(item.getStudentId()).orElseThrow());
       model.addAttribute(
           "assignedStaff",

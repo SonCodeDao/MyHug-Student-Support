@@ -223,11 +223,13 @@
               </div>
             </form>
             <div
-              th:unless="${editable}"
+              th:if="${!editable and (!#lists.isEmpty(filledProcedureFields)
+                 or !#strings.isEmpty(item.purpose) or !#strings.isEmpty(item.details)
+                 or (item.status == 'APPROVED' and !#strings.isEmpty(item.resultNote)))}"
               class="portal-stack"
             >
-              <dl class="profile-summary">
-                <div th:each="f : ${procedureFields}">
+              <dl class="profile-summary application-field-summary" th:unless="${#lists.isEmpty(filledProcedureFields)}">
+                <div th:each="f : ${filledProcedureFields}">
                   <dt
                     class="small muted"
                     th:text="${f.label}"
@@ -257,7 +259,7 @@
                 ></p>
               </div>
               <p
-                th:if="${item.status == 'APPROVED'}"
+                th:if="${item.status == 'APPROVED' and !#strings.isEmpty(item.resultNote)}"
                 class="notice notice-success"
                 th:text="${item.resultNote}"
               ></p>
@@ -363,36 +365,6 @@
               ></button>
             </form>
             <form
-              th:if="${item.status == 'REVIEWING' and item.assigneeId == currentUser.accountId}"
-              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
-              method="post"
-              class="portal-stack"
-            >
-              <p class="notice" th:if="${definition.seniorReviewRequired}">
-                Thủ tục này cần cấp trên xác nhận trước khi trả kết quả.
-              </p>
-              <p class="notice" th:if="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
-                Hoàn tất hoặc thu hồi chuyển giao trước khi trả kết quả hoặc xin ý kiến.
-              </p>
-              <div class="field">
-                <label for="processing-note">Ghi chú dành cho sinh viên</label>
-                <textarea id="processing-note" name="note" required minlength="10" maxlength="2000"
-                          rows="3" placeholder="Ghi kết quả, bước tiếp theo hoặc giấy tờ còn thiếu."></textarea>
-              </div>
-              <div class="application-workflow-actions">
-                <button class="button button-secondary" name="action" value="NEEDS_INFO">Yêu cầu bổ sung</button>
-                <button class="button" name="action" value="DELIVER_RESULT"
-                        th:unless="${definition.seniorReviewRequired}"
-                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
-                        data-confirm="Trả kết quả cho sinh viên?">Trả kết quả</button>
-                <button class="button button-secondary" name="action" value="REFER"
-                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
-                        th:attr="data-confirm=${definition.seniorReviewRequired ? 'Chuyển hồ sơ cho cấp trên xác nhận?' : 'Gửi ghi chú này cho cấp trên để xin ý kiến?'}">
-                  Xin ý kiến cấp trên
-                </button>
-              </div>
-            </form>
-            <form
               th:if="${item.status == 'APPROVAL_PENDING' and canDecide}"
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
               method="post"
@@ -475,36 +447,33 @@
                  th:text="${@portalText.t('Tải xuống','Download')}"></a>
             </div>
             <form
+              th:if="${item.status == 'REVIEWING' and item.assigneeId == currentUser.accountId}"
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
               method="post"
-              th:if="${canAddInternalNote}"
-              class="workflow-note-form"
+              class="portal-stack workflow-final-actions"
             >
+              <p class="notice" th:if="${definition.seniorReviewRequired}">
+                Thủ tục này cần cấp trên xác nhận trước khi trả kết quả.
+              </p>
+              <p class="notice" th:if="${item.pendingAssigneeId != null or item.pendingDepartment != null}">
+                Hoàn tất hoặc thu hồi chuyển giao trước khi trả kết quả hoặc xin ý kiến.
+              </p>
               <div class="field">
-                <label
-                  th:for="${'internal-note-' + item.applicationId}"
-                  th:text="${@portalText.t('Ghi chú nội bộ','Internal note')}"
-                ></label
-                ><textarea
-                  th:id="${'internal-note-' + item.applicationId}"
-                  name="note"
-                  required
-                  minlength="2"
-                  maxlength="2000"
-                  rows="2"
-                ></textarea>
+                <label for="processing-note">Ghi chú dành cho sinh viên</label>
+                <textarea id="processing-note" name="note" required minlength="10" maxlength="2000"
+                          rows="3" placeholder="Ghi kết quả, bước tiếp theo hoặc giấy tờ còn thiếu."></textarea>
               </div>
-              <div class="workflow-note-actions">
-              <button
-                class="button button-secondary"
-                name="action"
-                value="NOTE"
-                th:text="${@portalText.t('Lưu ghi chú nội bộ','Save internal note')}"
-              ></button>
-              <small
-                class="muted"
-                th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"
-              ></small>
+              <div class="application-workflow-actions">
+                <button class="button button-secondary" name="action" value="NEEDS_INFO">Yêu cầu bổ sung</button>
+                <button class="button" name="action" value="DELIVER_RESULT"
+                        th:unless="${definition.seniorReviewRequired}"
+                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
+                        data-confirm="Trả kết quả cho sinh viên?">Trả kết quả</button>
+                <button class="button button-secondary" name="action" value="REFER"
+                        th:disabled="${item.pendingAssigneeId != null or item.pendingDepartment != null}"
+                        th:attr="data-confirm=${definition.seniorReviewRequired ? 'Chuyển hồ sơ cho cấp trên xác nhận?' : 'Gửi ghi chú này cho cấp trên để xin ý kiến?'}">
+                  Xin ý kiến cấp trên
+                </button>
               </div>
             </form>
           </article>
@@ -718,6 +687,40 @@
                 data-confirm="Bạn chắc chắn muốn hủy hồ sơ?"
                 th:text="${@portalText.t('Hủy hồ sơ','Cancel application')}"
               ></button>
+            </form>
+          </article>
+          <article class="card card-pad" th:if="${staffView and canAddInternalNote}">
+            <form
+              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
+              method="post"
+              class="workflow-note-form"
+            >
+              <div class="field">
+                <label
+                  th:for="${'internal-note-' + item.applicationId}"
+                  th:text="${@portalText.t('Ghi chú nội bộ','Internal note')}"
+                ></label
+                ><textarea
+                  th:id="${'internal-note-' + item.applicationId}"
+                  name="note"
+                  required
+                  minlength="2"
+                  maxlength="2000"
+                  rows="2"
+                ></textarea>
+              </div>
+              <div class="workflow-note-actions">
+              <button
+                class="button button-secondary"
+                name="action"
+                value="NOTE"
+                th:text="${@portalText.t('Lưu ghi chú nội bộ','Save internal note')}"
+              ></button>
+              <small
+                class="muted"
+                th:text="${@portalText.t('Chỉ nhân viên và giám sát xem được ghi chú này.','Only staff and supervisors can see this note.')}"
+              ></small>
+              </div>
             </form>
           </article>
         </aside>
