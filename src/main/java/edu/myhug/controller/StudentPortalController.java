@@ -382,8 +382,11 @@ public class StudentPortalController {
         throw new IllegalArgumentException(
             text.t(
                 "Hồ sơ chưa có kết quả được duyệt.", "This application has no approved result."));
+      var definition = procedures.findById(item.getProcedureId()).orElseThrow();
       model.addAttribute("item", item);
-      model.addAttribute("definition", procedures.findById(item.getProcedureId()).orElseThrow());
+      model.addAttribute("definition", definition);
+      model.addAttribute("issuedFiles", "ONLINE".equals(item.getDelivery()) && definition.isOnlineDeliveryAllowed()
+          ? applicationService.resultAttachments(id, AuthInterceptor.current(request)) : List.of());
       model.addAttribute("studentAccount", accounts.findById(item.getStudentId()).orElseThrow());
       model.addAttribute("resultAttribution", applicationService.resultAttribution(item));
       model.addAttribute("resultOffice", ApplicationService.ResultAttribution.OFFICE);

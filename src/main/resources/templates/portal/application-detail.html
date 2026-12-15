@@ -336,70 +336,6 @@
             </div>
           </article>
 
-          <article
-            th:if="${staffView and (canTransfer or invitedToHandoff)}"
-            class="card card-pad workflow-panel"
-            id="application-transfer"
-          >
-            <h2
-              class="section-title"
-              th:text="${@portalText.t('Bàn giao hồ sơ','Transfer application')}"
-            ></h2>
-            <p
-              class="muted"
-              th:text="${@portalText.t('Khi bàn giao hồ sơ đã có người phụ trách, quyền xử lý chỉ chuyển sau khi người nhận xác nhận.','For an assigned application, ownership changes when the recipient accepts the handoff.')}"
-            ></p>
-            <div th:if="${item.pendingAssigneeId != null}" class="portal-stack">
-              <p id="application-handoff-pending">
-                <strong th:text="${handoffExpired ? 'Lời mời đã quá hạn' : @portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
-                <span th:if="${pendingProcessor != null}" th:text="${pendingProcessor.fullName}"></span>
-              </p>
-              <form th:if="${invitedToHandoff and !handoffExpired}" method="post"
-                th:action="@{/staff/applications/{id}/handoff/accept(id=${item.applicationId})}">
-                <button class="button" th:text="${@portalText.t('Nhận bàn giao','Accept handoff')}"></button>
-              </form>
-              <form method="post"
-                th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/handoff/cancel'}">
-                <input type="hidden" name="recipient" th:value="${item.pendingAssigneeId}" />
-                <button class="button button-secondary"
-                  th:text="${invitedToHandoff ? @portalText.t('Từ chối nhận','Decline handoff') : @portalText.t('Thu hồi lời mời','Withdraw invitation')}"></button>
-              </form>
-            </div>
-            <form
-              th:if="${canTransfer and item.pendingAssigneeId == null and item.pendingDepartment == null}"
-              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}"
-              method="post"
-              class="portal-stack"
-            >
-              <div class="field">
-                <label
-                  for="assigneeId"
-                  th:text="${@portalText.t('Nhân viên nhận xử lý','Receiving processor')}"
-                ></label
-                ><select
-                  id="assigneeId"
-                  name="assigneeId"
-                  required
-                >
-                  <option
-                    value=""
-                    th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"
-                  ></option>
-                  <option
-                    th:each="person : ${assignableStaff}"
-                    th:value="${person.accountId}"
-                    th:if="${person.accountId != item.assigneeId}"
-                    th:text="${person.fullName + ' · ' + person.department}"
-                  ></option>
-                </select>
-              </div>
-              <button
-                class="button button-secondary"
-                type="submit"
-                th:text="${item.assigneeId != null ? @portalText.t('Gửi lời mời bàn giao','Invite recipient') : @portalText.t('Phân công','Assign processor')}"
-              ></button>
-            </form>
-          </article>
 
           <article
             th:if="${staffView}"
@@ -532,6 +468,12 @@
                 th:text="${@portalText.t('PDF, PNG hoặc JPG · tối đa 5 MB. Sinh viên chỉ tải được sau khi hồ sơ được duyệt.','PDF, PNG or JPG · up to 5 MB. Students can download it only after approval.')}"
               ></small>
             </form>
+            <div class="document-row" th:each="file : ${resultAttachments}">
+              <strong th:text="${file.filename}"></strong>
+              <a class="button button-secondary"
+                 th:href="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/attachments/' + file.attachmentId}"
+                 th:text="${@portalText.t('Tải xuống','Download')}"></a>
+            </div>
             <form
               th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/review'}"
               method="post"
@@ -567,37 +509,6 @@
             </form>
           </article>
 
-          <article
-            th:if="${staffView or (item.status == 'APPROVED' and item.delivery == 'ONLINE' and definition.onlineDeliveryAllowed)}"
-            class="card card-pad"
-          >
-            <h2
-              class="section-title"
-              th:text="${@portalText.t('Tài liệu kết quả do trường phát hành','University result files')}"
-            ></h2>
-            <div
-              class="document-row"
-              th:each="f : ${resultAttachments}"
-            >
-              <div>
-                <strong th:text="${f.filename}"></strong
-                ><small
-                  class="muted"
-                  th:text="${#temporals.format(f.uploadedAt,'dd/MM HH:mm')}"
-                ></small>
-              </div>
-              <a
-                class="button button-secondary"
-                th:href="${(staffView ? (currentUser.hasRole('ADMIN') ? '/admin' : '/staff') : '/student') + '/attachments/' + f.attachmentId}"
-                th:text="${@portalText.t('Tải xuống','Download')}"
-              ></a>
-            </div>
-            <p
-              class="small muted"
-              th:if="${#lists.isEmpty(resultAttachments)}"
-              th:text="${@portalText.t('Chưa có tệp kết quả được phát hành.','No result files have been issued yet.')}"
-            ></p>
-          </article>
         </section>
 
         <aside class="portal-stack">
@@ -714,6 +625,70 @@
                 ></small>
               </li>
             </ol>
+          </article>
+          <article
+            th:if="${staffView and (canTransfer or invitedToHandoff)}"
+            class="card card-pad workflow-panel"
+            id="application-transfer"
+          >
+            <h2
+              class="section-title"
+              th:text="${@portalText.t('Bàn giao hồ sơ','Transfer application')}"
+            ></h2>
+            <p
+              class="muted"
+              th:text="${@portalText.t('Khi bàn giao hồ sơ đã có người phụ trách, quyền xử lý chỉ chuyển sau khi người nhận xác nhận.','For an assigned application, ownership changes when the recipient accepts the handoff.')}"
+            ></p>
+            <div th:if="${item.pendingAssigneeId != null}" class="portal-stack">
+              <p id="application-handoff-pending">
+                <strong th:text="${handoffExpired ? 'Lời mời đã quá hạn' : @portalText.t('Chờ xác nhận bàn giao','Awaiting handoff acceptance')}"></strong>
+                <span th:if="${pendingProcessor != null}" th:text="${pendingProcessor.fullName}"></span>
+              </p>
+              <form th:if="${invitedToHandoff and !handoffExpired}" method="post"
+                th:action="@{/staff/applications/{id}/handoff/accept(id=${item.applicationId})}">
+                <button class="button" th:text="${@portalText.t('Nhận bàn giao','Accept handoff')}"></button>
+              </form>
+              <form method="post"
+                th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/handoff/cancel'}">
+                <input type="hidden" name="recipient" th:value="${item.pendingAssigneeId}" />
+                <button class="button button-secondary"
+                  th:text="${invitedToHandoff ? @portalText.t('Từ chối nhận','Decline handoff') : @portalText.t('Thu hồi lời mời','Withdraw invitation')}"></button>
+              </form>
+            </div>
+            <form
+              th:if="${canTransfer and item.pendingAssigneeId == null and item.pendingDepartment == null}"
+              th:action="${(currentUser.hasRole('ADMIN') ? '/admin' : '/staff') + '/applications/' + item.applicationId + '/assign'}"
+              method="post"
+              class="portal-stack"
+            >
+              <div class="field">
+                <label
+                  for="assigneeId"
+                  th:text="${@portalText.t('Nhân viên nhận xử lý','Receiving processor')}"
+                ></label
+                ><select
+                  id="assigneeId"
+                  name="assigneeId"
+                  required
+                >
+                  <option
+                    value=""
+                    th:text="${@portalText.t('Chọn nhân viên','Choose staff')}"
+                  ></option>
+                  <option
+                    th:each="person : ${assignableStaff}"
+                    th:value="${person.accountId}"
+                    th:if="${person.accountId != item.assigneeId}"
+                    th:text="${person.fullName + ' · ' + person.department}"
+                  ></option>
+                </select>
+              </div>
+              <button
+                class="button button-secondary"
+                type="submit"
+                th:text="${item.assigneeId != null ? @portalText.t('Gửi lời mời bàn giao','Invite recipient') : @portalText.t('Phân công','Assign processor')}"
+              ></button>
+            </form>
           </article>
           <article
             class="card card-pad"

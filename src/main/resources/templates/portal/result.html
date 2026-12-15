@@ -29,6 +29,14 @@
           th:text="${@portalText.t('In / Lưu thành PDF','Print / Save as PDF')}"
         ></button>
       </div>
+      <section class="no-print workflow-callout" th:unless="${#lists.isEmpty(issuedFiles)}"
+               aria-label="Tệp kết quả">
+        <div class="button-row">
+          <a th:each="file : ${issuedFiles}" class="button button-secondary"
+             th:href="@{/student/attachments/{id}(id=${file.attachmentId})}"
+             th:text="${@portalText.t('Tải ','Download ') + file.filename}"></a>
+        </div>
+      </section>
       <article class="result-sheet">
         <div class="result-letterhead">
           <strong>MYHUG CAMPUS</strong
