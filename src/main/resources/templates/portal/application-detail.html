@@ -34,6 +34,14 @@
         ></a>
       </div>
 
+      <section class="card card-pad workflow-callout" th:if="${cardExpiresAt != null}">
+        <h2 class="section-title">Thẻ sinh viên tạm</h2>
+        <p th:text="${'Có hiệu lực đến ' + #temporals.format(cardExpiresAt,'dd/MM/yyyy HH:mm') + ' hoặc đến khi bạn nhận thẻ cấp lại.'}"></p>
+        <a class="button button-secondary"
+           th:href="@{/student/applications/{id}/temporary-card.png(id=${item.applicationId})}"
+           th:download="${'the-tam-' + item.displayReference + '.png'}">Tải ảnh thẻ tạm</a>
+      </section>
+
       <div
         class="portal-steps workflow-steps"
         aria-label="Tiến độ hồ sơ"
@@ -321,8 +329,11 @@
                        th:required="${needsIdPhoto}"
                        th:attr="aria-invalid=${invalidApplicationField == 'file' ? true : null}" />
                 <span class="field-error" th:if="${invalidApplicationField == 'file'}" th:text="${applicationFieldError}"></span>
-                <small th:text="${definition.idPhotoRequired ? 'Ảnh PNG hoặc JPG, tối đa 5 MB.' : 'PDF, PNG hoặc JPG, tối đa 5 MB.'}"></small>
+                <small th:text="${definition.idPhotoRequired ? 'Ảnh PNG hoặc JPG, tối đa 5 MB. Chọn ảnh chân dung có khuôn mặt ở giữa.' : 'PDF, PNG hoặc JPG, tối đa 5 MB.'}"></small>
               </div>
+              <p class="small muted" th:if="${item.procedureId == 'cap-lai-the'}">
+                MyHug dùng ảnh này để tạo thẻ tạm 5 ngày sau khi nhân viên tiếp nhận.
+              </p>
               <p class="small muted">Điền các thông tin bắt buộc, kiểm tra giấy tờ ở mục này
                 và chọn cách nhận kết quả. Lưu bản nháp nếu chưa sẵn sàng nộp.</p>
               <div class="application-workflow-actions">

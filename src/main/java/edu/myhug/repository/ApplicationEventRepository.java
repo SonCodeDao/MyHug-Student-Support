@@ -14,6 +14,9 @@ public interface ApplicationEventRepository extends JpaRepository<ApplicationEve
   java.util.Set<Long> findRecentlySupplemented(
       @org.springframework.data.repository.query.Param("ids") java.util.Collection<Long> ids);
 
+  java.util.Optional<ApplicationEvent> findFirstByApplicationIdAndActionOrderByEventIdAsc(
+      Long applicationId, String action);
+
   boolean existsByApplicationIdAndActionAndActorId(Long applicationId, String action, Long actorId);
 
   java.util.List<ApplicationEvent> findByApplicationIdOrderByCreatedAtAscEventIdAsc(

@@ -90,7 +90,7 @@
                   th:text="${applicationFieldError}"></span>
           </label>
           <div class="field" th:if="${counterProcedure.idPhotoRequired}">
-            <label for="counter-photo">Ảnh chân dung (PNG hoặc JPG, tối đa 5 MB)</label>
+            <label for="counter-photo">Ảnh chân dung (PNG hoặc JPG, tối đa 5 MB, khuôn mặt ở giữa ảnh)</label>
             <input id="counter-photo" name="file" type="file" accept=".png,.jpg,.jpeg" required
                    th:attr="aria-invalid=${invalidApplicationField == 'file' ? true : null}" />
             <span class="field-error" th:if="${invalidApplicationField == 'file'}" th:text="${applicationFieldError}"></span>

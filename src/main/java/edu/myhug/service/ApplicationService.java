@@ -457,8 +457,15 @@ public class ApplicationService {
         type != null,
         "Nội dung tệp không đúng định dạng PDF/PNG/JPG.",
         "The file contents do not match PDF/PNG/JPG.");
-    if ("cap-the-lan-dau".equals(item.getProcedureId()) && !type.startsWith("image/")) {
-      throw new InvalidApplicationField("file", "Hồ sơ cấp thẻ lần đầu chỉ nhận ảnh PNG hoặc JPG.");
+    if (procedures.findById(item.getProcedureId()).orElseThrow().isIdPhotoRequired()) {
+      if (!type.startsWith("image/")) {
+        throw new InvalidApplicationField("file", "Hồ sơ cấp thẻ chỉ nhận ảnh PNG hoặc JPG.");
+      }
+      try {
+        TemporaryStudentCardService.readPortrait(bytes);
+      } catch (IOException invalidImage) {
+        throw new InvalidApplicationField("file", "Ảnh không đọc được hoặc quá lớn. Hãy chọn lại ảnh PNG hoặc JPG.");
+      }
     }
     String filename =
         file.getOriginalFilename() == null
@@ -1316,7 +1323,7 @@ public class ApplicationService {
   }
 
   public List<ProcedureField> fields(ProcedureDefinition procedure) {
-    if (procedure.isIdPhotoRequired()) return List.of();
+    if ("cap-the-lan-dau".equals(procedure.getProcedureId())) return List.of();
     if (procedure.getFieldsSpec() == null || procedure.getFieldsSpec().isBlank()) return List.of();
     return java.util.Arrays.stream(procedure.getFieldsSpec().split(";"))
         .map(line -> line.trim().split("\\|", -1))

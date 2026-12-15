@@ -43,9 +43,10 @@ public class PortalDemoInitializer implements CommandLineRunner {
         "Cấp lại thẻ sinh viên",
         "Học vụ",
         "Đăng ký cấp lại thẻ bị mất, hỏng hoặc cần điều chỉnh thông tin.",
-        "Giấy tờ định danh;Ảnh chân dung rõ mặt",
+        "Ảnh chân dung PNG hoặc JPG;Lý do và ngày mất hoặc phát hiện hỏng thẻ",
         "Phòng công tác sinh viên",
         5);
+    syncCardRequirements("cap-lai-the", "Ảnh chân dung PNG hoặc JPG;Lý do và ngày mất hoặc phát hiện hỏng thẻ");
     seed(
         "bao-luu",
         "Bảo lưu kết quả học tập",
@@ -220,16 +221,19 @@ public class PortalDemoInitializer implements CommandLineRunner {
     studentProcedure("cap-the-lan-dau", "Đề nghị cấp thẻ sinh viên lần đầu", "Giấy tờ",
         "Dành cho sinh viên chưa nhận thẻ lần đầu hoặc cần kiểm tra tình trạng cấp thẻ.",
         "Ảnh chân dung PNG hoặc JPG", 5, "");
-    procedures.findById("cap-the-lan-dau").ifPresent(card -> {
-      if (!"Ảnh chân dung PNG hoặc JPG".equals(card.getRequirements())) {
-        card.setRequirements("Ảnh chân dung PNG hoặc JPG");
-        procedures.save(card);
-      }
-    });
+    syncCardRequirements("cap-the-lan-dau", "Ảnh chân dung PNG hoặc JPG");
     studentProcedure("ho-tro-bao-hiem-y-te", "Hỗ trợ tra soát thông tin bảo hiểm y tế",
         "Hỗ trợ sinh viên", "Đề nghị kiểm tra thông tin tham gia hoặc hướng dẫn đầu mối xử lý.",
         "Nội dung cần tra soát;Minh chứng đã che thông tin không liên quan nếu có", 5,
         "issue|Nội dung tra soát|text|required;period|Thời gian liên quan|text|optional");
+  }
+
+  private void syncCardRequirements(String procedureId, String requirements) {
+    procedures.findById(procedureId).filter(card -> !requirements.equals(card.getRequirements()))
+        .ifPresent(card -> {
+          card.setRequirements(requirements);
+          procedures.save(card);
+        });
   }
 
   private void studentProcedure(String id, String title, String category, String description,

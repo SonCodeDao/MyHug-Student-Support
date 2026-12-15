@@ -36,6 +36,7 @@ public class StudentPortalController {
   private final AppointmentService appointmentService;
   private final PortalText text;
   private final ResultPdfService pdfService;
+  private final TemporaryStudentCardService temporaryCards;
 
   @GetMapping("/student/procedures")
   public String procedures(
@@ -194,6 +195,9 @@ public class StudentPortalController {
           "editable",
           user.hasRole("STUDENT") && Set.of("DRAFT", "NEEDS_INFO").contains(item.getStatus()));
       model.addAttribute("staffView", !user.hasRole("STUDENT"));
+      if (user.hasRole("STUDENT")) {
+        temporaryCards.expiresAt(item).ifPresent(expiry -> model.addAttribute("cardExpiresAt", expiry));
+      }
       return "portal/application-detail";
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
@@ -344,6 +348,29 @@ public class StudentPortalController {
       flash.addFlashAttribute("error", error.getMessage());
     }
     return "redirect:/student/applications/" + id;
+  }
+
+  @GetMapping("/student/applications/{id}/temporary-card.png")
+  @ResponseBody
+  public ResponseEntity<byte[]> temporaryCard(@PathVariable long id, HttpServletRequest request) {
+    SessionUser user = AuthInterceptor.current(request);
+    if (!user.hasRole("STUDENT")) return ResponseEntity.notFound().build();
+    try {
+      var item = applicationService.accessible(id, user);
+      var expiry = temporaryCards.expiresAt(item).orElse(null);
+      var student = accounts.findById(user.accountId()).filter(Account::isActive).orElse(null);
+      if (expiry == null || student == null || student.getStudentId() == null) {
+        return ResponseEntity.notFound().build();
+      }
+      String campus = campuses.findById(item.getCampusId()).map(Campus::getName)
+          .orElse(item.getCampusId());
+      return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).cacheControl(CacheControl.noStore())
+          .body(temporaryCards.render(item, student, campus, expiry));
+    } catch (IllegalArgumentException unavailable) {
+      return ResponseEntity.notFound().build();
+    } catch (IOException unreadable) {
+      return ResponseEntity.unprocessableEntity().build();
+    }
   }
 
   @GetMapping("/student/applications/{id}/result")

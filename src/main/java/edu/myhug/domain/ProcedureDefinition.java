@@ -11,7 +11,7 @@ import lombok.Setter;
 public class ProcedureDefinition {
   // Demo institution rules. Each code names a procedure, not a category.
   public boolean isIdPhotoRequired() {
-    return "cap-the-lan-dau".equals(procedureId);
+    return "cap-the-lan-dau".equals(procedureId) || "cap-lai-the".equals(procedureId);
   }
 
   public static boolean requiresSeniorReview(String id) {
