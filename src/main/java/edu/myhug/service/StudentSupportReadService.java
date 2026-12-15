@@ -45,7 +45,16 @@ public class StudentSupportReadService {
           "CANCELLED",
           "Đã hủy");
 
+  public Reply pendingApplications(SessionUser user, String query) {
+    return answer(SchoolQuestionPolicy.Intent.APPLICATIONS, user, query, true);
+  }
+
   public Reply answer(SchoolQuestionPolicy.Intent intent, SessionUser user, String query) {
+    return answer(intent, user, query, false);
+  }
+
+  private Reply answer(SchoolQuestionPolicy.Intent intent, SessionUser user, String query,
+      boolean pendingOnly) {
     String q = SchoolQuestionPolicy.normalize(query);
     var links = new ArrayList<ChatService.Source>();
     var text = new StringBuilder();
@@ -86,6 +95,8 @@ public class StudentSupportReadService {
     var mine =
         applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
             .filter(a -> a.getStudentId().equals(user.accountId()))
+            .filter(a -> !pendingOnly || Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO",
+                "APPROVAL_PENDING").contains(a.getStatus()))
             .toList();
     var reference = Pattern.compile("\\b(?:hs|mh)-[a-z0-9-]+\\b").matcher(q);
     if (reference.find()) {
@@ -105,11 +116,11 @@ public class StudentSupportReadService {
     if (downloading) mine = mine.stream().filter(a -> "APPROVED".equals(a.getStatus())).toList();
     if (mine.isEmpty()) {
       text.append(
-          downloading
-              ? "Bạn chưa có kết quả phù hợp đã được duyệt để tải. Mình không tạo nút"
-                  + " tải cho hồ sơ chưa được duyệt."
-              : "Chưa tìm thấy hồ sơ phù hợp trong tài khoản của bạn. Bạn có thể mở"
-                  + " danh sách hoặc cho mình mã hồ sơ để kiểm tra chính xác hơn.");
+          pendingOnly
+              ? "Bạn không có hồ sơ phù hợp đang chờ kết quả."
+              : downloading
+                  ? "Bạn chưa có kết quả phù hợp để tải."
+                  : "Chưa tìm thấy hồ sơ phù hợp trong tài khoản của bạn.");
       links.add(new ChatService.Source("Hồ sơ của tôi", "/student/applications"));
       return new Reply(text.toString(), List.of(), links);
     }
@@ -135,7 +146,7 @@ public class StudentSupportReadService {
         mine.stream()
             .sorted(Comparator.comparingInt(a -> priority.getOrDefault(a.getStatus(), 7)))
             .toList();
-    text.append("**Tiến độ hồ sơ của bạn**\n\n");
+    text.append(pendingOnly ? "**Hồ sơ đang chờ kết quả**\n\n" : "**Tiến độ hồ sơ của bạn**\n\n");
     if (mine.size() > 3)
       text.append("Có ")
           .append(mine.size())
@@ -186,7 +197,8 @@ public class StudentSupportReadService {
                       : "Xem tiến độ · ")
                   + a.getDisplayReference(),
               base));
-      if ("APPROVED".equals(a.getStatus()))
+      if ("APPROVED".equals(a.getStatus()) && "ONLINE".equals(a.getDelivery())
+          && ProcedureDefinition.allowsOnlineDelivery(a.getProcedureId()))
         links.add(
             new ChatService.Source("Tải kết quả PDF · " + a.getDisplayReference(), base + "/result.pdf"));
     }

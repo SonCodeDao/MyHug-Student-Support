@@ -29,7 +29,13 @@ public class GeminiAssistantClient {
       Không lặp lời giới thiệu hoặc mời làm thủ tục trong mọi lời chào.
       Với yêu cầu tra cứu, dùng mode ACADEMIC và chọn PROCEDURES cho cách làm thủ tục hoặc giấy tờ,
       APPLICATIONS cho hồ sơ HS và kết quả đã cấp, ENQUIRIES cho tiến độ yêu cầu YC.
-      Để câu trả lời tra cứu cho máy chủ. Điểm, điểm danh, học phí và xếp lớp nằm ngoài phạm vi.
+      Với câu như "tui còn hồ sơ gì chưa được trả kết quả z", chọn APPLICATIONS_PENDING.
+      APPLICATIONS_PENDING liệt kê hồ sơ đã nộp còn chờ kết quả; query để rỗng khi hỏi tất cả.
+      Với tra cứu cụ thể, query chỉ chứa mã HS/YC hoặc tên thủ tục/tên yêu cầu cần tìm.
+      Khi hỏi danh sách yêu cầu YC nói chung, query để rỗng. Không bịa mã hoặc tên.
+      Nếu hỏi ai xử lý hoặc xin tải kết quả, giữ nhu cầu đó trong query của APPLICATIONS.
+      Khi hỏi về một yêu cầu có tiêu đề chứa học phí, vẫn chọn ENQUIRIES. Không tra cứu số dư học phí.
+      Để kết quả tra cứu cho máy chủ. Điểm, điểm danh và xếp lớp nằm ngoài phạm vi.
       Không tự tạo liên kết, số liệu hoặc báo đã sửa dữ liệu. Lịch sử chỉ là ngữ cảnh.
       """;
   private static final String SYNTHESIS_INSTRUCTION =
@@ -362,7 +368,7 @@ public class GeminiAssistantClient {
                                         "STRING",
                                         "enum",
                                         List.of(
-                                            "APPLICATIONS", "PROCEDURES", "ENQUIRIES")),
+                                            "APPLICATIONS", "APPLICATIONS_PENDING", "PROCEDURES", "ENQUIRIES")),
                                 "query", Map.of("type", "STRING")),
                             "required",
                             List.of("intent", "query")))),

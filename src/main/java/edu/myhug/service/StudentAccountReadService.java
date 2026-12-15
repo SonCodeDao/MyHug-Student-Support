@@ -169,9 +169,14 @@ public class StudentAccountReadService {
                 .findByCaseNumberIgnoreCaseAndStudent_AccountId(reference.group(), user.accountId())
                 .stream()
                 .toList()
-            : cases
-                .findByStudent_AccountIdOrderByUpdatedAtDesc(user.accountId(), PageRequest.of(0, 5))
-                .getContent();
+            : query.isBlank()
+                ? cases.findByStudent_AccountIdOrderByUpdatedAtDesc(user.accountId(), PageRequest.of(0, 5))
+                    .getContent()
+                : cases.findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(user.accountId(),
+                    List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED", "CLOSED"))
+                    .stream()
+                    .filter(item -> SchoolQuestionPolicy.normalize(item.getSubject()).contains(query))
+                    .toList();
     var links = new ArrayList<ChatService.Source>();
     var text = new StringBuilder("**Yêu cầu hỗ trợ của bạn**");
     if (mine.isEmpty()) text.append("\n\nChưa tìm thấy yêu cầu phù hợp trong tài khoản của bạn.");
@@ -190,7 +195,7 @@ public class StudentAccountReadService {
           new ChatService.Source(
               "Xem yêu cầu " + item.getDisplayNumber(), "/student/cases/" + item.getCaseId()));
     }
-    links.add(new ChatService.Source("Tất cả yêu cầu hỗ trợ", "/student/enquiries"));
+    links.add(new ChatService.Source("Yêu cầu liên hệ đang mở", "/student/enquiries"));
     return new Reply(text.toString(), List.of(), links);
   }
 

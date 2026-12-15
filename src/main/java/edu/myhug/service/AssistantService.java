@@ -1,6 +1,9 @@
 package edu.myhug.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.myhug.academic.service.SchoolQuestionPolicy;
+import edu.myhug.academic.service.SchoolQuestionPolicy.Intent;
+import edu.myhug.campus.service.SchoolInformationReadService.Reply;
 import edu.myhug.domain.KnowledgeArticle;
 import edu.myhug.web.SessionUser;
 import java.util.List;
@@ -14,6 +17,9 @@ import org.springframework.stereotype.Service;
 public class AssistantService {
   private final GeminiAssistantClient gemini;
   private final SchoolQuestionPolicy policy;
+  private final ObjectMapper mapper;
+  private final StudentSupportReadService support;
+  private final StudentAccountReadService account;
 
   public Answer respond(
       String question, List<GeminiAssistantClient.Turn> history, SessionUser user,
@@ -36,11 +42,30 @@ public class AssistantService {
         .filter(turn -> "user".equals(turn.role()))
         .map(turn -> new GeminiAssistantClient.Turn("user", publicQuestion(turn.text(), user)))
         .toList();
-    String answer = gemini.streamSynthesis(publicQuestion(question, user), context, "", ignored -> {});
-    if (answer == null || answer.isBlank() || policy.unsafeOutput(answer)) {
+    String raw = gemini.streamAnswer(publicQuestion(question, user), List.of(), context, ignored -> {});
+    try {
+      var response = mapper.readTree(raw);
+      var actions = response.path("actions");
+      if (actions.isArray() && actions.size() == 1) {
+        var action = actions.get(0);
+        String query = action.path("query").asText();
+        Reply result = switch (action.path("intent").asText()) {
+          case "APPLICATIONS_PENDING" -> support.pendingApplications(user, query);
+          case "APPLICATIONS" -> support.answer(Intent.APPLICATIONS, user, query);
+          case "ENQUIRIES" -> account.answer(Intent.ENQUIRIES, user, query);
+          case "PROCEDURES" -> support.answer(Intent.PROCEDURES, user, query);
+          default -> throw new AssistantUnavailableException("EMPTY");
+        };
+        return new Answer(result.text(), result.sources(), false, "GEMINI_ACADEMIC", result.links());
+      }
+      String answer = response.path("answer").asText().strip();
+      if (actions.isArray() && actions.isEmpty() && !answer.isBlank() && !policy.unsafeOutput(answer)) {
+        return new Answer(answer, List.of(), false, "GEMINI");
+      }
+    } catch (com.fasterxml.jackson.core.JsonProcessingException malformed) {
       throw new AssistantUnavailableException("EMPTY");
     }
-    return new Answer(answer.strip(), List.of(), false, "GEMINI");
+    throw new AssistantUnavailableException("EMPTY");
   }
 
   private String publicQuestion(String question, SessionUser user) {
