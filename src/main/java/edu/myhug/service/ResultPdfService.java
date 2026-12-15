@@ -73,7 +73,7 @@ public class ResultPdfService {
       List<Line> lines = new ArrayList<>();
       lines.add(new Line("MYHUG CAMPUS", 21));
       lines.add(new Line("CỔNG DỊCH VỤ SINH VIÊN", 13));
-      lines.add(new Line("VĂN BẢN MÔ PHỎNG - KHÔNG CÓ GIÁ TRỊ PHÁP LÝ", 9));
+      lines.add(new Line("BẢN TRÍCH XUẤT KẾT QUẢ", 9));
       lines.add(new Line("", 12));
       lines.add(new Line(definition.getTitle(), 18));
       lines.add(new Line("Mã kết quả: " + item.getDisplayReference(), 11));
@@ -101,7 +101,7 @@ public class ResultPdfService {
       }
       lines.add(
           new Line(
-              "Tài liệu chỉ dùng để trình diễn, không thay thế giấy tờ do nhà trường"
+              "Bản trích xuất không thay thế giấy tờ do nhà trường"
                   + " phát hành.",
               9));
       PDPageContentStream stream = null;

@@ -292,7 +292,7 @@
             </ul>
             <p
               class="small muted"
-              th:text="${@portalText.t('Tối đa 4 tệp PDF, PNG hoặc JPG; mỗi tệp tối đa 5 MB. Chỉ tải tài liệu mô phỏng cần thiết cho hồ sơ demo.','Up to four PDF, PNG or JPG files, 5 MB each. Upload only fictional documents needed for the demo.')}"
+              th:text="${@portalText.t('Tối đa 4 tệp PDF, PNG hoặc JPG; mỗi tệp tối đa 5 MB. Chỉ tải tài liệu cần thiết cho hồ sơ.','Up to four PDF, PNG or JPG files, 5 MB each. Upload only documents relevant to the application.')}"
             ></p>
             <div
               class="document-row"
@@ -498,7 +498,7 @@
                   name="action"
                   value="APPROVED"
                   th:if="${item.decisionRequested != true}"
-                  data-confirm="Duyệt và phát hành kết quả mô phỏng?"
+                  data-confirm="Xác nhận và phát hành kết quả?"
                   th:text="${@portalText.t('Duyệt và phát hành kết quả','Approve and issue result')}"
                 ></button
                 ><button

@@ -26,7 +26,7 @@ class ResultPdfServiceTest {
   }
 
   @Test
-  void exportedResultEmbedsVietnameseTextAndDemoNotice() throws Exception {
+  void exportedResultEmbedsVietnameseTextAndResultHeading() throws Exception {
     var student = new Account();
     student.setFullName("Nguyễn Minh An");
     student.setStudentId("SV20260001");
@@ -46,7 +46,7 @@ class ResultPdfServiceTest {
       String text = new PDFTextStripper().getText(document);
       assertTrue(text.contains("Nguyễn Minh An"));
       assertTrue(text.contains("Giấy xác nhận sinh viên"));
-      assertTrue(text.contains("KHÔNG CÓ GIÁ TRỊ PHÁP LÝ"));
+      assertTrue(text.contains("BẢN TRÍCH XUẤT KẾT QUẢ"));
       assertTrue(text.contains("MH-TEST-PDF"));
       assertTrue(text.contains("Phòng Công tác Sinh viên"));
       assertTrue(text.contains("Người xử lý: Trần Hoàng Nam"));

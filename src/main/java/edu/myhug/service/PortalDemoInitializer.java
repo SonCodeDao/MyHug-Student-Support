@@ -149,8 +149,6 @@ public class PortalDemoInitializer implements CommandLineRunner {
           slots.save(slot);
         }
     }
-    seedApplications();
-    seedExampleDocuments();
     for (var p : procedures.findAll()) {
       if (!p.isActive()) continue;
       String slug = "thu-tuc-" + p.getProcedureId();

@@ -36,7 +36,7 @@
             th:text="${@portalText.t('CỔNG DỊCH VỤ SINH VIÊN','STUDENT SERVICE PORTAL')}"
           ></span
           ><small
-            th:text="${@portalText.t('VĂN BẢN MÔ PHỎNG — KHÔNG CÓ GIÁ TRỊ PHÁP LÝ','DEMO DOCUMENT — NOT AN OFFICIAL CERTIFICATE')}"
+            th:text="${@portalText.t('BẢN TRÍCH XUẤT KẾT QUẢ','RESULT EXTRACT')}"
           ></small>
         </div>
         <p
@@ -79,7 +79,7 @@
             <strong th:text="${resultAttribution.finalIssuer ?: @portalText.t('Chưa ghi nhận','Not recorded')}"></strong>
           </p>
           <small
-            th:text="${@portalText.t('Không sử dụng thay giấy tờ do nhà trường phát hành.','This demo does not replace documents issued by a university.')}"
+            th:text="${@portalText.t('Không sử dụng thay giấy tờ do nhà trường phát hành.','This extract does not replace documents issued by the university.')}"
           ></small>
         </div>
       </article>

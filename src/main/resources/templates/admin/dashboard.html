@@ -632,14 +632,14 @@
         style="margin-top: 18px"
       >
         <section class="card card-pad">
-          <h3 class="section-title">Tài khoản sinh viên cho bản demo</h3>
+          <h3 class="section-title">Tài khoản sinh viên</h3>
           <p th:if="${pendingStudentAccounts > 0}">
             Có thể cấp thêm <strong th:text="${pendingStudentAccounts}"></strong> tài khoản để đủ 5
             sinh viên. Hệ thống tạo tên đăng nhập theo mã sinh viên và tải CSV mật khẩu ban đầu. Chỉ
             chia sẻ mật khẩu của từng người qua kênh nội bộ.
           </p>
           <p th:if="${pendingStudentAccounts == 0}">
-            Không cần cấp thêm tài khoản sinh viên cho bản demo.
+            Quản lý tài khoản sinh viên hiện có.
           </p>
           <form
             th:if="${pendingStudentAccounts > 0}"
