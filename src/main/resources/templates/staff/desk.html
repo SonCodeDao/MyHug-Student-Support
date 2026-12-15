@@ -18,7 +18,7 @@
             Vận hành tại cơ sở
           </p>
           <h1
-            th:text="${view == 'counter' ? @portalText.t('Quầy & hàng chờ','Counter & queue') : @portalText.t('Yêu cầu hỗ trợ','Support enquiries')}"
+            th:text="${view == 'counter' ? @portalText.t('Quầy & hàng chờ','Counter & queue') : @portalText.t('Yêu cầu liên hệ','Contact requests')}"
           ></h1>
           <p th:text="${campus != null ? campus.name : #messages.msg('staff.campus')}">Campus</p>
         </div>
@@ -248,7 +248,7 @@
               class="section-title"
               th:text="#{staff.onlineRequests}"
             >
-              Yêu cầu hỗ trợ trực tuyến
+              Yêu cầu liên hệ
             </h2>
             <p
               class="muted small"
@@ -278,7 +278,7 @@
             th:classappend="${archive ? ' active' : ''}"
             th:aria-current="${archive ? 'page' : null}"
           >
-            Đã đóng
+            Đã hoàn tất / đóng
           </a>
         </nav>
         <div

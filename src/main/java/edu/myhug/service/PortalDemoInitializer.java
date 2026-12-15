@@ -309,8 +309,6 @@ public class PortalDemoInitializer implements CommandLineRunner {
   private void seedApplications() {
     var student = accounts.findByUsernameIgnoreCase("an.demo").orElse(null);
     var academicStaff = accounts.findByUsernameIgnoreCase("nam.demo").orElse(null);
-    var affairsStaff =
-        accounts.findByUsernameIgnoreCase("tram.demo").orElse(academicStaff);
     var financeStaff =
         accounts.findByUsernameIgnoreCase("khang.demo").orElse(academicStaff);
     var examStaff = accounts.findByUsernameIgnoreCase("linh.demo").orElse(academicStaff);
@@ -319,18 +317,6 @@ public class PortalDemoInitializer implements CommandLineRunner {
       return;
     }
     var existing = applications.findByStudentIdOrderByUpdatedAtDesc(student.getAccountId());
-    sample(
-        existing,
-        student,
-        affairsStaff,
-        manager,
-        "MH-DEMO-HS-001",
-        "cap-lai-the",
-        "DRAFT",
-        "Đề nghị cấp lại thẻ sinh viên bị hỏng.",
-        "Thẻ bị mờ thông tin, cần cấp lại để sử dụng tại thư viện và khi làm thủ tục.",
-        "{\"reason\":\"Thẻ bị hỏng\",\"lostDate\":\"" + LocalDate.now().minusDays(2) + "\"}",
-        null);
     sample(
         existing,
         student,

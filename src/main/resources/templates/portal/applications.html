@@ -23,6 +23,14 @@
           th:text="${@portalText.t('Tạo hồ sơ','New application')}"
         ></a>
       </div>
+      <nav class="case-filter-tabs" th:fragment="recordTabs(contacts)" th:with="contacts=${contacts ?: false}" aria-label="Hồ sơ của tôi">
+        <a th:href="@{/student/applications}" th:classappend="${!contacts ? 'active' : ''}"
+           th:aria-current="${!contacts ? 'page' : null}"
+           th:text="${@portalText.t('Thủ tục trực tuyến','Online procedures')}"></a>
+        <a th:href="@{/student/applications/contact-history}" th:classappend="${contacts ? 'active' : ''}"
+           th:aria-current="${contacts ? 'page' : null}"
+           th:text="${@portalText.t('Yêu cầu liên hệ','Contact requests')}"></a>
+      </nav>
       <form
         class="portal-filter card"
         th:action="@{/student/applications}"

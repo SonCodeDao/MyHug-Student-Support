@@ -132,12 +132,21 @@ public class StudentController {
       @RequestParam(defaultValue = "false") boolean archive,
       HttpServletRequest request,
       Model model) {
+    if (archive) return "redirect:/student/applications/contact-history?page=" + Math.max(0, page);
+    return contactRequests(page, false, request, model);
+  }
+
+  @GetMapping("/applications/contact-history")
+  public String contactHistory(
+      @RequestParam(defaultValue = "0") int page, HttpServletRequest request, Model model) {
+    return contactRequests(page, true, request, model);
+  }
+
+  private String contactRequests(int page, boolean archive, HttpServletRequest request, Model model) {
     SessionUser user = AuthInterceptor.current(request);
-    model.addAttribute("services", services.findByActiveTrueOrderByCategoryAscNameAsc());
-    List<String> statuses =
-        archive
-            ? List.of("CLOSED")
-            : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED");
+    List<String> statuses = archive
+        ? List.of("RESOLVED", "CLOSED")
+        : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING");
     model.addAttribute(
         "cases",
         cases.findByStudent_AccountIdAndStatusInOrderByUpdatedAtDesc(

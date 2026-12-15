@@ -115,7 +115,7 @@
                 id="assistant-connection"
                 class="small muted"
                 th:attr="data-configured=${geminiConfigured}"
-                th:text="${geminiConfigured ? @portalText.t('Gemini · hỗ trợ sinh viên','Gemini · student support') : @portalText.t('Hướng dẫn dịch vụ sinh viên','Student service guidance')}"
+                th:text="${geminiConfigured ? @portalText.t('Gemini · hỗ trợ sinh viên','Gemini · student support') : @portalText.t('Gemini chưa được cấu hình','Gemini is not configured')}"
               ></span>
             </div>
             <span
@@ -178,7 +178,7 @@
                 ></button
                 ><button
                   type="button"
-                  data-prompt="Yêu cầu hỗ trợ của mình đang đến bước nào?"
+                  data-prompt="Mình cần hướng dẫn làm thủ tục sinh viên"
                   th:text="${@portalText.t('Xem tiến độ yêu cầu','Check request progress')}"
                 ></button>
               </div>
@@ -291,8 +291,8 @@
             <p
               class="assistant-disclosure"
               th:text="${geminiConfigured
-                  ? @portalText.t('Trò chuyện với Gemini hoặc nhờ MyHug tra cứu tiến độ hồ sơ.','Chat with Gemini or ask MyHug to check your application status.')
-                  : @portalText.t('Hỏi về thủ tục hoặc tra cứu tiến độ hồ sơ.','Ask about procedures or check your application status.')}"
+                  ? @portalText.t('Trò chuyện với Gemini để được hướng dẫn. Xem tiến độ ở Hồ sơ của tôi hoặc Yêu cầu liên hệ.','Chat with Gemini for guidance. View progress in My applications or Contact requests.')
+                  : @portalText.t('Gemini hiện chưa được cấu hình.','Gemini is not configured.')}"
             ></p>
           </div>
         </section>

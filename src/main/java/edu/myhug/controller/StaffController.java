@@ -65,8 +65,8 @@ public class StaffController {
     model.addAttribute("campus", campuses.findById(campusId).orElse(null));
     List<String> statuses =
         archive
-            ? List.of("CLOSED")
-            : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED");
+            ? List.of("RESOLVED", "CLOSED")
+            : List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING");
     model.addAttribute(
         "cases",
         user.hasRole("STAFF")

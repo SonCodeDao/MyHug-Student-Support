@@ -404,16 +404,8 @@ public class StudentPortalController {
   }
 
   @GetMapping("/student/service-history")
-  public String serviceHistory(HttpServletRequest request, Model model) {
-    Long studentId = AuthInterceptor.current(request).accountId();
-    model.addAttribute("items", applications.findByStudentIdOrderByUpdatedAtDesc(studentId).stream()
-        .filter(application -> application.getSubmittedAt() != null)
-        .toList());
-    model.addAttribute("bookings", appointments.findByStudentIdOrderByCreatedAtDesc(studentId));
-    model.addAttribute("slotMap", slots.findAll().stream()
-        .collect(Collectors.toMap(AppointmentSlot::getSlotId, Function.identity())));
-    definitions(model);
-    return "portal/service-history";
+  public String serviceHistory() {
+    return "redirect:/student/applications";
   }
 
   @GetMapping("/student/appointments")

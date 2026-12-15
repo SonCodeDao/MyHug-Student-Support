@@ -4,45 +4,33 @@
   th:lang="${#locale.language}"
   xmlns:th="http://www.thymeleaf.org"
 >
-  <head th:replace="~{fragments/common :: head('Yêu cầu hỗ trợ')}"></head>
+  <head th:replace="~{fragments/common :: head('Yêu cầu liên hệ')}"></head>
   <body class="portal-page case-list-page">
     <header th:replace="~{fragments/common :: navigation}"></header>
     <main class="portal-container case-workspace">
       <div th:replace="~{fragments/common :: flash}"></div>
       <div class="portal-heading case-list-heading">
         <div>
-          <h1 th:text="${@portalText.t('Yêu cầu của tôi','My support requests')}"></h1>
+          <h1 th:text="${archive ? @portalText.t('Hồ sơ của tôi','My applications') : @portalText.t('Yêu cầu liên hệ','Contact requests')}"></h1>
           <p
-            th:text="${@portalText.t('Theo dõi tiến độ và trao đổi với nhân viên.','Track progress and message staff.')}"
+            th:text="${archive ? @portalText.t('Các yêu cầu liên hệ đã hoàn tất hoặc đóng.','Completed and closed contact requests.') : @portalText.t('Theo dõi tiến độ và trao đổi với nhân viên.','Track progress and message staff.')}"
           ></p>
         </div>
         <a
           class="button"
-          th:if="${activeRestriction == null}"
+          th:if="${!archive and activeRestriction == null}"
           th:href="@{/student/cases/new}"
           th:text="${@portalText.t('Tạo yêu cầu','New request')}"
         ></a>
       </div>
       <div
         class="notice notice-error"
-        th:if="${activeRestriction != null}"
+        th:if="${!archive and activeRestriction != null}"
         th:text="${@portalText.t('Tạm thời chưa thể tạo yêu cầu mới đến ','New requests are paused until ') + #temporals.format(activeRestriction.expiresAt,'dd/MM/yyyy HH:mm') + '. Các yêu cầu đang mở vẫn dùng bình thường.'}"
       ></div>
-      <nav
-        class="case-filter-tabs"
-        th:attr="aria-label=#{case.filterLabel}"
-      >
-        <a
-          th:href="@{/student/enquiries(archive=false)}"
-          th:classappend="${!archive ? ' active' : ''}"
-          th:text="${@portalText.t('Chưa đóng','Open requests')}"
-        ></a>
-        <a
-          th:href="@{/student/enquiries(archive=true)}"
-          th:classappend="${archive ? ' active' : ''}"
-          th:text="${@portalText.t('Đã đóng','Closed')}"
-        ></a>
-      </nav>
+      <th:block th:if="${archive}">
+        <nav th:replace="~{portal/applications :: recordTabs(true)}"></nav>
+      </th:block>
       <section class="case-list">
         <article
           class="case-list-item card"
@@ -98,14 +86,14 @@
         <a
           class="button button-secondary"
           th:if="${cases.hasPrevious()}"
-          th:href="@{/student/enquiries(page=${cases.number - 1},archive=${archive})}"
+          th:href="@{${archive ? '/student/applications/contact-history' : '/student/enquiries'}(page=${cases.number - 1})}"
           th:text="${@portalText.t('← Trước','← Previous')}"
         ></a
         ><span th:text="${(cases.number + 1) + ' / ' + cases.totalPages}"></span
         ><a
           class="button button-secondary"
           th:if="${cases.hasNext()}"
-          th:href="@{/student/enquiries(page=${cases.number + 1},archive=${archive})}"
+          th:href="@{${archive ? '/student/applications/contact-history' : '/student/enquiries'}(page=${cases.number + 1})}"
           th:text="${@portalText.t('Tiếp →','Next →')}"
         ></a>
       </nav>
