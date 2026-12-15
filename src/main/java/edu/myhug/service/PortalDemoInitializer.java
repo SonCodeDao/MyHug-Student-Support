@@ -169,6 +169,9 @@ public class PortalDemoInitializer implements CommandLineRunner {
   }
 
   private void seedAdditionalStudentServices() {
+    studentProcedure("thu-tuc-khac", "Thủ tục khác", "Hỗ trợ sinh viên",
+        "Dùng khi chưa tìm thấy thủ tục phù hợp. Ghi rõ lý do, nội dung cần hỗ trợ và kết quả mong muốn.",
+        "Giấy tờ liên quan nếu có", 3, "");
     studentProcedure("xac-nhan-vay-von", "Xác nhận sinh viên để vay vốn", "Giấy tờ",
         "Xin giấy xác nhận theo mục đích vay vốn học tập. Ghi tên đơn vị sẽ tiếp nhận giấy.",
         "Mẫu xác nhận của đơn vị cho vay nếu có;Thông tin nơi nhận", 3,

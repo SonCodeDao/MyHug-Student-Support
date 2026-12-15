@@ -57,6 +57,7 @@ public class SupportChatController {
     model.addAttribute("attachmentMap", attachments.summaries(thread.messages()));
     model.addAttribute("studentView", student);
     model.addAttribute("canReply", student ? active : staffCanReply);
+    model.addAttribute("canCompleteChat", staffCanReply && item.getPendingAssignee() == null);
     model.addAttribute(
         "replyBlockedByOwner",
         !student
@@ -157,18 +158,29 @@ public class SupportChatController {
       String createdAt,
       List<edu.myhug.service.MessageAttachmentService.AttachmentView> attachments) {}
 
+  @PostMapping({"/staff/cases/{id}/chat/complete", "/admin/cases/{id}/chat/complete"})
+  public String complete(
+      @PathVariable long id, HttpServletRequest request, RedirectAttributes flash) {
+    SessionUser user = AuthInterceptor.current(request);
+    try {
+      supportCases.updateStatus(id, "RESOLVED", user);
+    } catch (IllegalArgumentException error) {
+      flash.addFlashAttribute("error", error.getMessage());
+    }
+    return "redirect:" + (user.hasRole("ADMIN") ? "/admin" : "/staff") + "/cases/" + id + "/chat";
+  }
+
   @PostMapping({"/student/cases/{id}/chat", "/staff/cases/{id}/chat", "/admin/cases/{id}/chat"})
   public String send(
       @PathVariable long id,
       @RequestParam(defaultValue = "") String body,
-      @RequestParam(defaultValue = "false") boolean requestMoreInfo,
       @RequestParam(name = "attachments", required = false) java.util.List<MultipartFile> uploads,
       HttpServletRequest request,
       RedirectAttributes flash) {
     SessionUser user = AuthInterceptor.current(request);
     try {
       if (user.hasRole("STUDENT")) supportCases.replyAsStudent(id, body, uploads, user);
-      else supportCases.replyAsStaff(id, body, uploads, user, requestMoreInfo);
+      else supportCases.replyAsStaff(id, body, uploads, user);
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
     }

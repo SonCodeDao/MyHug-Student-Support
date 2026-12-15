@@ -144,7 +144,7 @@
               <div class="field">
                 <label
                   for="purpose"
-                  th:text="${@portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
+                  th:text="${item.procedureId == 'thu-tuc-khac' ? @portalText.t('Lý do đề nghị','Reason for request') : @portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
                 ></label
                 ><textarea
                   id="purpose"
@@ -251,7 +251,7 @@
               </dl>
               <div>
                 <strong
-                  th:text="${@portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
+                  th:text="${item.procedureId == 'thu-tuc-khac' ? @portalText.t('Lý do đề nghị','Reason for request') : @portalText.t('Mục đích / nội dung đề nghị','Purpose / request')}"
                 ></strong>
                 <p
                   class="preserve-lines"

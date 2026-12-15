@@ -81,7 +81,8 @@
             <input name="studentCode" th:value="${servingVisit != null ? servingVisit.studentCode : oldStudentCode}"
                    th:readonly="${servingVisit != null}" maxlength="40" required />
           </label>
-          <label class="field">Mục đích
+          <label class="field">
+            <span th:text="${counterProcedure.procedureId == 'thu-tuc-khac' ? 'Lý do đề nghị' : 'Mục đích'}"></span>
             <textarea name="purpose" rows="2" minlength="10" maxlength="2000" required
                       th:attr="aria-invalid=${invalidApplicationField == 'purpose' ? true : null}"
                       th:text="${oldPurpose}"></textarea>

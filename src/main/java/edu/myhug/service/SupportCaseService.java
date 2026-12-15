@@ -492,31 +492,20 @@ public class SupportCaseService {
   @Transactional
   public SupportCase replyAsStaff(
       long caseId, String body, List<MultipartFile> uploads, SessionUser staff) {
-    return replyAsStaff(caseId, body, uploads, staff, false);
-  }
-
-  @Transactional
-  public SupportCase replyAsStaff(
-      long caseId, String body, List<MultipartFile> uploads, SessionUser staff,
-      boolean requestMoreInfo) {
     validateMessage(body, uploads);
     if (staff.hasRole("DEPARTMENT_MANAGER"))
       throw new IllegalArgumentException(
-          "Quản lý duyệt kết quả, không thay nhân viên xử lý và chat với sinh viên.");
+          "Chỉ nhân viên phụ trách mới được trả lời sinh viên.");
     SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
     requireAcceptedForChat(supportCase);
-    if (Set.of("APPROVAL_PENDING", "RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
+    if (Set.of("RESOLVED", "CLOSED").contains(supportCase.getStatus())) {
       throw new IllegalArgumentException(
           "Yêu cầu đã kết thúc. Hãy đổi trạng thái để tiếp tục xử lý.");
     }
     LocalDateTime now = LocalDateTime.now();
-    Account assignedStaff =
-        accounts
-            .findById(staff.accountId())
-            .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản nhân viên."));
-    if (supportCase.getAssignee() != null
-        && !supportCase.getAssignee().getAccountId().equals(staff.accountId())) {
+    Account assignedStaff = supportCase.getAssignee();
+    if (!assignedStaff.getAccountId().equals(staff.accountId())) {
       throw new IllegalArgumentException(
           "Yêu cầu đang được giao cho nhân viên khác. Hãy nhờ giám sát chuyển giao" + " trước.");
     }
@@ -524,11 +513,6 @@ public class SupportCaseService {
     String previousStatus = supportCase.getStatus();
     Message latest = append(conversation, "STAFF", messageBody(body, uploads), now);
     messageAttachments.save(latest, uploads);
-    supportCase.setAssignee(assignedStaff);
-    if (requestMoreInfo) {
-      supportCase.setStatus("WAITING_STUDENT");
-      supportCase.setSlaDueAt(null);
-    }
     supportCase.setUpdatedAt(now);
     cases.save(supportCase);
     recordEvent(
@@ -552,15 +536,14 @@ public class SupportCaseService {
 
   @Transactional
   public SupportCase updateStatus(long caseId, String status, SessionUser staff) {
-    if (!VALID_STATUSES.contains(status))
+    if (!VALID_STATUSES.contains(status) || Set.of("WAITING_STUDENT", "APPROVAL_PENDING").contains(status))
       throw new IllegalArgumentException("Trạng thái yêu cầu không hợp lệ.");
     if (staff.hasRole("DEPARTMENT_MANAGER"))
       throw new IllegalArgumentException(
           "Quản lý duyệt kết quả tại bước duyệt, không cập nhật trực tiếp trạng thái xử" + " lý.");
     SupportCase supportCase = lockCase(caseId);
     verifyStaffCampus(supportCase, staff);
-    if (Set.of("APPROVAL_PENDING", "RESOLVED").contains(status)
-        && supportCase.getPendingAssignee() != null) {
+    if ("RESOLVED".equals(status) && supportCase.getPendingAssignee() != null) {
       throw new IllegalArgumentException("Hãy hoàn tất hoặc thu hồi bàn giao trước khi chốt kết quả.");
     }
     if (!canTransition(supportCase.getStatus(), status)) {
@@ -604,13 +587,6 @@ public class SupportCaseService {
                 + " nhận chuyển giao trước.");
       }
     }
-    if (Set.of("APPROVAL_PENDING", "WAITING_STUDENT", "RESOLVED").contains(status)) {
-      Message latest = latestHumanMessage(conversationFor(supportCase, now));
-      if (latest == null || !"STAFF".equals(latest.getSenderRole())) {
-        throw new IllegalArgumentException(
-            "Gửi phản hồi hoặc kết quả cho sinh viên trước khi chuyển trạng thái.");
-      }
-    }
     if (supportCase.getStatus().equals("RESOLVED") && status.equals("IN_PROGRESS") && !supervisor) {
       throw new IllegalArgumentException("Chỉ giám sát được mở lại yêu cầu đã giải quyết.");
     }
@@ -618,7 +594,6 @@ public class SupportCaseService {
     supportCase.setUpdatedAt(now);
     supportCase.setClosedAt((status.equals("RESOLVED") || status.equals("CLOSED")) ? now : null);
     if (Set.of("WAITING_STUDENT", "CLOSED", "RESOLVED").contains(status)) supportCase.setSlaDueAt(null);
-    else if (status.equals("APPROVAL_PENDING")) supportCase.setSlaDueAt(now.plusHours(4));
     else if (status.equals("IN_PROGRESS") && supportCase.getSlaDueAt() == null)
       supportCase.setSlaDueAt(now.plusHours(8));
     supportCase = cases.save(supportCase);
@@ -659,7 +634,6 @@ public class SupportCaseService {
         "Cập nhật yêu cầu " + supportCase.getDisplayNumber(),
         "Trạng thái mới: " + statusLabel(status) + ".",
         now);
-    if (status.equals("APPROVAL_PENDING")) notifyReviewers(supportCase, now);
     return supportCase;
   }
 
@@ -776,35 +750,6 @@ public class SupportCaseService {
     return cases.save(supportCase);
   }
 
-  private void notifyReviewers(SupportCase supportCase, LocalDateTime now) {
-    String department = supportCase.getService().getDepartment();
-    if (department != null && !department.isBlank()) {
-      List<Account> managers =
-          accounts
-              .findByCampus_CampusIdAndDepartmentIgnoreCaseAndRoleInAndActiveTrueOrderByFullNameAsc(
-                  supportCase.getCampus().getCampusId(), department, List.of("DEPARTMENT_MANAGER"));
-      managers.forEach(
-          manager ->
-              notify(
-                  supportCase,
-                  manager,
-                  "Chờ duyệt kết quả " + supportCase.getDisplayNumber(),
-                  "Có kết quả từ nhân viên cần quản lý phòng ban xem xét.",
-                  now));
-    }
-    accounts
-        .findByCampus_CampusIdAndRoleInAndActiveTrueOrderByFullNameAsc(
-            supportCase.getCampus().getCampusId(), List.of("SUPERVISOR"))
-        .forEach(
-            supervisor ->
-                notify(
-                    supportCase,
-                    supervisor,
-                    "Chờ duyệt kết quả " + supportCase.getDisplayNumber(),
-                    "Yêu cầu đang chờ bước duyệt kết quả.",
-                    now));
-  }
-
   private boolean isReviewer(SessionUser user) {
     return user.hasRole("ADMIN")
         || user.hasRole("SUPERVISOR")
@@ -886,9 +831,9 @@ public class SupportCaseService {
   private boolean canTransition(String current, String next) {
     if (current.equals(next)) return true;
     return switch (current) {
-      case "OPEN" -> Set.of("IN_PROGRESS", "WAITING_STUDENT").contains(next);
-      case "IN_PROGRESS" -> Set.of("WAITING_STUDENT", "APPROVAL_PENDING", "RESOLVED").contains(next);
-      case "WAITING_STUDENT" -> Set.of("IN_PROGRESS", "APPROVAL_PENDING").contains(next);
+      case "OPEN" -> "IN_PROGRESS".equals(next);
+      case "IN_PROGRESS" -> "RESOLVED".equals(next);
+      case "WAITING_STUDENT", "APPROVAL_PENDING" -> Set.of("IN_PROGRESS", "RESOLVED").contains(next);
       case "RESOLVED" -> Set.of("IN_PROGRESS", "CLOSED").contains(next);
       default -> false;
     };

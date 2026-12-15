@@ -15,11 +15,18 @@
           th:href="${chatBasePath + '/cases/' + supportCase.caseId}"
           th:text="${@portalText.t('← Quay lại yêu cầu','← Back to request')}"
         ></a>
-        <span
-          class="status"
-          th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
-          th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
-        ></span>
+        <div class="button-row">
+          <form th:if="${canCompleteChat}"
+                th:action="${chatBasePath + '/cases/' + supportCase.caseId + '/chat/complete'}" method="post">
+            <button class="button button-secondary" type="submit"
+                    th:text="${@portalText.t('Hoàn tất chat','Complete chat')}"></button>
+          </form>
+          <span
+            class="status"
+            th:classappend="${' status-' + #strings.toLowerCase(supportCase.status)}"
+            th:text="${#messages.msg('case.status.' + #strings.toLowerCase(supportCase.status))}"
+          ></span>
+        </div>
       </div>
 
       <section
@@ -163,10 +170,6 @@
                 4 MB/tệp</small
               >
             </div>
-            <label th:unless="${studentView}">
-              <input type="checkbox" name="requestMoreInfo" value="true" />
-              Yêu cầu sinh viên bổ sung
-            </label>
             <button
               class="button"
               type="submit"
@@ -192,8 +195,7 @@
           class="support-chat-closed notice"
           th:if="${departmentReviewer}"
         >
-          Quản lý đang xem cuộc trao đổi ở chế độ rà soát. Hãy gửi quyết định tại phần duyệt kết quả
-          của hồ sơ.
+          Quản lý đang xem cuộc trao đổi ở chế độ chỉ đọc.
         </div>
       </section>
     </main>

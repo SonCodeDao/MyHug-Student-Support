@@ -93,20 +93,6 @@ public class StaffController {
     return "staff/desk";
   }
 
-  @GetMapping("/cases/review")
-  public String reviewQueue(HttpServletRequest request, Model model) {
-    SessionUser user = AuthInterceptor.current(request);
-    if (!(user.hasRole("DEPARTMENT_MANAGER")
-        || user.hasRole("SUPERVISOR")
-        || user.hasRole("ADMIN"))) {
-      return "redirect:/access-denied";
-    }
-    model.addAttribute("reviewCases", supportCaseService.reviewQueue(user));
-    model.addAttribute(
-        "campus", user.campusId() == null ? null : campuses.findById(user.campusId()).orElse(null));
-    return "staff/case-review";
-  }
-
   @PostMapping("/cases/{id}/status")
   public String updateCase(
       @PathVariable long id,
@@ -160,22 +146,6 @@ public class StaffController {
     try {
       supportCaseService.cancelHandoff(id, AuthInterceptor.current(request));
       flash.addFlashAttribute("success", "Đã thu hồi bàn giao.");
-    } catch (IllegalArgumentException error) {
-      flash.addFlashAttribute("error", error.getMessage());
-    }
-    return "redirect:/staff/cases/" + id;
-  }
-
-  @PostMapping("/cases/{id}/review")
-  public String reviewCase(
-      @PathVariable long id,
-      @RequestParam String decision,
-      @RequestParam(defaultValue = "") String note,
-      HttpServletRequest request,
-      RedirectAttributes flash) {
-    try {
-      supportCaseService.reviewResolution(id, decision, note, AuthInterceptor.current(request));
-      flash.addFlashAttribute("success", "Đã ghi nhận quyết định duyệt kết quả.");
     } catch (IllegalArgumentException error) {
       flash.addFlashAttribute("error", error.getMessage());
     }
