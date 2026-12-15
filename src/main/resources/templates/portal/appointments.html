@@ -90,11 +90,10 @@
             </div>
           </article>
         </div>
-        <p
-          class="muted"
-          th:if="${#lists.isEmpty(bookings)}"
-          th:text="${@portalText.t('Bạn chưa đặt lịch tư vấn.','You have no appointments yet.')}"
-        ></p>
+        <p class="muted" th:if="${#lists.isEmpty(bookings)}"
+           th:text="${@portalText.t('Bạn không có lịch đang được xác nhận.','You have no confirmed appointments.')}"></p>
+        <a th:href="@{/student/service-history#appointment-history}"
+           th:text="${@portalText.t('Xem lịch sử lịch hẹn →','View appointment history →')}"></a>
       </section>
       <section
         class="card card-pad"

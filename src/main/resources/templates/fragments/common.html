@@ -337,6 +337,14 @@
                 <path d="M4 5h16v16H4zM7 3v4M17 3v4M4 10h16M8 14h1M15 14h1M8 17h1" /></svg></span
             ><span th:text="${@portalText.t('Lịch tư vấn','Appointments')}"></span
           ></a>
+          <a th:href="@{/student/service-history}">
+            <span class="nav-mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v5l3 2" />
+              </svg>
+            </span>
+            <span th:text="${@portalText.t('Dịch vụ đã đăng ký','Service history')}"></span>
+          </a>
           <a th:href="@{/student/documents}"
             ><span class="nav-mark"
               ><svg

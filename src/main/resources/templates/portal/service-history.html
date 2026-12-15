@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/common :: head(#{portal.serviceHistoryTitle})}"></head>
+  <body class="portal-page">
+    <header th:replace="~{fragments/common :: navigation}"></header>
+    <main class="portal-container portal-stack">
+      <div class="portal-heading">
+        <div>
+          <h1 th:text="${@portalText.t('Dịch vụ đã đăng ký','Service history')}"></h1>
+          <p th:text="${@portalText.t('Tra lại hồ sơ đã nộp và các lịch tư vấn đã đặt.','Review your submitted applications and appointment history.')}"></p>
+        </div>
+      </div>
+      <section class="card card-pad">
+        <h2 class="section-title" th:text="${@portalText.t('Hồ sơ đã nộp','Submitted applications')}"></h2>
+        <p class="muted" th:if="${#lists.isEmpty(items)}"
+           th:text="${@portalText.t('Chưa có hồ sơ đã nộp.','No submitted applications yet.')}"></p>
+        <div class="appointment-list">
+          <article class="appointment-row" th:each="a : ${items}">
+            <div class="application-main">
+              <h3>
+                <a th:href="@{/student/applications/{id}(id=${a.applicationId})}"
+                   th:text="${definitions[a.procedureId]?.title ?: a.displayReference}"></a>
+              </h3>
+              <p class="small muted">
+                <span th:text="${a.displayReference}"></span> ·
+                <time th:text="${#temporals.format(a.submittedAt,'dd/MM/yyyy HH:mm')}"></time>
+              </p>
+            </div>
+            <div class="application-meta">
+              <span class="status"
+                    th:text="${a.status == 'APPROVED' ? @portalText.t('Đã có kết quả','Result available') : @portalText.status(a.status)}"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section class="card card-pad" id="appointment-history">
+        <h2 class="section-title" th:text="${@portalText.t('Lịch sử lịch hẹn','Appointment history')}"></h2>
+        <p class="muted" th:if="${#lists.isEmpty(bookings)}"
+           th:text="${@portalText.t('Chưa có lịch hẹn.','No appointments yet.')}"></p>
+        <div class="appointment-list">
+          <article class="appointment-row" th:each="b : ${bookings}" th:with="s=${slotMap[b.slotId]}">
+            <div class="application-main">
+              <h3 th:text="${b.topic}"></h3>
+              <p class="small muted" th:if="${s != null}">
+                <time th:text="${#temporals.format(s.startsAt,'dd/MM/yyyy HH:mm')}"></time> ·
+                <span th:text="${s.advisorName}"></span> ·
+                <span th:text="${b.mode == 'ONLINE' ? @portalText.t('Trực tuyến','Online') : s.location}"></span>
+              </p>
+              <p th:if="${b.outcome != null}" th:text="${b.outcome}"></p>
+            </div>
+            <div class="application-meta">
+              <span class="status" th:text="${@portalText.status(b.status)}"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+    <footer th:replace="~{fragments/common :: footer}"></footer>
+  </body>
+</html>
