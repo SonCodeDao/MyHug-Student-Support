@@ -78,10 +78,6 @@ public class AssistantController {
                             a.getTitle(), edu.myhug.campus.service.SchoolSourceLinks.url(a)))
                 .toList());
       }
-      if (Set.of("ACADEMIC", "GEMINI_ACADEMIC")
-              .contains(message.getProvider() == null ? "" : message.getProvider())
-          && links.stream().noneMatch(s -> s.url().startsWith("/student/applications")))
-        links.add(new ChatService.Source("Học vụ MyHug · dữ liệu của bạn", "/student/academics"));
       if (!links.isEmpty()) sourceMap.put(message.getMessageId(), links);
     }
     model.addAttribute("messageSources", sourceMap);

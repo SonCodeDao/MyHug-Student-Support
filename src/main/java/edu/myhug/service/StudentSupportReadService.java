@@ -62,26 +62,29 @@ public class StudentSupportReadService {
     var byId = new HashMap<String, ProcedureDefinition>();
     allDefinitions.forEach(p -> byId.put(p.getProcedureId(), p));
     if (intent == SchoolQuestionPolicy.Intent.PROCEDURES) {
-      var active = rank(allDefinitions, q).stream().filter(ProcedureDefinition::isActive).toList();
+      var matches = q.isBlank() ? allDefinitions.stream().filter(ProcedureDefinition::isActive).toList()
+          : rank(allDefinitions, q);
       text.append("**Thủ tục và nơi thực hiện**\n\n");
-      for (var p : active.stream().limit(3).toList()) {
+      for (var p : matches.stream().limit(3).toList()) {
         text.append("- **")
             .append(p.getTitle())
             .append("** · ")
             .append(p.getDepartment())
-            .append("\n  Hồ sơ: ")
+            .append(p.isActive() ? " · Đang tiếp nhận" : " · Hiện không tiếp nhận trực tuyến")
+            .append("\n  Giấy tờ tham khảo: ")
             .append(p.getRequirements())
             .append("\n  Thời gian dự kiến: ")
             .append(p.getProcessingDays())
             .append(" ngày làm việc.\n\n");
-        links.add(
-            new ChatService.Source(
-                "Mở thủ tục · " + p.getTitle(),
-                "/student/procedures?q="
-                    + URLEncoder.encode(p.getTitle(), StandardCharsets.UTF_8)));
+        if (p.isActive()) {
+          links.add(new ChatService.Source("Mở thủ tục · " + p.getTitle(),
+              "/student/procedures?q=" + URLEncoder.encode(p.getTitle(), StandardCharsets.UTF_8)));
+        }
       }
-      if (active.isEmpty()) text.append("Chưa có thủ tục phù hợp đang mở tiếp nhận.\n");
-      text.append("Mở thủ tục bên dưới để xem yêu cầu và tự xác nhận bắt đầu hồ sơ.");
+      if (matches.isEmpty()) text.append("Chưa tìm thấy thủ tục khớp trong danh mục.\n");
+      if (matches.isEmpty() || matches.stream().limit(3).anyMatch(p -> !p.isActive())) {
+        links.add(new ChatService.Source("Hỏi Phòng Công tác Sinh viên", "/student/cases/new"));
+      }
       links.add(new ChatService.Source("Tất cả thủ tục trực tuyến", "/student/procedures"));
       return new Reply(text.toString(), List.of(), links);
     }
@@ -108,7 +111,7 @@ public class StudentSupportReadService {
     } else {
       var matching = rank(allDefinitions, q);
       var ids = matching.stream().map(ProcedureDefinition::getProcedureId).toList();
-      if (matching.size() < allDefinitions.size())
+      if (!matching.isEmpty() && matching.size() < allDefinitions.size())
         mine = mine.stream().filter(a -> ids.contains(a.getProcedureId())).toList();
     }
     boolean downloading =
@@ -224,7 +227,7 @@ public class StudentSupportReadService {
             .toList();
     int best = ranked.isEmpty() ? 0 : ranked.get(0).getValue();
     return ranked.stream()
-        .filter(e -> best == 0 || e.getValue() == best)
+        .filter(e -> best > 0 && e.getValue() == best)
         .map(Map.Entry::getKey)
         .toList();
   }

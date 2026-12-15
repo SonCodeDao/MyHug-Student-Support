@@ -3,6 +3,7 @@ package edu.myhug.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.myhug.academic.service.SchoolQuestionPolicy;
 import edu.myhug.academic.service.SchoolQuestionPolicy.Intent;
+import edu.myhug.campus.service.SchoolInformationReadService;
 import edu.myhug.campus.service.SchoolInformationReadService.Reply;
 import edu.myhug.domain.KnowledgeArticle;
 import edu.myhug.web.SessionUser;
@@ -20,6 +21,7 @@ public class AssistantService {
   private final ObjectMapper mapper;
   private final StudentSupportReadService support;
   private final StudentAccountReadService account;
+  private final SchoolInformationReadService school;
 
   public Answer respond(
       String question, List<GeminiAssistantClient.Turn> history, SessionUser user,
@@ -38,9 +40,12 @@ public class AssistantService {
   private Answer answer(String question, List<GeminiAssistantClient.Turn> history, SessionUser user) {
     var boundary = policy.boundary(question);
     if (boundary.isPresent()) return new Answer(boundary.get(), List.of(), false, "POLICY");
-    var context = policy.routingHistory(history).stream()
-        .filter(turn -> "user".equals(turn.role()))
-        .map(turn -> new GeminiAssistantClient.Turn("user", publicQuestion(turn.text(), user)))
+    var safeHistory = history.stream()
+        .filter(turn -> "user".equals(turn.role()) || "public-model".equals(turn.role()))
+        .toList();
+    var context = policy.routingHistory(safeHistory).stream()
+        .map(turn -> new GeminiAssistantClient.Turn(
+            "user".equals(turn.role()) ? "user" : "model", publicQuestion(turn.text(), user)))
         .toList();
     String raw = gemini.streamAnswer(publicQuestion(question, user), List.of(), context, ignored -> {});
     try {
@@ -49,14 +54,22 @@ public class AssistantService {
       if (actions.isArray() && actions.size() == 1) {
         var action = actions.get(0);
         String query = action.path("query").asText();
-        Reply result = switch (action.path("intent").asText()) {
+        String intent = action.path("intent").asText();
+        Reply result = switch (intent) {
           case "APPLICATIONS_PENDING" -> support.pendingApplications(user, query);
           case "APPLICATIONS" -> support.answer(Intent.APPLICATIONS, user, query);
           case "ENQUIRIES" -> account.answer(Intent.ENQUIRIES, user, query);
           case "PROCEDURES" -> support.answer(Intent.PROCEDURES, user, query);
+          case "GUIDES" -> school.guide(query);
+          case "NEWS", "EVENTS", "ROADMAP", "RESOURCES", "MAP" ->
+              school.answer(Intent.valueOf(intent), user, query);
           default -> throw new AssistantUnavailableException("EMPTY");
         };
-        return new Answer(result.text(), result.sources(), false, "GEMINI_ACADEMIC", result.links());
+        if ("APPLICATIONS".equals(intent) || "APPLICATIONS_PENDING".equals(intent)
+            || "ENQUIRIES".equals(intent)) {
+          return new Answer(result.text(), result.sources(), false, "GEMINI_ACADEMIC", result.links());
+        }
+        return explainPublicInformation(question, context, user, result);
       }
       String answer = response.path("answer").asText().strip();
       if (actions.isArray() && actions.isEmpty() && !answer.isBlank() && !policy.unsafeOutput(answer)) {
@@ -66,6 +79,20 @@ public class AssistantService {
       throw new AssistantUnavailableException("EMPTY");
     }
     throw new AssistantUnavailableException("EMPTY");
+  }
+
+  private Answer explainPublicInformation(String question, List<GeminiAssistantClient.Turn> context,
+      SessionUser user, Reply result) {
+    try {
+      String answer = gemini.streamSynthesis(publicQuestion(question, user), context, result.text(),
+          ignored -> {});
+      if (answer != null && !answer.isBlank() && !policy.unsafeOutput(answer)) {
+        return new Answer(answer.strip(), result.sources(), false, "GEMINI", result.links());
+      }
+    } catch (AssistantUnavailableException unavailable) {
+      // The published information is still available if Gemini cannot compose the response.
+    }
+    return new Answer(result.text(), result.sources(), false, "LOCAL", result.links());
   }
 
   private String publicQuestion(String question, SessionUser user) {

@@ -98,14 +98,10 @@ public class ChatPersistenceService {
             .map(
                 m ->
                     new GeminiAssistantClient.Turn(
-                        m.getSenderRole().equals("STUDENT") ? "user" : "model",
+                        m.getSenderRole().equals("STUDENT") ? "user" : "public-model",
                         m.getSenderRole().equals("ASSISTANT") && !"GEMINI".equals(m.getProvider())
-                            ? "Mình đã trả kết quả học vụ riêng cho yêu"
-                                + " cầu ngay trước. Nội dung riêng"
-                                + " không được đưa vào ngữ cảnh này;"
-                                + " nếu sinh viên chỉ hỏi có hiểu ý"
-                                + " không thì hãy trao đổi về ý định,"
-                                + " không tự tra cứu lại."
+                            ? "Mình đã tra cứu cho câu hỏi trước. Dữ liệu cá nhân không có trong ngữ cảnh. "
+                                + "Nếu sinh viên hỏi tiếp về trạng thái, hãy tra cứu lại đúng hồ sơ."
                             : m.getBody()))
             .toList();
     var attachmentMap = attachmentService.summaries(List.of(student));

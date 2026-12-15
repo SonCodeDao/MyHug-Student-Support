@@ -62,7 +62,7 @@
   const providerLabel = (p) =>
     ({
       GEMINI: t("Google Gemini", "Google Gemini"),
-      GEMINI_ACADEMIC: t("Gemini · tra cứu học vụ", "Gemini · academic lookup"),
+      GEMINI_ACADEMIC: t("Gemini · tra cứu hỗ trợ", "Gemini · support lookup"),
       ACADEMIC: t("Học vụ MyHug · chỉ đọc", "MyHug academics · read only"),
       POLICY: t("Phạm vi trợ lý MyHug", "MyHug assistant scope"),
       LOCAL: t("Hướng dẫn MyHug", "MyHug guidance"),

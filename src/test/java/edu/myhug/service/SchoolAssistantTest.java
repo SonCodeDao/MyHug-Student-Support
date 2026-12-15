@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.myhug.academic.service.SchoolQuestionPolicy;
+import edu.myhug.campus.service.SchoolInformationReadService;
 import edu.myhug.campus.service.SchoolInformationReadService.Reply;
 import edu.myhug.web.SessionUser;
 import java.util.List;
@@ -16,7 +17,7 @@ class SchoolAssistantTest {
   private final SessionUser user = new SessionUser(1L, "student", "Sinh viên Demo", "STUDENT", "cs1");
   private final StudentSupportReadService support = mock(StudentSupportReadService.class);
   private final AssistantService service = new AssistantService(gemini, new SchoolQuestionPolicy(),
-      new ObjectMapper(), support, mock(StudentAccountReadService.class));
+      new ObjectMapper(), support, mock(StudentAccountReadService.class), mock(SchoolInformationReadService.class));
 
   @Test
   void letsGeminiSelectPendingApplicationsForTheAuthenticatedStudent() {

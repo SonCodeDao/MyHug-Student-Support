@@ -69,6 +69,24 @@ public class SchoolInformationReadService {
           "ke",
           "hoach");
 
+  public Reply guide(String query) {
+    String keyword = SchoolQuestionPolicy.normalize(query);
+    LocalDate today = LocalDate.now();
+    var articles = knowledge.findByStatusOrderByTopicAscTitleAsc("PUBLISHED").stream()
+        .filter(a -> !a.getEffectiveFrom().isAfter(today)
+            && (a.getEffectiveTo() == null || !a.getEffectiveTo().isBefore(today)))
+        .filter(a -> SchoolQuestionPolicy.normalize(a.getTitle()).contains(keyword)
+            || SchoolQuestionPolicy.normalize(a.getBody()).contains(keyword))
+        .limit(5)
+        .toList();
+    var body = new StringBuilder();
+    for (var article : articles) {
+      body.append(article.getTitle()).append("\n").append(article.getBody()).append("\n\n");
+    }
+    return new Reply(articles.isEmpty() ? "Chưa tìm thấy hướng dẫn khớp." : body.toString(),
+        articles, List.of(new edu.myhug.service.ChatService.Source("Kho hướng dẫn", "/student/guides")));
+  }
+
   public Reply answer(SchoolQuestionPolicy.Intent intent, SessionUser user, String question) {
     String q = SchoolQuestionPolicy.normalize(question), campus = campus(q, user);
     var sources = new ArrayList<KnowledgeArticle>();

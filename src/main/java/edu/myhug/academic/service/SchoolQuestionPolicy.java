@@ -208,9 +208,9 @@ public class SchoolQuestionPolicy {
   }
 
   public List<Turn> routingHistory(List<Turn> history) {
-    // Questions retain conversational context. Private database answers are never included.
+    // The caller supplies only history suitable for the provider.
     return history.stream()
-        .skip(Math.max(0, history.size() - 8))
+        .skip(Math.max(0, history.size() - 16))
         .filter(t -> boundary(t.text()).isEmpty())
         .map(t -> new Turn(t.role(), redact(scrubSecrets(t.text()))))
         .toList();
