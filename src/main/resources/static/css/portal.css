@@ -213,6 +213,43 @@ textarea {
   font-weight: 600;
   border-bottom: 2px solid var(--blue);
 }
+.staff-case-detail > .case-timeline-card {
+  margin-top: 20px;
+}
+.case-status-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.case-status-form > p {
+  margin: 0;
+}
+.case-status-form .button-row {
+  align-items: flex-start;
+}
+.case-more-actions > summary {
+  width: fit-content;
+  list-style: none;
+  cursor: pointer;
+}
+.case-more-actions > summary::-webkit-details-marker {
+  display: none;
+}
+.case-more-actions > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.case-more-actions[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.case-more-actions > button {
+  display: flex;
+  margin-top: 8px;
+}
 .case-filter-tabs {
   display: flex;
   flex-wrap: wrap;

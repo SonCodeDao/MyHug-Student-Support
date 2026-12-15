@@ -7,7 +7,7 @@
   <head th:replace="~{fragments/common :: head(#{staff.caseDetail})}"></head>
   <body>
     <header th:replace="~{fragments/common :: navigation}"></header>
-    <main class="container-wide">
+    <main class="container-wide staff-case-detail">
       <div th:replace="~{fragments/common :: flash}"></div>
       <div class="page-head">
         <div>
@@ -137,7 +137,7 @@
             th:if="${!currentUser.hasRole('DEPARTMENT_MANAGER') and (canAccept or canResume or canSubmit or canClose)}"
             th:action="@{/staff/cases/{id}/status(id=${supportCase.caseId})}"
             method="post"
-            class="form-grid case-status-form"
+            class="case-status-form"
           >
             <p
               class="small muted"
@@ -169,8 +169,9 @@
                 th:if="${canSubmit and state == 'IN_PROGRESS'}"
                 th:text="${@portalText.t('Hoàn tất yêu cầu','Resolve request')}"
               ></button>
-              <details th:if="${canSubmit}">
-                <summary th:text="${@portalText.t('Thêm thao tác','More actions')}"></summary>
+              <details class="case-more-actions" th:if="${canSubmit}">
+                <summary class="button button-secondary"
+                         th:text="${@portalText.t('Thêm thao tác','More actions')}"></summary>
                 <button class="button button-secondary" type="submit" name="status"
                         value="APPROVAL_PENDING"
                         th:text="${@portalText.t('Xin ý kiến cấp trên','Ask manager for input')}"></button>
