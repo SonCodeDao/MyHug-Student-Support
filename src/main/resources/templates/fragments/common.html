@@ -26,7 +26,7 @@
     </script>
     <link
       rel="stylesheet"
-      th:href="@{/css/app.css}"
+      th:href="@{/css/app.css(v='flash-toast-3s')}"
     />
     <link
       rel="stylesheet"
@@ -98,7 +98,7 @@
       th:href="@{/images/myhug-logo.png}"
     />
     <script
-      th:src="@{/js/shell.js}"
+      th:src="@{/js/shell.js(v='flash-toast-3s')}"
       defer
     ></script>
   </head>
@@ -557,7 +557,7 @@
     </th:block>
     <div
       th:fragment="flash"
-      class="flash-stack"
+      class="flash-stack is-toast"
       aria-live="polite"
     >
       <div

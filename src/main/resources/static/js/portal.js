@@ -23,9 +23,4 @@
     });
   });
   document.getElementById("print-result")?.addEventListener("click", () => window.print());
-  const flash = document.querySelector(".notice-error");
-  if (flash) {
-    flash.setAttribute("tabindex", "-1");
-    flash.focus({ preventScroll: true });
-  }
 })();

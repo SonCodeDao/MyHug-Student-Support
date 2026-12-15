@@ -330,9 +330,6 @@ button {
   color: #a0322e;
   border-color: #f0cac6;
 }
-.flash-stack:empty {
-  display: none;
-}
 .flash-stack.is-toast {
   position: fixed;
   top: 84px;
@@ -343,6 +340,9 @@ button {
   gap: 8px;
   pointer-events: none;
 }
+.flash-stack.is-toast:empty {
+  display: none;
+}
 .flash-stack.is-toast .notice {
   margin: 0;
   box-shadow: 0 12px 32px rgb(18 30 48 / 18%);
@@ -350,7 +350,7 @@ button {
   transition:
     opacity 180ms ease,
     transform 180ms ease;
-  animation: flash-toast-in 180ms ease-out both;
+  animation: flash-toast-in 180ms ease-out;
 }
 .flash-stack.is-toast .notice.is-dismissing {
   opacity: 0;

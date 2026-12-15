@@ -407,7 +407,9 @@ public class StudentPortalController {
   public String appointments(
       @RequestParam(required = false) Long changeId, HttpServletRequest request, Model model) {
     var user = AuthInterceptor.current(request);
-    var my = appointments.findByStudentIdOrderByCreatedAtDesc(user.accountId());
+    var my = appointments.findByStudentIdOrderByCreatedAtDesc(user.accountId()).stream()
+        .filter(appointment -> "BOOKED".equals(appointment.getStatus()))
+        .toList();
     var free =
         slots
             .findByCampusIdAndActiveTrueAndStartsAtAfterOrderByStartsAtAsc(
@@ -426,8 +428,7 @@ public class StudentPortalController {
         changeId == null
             ? null
             : my.stream()
-                .filter(
-                    a -> a.getAppointmentId().equals(changeId) && a.getStatus().equals("BOOKED"))
+                .filter(a -> a.getAppointmentId().equals(changeId))
                 .findFirst()
                 .orElse(null));
     return "portal/appointments";
