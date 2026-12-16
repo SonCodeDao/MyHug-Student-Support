@@ -235,7 +235,7 @@ public class AdminController {
     String normalizedUsername = username == null ? "" : username.trim();
     String normalizedName = fullName == null ? "" : fullName.trim();
     String normalizedEmail = email == null ? "" : email.trim();
-    if (!List.of("STUDENT", "LECTURER", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER", "ADMIN")
+    if (!List.of("STAFF", "SUPERVISOR", "ADMIN")
             .contains(normalizedRole)
         || !normalizedUsername.matches("^[A-Za-z0-9._-]{3,50}$")
         || normalizedName.isBlank()
@@ -255,10 +255,10 @@ public class AdminController {
     }
     try {
       boolean needsCampus =
-          List.of("STUDENT", "LECTURER", "STAFF", "SUPERVISOR", "DEPARTMENT_MANAGER")
+          List.of("STAFF", "SUPERVISOR")
               .contains(normalizedRole);
       String normalizedDepartment = department == null ? "" : department.trim();
-      boolean needsDepartment = List.of("STAFF", "DEPARTMENT_MANAGER").contains(normalizedRole);
+      boolean needsDepartment = "STAFF".equals(normalizedRole);
       if (needsDepartment
           && (normalizedDepartment.isBlank()
               || procedures.findAll().stream()
@@ -276,9 +276,7 @@ public class AdminController {
                   .filter(Campus::isActive)
                   .orElseThrow(() -> new IllegalArgumentException("Chọn cơ sở đang hoạt động."));
       if (needsCampus && assignedCampus == null) {
-        throw new IllegalArgumentException(
-            "Sinh viên, giảng viên, nhân viên, quản lý phòng ban và giám sát cần được"
-                + " gắn cơ sở.");
+        throw new IllegalArgumentException("Nhân viên và giám sát cần được gắn cơ sở.");
       }
       Account account = new Account();
       account.setUsername(normalizedUsername);

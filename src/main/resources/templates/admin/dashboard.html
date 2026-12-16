@@ -749,6 +749,7 @@
               required
             >
               <option
+                th:if="${accountEdit != null}"
                 value="STUDENT"
                 th:selected="${accountEdit != null and accountEdit.role == 'STUDENT'}"
                 th:text="#{admin.student}"
@@ -756,6 +757,7 @@
                 Sinh viên
               </option>
               <option
+                th:if="${accountEdit != null}"
                 value="LECTURER"
                 th:selected="${accountEdit != null and accountEdit.role == 'LECTURER'}"
                 th:text="#{admin.lecturer}"
@@ -777,6 +779,7 @@
                 Giám sát
               </option>
               <option
+                th:if="${accountEdit != null}"
                 value="DEPARTMENT_MANAGER"
                 th:selected="${accountEdit != null and accountEdit.role == 'DEPARTMENT_MANAGER'}"
                 th:text="#{admin.departmentManager}"
