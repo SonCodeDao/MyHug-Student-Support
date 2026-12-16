@@ -138,11 +138,11 @@ public class StudentPortalController {
               ? null
               : accounts.findById(item.getDecisionById()).orElse(null));
       String department = applicationService.routingDepartment(item);
-      boolean canTransfer =
+      boolean canTransfer = !ApplicationService.adminReadOnly(item, user) && (
           user.hasRole("ADMIN")
               || (user.hasRole("DEPARTMENT_MANAGER") && user.department() != null
                   && user.department().equalsIgnoreCase(department))
-              || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId()));
+              || (user.hasRole("STAFF") && Objects.equals(item.getAssigneeId(), user.accountId())));
       model.addAttribute(
           "assignableStaff",
           canTransfer && department != null

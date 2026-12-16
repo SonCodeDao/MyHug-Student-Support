@@ -89,7 +89,11 @@ public class ApplicationService {
   }
 
   private StudentApplication lockAccessible(long id, SessionUser user) {
-    return requireAccess(applications.findForUpdate(id), user);
+    var item = requireAccess(applications.findForUpdate(id), user);
+    require(!adminReadOnly(item, user),
+        "Quản trị chỉ được xem hồ sơ đang do nhân viên xử lý.",
+        "Administrators can only view applications being handled by staff.");
+    return item;
   }
 
   private StudentApplication requireAccess(
@@ -139,7 +143,13 @@ public class ApplicationService {
         || (user.department() != null && user.department().equalsIgnoreCase(item.getPendingDepartment()));
   }
 
+  public static boolean adminReadOnly(StudentApplication item, SessionUser user) {
+    return user.hasRole("ADMIN") && item.getAssigneeId() != null
+        && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO").contains(item.getStatus());
+  }
+
   public boolean canDecide(StudentApplication item, SessionUser user) {
+    if (adminReadOnly(item, user)) return false;
     if (!user.hasRole("ADMIN") && !user.hasRole("DEPARTMENT_MANAGER")) return false;
     if (events.existsByApplicationIdAndActionAndActorId(item.getApplicationId(), "RECUSED", user.accountId())
         || Objects.equals(item.getRecusedReviewerId(), user.accountId())
