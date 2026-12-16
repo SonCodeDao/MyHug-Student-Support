@@ -49,9 +49,14 @@ public class SupportCaseService {
   public SupportCase create(SupportCaseForm form, SessionUser user, boolean fromAi) {
     Account student =
         accounts
-            .findById(user.accountId())
+            .lockByAccountId(user.accountId())
             .orElseThrow(() -> new IllegalStateException("Không tìm thấy tài khoản demo."));
     studentRestrictions.requireCanOpenNewCase(student.getAccountId());
+    if (cases.countByStudent_AccountIdAndStatusIn(student.getAccountId(),
+        List.of("OPEN", "IN_PROGRESS", "WAITING_STUDENT", "APPROVAL_PENDING")) >= 3) {
+      throw new IllegalArgumentException(
+          "Bạn đã có 3 yêu cầu liên hệ đang mở. Hãy chờ một yêu cầu kết thúc để gửi yêu cầu mới.");
+    }
     Campus campus =
         campuses
             .findById(form.getCampusId())

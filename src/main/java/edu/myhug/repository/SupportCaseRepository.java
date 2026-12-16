@@ -13,6 +13,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface SupportCaseRepository extends JpaRepository<SupportCase, Long> {
+  long countByStudent_AccountIdAndStatusIn(Long studentId, List<String> statuses);
+
   @EntityGraph(attributePaths = {"campus", "service"})
   Page<SupportCase> findByStudent_AccountIdOrderByUpdatedAtDesc(Long studentId, Pageable pageable);
 

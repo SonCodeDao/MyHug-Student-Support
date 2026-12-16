@@ -268,18 +268,28 @@ public class ApplicationService {
       if (definition.isIdPhotoRequired() && !hasIdPhoto(id)) {
         throw new InvalidApplicationField("file", "Bạn cần đính kèm ảnh chân dung PNG hoặc JPG.");
       }
-      boolean duplicate =
+      var activeApplications =
           applications.findByStudentIdOrderByUpdatedAtDesc(user.accountId()).stream()
+              .filter(a -> Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING")
+                  .contains(a.getStatus()))
+              .toList();
+      boolean duplicate =
+          activeApplications.stream()
               .anyMatch(
                   a ->
                       !a.getApplicationId().equals(id)
-                          && a.getProcedureId().equals(item.getProcedureId())
-                          && Set.of("SUBMITTED", "REVIEWING", "NEEDS_INFO", "APPROVAL_PENDING")
-                              .contains(a.getStatus()));
+                          && a.getProcedureId().equals(item.getProcedureId()));
       require(
           !duplicate,
           "Bạn đã có hồ sơ cùng thủ tục đang được xử lý.",
           "You already have an active application for this procedure.");
+      if (!resubmission && actor.accountId().equals(user.accountId())) {
+        require(
+            activeApplications.stream().filter(a -> !Boolean.TRUE.equals(a.getCounterIntake()))
+                .count() < 3,
+            "Bạn đã có 3 hồ sơ trực tuyến đang mở. Hãy chờ một hồ sơ kết thúc để nộp hồ sơ mới.",
+            "You have 3 open online applications. Wait for one to finish before submitting another.");
+      }
       if (resubmission) {
         resumeAfterSupplement(item, LocalDateTime.now());
       } else {
